@@ -1,13 +1,18 @@
 import {charts,type XY} from './charts'
-import {AU,C,legs,earthMoon,siteNames,locationOf,transitAt,beltTime,boundaryAU,type Site,type Transit} from './voyage'
+import {AU,C,legs,flightPlan,earthMoon,siteNames,locationOf,transitAt,beltTime,boundaryAU,type Site,type Transit} from './voyage'
 import type {Language} from './language'
+import {stellarCharts} from './stellarChart'
+import {lightYear,stellarLegs,stellarTransit,targetNames,type StellarTransit} from './centauri'
 import {pulse} from './math'
+type Passage=Transit|StellarTransit
 type Ink=CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D
 const gold='#ffce91',white='#f8fafc',fog='#b9c7d4'
 const family='"PingFang SC","Microsoft YaHei",Noto,sans-serif'
 const digits=new Intl.NumberFormat('en-US',{maximumFractionDigits:0})
 const clean=(v:number)=>Number(v.toPrecision(3)).toString()
 export function lengthText(km:number,language:Language='zh'){
+  if(km>lightYear*.5)return (km/lightYear).toFixed(2)+(language==='en'?' ly':' 光年')
+  if(km>AU*1000)return digits.format(Math.round(km/AU/100)*100)+' AU'
   if(language==='en'){
     if(km>=1e9)return clean(km/1e9)+' billion km'
     if(km>=1e6)return clean(km/1e6)+' million km'
@@ -20,6 +25,8 @@ export function lengthText(km:number,language:Language='zh'){
 export function lightText(km:number,language:Language='zh'){
   const t=km/C
   const en=language==='en',s=en?' s':' 秒',min=en?' min':' 分',h=en?' h':' 小时'
+  if(km>lightYear*.5)return (km/lightYear).toFixed(2)+(en?' yr':' 年')
+  if(t>=86400)return clean(t/86400)+(en?' days':' 天')
   if(t<10)return t.toFixed(2)+s
   const sec=Math.round(t)
   if(sec<60)return sec+s
@@ -129,7 +136,7 @@ function readout(g:Ink,f:Transit,sec:number,language:Language){
   const note=prefix+lengthText(l.length,language)+(en?'   ·   Light time ':'   ·   光行时 ')+lightText(l.length,language)
   const w=313
   line(g,[0,-122],[24,-122],gold,1.4)
-  type(g,String(l.i+1).padStart(2,'0')+' / '+legs.length,35,-122,13.5,gold,'left','mono')
+  type(g,String(l.i+1).padStart(2,'0')+' / '+flightPlan.length,35,-122,13.5,gold,'left','mono')
   type(g,title,108,-122,en?17.5:18.5,white,'left','bold')
   const value=solar?(f.position.length()/AU).toFixed(2):digits.format(f.toKm)
   const label=en?(solar?'To Sun':'Range'):(solar?'距太阳':'距目标')
@@ -159,10 +166,89 @@ function readout(g:Ink,f:Transit,sec:number,language:Language){
     type(g,en?'Heliopause at about '+boundaryAU+' AU':'日球层顶约在 '+boundaryAU+' AU 处',0,12,14,gold)
   }
 }
+function drawStellarChart(g:Ink,f:StellarTransit,language:Language){
+  const {a,b,scale,bar,kind,paths,labels,center}=stellarCharts[stellarLegs.indexOf(f.leg)]
+  const en=language==='en'
+  const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy)
+  const p:XY=[a[0]+f.f*dx,a[1]+f.f*dy]
+  const names=targetNames[language]
+  g.lineCap='round'
+  g.shadowColor='#030610';g.shadowBlur=3
+  for(let i=0;i<48;i++){
+    const x=Math.cos(i*Math.PI/24),y=Math.sin(i*Math.PI/24)
+    const r=i%12?107:111
+    line(g,[105*x,105*y],[x*r,y*r],i%12?'#e1ecff52':'#e1ecffaf',1)
+  }
+  for(const path of paths){
+    g.beginPath();g.moveTo(...path[0])
+    for(let i=1;i<path.length;i++)g.lineTo(...path[i])
+    g.closePath();g.lineWidth=1;g.strokeStyle='#bdd3f195';g.stroke()
+  }
+  if(kind==='long'){
+    for(let i=bar*scale;i<length-2;i+=bar*scale){
+      const x=a[0]+dx*i/length,y=a[1]+dy*i/length
+      const sx=dy*5/length,sy=-dx*5/length
+      line(g,[x-sx,y-sy],[x+sx,y+sy],fog,.95)
+    }
+  }
+  if(center){
+    line(g,[-4,0],[4,0],fog);line(g,[0,-4],[0,4],fog)
+  }
+  g.setLineDash([3,4]);line(g,a,b,'#f1f6ffe8',1.2);g.setLineDash([])
+  line(g,a,p,gold,1.6)
+  for(const label of labels){
+    const {id,p,dy}=label
+    const planet=kind==='local'&&id!=='proxima'
+    const name=planet?id.slice(-1).toLowerCase():names[id]
+    const color=id==='proxima'?'#ff8672':id==='toliman'?'#ffb96d':white
+    dot(g,p,planet?2.8:3.6,color)
+    type(g,name,p[0],p[1]+dy,en?14.4:15,white,'center')
+  }
+  dot(g,b,5,'','#ffd5a2',1.2)
+  g.shadowBlur=9;g.shadowColor=gold
+  dot(g,p,7,'#ffbc6555');dot(g,p,3,gold,'#fff8db',1.2)
+  g.shadowBlur=4;g.shadowColor='#02060d'
+  const label=en?(kind==='local'?'Orbit model':kind==='binary'?'Binary orbit':'Flight path'):
+    (kind==='local'?'轨道示意':kind==='binary'?'双星轨道':'星际航线')
+  const barText=bar===lightYear?(en?'1 ly':'1 光年'):bar<AU?(en?'2 million km':'200 万公里'):digits.format(bar/AU)+' AU'
+  const len=bar*scale
+  type(g,label,-10,129,12.5,fog,'right')
+  line(g,[1,129],[1+len,129],fog)
+  for(const q of [1,1+len])line(g,[q,126],[q,132],fog)
+  type(g,barText,9+len,129,12.5,fog)
+}
+function stellarReadout(g:Ink,f:StellarTransit,language:Language){
+  const {leg:l,toKm}=f
+  const en=language==='en',names=targetNames[language],w=313
+  const scale=g.getTransform().a
+  g.shadowColor='#000';g.shadowBlur=2.4*scale;g.shadowOffsetY=.7*scale
+  const n=legs.length+stellarLegs.indexOf(l)+1
+  line(g,[0,-122],[24,-122],gold,1.4)
+  type(g,n+' / '+flightPlan.length,35,-122,13.5,gold,'left','mono')
+  type(g,names[l.from]+'  →  '+names[l.to],108,-122,en?16.3:18,white,'left','bold')
+  const [value,unit]=toKm>=lightYear*.1?[(toKm/lightYear).toFixed(3),en?'ly':'光年']:
+    toKm>=AU?[toKm/AU>=100?digits.format(toKm/AU):(toKm/AU).toFixed(2),'AU']:[digits.format(toKm),'km']
+  type(g,en?'Range':'距目标',0,-76,14.3,fog)
+  type(g,value,62,-77,32,white,'left','mono')
+  type(g,unit,72+g.measureText(value).width,-73,16,gold,'left','mono')
+  const passed=(f.f-l.first)/(l.last-l.first)
+  line(g,[0,-43],[w,-43],'#dce9ff52',1.2)
+  line(g,[0,-43],[w*passed,-43],gold,1.6)
+  dot(g,[w*passed,-43],3.1,white)
+  const approx=l.simulation?(en?'Model ':'示意间距 '):(en?'≈ ':'相距约 ')
+  const note=approx+lengthText(l.length,language)+(en?'   ·   Light time ':'   ·   光行时 ')+lightText(l.length,language)
+  type(g,note,0,-16,en?14.8:15.6,'#e2ebf4')
+  const text=l.from==='sol'?(en?'Nearest star to the Sun':'离太阳最近的恒星'):
+    l.simulation?(en?'Planet positions are illustrative':'行星方位为示意'):
+    l.to==='proximaD'?(en?'Circular orbit model':'按圆轨道估算'):
+    l.to==='rigil'?(en?'From Proxima to the central pair':'从比邻星飞向双星'):
+    (en?'A and B orbit a common center of mass':'A、B 两星绕共同的质心运行')
+  type(g,text,0,12,14,gold)
+}
 // The two small live canvases can move independently of the playback tools.
 // The 4K master uses exactly the same drawing code on the full frame.
 type Panel={x:number,y:number,s:number,upper:boolean}
-function layout(w:number,h:number,f:Transit){
+function layout(w:number,h:number,f:Passage){
   const portrait=w/h<.94
   const pad=w*(portrait?.066:.048)
   const s=portrait?Math.min(w/410,h/696,Math.max(.9,w/693,h/918)):Math.min(w/935,h/534,Math.max(w/1610,h/956,.946))
@@ -175,18 +261,21 @@ function layout(w:number,h:number,f:Transit){
   return {data,chart}
 }
 function panels(w:number,h:number,sec:number){
-  const f=transitAt(sec)
+  const f=stellarTransit(sec)??transitAt(sec)
   if(!f)return
   const alpha=pulse(...f.leg.navigation,sec)
   if(alpha<.001)return
   const {data,chart}=layout(w,h,f)
   return {data,chart:f.leg.to==='voyager'?null:chart,f,alpha}
 }
-function paint(g:Ink,frame:Panel,alpha:number,f:Transit,sec:number,chart:boolean,language:Language){
+function paint(g:Ink,frame:Panel,alpha:number,f:Passage,sec:number,chart:boolean,language:Language){
   g.save()
   g.translate(frame.x,frame.y);g.scale(frame.s,frame.s)
   g.globalAlpha=alpha
-  if(chart)drawChart(g,f,language)
+  if('surge' in f){
+    if(chart)drawStellarChart(g,f,language)
+    else stellarReadout(g,f,language)
+  }else if(chart)drawChart(g,f,language)
   else readout(g,f,sec,language)
   g.restore()
 }
@@ -203,7 +292,7 @@ function panelRenderer(canvas:HTMLCanvasElement,chart:boolean){
   // Only the corner surfaces are allocated. Anchor in local coordinates.
   const [left,top,width,height]=chart?[225,168,450,350]:[110,258,655,414]
   let last=''
-  return (panel:Panel,f:Transit,alpha:number,sec:number,language:Language)=>{
+  return (panel:Panel,f:Passage,alpha:number,sec:number,language:Language)=>{
     const density=Math.min(2,devicePixelRatio)
     const {x,y,s,upper}=panel
     const key=[x,Math.round(y),s,upper,density,innerHeight].join('/')

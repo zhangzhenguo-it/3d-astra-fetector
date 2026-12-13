@@ -1,4 +1,4 @@
-// Check both the original edition and the current 4K60 export.
+// Check the two earlier Solar System editions and the current 4K60 export.
 import {execFileSync,spawn} from 'node:child_process'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
@@ -9,13 +9,20 @@ const probe=(...args)=>execFileSync('ffprobe',['-v','error',...args,file],{encod
 const meta=JSON.parse(probe('-of','json','-show_streams','-show_chapters'))
 const stream=kind=>meta.streams.find(s=>s.codec_type===kind)
 const video=stream('video'),audio=stream('audio'),text=stream('subtitle')
-const original=+video.duration===524&&!process.argv.includes('--current')
+const allowArchive=!process.argv.includes('--current')
+const original=allowArchive&&+video.duration===524
+const solar=allowArchive&&+video.duration===810
 const originalTimes=[0,18,36,49,76,96,121,140,158,178,194,210,226,252,268,288,318,335,354,374,390,410,432,453,477,499]
-const duration=original?524:web.duration
-const chapters=original?web.chapters.filter(ch=>ch.id!=='voyager').map((ch,i)=>({...ch,start:originalTimes[i]})):web.chapters
+const duration=original?524:solar?810:web.duration
+const archivedEnd={id:'interstellar',start:785,title:'星际空间',
+  brief:'航向重新对准银河。',observation:'地球已经看不见了，Astra 号还在飞行。'}
+const archived=[...web.chapters.filter(ch=>ch.start<archivedEnd.start),archivedEnd]
+const chapters=original?archived.filter(ch=>ch.id!=='voyager').map((ch,i)=>({...ch,start:originalTimes[i]})):
+  solar?archived:web.chapters
 const endOf=i=>chapters[i+1]?.start??duration
 const chapterAt=t=>chapters.findLastIndex(ch=>t>=ch.start)
 function caption(t){
+  if(solar&&t>=archivedEnd.start)return t<797.25?archivedEnd.brief:archivedEnd.observation
   if(!original)return web.caption(t)
   // The archived film retains its independent 49-second launch.
   if(t<12)return t<4.3?'地球 · 海滨发射场':t<5.9?'主发动机点火':'固定臂释放，火箭升空。'
@@ -26,7 +33,7 @@ function caption(t){
   const i=chapterAt(t),ch=chapters[i]
   return (t-ch.start)/(endOf(i)-ch.start)<.49?ch.brief:ch.observation
 }
-console.log(original?'Checking original 524 s edition.':'Checking current WebGL timeline.')
+console.log(original||solar?'Checking archived '+duration+' s edition.':'Checking current WebGL timeline.')
 assert.deepEqual([video.width,video.height],[3840,2160])
 assert.ok(['hvc1','avc1'].includes(video.codec_tag_string))
 assert.equal(audio.channels,2)
@@ -35,7 +42,8 @@ assert.equal(+video.duration,duration)
 assert.equal(+audio.duration,duration)
 const ratio=s=>{const [n,d]=s.split('/').map(Number);return n/d}
 const fps=ratio(video.avg_frame_rate)
-const expectedCues=web.titleTracks.flatMap(t=>t.cues)
+const expectedCues=solar?[...web.titleTracks.filter(t=>t.start<archivedEnd.start).flatMap(t=>t.cues),
+  [785,790.3],[797.25,802.65]]:web.titleTracks.flatMap(t=>t.cues)
 if(!original){
   assert.equal(fps,60)
   assert.equal(ratio(video.r_frame_rate),60)
@@ -107,6 +115,7 @@ console.log(video.codec_tag_string,fps+' fps,',rows.length,'consecutive frames,'
   named.size,'chapters and',cues.length,'Chinese cues verified.')
 if(!original)execFileSync(process.execPath,['scripts/test-greetings.mjs','--video'],{stdio:'inherit'})
 if(!original&&process.argv.includes('--layers')){
+  assert.ok(!solar,'Layer comparison requires an export of the current timeline')
   const {checkFilmLayers}=await import('./check-film-layers.mjs')
   await checkFilmLayers(file)
 }

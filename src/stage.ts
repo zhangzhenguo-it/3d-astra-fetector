@@ -81,14 +81,18 @@ export class Stage {
     this.sun.color.setHex(0xffeddb)
     this.sun.intensity=3.2
     this.bounce.intensity=.48
+    this.bounce.position.set(0,1,0)
+    this.bounce.color.setHex(0xbfd8ff)
     this.kicker.intensity=1.48
+    this.kicker.color.setHex(0x8db6ff)
     this.cinema.scene.environmentIntensity=.56
     this.cinema.exposure=1
-    this.cinema.flare.set(0,0,0)
+    for(const light of this.cinema.flares)light.set(0,0,0)
     this.cinema.glowColor.set(1,.72,.43)
     this.sky.u.plate.value=this.sky.u.air.value=this.sky.u.solar.value=0
     this.sky.u.skyLight.value=1
     this.sky.u.colorDrift.value=0
+    this.sky.u.baseline.value.set(0,0,0)
     this.journey.hide()
     this.craft.root.visible=true
   }

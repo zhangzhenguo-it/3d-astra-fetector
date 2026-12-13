@@ -1,5 +1,6 @@
 // Exercise the single file offline or the extracted Pages ZIP on loopback.
 import {chromium,webkit,firefox} from 'playwright'
+import {testCentauri} from './test-centauri.mjs'
 import {testJupiter} from './test-jupiter.mjs'
 import {testEncounter} from './test-encounter.mjs'
 import {testLookback} from './test-lookback.mjs'
@@ -10,7 +11,8 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {chapters,chapterAt,duration,titleTracks} from '../src/mission.ts'
 import {greetings} from '../src/greetings.ts'
-import {legs,screenTime,beltTime,orbitStart,parentBody,names,voyagerStart,lookbackStart} from '../src/voyage.ts'
+import {stellarWindows,stops} from '../src/centauri.ts'
+import {legs,flightPlan,screenTime,beltTime,orbitStart,parentBody,names,voyagerStart,lookbackStart} from '../src/voyage.ts'
 import {observationWindows,encounterWindows,readings,earthMasses} from '../src/observations.ts'
 
 const engine=process.env.BROWSER||'chrome'
@@ -82,11 +84,11 @@ try{
   assert.equal(await p.locator('.entry').count(),chapters.length)
   assert.equal(await p.locator('.stop.voyager').count(),1)
   assert.match(await p.locator('.stop.voyager').getAttribute('title'),englishFlight?/^Beyond the heliopause · 11:56$/:/^日球层外 · 11:56$/)
-  assert.match(await p.locator('.crossing').last().textContent(),englishFlight?/Heliopause\s+About 120 AU from the Sun/:/日球层顶\s+距太阳约 120 AU/)
+  assert.match(await p.locator('.crossing').nth(legs.length-1).textContent(),englishFlight?/Heliopause\s+About 120 AU from the Sun/:/日球层顶\s+距太阳约 120 AU/)
   for(const id of ['.intro','#chapter-list','#leg-list']){
     assert.doesNotMatch(await p.locator(id).textContent(),/旅行者|voyager/i)
   }
-  assert.equal(await p.locator('.crossing').count(),legs.length)
+  assert.equal(await p.locator('.crossing').count(),flightPlan.length)
   if(site)await p.waitForFunction(()=>[...document.images].every(im=>im.complete))
   assert.ok(await p.evaluate(()=>[...document.images].every(im=>im.complete&&im.naturalWidth>0)))
   if(site&&!flight){
@@ -171,7 +173,7 @@ try{
     assert.deepEqual(a.names,chapters.map(ch=>englishFlight?ch.english:ch.title))
     assert.deepEqual(a.titles,a.names,'A title was skipped or appeared twice')
     assert.deepEqual(a.captions,titleTracks.flatMap(t=>t.cues.map(c=>c[englishFlight?3:2])))
-    const announcements=[...observationWindows,encounterWindows[0]]
+    const announcements=[...observationWindows,encounterWindows[0],...stellarWindows]
     assert.deepEqual(a.observations,announcements.map(w=>w.id))
     assert.deepEqual(a.focus,encounterWindows.map(w=>w.focus))
     assert.deepEqual(a.languages,greetings.map(c=>c[englishFlight?4:1]))
@@ -252,6 +254,20 @@ try{
     assert.equal((await read()).time,chapters[8].start)
     await click('#home')
     await p.waitForFunction(()=>astra.state.active==='title')
+    await click('.stop.centauri')
+    await p.waitForFunction(()=>astra.state.playing&&!astra.state.waiting&&document.querySelector('#name').textContent==='飞向南门二')
+    await click('#playlist')
+    await click('#by-leg')
+    await click('[data-leg="24"]')
+    await p.waitForFunction(()=>astra.state.navDrawn&&astra.state.time>1024&&astra.state.audioTime>1023)
+    assert.ok((await read()).time<1043)
+    await click('#playlist')
+    assert.equal(await p.locator('[data-leg="24"]').getAttribute('aria-current'),'true')
+    await click('#by-chapter')
+    await click('.entry[data-to="'+chapterAt(stops.triad)+'"]')
+    await p.waitForFunction(()=>document.querySelector('#observation').dataset.body==='triad'&&astra.state.time>1067)
+    await click('#home')
+    await p.waitForFunction(()=>astra.state.active==='title')
     await click('.stop.sun')
     await p.waitForFunction(()=>astra.state.active==='flight'&&document.querySelector('#name').textContent==='太阳'&&!astra.state.waiting)
     await key('k')
@@ -296,13 +312,13 @@ try{
     if(mobile)assert.ok(space[1]>=0,'Flight chart overlaps header')
     const times=chapters.map((c,i)=>(c.start+(chapters[i+1]?.start??duration))*.5)
     times.push(...[0,4.4,5.72,10.4,18.64,24.3,26.46,30.9,38.2,44.6,48.999,49,67.3,88.9,115,170.6,243,305.9,344.6,468.7,486.7,520].map(screenTime))
-    times.push(...legs.flatMap(l=>[.15,.5,.85].map(u=>l.start+u*(l.end-l.start))))
+    times.push(...flightPlan.flatMap(l=>[.15,.5,.85].map(u=>l.start+u*(l.end-l.start))))
     times.push(...[-11,-5,-2,0,2,6.3,9,12,15,17.5,20,23.4,24.3,25.4,29,31,33.2,34.6,37,40,43,45.5,46.8,47].map(age=>voyagerStart+age))
     times.push(...[12,16,20,22.6,25,29,32.99,33,37,40,44,51,54,65,73,orbitStart+.01],
       ...[-22,-16,-10,-4,-1.4,0,.2,1.4,3,6,10].map(offset=>beltTime+offset))
     const order=times.sort((a,b)=>a-b)
     await p.evaluate(()=>{window.signals=[]})
-    const observed=await p.evaluate(async ({times,boundary})=>{
+    const observed=await p.evaluate(async ({times,boundary,interstellar})=>{
       const results=[]
       for(const t of times){
         await astra.frame(t)
@@ -310,7 +326,7 @@ try{
         if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('WebGL error at '+t)
         if(!stage.journey.ready(t)||!Number.isFinite(stage.craft.root.position.z))throw Error('Scene missing at '+t)
         if(astra.state.navDrawn===document.getElementById('navigation').hidden||
-           (astra.state.navDrawn&&t<boundary)===document.getElementById('star-chart').hidden)throw Error('Navigation out of sync at '+t)
+           (astra.state.navDrawn&&(t<boundary||t>=interstellar))===document.getElementById('star-chart').hidden)throw Error('Navigation out of sync at '+t)
         for(const selector of ['.titles','#caption','#name','#segment','#navigation']){
           const el=document.querySelector(selector),style=getComputedStyle(el)
           if(style.backgroundColor!=='rgba(0, 0, 0, 0)'||style.backgroundImage!=='none'||style.boxShadow!=='none'||
@@ -320,10 +336,11 @@ try{
         results.push(document.getElementById('name').textContent)
       }
       return results
-    },{times:order,boundary:legs.at(-1).start})
+    },{times:order,boundary:legs.at(-1).start,interstellar:stops.crossing})
     assert.deepEqual(observed,order.map(t=>chapters[chapterAt(t)].title))
     await testLookback(p)
     await testJupiter(p)
+    await testCentauri(p)
     const approach=await p.evaluate(async times=>{
       const samples=[]
       for(const t of times){
@@ -438,7 +455,7 @@ try{
     const cues=()=>p.evaluate(()=>window.signals.map(s=>s.id))
     assert.deepEqual(await cues(),[],'Paused frames must be silent')
     const visit=async (id,offset=0)=>{
-      const at=observationWindows.find(w=>w.id===id).start+offset
+      const at=[...observationWindows,...stellarWindows].find(w=>w.id===id).start+offset
       await p.evaluate(t=>astra.seek(t,true),at)
       await p.waitForFunction(t=>!astra.state.waiting&&astra.state.time>t+.6,at)
     }
@@ -453,7 +470,10 @@ try{
     await key('d')
     await visit('venus',3)
     await visit('jupiter')
-    assert.deepEqual(await cues(),['earth','jupiter'],'Pause, mute, hidden data or a seek replayed the cue')
+    await visit('proxima')
+    await visit('proximaB')
+    await visit('triad')
+    assert.deepEqual(await cues(),['earth','jupiter','proxima','proximaB','triad'],'Pause, mute, hidden data or a seek replayed the cue')
     await p.evaluate(value=>astra.seek(value,true),duration-.55)
     await p.waitForFunction(()=>astra.state.active==='end')
     assert.equal((await read()).playing,false)
@@ -462,7 +482,7 @@ try{
     await key('k')
     await click('#home')
     assert.deepEqual(errors,[])
-    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages ZIP.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+seen.length+' bodies, Voyager, record, sound, controls, end and replay.')
+    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages ZIP.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length-1)+' bodies, triple, Voyager, record, sound, controls, end and replay.')
   }
   site?.check()
 }finally{

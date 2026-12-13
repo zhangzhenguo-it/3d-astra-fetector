@@ -1,9 +1,10 @@
 // Numeric tests. No image capture, network or external ephemeris files.
 import assert from 'node:assert/strict'
+import {stellarTransit} from '../src/centauri.ts'
 import {states} from '../src/epoch.ts'
 import {duration,chapters,chapterAt,chapterLabel,route,launchCues,caption,voyagerCues,titleTracks,titleAt,endOf} from '../src/mission.ts'
 import {greetings,greetingAt,greetingEnd} from '../src/greetings.ts'
-import {AU,legs,earthMoon,locationOf,sourceTime,screenTime,transitAt,beltTime,radius,parentBody,
+import {AU,legs,flightPlan,solarDuration,earthMoon,locationOf,sourceTime,screenTime,transitAt,beltTime,radius,parentBody,
   voyagerSpeed,voyagerAU,voyagerStart,approachMetres,lookbackStart,boundaryAU} from '../src/voyage.ts'
 import {cameraPose,escortPose} from '../src/encounter.ts'
 import {charts,planets,orbit} from '../src/charts.ts'
@@ -13,14 +14,17 @@ import {altitudeKm,horizonPose,liftoff,boosterTime,stageTime,upperTime,fairingTi
 import {observationAt,observationWindows,readings,earthMasses} from '../src/observations.ts'
 import {beltApproach,passTimes} from '../src/belt.ts'
 import {insertionEarth,screen,halfH,smooth} from '../src/math.ts'
+import {testCentauriGeometry} from './test-centauri.mjs'
 import {testSystemGeometry} from './test-lookback.mjs'
 
 function close(a,b,absolute=1e-5){
   assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<absolute,a+' vs '+b)
 }
 assert.equal(legs.length,20)
-assert.equal(chapters.length,27)
-assert.equal(duration,810)
+assert.equal(flightPlan.length,25)
+assert.equal(chapters.length,34)
+assert.equal(solarDuration,810)
+assert.equal(duration,1130)
 assert.equal(Math.round(earthMoon),405199)
 assert.equal(Math.round(legs[1].length),146992652)
 assert.equal(Math.round(legs[1].length/earthMoon),363)
@@ -37,7 +41,8 @@ assert.equal(outer.start,696)
 assert.equal(voyagerStart,716)
 assert.equal(lookbackStart,763)
 assert.ok(crossing.end<outer.start&&outer.start<voyagerStart)
-assert.deepEqual(chapters.slice(-4).map(c=>c.id),['heliosphere','voyager','lookback','interstellar'])
+assert.deepEqual(chapters.slice(23).map(c=>c.id),['heliosphere','voyager','lookback','crossing',
+  'proxima','proximaD','proximaB','rigil','toliman','triad','interstellar'])
 for(const l of [crossing,outer]){
   const chart=charts[l.i]
   assert.ok(chart.outer)
@@ -115,7 +120,7 @@ for(const data of [true,false])for(const instant of [true,false]){
       last=title
       if(title*line>.75)visible.add(cue)
       if(data&&title>0&&id!=='belt'){
-        const leg=transitAt(time)?.leg
+        const leg=(transitAt(time)??stellarTransit(time))?.leg
         if(leg)assert.ok(time<=leg.navigation[0]||time>=leg.navigation[3],'Chart overlap: '+id+' at '+time)
       }
     }
@@ -129,7 +134,7 @@ for(const p of planets){
   assert.ok(Math.min(...path.map(v=>v.distanceTo(locationOf(p))))<.025*locationOf(p).length())
 }
 assert.equal(screenTime(49),89)
-assert.equal(screenTime(524),duration)
+assert.equal(screenTime(524),solarDuration)
 // Events remain real-time while sustained burns and belt entry take longer.
 close(boosterTime-liftoff,40.91)
 for(const event of [liftoff,boosterTime,stageTime,upperTime,fairingTime,releaseTime]){
@@ -318,3 +323,4 @@ for(const [width,height] of [[390,844],[375,667],[768,1024],[1920,1080],[844,390
 }
 console.log('Jupiter flow and flyby framing passed.')
 testSystemGeometry()
+testCentauriGeometry()

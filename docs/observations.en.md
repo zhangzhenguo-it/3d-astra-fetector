@@ -1,6 +1,6 @@
 # Astra’s observations
 
-At the start of each observation a short tone sounds. The lower right shows the name, size, mass, rotation period, orbital period, composition and one feature. The readings take over when the chart fades. Pause to read all values. Press D to toggle readings, tones, ascent altitude and the flight chart. Press C to switch the captions independently. The system preference for reduced motion makes the readings appear immediately.
+At the start of each observation a short tone sounds. Readings appear at lower right. For the Solar System these include name, size, mass, rotation period, orbital period, composition and one feature. The readings take over when the chart fades. Pause to read all values. Press D to toggle readings, tones, ascent altitude and the flight chart. Press C to switch the captions independently. The system preference for reduced motion makes the readings appear immediately.
 
 The display follows the playback clock. Published observations supply the data. Astra, its path, ascent altitude and transmission times are fictional. The composition fields give representative substances. For giant planets without a solid surface, the panel distinguishes atmosphere, clouds and models of the interior.
 
@@ -49,6 +49,27 @@ The times below locate the observations in the player. The star chart fades befo
 | 10:07 | [Pluto](https://science.nasa.gov/dwarf-planets/pluto/facts/) | 153.29 | 90,553 | Sun | Water ice forms mountains |
 | 10:15 | [Charon](https://science.nasa.gov/dwarf-planets/pluto/moons/charon/) | 153.29 | 6.387 | Pluto | Slightly more than half as wide as Pluto |
 | 10:43 | [Arrokoth](https://science.nasa.gov/solar-system/kuiper-belt/arrokoth-2014-mu69/facts/) | 15.92 | ≈ 107,000 | Sun | Two flattened lobes touch |
+
+## The stars and planets of Alpha Centauri
+
+The main readings show stellar mass in kg, radius in km and luminosity in W. Small figures beside mass and radius compare each with the Sun. Luminosity appears in watts alone. Conversions use the same solar mass as the Solar System readings (1.988 × 10³⁰ kg), together with the nominal solar radius (695,700 km) and luminosity (3.828 × 10²⁶ W) from [IAU Resolution B3 of 2015](https://www.iau.org/static/resolutions/IAU2015_English.pdf). Diameters follow from the radii and are rounded to three significant figures.
+
+[Table 8 of Akeson et al. (2021)](https://arxiv.org/abs/2104.10086) gives the binary orbit and properties of A and B. [Kervella et al. (2017)](https://arxiv.org/abs/1611.03495) supply Proxima’s mass and radius. Its luminosity, spectral class and rotation period of about 83 days come from [Table 2 of the NIRPS study](https://arxiv.org/abs/2507.21751).
+
+| Time | Star | Spectral type | Mass (kg) | Radius (km) | Luminosity (W) |
+| --- | --- | --- | ---: | ---: | ---: |
+| 14:10 | Proxima Centauri (Alpha Centauri C) | M5.5 V | 2.427 × 10²⁹ | 107,300 | 5.78 × 10²³ |
+| 16:39 | Alpha Centauri A | G2 V | 2.145 × 10³⁰ | 847,000 | 5.765 × 10²⁶ |
+| 17:23 | Alpha Centauri B | K1 V | 1.807 × 10³⁰ | 597,700 | 1.907 × 10²⁶ |
+
+The [combined radial velocity study](https://arxiv.org/abs/2507.21751) confirmed Proxima d and b. Each planet’s gravity changes the host star’s velocity along our line of sight. Unknown orbital inclinations limit the measurement to a minimum mass, m sin i. The figure beside Minimum mass compares the measurement with Earth’s mass. The reading below is in kilograms, using the same Earth mass of 5.972 × 10²⁴ kg. The table also gives the original measurements with their uncertainties.
+
+| Time | Planet | Minimum mass (kg) | Minimum mass (Earth masses) | Period (days) | Semimajor axis (AU) | RV semi-amplitude (cm/s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 14:55 | Proxima d | 1.553 × 10²⁴ | 0.260 ± 0.038 | 5.12338 | 0.02881 | 39.2 |
+| 15:33 | Proxima b | 6.3 × 10²⁴ | 1.055 ± 0.055 | 11.18465 | 0.04848 | 122.6 |
+
+Proxima b orbits in the estimated habitable zone. The presence of an atmosphere or surface water remains unknown. The terrain on both planets is speculative. Model radii serve only to frame the flybys. [Proxima c](https://exoplanetarchive.ipac.caltech.edu/docs/removed_targets.html) and [source S1 near Alpha Centauri A](https://science.nasa.gov/asset/webb/alpha-centauri-a-planet-candidate-artists-concept/) remain candidates and do not appear on the route.
 
 ## Composition and limits of observation
 

@@ -1,5 +1,6 @@
 import type {Language} from './language.ts'
-import {chapterTime,duration,legs,orbitStart,screenTime,voyagerStart,lookbackStart} from './voyage.ts'
+import {chapterTime,duration,flightPlan,orbitStart,screenTime,voyagerStart,lookbackStart} from './voyage.ts'
+import {stops,stellarLegs} from './centauri.ts'
 import {smooth} from './math.ts'
 export {duration}
 
@@ -7,7 +8,8 @@ export type Chapter={
   start:number, id:string, title:string, english:string, brief:string, observation:string, briefEn:string, observationEn:string
 }
 type Line=[zh:string,en:string]
-const itinerary:[number,string,string,string,Line,Line][]=[
+type Itinerary=[number,string,string,string,Line,Line][]
+const itinerary:Itinerary=[
   [0,'launch','点火升空','Liftoff',
     ['地球 · 海滨发射场','Earth · Coastal launch site'],
     ['Astra 号穿过低空云层，开始向东转弯。','Astra climbs through low clouds and turns east.']],
@@ -85,14 +87,43 @@ const itinerary:[number,string,string,string,Line,Line][]=[
     ['它带着地球的声音，继续飞向群星。','It carries the sounds of Earth onward to the stars.']],
   [477,'lookback','回望太阳系','Looking back',
     ['Astra 号转过身，最后一次对准太阳。','Astra turns back toward the Sun one last time.'],
-    ['在那一点微光附近，有我们出发的地方。','Somewhere near that speck of light is home.']],
-  [499,'interstellar','星际空间','Interstellar space',
-    ['航向重新对准银河。','Astra turns once more toward the Milky Way.'],
-    ['地球已经看不见了，Astra 号还在飞行。','Earth is out of sight. Astra flies on.']]
+    ['在那一点微光附近，有我们出发的地方。','Somewhere near that speck of light is home.']]
 ]
-export const chapters:Chapter[]=itinerary.map(([at,id,title,english,[brief,briefEn],[observation,observationEn]])=>({
-  start:Math.round(chapterTime(id,at)*1000)/1000,id,title,english,brief,observation,briefEn,observationEn
-}))
+// The launch and Solar System use the original animation clock. From
+// the turn away from the Sun, all chapters use the flight clock directly.
+const nextSystem:Itinerary=[
+  [stops.crossing,'crossing','飞向南门二','To Alpha Centauri',
+    ['太阳渐渐隐入群星，Astra 号转向南门二。','The Sun fades into the star field as Astra turns toward Alpha Centauri.'],
+    ['即使是光，飞到最近的比邻星也要四年多。','Even light takes over four years to reach Proxima Centauri.']],
+  [stops.proxima,'proxima','比邻星','Proxima Centauri',
+    ['南门二 C 是一颗红矮星，也是离太阳最近的恒星。','Alpha Centauri C is a red dwarf, the nearest star to the Sun.'],
+    ['一道耀斑突然照亮了探测器的太阳翼。','A flare lights up Astra’s solar arrays.']],
+  [stops.proximaD,'proximaD','比邻星 d','Proxima d',
+    ['这颗行星只用五天多就能绕比邻星一周。','A year on this planet lasts just over five Earth days.'],
+    ['它的引力使比邻星轻微摆动，光谱中留下了线索。','Its gravity tugs on Proxima, shifting the lines in the star’s spectrum.']],
+  [stops.proximaB,'proximaB','比邻星 b','Proxima b',
+    ['再往外，Astra 号进入比邻星的宜居带。','Farther out, Astra enters Proxima’s habitable zone.'],
+    ['这里是否有大气和液态水，仍是未知数。','An atmosphere and liquid water both remain open questions.']],
+  [stops.rigil,'rigil','南门二 A','Alpha Centauri A',
+    ['越过一万多天文单位，Astra 号抵达双星中较亮的一颗。','After more than 10,000 AU, Astra reaches the brighter star of the pair.'],
+    ['它和太阳一样属于 G 型，光度约为太阳的 1.5 倍。','This G-type star shines about 1.5 times as brightly as the Sun.']],
+  [stops.toliman,'toliman','南门二 B','Alpha Centauri B',
+    ['橙色的伴星逐渐占满视野，它比太阳更小、更冷。','The orange companion fills the view. It is smaller and cooler than the Sun.'],
+    ['两颗恒星绕共同的质心运行，近八十年才转一圈。','The pair takes almost 80 years to orbit its common center of mass.']],
+  [stops.triad,'triad','南门二三星系统','Alpha Centauri',
+    ['镜头拉远，双星的轨道逐渐显现。','The two orbits emerge as the view widens.'],
+    ['遥远的比邻星也与双星引力相连。','Gravity binds distant Proxima to the pair.']],
+  [stops.interstellar,'interstellar','星际空间','Interstellar space',
+    ['从这里发回地球的信号，要四年多才能抵达。','A signal sent home from here will take over four years to arrive.'],
+    ['等地球收到这束信号，Astra 号已在更远的地方。','By the time it reaches Earth, Astra will be deeper among the stars.']]
+]
+function chapter([at,id,title,english,[brief,briefEn],[observation,observationEn]]:Itinerary[number],start=at):Chapter{
+  return {start,id,title,english,brief,observation,briefEn,observationEn}
+}
+export const chapters=[
+  ...itinerary.map(item=>chapter(item,Math.round(chapterTime(item[1],item[0])*1000)/1000)),
+  ...nextSystem.map(item=>chapter(item))
+]
 export const chapterAt=(time:number)=>{
   let i=0
   while(i<chapters.length-1&&time>=chapters[i+1].start)i++
@@ -102,7 +133,7 @@ export const endOf=(i:number)=>chapters[i+1]?.start??duration
 // Leave the captions in the observation window, before the navigation view.
 export const observationEnd=(i:number)=>{
   const id=chapters[i].id
-  const leg=legs.find(l=>l.from===(id==='kuiper'?'arrokoth':id))
+  const leg=id==='crossing'?stellarLegs[0]:flightPlan.find(l=>l.from===(id==='kuiper'?'arrokoth':id))
   return leg?Math.min(endOf(i),leg.start+1):endOf(i)
 }
 export const two=(n:number)=>String(n).padStart(2,'0')
@@ -125,7 +156,8 @@ export const route:[id:string,zh:string,en:string,thumbnail?:string][]=[
   ['venus','金星','Venus'],['mars','火星','Mars'],['belt','小行星带','Asteroid belt'],['jupiter','木星','Jupiter'],
   ['saturn','土星','Saturn'],['neptune','海王星','Neptune'],['uranus','天王星','Uranus'],['pluto','冥王星','Pluto'],
   ['kuiper','柯伊伯带','Kuiper belt'],['heliosphere','日球层','Heliosphere'],
-  ['voyager',beyond.title,'Beyond',beyond.id],['interstellar','星际空间','Interstellar']
+  ['voyager',beyond.title,'Beyond',beyond.id],['crossing','南门二','α Centauri'],
+  ['interstellar','星际空间','Interstellar']
 ]
 // Keep a single clock for both languages, including every timed launch cue.
 type Cue=[start:number,end:number,zh:string,en:string]
@@ -163,18 +195,42 @@ const encounterCues:Cue[]=[
 ]
 export const voyagerCues:Cue[]=encounterCues.map(([lo,hi,zh,en])=>[voyagerStart+lo,voyagerStart+hi,zh,en])
 
+// Space the captions around the flare, low passes and the long, silent
+// hold on the triple. Offsets are measured from each chapter's start.
+function surveyCues(ch:Chapter):Cue[]{
+  const {start,id,brief,briefEn,observation,observationEn}=ch
+  const at=(a:number,b:number,zh=observation,en=observationEn):Cue=>[start+a,start+b,zh,en]
+  const intro=at(0,6.5,brief,briefEn)
+  switch(id){
+    case 'crossing':return [intro,at(7.4,14.2)]
+    case 'proxima':return [intro,at(11.2,16.6),at(19,25.5,
+      '炽热的等离子体沿着磁力线弯成巨大的拱。','Hot plasma traces huge arches along the star’s magnetic field.')]
+    case 'proximaD':return [intro,at(8.5,15.4),at(16,21.4,
+      '星光映出的岩石与环形山，来自艺术想象。','These ridges and craters are an artist’s interpretation.')]
+    case 'proximaB':return [intro,at(8.4,14),at(16.1,22.8,
+      '眼前的云层和冰原，只是这个世界的一种可能。','The clouds and ice here are one possible portrait of this world.')]
+    case 'rigil':return [intro,at(8.2,15.2),at(16.5,22.5,
+      '亮斑之间的暗线，勾勒出翻涌的对流单元。','Dark lanes outline the rising cells of hot gas.')]
+    case 'toliman':return [intro,at(10.1,17.5)]
+    case 'triad':return [at(0,4.5,brief,briefEn),at(4.8,9.6,
+      '全景压缩了星间距离，放大了恒星。','Distances are compressed and the stars enlarged.'),at(9.9,14.5)]
+    default:return [intro,at(9.5,16.6)]
+  }
+}
+
 // A chapter has one continuous title, even when its narration has pauses.
 // Use film time for both fades so a seek or a rate change cannot replay them.
-export const titleTracks=chapters.map(({id,start,brief,observation,briefEn,observationEn},i)=>{
+export const titleTracks=chapters.map((ch,i)=>{
+  const {id,start,brief,observation,briefEn,observationEn}=ch
   const close=observationEnd(i),mid=start+.49*(close-start)
   const cues:Cue[]=start<orbitStart?launchCues.filter(([at])=>at>=start&&at<close):
-    id==='voyager'?voyagerCues:[
+    id==='voyager'?voyagerCues:start>=stops.crossing?surveyCues(ch):[
       [start,Math.min(start+5.3,mid),brief,briefEn],
       [mid,Math.min(mid+5.4,close),observation,observationEn]
     ]
   const end=cues[cues.length-1][1]
   const site=id==='kuiper'?'arrokoth':id
-  const arrival=legs.find(l=>l.to===site),departure=legs.find(l=>l.from===site)
+  const arrival=flightPlan.find(l=>l.to===site),departure=flightPlan.find(l=>l.from===site)
   const afterChart=Math.max(start,arrival?.navigation[3]??start)
   const beforeChart=Math.min(end,departure?.navigation[0]??end)
   return {cues,start,end,afterChart,beforeChart}

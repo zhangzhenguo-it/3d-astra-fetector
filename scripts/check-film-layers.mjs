@@ -8,7 +8,8 @@ import {chromium} from 'playwright'
 import {prepareLayers} from './film-layers.mjs'
 import {chapters,titleTracks} from '../src/mission.ts'
 import {observationWindows,encounterWindows} from '../src/observations.ts'
-import {legs,voyagerStart} from '../src/voyage.ts'
+import {flightPlan,voyagerStart} from '../src/voyage.ts'
+import {stellarWindows} from '../src/centauri.ts'
 import {greetings} from '../src/greetings.ts'
 
 const width=3840,height=2160,fps=60
@@ -21,13 +22,13 @@ function checks(){
       result.push({mid,label:caption,regions:[[120,y-235,1300,165],[120,y-54,1580,78]]})
     }
   }
-  for(const leg of legs){
+  for(const leg of flightPlan){
     const mid=(leg.navigation[1]+leg.navigation[2])/2
     const regions=[[150,1630,1070,430]]
     if(leg.to!=='voyager')regions.push([2750,70,1090,2070])
     result.push({mid,label:leg.from+' → '+leg.to,regions})
   }
-  for(const w of [...observationWindows,...encounterWindows]){
+  for(const w of [...observationWindows,...encounterWindows,...stellarWindows]){
     result.push({mid:(w.start+w.end)/2,label:w.focus||w.id,regions:[[2600,920,1210,1100]]})
   }
   for(const [start,language,lo,hi] of greetings){

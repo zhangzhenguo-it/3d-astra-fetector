@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {chapterAt} from '../src/mission.ts'
+import {chapterAt,duration} from '../src/mission.ts'
 import {greetings,greetingEnd} from '../src/greetings.ts'
 import {voyagerStart} from '../src/voyage.ts'
 
@@ -14,7 +14,7 @@ export async function testEncounter(page){
     assert.equal(await chapter.locator('small').textContent(),revealed?'Voyager 1':'Beyond the heliopause')
     await page.keyboard.press('l')
     const seek=page.locator('.seek'),b=await page.locator('#scrub').boundingBox()
-    await seek.dispatchEvent('pointermove',{clientX:b.x+b.width*.92,clientY:b.y+2})
+    await seek.dispatchEvent('pointermove',{clientX:b.x+b.width*(voyagerStart+25)/duration,clientY:b.y+2})
     assert.ok((await page.locator('#hover-time').textContent()).startsWith(revealed?'旅行者 1 号':'日球层外'))
   }
   const labels=await page.evaluate(async ()=>{

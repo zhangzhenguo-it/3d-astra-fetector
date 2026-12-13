@@ -10,13 +10,13 @@ At 02:13, Astra accelerates away from the Moon. The Moon shrinks and Earth reced
 
 ## Reading the chart
 
-- The lower left shows the three-dimensional distance between the centers of the endpoints at the reference instant. Light time divides that distance by the speed of light in vacuum. The display rounds distances. Accuracy depends on the ephemeris model and date. The final two legs use an illustrative boundary, so both distances are approximate.
+- The lower left shows the three-dimensional distance between the centers of the endpoints at the reference instant. Light time divides that distance by the speed of light in vacuum. The display rounds distances. Accuracy depends on the ephemeris model and date. The final two Solar System legs use an illustrative boundary, so both distances are approximate.
 - Range is the distance from Astra’s simulated position to the target’s center. The probe starts near a body and ends each leg at a flyby distance. The range stays above zero. On approach to the heliopause the player shows distance from the Sun in astronomical units. One AU equals 149,597,870.7 km.
 - A white dot marks the departure point, an open gold circle the destination and a glowing gold dot Astra. The solid line traces the completed path. The dashed line shows the way ahead. Each chart has its own scale. Interplanetary legs project onto the J2000 ecliptic. Local legs use the relevant moon’s orbital plane. Projection can shorten the apparent distances. On approach to the heliopause the chart shows the plane through the Sun and outbound route.
-- At 11:36 the chart recedes. The only readout shows the heliopause about 120 AU from the Sun. This is the boundary’s radius. Astra continues outward and the viewer learns the destination at 11:56. The table includes that final leg.
-- The guide orbits use the reference positions and velocities. For a moon on an interplanetary leg, the map traces its host planet’s path. The closing shot retains the same directions and orbital planes. The renderer compresses the radius of each orbit separately and enlarges the planets to keep them visible.
+- At 11:36 the chart recedes. The only readout shows the heliopause about 120 AU from the Sun. This is the boundary’s radius. Astra continues outward and the viewer learns the destination at 11:56. The table includes that leg.
+- The guide orbits use the reference positions and velocities. For a moon on an interplanetary leg, the map traces its host planet’s path. The look back at the Solar System retains the same directions and orbital planes. The renderer compresses the radius of each orbit separately and enlarges the planets to keep them visible.
 
-## The 20 flight legs
+## The 20 Solar System legs
 
 Start and end times match the whole seconds shown in the player. Distances use a single snapshot of both endpoints. The heliopause in the final two rows is an illustrative position. Light times are one way.
 
@@ -51,7 +51,7 @@ The route meets the boundary where the line from Arrokoth to Voyager 1 intersect
 
 ## How the journey compresses time
 
-All bodies remain in their reference positions throughout the journey. The amount of time compression varies by shot. Screen time does not scale directly with distance. The path omits gravity, maneuvers, thrust and motion of the targets during flight. The apparent speed cannot predict real transit times.
+The route holds Solar System bodies at their reference positions. The amount of time compression varies by shot. Screen time does not scale directly with distance. The path omits gravity, maneuvers, thrust and motion of the targets during flight. The apparent speed cannot predict real transit times.
 
 ## Looking back
 
@@ -63,7 +63,27 @@ In long-range cruise, the apparent angle follows the radius and distance to the 
 
 Most legs interpolate along the straight line between endpoints. The line from Titan to Enceladus enters the radial span of Saturn’s main rings. The simulated route curves outward to keep at least about 206,835 km from Saturn’s center. The table gives the direct distance. The asteroid belt chapter begins at the outward crossing of 2.1 AU. Distant rocks appear earlier, then nearby rocks pass on both sides. The project exaggerates their angular sizes and density to show parallax. The heliopause changes with direction and solar activity. The boundary draws on [NASA’s Voyager mission data](https://science.nasa.gov/mission/voyager/fact-sheet/).
 
-## Data and reproducibility
+## From the Solar System to Alpha Centauri
+
+Astra turns toward Alpha Centauri at 13:05. At 13:20 the chart switches to stellar distances and orbital solutions. A single position parameter drives the moving gold dot, the range and the apparent diameter on approach. The units change from light-years to AU to kilometers. One light-year covers the distance light travels in 365.25 days.
+
+On the way to Proxima, the camera passes the solar arrays and falls behind until Astra is a sliver of light against the Milky Way. As the probe covers distance, nearby stars shift more than distant ones against the Galactic background. The background stars have simulated positions and distances. The widening angle between Proxima and the binary comes from the distances between the Sun, Proxima and the binary’s center of mass.
+
+| Time | Leg | Reference separation | One-way light time |
+| --- | --- | ---: | ---: |
+| 13:20 – 14:10 | Sun → Proxima Centauri | About 4.24 ly | 4.24 years |
+| 14:39 – 14:55 | Proxima → Proxima d | About 4.31 million km | 14.4 s |
+| 15:17 – 15:33 | Proxima d → Proxima b | Model distance of 5.12 million km | 17.1 s |
+| 15:59 – 16:39 | Proxima b → Alpha Centauri A | About 12,200 AU | 70.5 days |
+| 17:03 – 17:23 | Alpha Centauri A → B | About 18.13 AU | 2 h 31 min |
+
+- The [NIRPS study](https://arxiv.org/abs/2507.21751) places Proxima at about 1.3012 parsecs. Planets d and b have semimajor axes of about 0.02881 AU and 0.04848 AU. The chart illustrates two circular orbits in one plane, assuming the planets lie 44° apart as seen from their star. The distance between the planets applies only to this illustration.
+- [Akeson et al.](https://arxiv.org/abs/2104.10086) supply the orbital elements and parallax. Solving Kepler’s equation with the elements in Table 8 at the Solar System reference date gives about 18.13 AU between A and B. The outer orbit in Table 10 gives a distance of about 12,200 AU. The flight to A uses Proxima’s separation from the binary barycenter as an approximation, neglecting the small offsets at each end.
+- At 17:47, the camera reveals the ellipses around the binary’s common center of mass. A and B are about 670 times closer together than Proxima is to the pair. The wide shot scales the inner orbit, outer separation and stars independently and shows the orbital motion in time-lapse. Clouds, ice and rocks on the planets are artistic interpretations.
+
+See [centauri.ts](../src/centauri.ts) for the measurements and flight legs, [stellarChart.ts](../src/stellarChart.ts) for local charts and [trinity.ts](../src/trinity.ts) for the wide shot. At 18:25 Astra heads back into interstellar space.
+
+## Solar System data and reproducibility
 
 The SPICE files below come from NASA/JPL NAIF. The frame is heliocentric ECLIPJ2000, with barycentric dynamical time (TDB), positions in km and velocities in km/s. The states use geometric positions without light-time or stellar aberration corrections.
 

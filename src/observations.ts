@@ -6,6 +6,7 @@ import { englishReadings } from './observations.en.ts'
 import { chapters } from './mission.ts'
 import { greetingAt,greetingEnd } from './greetings.ts'
 import { legs, siteNames, parentBody, screenTime, voyagerStart, lookbackStart, voyagerSpeed, voyagerAU } from './voyage.ts'
+import {binary,binaryLY,planets,proximaLY,radii,separationAB,separationC,stars,stellarWindows,stops,targetNames,type Target} from './centauri.ts'
 import { smooth } from './math.ts'
 
 export type Reading={
@@ -21,13 +22,14 @@ export type Reading={
 }
 // All seven moons shown here rotate synchronously. Round only after conversion.
 const synchronous=(orbitDays:number)=>({orbitDays,rotationHours:orbitDays*24})
-const earthMassKg=5.972e24
+const earthMassKg=5.972e24,solarMassKg=1.988e30
+const solarLuminosityW=3.828e26 // IAU 2015 Resolution B3
 export const readings:Record<Body,Reading>={
   earth:{kind:'岩石行星',diameter:12742,mass:earthMassKg,rotationHours:23.93,orbitDays:365.26,
     gas:['大气','氮约 78%、氧约 21%'],material:['地壳','玄武岩、花岗岩等'],feature:'海洋覆盖约 71% 的地表'},
   moon:{kind:'地球的卫星',diameter:3474.8,mass:7.346e22,...synchronous(27.32166),
     gas:['外逸层','氦、氖、氩，极稀薄'],material:['岩石','月海多玄武岩，高地多斜长岩'],feature:'同一面始终朝向地球'},
-  sun:{kind:'恒星',diameter:1391400,mass:1.988e30,rotationHours:600,orbitDays:84_000_000_000,
+  sun:{kind:'恒星',diameter:1391400,mass:solarMassKg,rotationHours:600,orbitDays:84_000_000_000,
     gas:['主要元素','氢、氦'],material:['物质状态','高温等离子体'],feature:'核心的氢聚变释放能量'},
   mercury:{kind:'岩石行星',diameter:4878.8,mass:3.301e23,rotationHours:1407.51,orbitDays:87.97,
     gas:['外逸层','氧、钠、氢、氦、钾'],material:['地壳','富镁硅酸盐等'],feature:'两极的深坑里可能藏有水冰'},
@@ -87,6 +89,7 @@ export const encounterWindows=[
   {id:'voyager',focus:'departure',start:recordOut,end:lookbackStart-.65}
 ] as const
 export function observationAt(t:number){
+  if(t>=stops.crossing)return stellarWindows.find(w=>t>=w.start&&t<w.end)
   return t>=voyagerStart?encounterWindows.find(w=>t>=w.start&&t<w.end):
     observationWindows.find(w=>t>=w.start&&t<w.end)
 }
@@ -98,27 +101,89 @@ export function earthMasses(id:Body){
   // Keep the smallest bodies nonzero without strings of insignificant digits.
   return Number(ratio.toPrecision(ratio<.001?2:3))
 }
-function massLabel(id:Body,language:Language){
-  if(id==='earth')return ''
-  const n=earthMasses(id)
-  if(n===null)return ''
+function comparison(n:number,reference:'earth'|'sun',language:Language){
   let value=String(n)
   if(n>=10000)value=language==='en'?n.toLocaleString('en-US'):String(n/10000)
   else if(n<.00001){
     const [base,exponent]=n.toExponential().split('e-')
     value=base+'×10<sup>−'+exponent+'</sup>'
   }
-  const text=language==='en'?'≈ '+value+' Earths':'约 '+value+(n>=10000?' 万个地球':' 个地球')
-  return '<small class="earth-masses">'+text+'</small>'
+  const solar=reference==='sun'
+  const text=language==='en'?'≈ '+value+(solar?' Suns':' Earths'):
+    '约 '+value+(n>=10000?' 万个':' 个')+(solar?'太阳':'地球')
+  return '<small class="'+(solar?'solar-ratio':'earth-masses')+'">'+text+'</small>'
+}
+function massLabel(id:Body,language:Language){
+  const n=earthMasses(id)
+  return id==='earth'||n===null?'':comparison(n,'earth',language)
+}
+function powerOfTen(quantity:number){
+  const [value,exponent]=quantity.toExponential().split('e+')
+  return value+'<span class="times-ten"> × 10</span><sup>'+exponent+'</sup>'
 }
 function scientific(r:Reading,language:Language){
   const mass=r.mass??r.estimatedMass
   if(!mass)return language==='en'?'Not measured':'尚未直接测定'
-  const [value,exponent]=mass.toExponential().split('e+')
   const estimate=r.mass===null?'<small class="mass-estimate">'+(language==='en'?'Est.':'估算')+'</small> ':''
-  return estimate+value+'<span class="times-ten"> × 10</span><sup>'+exponent+'</sup> <small>kg</small>'
+  return estimate+powerOfTen(mass)+' <small>kg</small>'
 }
 const row=([key,value]:[string,string])=>'<div class="reading-line"><dt>'+key+'</dt><dd>'+value+'</dd></div>'
+// Convert the published ratios before rounding. Planetary masses are
+// RV lower bounds, independent of the radii used to frame the flybys.
+function stellarContents(id:Target|'triad',language:Language){
+  const en=language==='en'
+  const tr=(zh:string,english:string)=>en?english:zh
+  const rounded=(value:number)=>Number(value.toPrecision(4))
+  const pair=(title:string,value:string|number,unit='',note='')=>
+    `<div><dt>${title}${note}</dt><dd>${value}${unit?' <small>'+unit+'</small>':''}</dd></div>`
+  const panel=(title:string,kind:string,values:string,more:string,facts:[string,string][])=>`
+    <div class="reading-head">
+      <svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3">
+        <ellipse cx="11" cy="11" rx="10.4" ry="5.3" transform="rotate(-32 11 11)"/>
+        <circle cx="11" cy="11" r="3" fill="currentColor"/><circle cx="18.8" cy="5.1" r="2" fill="currentColor"/>
+      </svg>
+      <strong>${title}</strong><span>${kind}</span>
+    </div><div class="signal-line"></div>
+    <dl class="reading-numbers">${values}</dl>
+    <dl class="reading-numbers reading-periods">${more}</dl>
+    <dl>${facts.map(row).join('')}</dl>`
+  if(id==='triad'){
+    return panel(tr('轨道尺度','Orbital scales'),tr('全景示意','Illustrated view'),
+      pair(tr('双星间距','A to B'),separationAB.toFixed(1),'AU')+
+      pair(tr('比邻星至双星','Proxima to AB'),'≈ '+Math.round(separationC/100)*100,'AU'),
+      pair(tr('双星公转周期','Binary period'),binary.years.toFixed(2),tr('年','yr'))+
+      pair(tr('双星轨道半长轴','Binary semimajor axis'),binary.a.toFixed(2),'AU'),[
+        [tr('南门二 A','Alpha Centauri A'),tr('黄白色 · G 型','Yellow-white · G type')],
+        [tr('南门二 B','Alpha Centauri B'),tr('橙色 · K 型','Orange · K type')],
+        [tr('南门二 C','Alpha Centauri C'),tr('比邻星 · 红矮星','Proxima · red dwarf')]
+      ])
+  }
+  const name=targetNames[language][id]
+  if(id==='proximaD'||id==='proximaB'){
+    const world=planets[id]
+    return panel(name,tr('已确认系外行星','Confirmed exoplanet'),
+      pair(tr('最小质量','Minimum mass'),powerOfTen(rounded(world.minimum*earthMassKg)),'kg',comparison(world.minimum,'earth',language))+
+      pair(tr('公转周期','Orbital period'),world.days,tr('天','days')),
+      pair(tr('轨道半长轴','Semimajor axis'),world.axis,'AU')+
+      pair(tr('视向速度半振幅','RV semi-amplitude'),world.rvCms,'cm/s'),[
+        [tr('主恒星','Host star'),tr('比邻星（南门二 C）','Proxima Centauri')],
+        [tr('半径与大气','Radius and atmosphere'),tr('尚未确定','Unknown')],
+        [tr('地表景观','Surface features'),tr('艺术想象','Artist’s concept')]
+      ])
+  }
+  const star=stars[id],red=id==='proxima'
+  const kind=red?tr('红矮星 · 南门二 C','Red dwarf · α Cen C'):tr('主序星','Main-sequence star')
+  return panel(name,kind,
+    pair(tr('质量','Mass'),powerOfTen(rounded(star.mass*solarMassKg)),'kg',comparison(star.mass,'sun',language))+
+    pair(tr('半径','Radius'),rounded(radii[id]).toLocaleString('en-US'),'km',comparison(star.radius,'sun',language)),
+    pair(tr('光度','Luminosity'),powerOfTen(rounded(star.luminosity*solarLuminosityW)),'W')+
+    pair(tr('光谱型','Spectral type'),star.spectral),[
+      [tr('直径','Diameter'),tr('约 ','≈ ')+Number((radii[id]*2).toPrecision(3)).toLocaleString('en-US')+' km'],
+      [tr('距太阳','From the Sun'),(red?proximaLY:binaryLY).toFixed(2)+tr(' 光年',' ly')],
+      red?[tr('自转周期','Rotation period'),tr('约 83 天','About 83 days')]:
+        [tr('双星公转周期','Binary period'),binary.years.toFixed(2)+tr(' 年',' years')]
+    ])
+}
 function encounterContents(focus:typeof encounterWindows[number]['focus'],language:Language){
   const en=language==='en'
   const record=focus==='record',leaving=focus==='departure'
@@ -189,7 +254,7 @@ function contents(id:Body,language:Language){
 }
 export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
   const instant=matchMedia('(prefers-reduced-motion: reduce)')
-  let previous:ReturnType<typeof observationAt>,announced:Body|'voyager'|undefined,rows:HTMLElement[]=[]
+  let previous:ReturnType<typeof observationAt>,announced:NonNullable<typeof previous>['id']|undefined,rows:HTMLElement[]=[]
   let previousLanguage:Language|undefined,spoken:HTMLElement|null=null
   return (t:number,visible:boolean,playing:boolean,language:Language='zh')=>{
     const target=observationAt(t)
@@ -208,7 +273,7 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
         panel.innerHTML=encounterContents(target.focus,language)
       }else{
         delete panel.dataset.focus
-        panel.innerHTML=contents(target.id,language)
+        panel.innerHTML='stellar' in target?stellarContents(target.id,language):contents(target.id,language)
       }
       rows=Array.from(panel.querySelectorAll<HTMLElement>('.reading-numbers,.reading-line'))
       spoken=panel.querySelector('.record-language')

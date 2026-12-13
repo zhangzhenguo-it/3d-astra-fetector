@@ -183,7 +183,7 @@ export class Debris {
 // the changing depth of each grain; distant field stars stay pin-sharp.
 export class Parallax {
   readonly mesh:T.Mesh
-  readonly u={time:{value:0},level:{value:0},size:{value:0},cold:{value:0}}
+  readonly u={time:{value:0},level:{value:0},size:{value:0},cold:{value:0},focus:{value:new T.Vector2()}}
   constructor(scene:T.Scene){
     const r=rng(25675)
     const plane=new T.PlaneGeometry()
@@ -205,6 +205,7 @@ export class Parallax {
       uniform float time;
       uniform float level;
       uniform float size;
+      uniform vec2 focus;
       varying vec2 st;
       varying float bright;
       void main(){
@@ -213,7 +214,7 @@ export class Parallax {
         float dim=smoothstep(0.,.081,z)*(1.-smoothstep(.73,1.,z));
         bright=dim*level*pow(seed.w,2.)*.37;
         vec2 dir=normalize(seed.xy);
-        vec2 point=seed.xy;
+        vec2 point=seed.xy+focus*z;
         point+=dir*(.0022+.00066/(z+.01))*position.x*level;
         point+=vec2(-dir.y,dir.x)*position.y*size*(.26+.74*z);
         gl_Position=projectionMatrix*vec4(vec3(point,-z)*197.,1.);
@@ -233,6 +234,7 @@ export class Parallax {
     scene.add(this.mesh)
   }
   update(t:number,impulse:number,height:number,elapsed=t,cruise=0){
+    this.u.focus.value.set(0,0)
     this.u.time.value=elapsed
     this.u.size.value=Math.max(.0011,1.85/height)
     this.u.cold.value=.34+.6*smooth(320,485,t)

@@ -3,8 +3,8 @@ import {states,voyagerState,type Body} from './epoch.ts'
 import {positions} from './orbits.ts'
 import {clamp,halfH,mix,smooth,track,V,type Track} from './math.ts'
 
-export const AU=149597870.7
-export const C=299792.458
+import {AU,C,flightEnd,stellarLegs} from './centauri.ts'
+export {AU,C}
 export const boundaryAU=120
 export type Site=Body|'heliosphere'|'voyager'
 export const names:Record<Site,string>={
@@ -145,7 +145,9 @@ export const legs=sections.map(([from,to,a,b,extra,host],i)=>{
 })
 export type Leg=typeof legs[number]
 export const clockSegments=[...burns,...legs,span(473,475,41)]
-export const duration=524+added
+export const solarDuration=524+added
+export const duration=flightEnd
+export const flightPlan=[...legs,...stellarLegs]
 export function screenTime(t:number){
   let sec=t
   for(const leg of clockSegments){

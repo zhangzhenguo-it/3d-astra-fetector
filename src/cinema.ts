@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {compact} from './files'
 import { clamp, fov, V } from './math'
+import diffraction from './shaders/diffraction.glsl?raw'
 
 const vert = /* glsl */`
 varying vec2 q;
@@ -42,13 +43,14 @@ uniform sampler2D h3;
 uniform sampler2D h4;
 uniform sampler2D h5;
 uniform vec2 resolution;
-uniform vec3 flare;
-uniform vec3 glowColor;
+uniform vec3 flares[4];
+uniform vec3 glowColors[4];
 uniform float clock;
 uniform float exposure;
 uniform float full;
 uniform float grain;
 
+${diffraction}
 vec3 film(vec3 c) {
   // Shoulder with a gentle convergence toward white in the highlights.
   c=max(c,vec3(0.));
@@ -69,12 +71,16 @@ void main(){
   vec3 glow=texture2D(h1,q).rgb*.14+texture2D(h2,q).rgb*.21+
     texture2D(h3,q).rgb*.28+texture2D(h4,q).rgb*.38+texture2D(h5,q).rgb*.48;
   scene+=glow*mix(.32,.16,full);
-  if(flare.z>.00001){
+  for(int i=0;i<4;i++){
+    vec3 flare=flares[i];
+    if(flare.z<=.00001)continue;
+    vec3 glowColor=glowColors[i];
     vec2 light=flare.xy*ar;
     vec2 r=p-light;
     float d=length(r);
     float gleam=.012/(.004+d)*exp(-d*4.0)+.45*exp(-d*27.);
-    float streak=exp(-abs(r.x)*7.1-abs(r.y)*590.)*.27+exp(-abs(r.x)*6.5-abs(r.y)*66.)*.088;
+    float thin=i==0?exp(-abs(r.y)*590.):lineLight(r.y,590.,1./resolution.y);
+    float streak=thin*exp(-abs(r.x)*7.1)*.27+exp(-abs(r.x)*6.5-abs(r.y)*66.)*.088;
     float spikes=pow(max(0.,cos(atan(r.y,r.x)*10.)),20.)*exp(-d*42.)*.24;
     vec3 bright=glowColor*(gleam+streak+spikes);
     bright+=vec3(.13,.35,.59)*halo(p+light*1.45,.15,.012)*.005;
@@ -83,7 +89,7 @@ void main(){
     // Use the radiance actually reaching the sensor. A passing antenna or
     // lunar limb can occult the light source without a CPU readback.
     float visibility=1.;
-    if(glowColor.b<.1&&max(abs(flare.x),abs(flare.y))<.492){
+    if(i==0&&glowColor.b<.1&&max(abs(flare.x),abs(flare.y))<.492){
       float energy=texture2D(h3,flare.xy+.5).r;
       visibility=smoothstep(.23,1.25,energy);
     }
@@ -110,6 +116,10 @@ export class Cinema {
   readonly scene=new T.Scene()
   readonly flare=new T.Vector3(0,0,0)
   readonly glowColor=new T.Vector3(1,.72,.4)
+  // One local source (Sun, engine, eruption) and three simultaneous
+  // stellar images. Each optical ghost stays on its own line of sight.
+  readonly flares=[this.flare,V(),V(),V()]
+  readonly glowColors=[this.glowColor,V(),V(),V()]
   exposure=1
   quality=0
   private quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial())
@@ -142,7 +152,7 @@ export class Cinema {
       img:{value:this.target.texture},
       h1:{value:this.layers[0].texture},h2:{value:this.layers[1].texture},h3:{value:this.layers[2].texture},
       h4:{value:this.layers[3].texture},h5:{value:this.layers[4].texture},
-      resolution:{value:this.resolution},flare:{value:this.flare},glowColor:{value:this.glowColor},
+      resolution:{value:this.resolution},flares:{value:this.flares},glowColors:{value:this.glowColors},
       clock:{value:0},exposure:{value:1},grain:{value:1},full:{value:float?1:0}
     },vertexShader:vert,fragmentShader:grade,depthTest:false,depthWrite:false})
     this.quad.frustumCulled=false

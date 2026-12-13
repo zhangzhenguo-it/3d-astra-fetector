@@ -71,3 +71,9 @@ sh scripts/assets/score.sh
 npm run test:greetings
 npm run build
 ```
+
+## 南门二
+
+在上述 fnm 环境下执行 `sh scripts/assets/proxima.sh` 可重制比邻星 d、b 的两张 4096 × 2048 灰度高度场和两枚选章图标。脚本使用 C++17 编译器和 FFmpeg，按固定种子生成假想的地形。高度场只描述相对起伏，表面材质、云层、阴影和大气在浏览器内实时绘制。恒星表面与日珥无需离线生成。
+
+`scripts/assets/centauri-score.hpp` 是《Earthlight》的第二乐章。重建配乐仍用 `sh scripts/assets/score.sh`。若调整到达时间，同时核对 `src/centauri.ts` 中的航段、`src/centauriView.ts` 中的构图、`src/mission.ts` 中的字幕、配乐提示和 `docs/` 中的中英文时间表。

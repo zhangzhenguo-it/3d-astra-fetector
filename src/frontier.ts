@@ -132,6 +132,9 @@ export class Frontier {
     this.loaded=true
   }
   hide(){this.system.visible=this.boundary.sky.visible=false}
+  // The closing dolly reuses the lit dust, without recalling the Sun or
+  // any planets left resident by an earlier visit to the Solar System.
+  drift(t:number){this.boundary.update(t,this.stage.aspect)}
   update(t:number,sec:number,key:T.Vector3){
     const {stage}=this
     const {aspect,cinema}=stage

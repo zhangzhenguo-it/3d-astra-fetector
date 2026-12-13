@@ -7,10 +7,12 @@ import {pathToFileURL} from 'node:url'
 import {chromium,firefox,webkit} from 'playwright'
 import {systemLanguage} from '../src/language.ts'
 import {chapters,titleTracks,chapterAt,duration} from '../src/mission.ts'
-import {legs,siteNames,voyagerStart} from '../src/voyage.ts'
+import {stellarWindows,targetNames} from '../src/centauri.ts'
+import {flightPlan,siteNames,voyagerStart} from '../src/voyage.ts'
 import {observationWindows} from '../src/observations.ts'
 import {greetings} from '../src/greetings.ts'
 import {testLock} from './test-lock.mjs'
+import {testCentauriUnits} from './test-centauri.mjs'
 import {servePagesArchive} from './test-cloudflare.mjs'
 
 for(const locale of ['zh','zh-CN','zh-TW','zh-Hant-HK','ZH_hans','zh-SG'])assert.equal(systemLanguage(locale),'zh')
@@ -58,7 +60,7 @@ try{
   const value=selector=>page.locator(selector).textContent()
   const language=async (key,p=page)=>{
     assert.equal(await p.locator('html').getAttribute('lang'),key==='en'?'en':'zh-CN')
-    assert.equal(await p.title(),'ASTRA · '+(key==='en'?'Solar System Odyssey':'飞越太阳系'))
+    assert.equal(await p.title(),'ASTRA · '+(key==='en'?'Interstellar Odyssey':'星际远航'))
     assert.equal(await p.locator('[data-language][aria-pressed="true"]').getAttribute('data-language'),key)
     assert.equal(await p.locator('#begin').textContent(),key==='en'?'Start journey':'开始旅程')
     assert.equal(await p.locator('#settings').getAttribute('title'),key==='en'?'Playback settings':'播放设置')
@@ -75,6 +77,9 @@ try{
   const storage=await stored()
   assert.ok(storage==null)
   for(const id of ['.intro','#chapter-list','#leg-list'])assert.doesNotMatch(await value(id),/Voyager|旅行者/i)
+  assert.match(await value('.crossing[data-leg="20"]'),/4\.24 ly · Light time 4\.24 yr/)
+  assert.match(await value('.crossing[data-leg="22"]'),/Model 5\.12 million km/)
+  assert.match(await value('.crossing[data-leg="23"]'),/12,200 AU/)
   assert.match(await value('.crossing[data-leg="1"]'),/147 million km · Light time 8 min 10 s/)
   assert.equal(await page.locator('.stop.voyager').getAttribute('title'),'Beyond the heliopause · 11:56')
   assert.ok(await page.locator('#lock').isHidden())
@@ -137,8 +142,10 @@ try{
       seen.push(panel.querySelector('strong').textContent)
     }
     return seen
-  },observationWindows)
-  assert.deepEqual(readings,observationWindows.map(w=>siteNames.en[w.id]))
+  },[...observationWindows,...stellarWindows])
+  assert.deepEqual(readings,[...observationWindows.map(w=>siteNames.en[w.id]),
+    ...stellarWindows.map(w=>w.id==='triad'?'Orbital scales':targetNames.en[w.id])])
+  await testCentauriUnits(page,'en')
   const chart=await page.evaluate(async times=>{
     let data=[],map=[]
     for(const [id,words] of [['navigation',data],['star-chart',map]]){
@@ -167,8 +174,8 @@ try{
       delete ctx.clearRect
     }
     return results
-  },legs.map(l=>(l.start+l.end)/2))
-  for(const [i,leg] of legs.entries()){
+  },flightPlan.map(l=>(l.start+l.end)/2))
+  for(const [i,leg] of flightPlan.entries()){
     const [words,map]=chart[i]
     assert.doesNotMatch(words+map,/\p{Script=Han}|Voyager/iu)
     if(leg.to==='voyager'){
@@ -176,7 +183,11 @@ try{
       assert.equal(map,'')
     }else{
       assert.match(words,/Light time/)
-      for(const name of [siteNames.en[leg.from],siteNames.en[leg.to]])assert.ok(words.includes(name)&&map.includes(name))
+      const names=leg.stellar?targetNames.en:siteNames.en
+      for(const id of [leg.from,leg.to]){
+        const local=['proximaD','proximaB'].includes(leg.to)&&id!=='proxima'
+        assert.ok(words.includes(names[id])&&map.includes(local?id.at(-1).toLowerCase():names[id]),words+' / '+map)
+      }
     }
   }
   assert.match(chart.at(-2)[0],/光行时/)
@@ -239,7 +250,7 @@ try{
   await language('en',limited)
   await limited.close()
   assert.deepEqual(errors,[])
-  console.log(engine,mobile?'mobile':'desktop',site?'Pages':'offline','passed. Two languages, 27 chapters, 69 captions, 20 legs, 20 observations, 10 greetings, credits, playback continuity and storage.')
+  console.log(engine,mobile?'mobile':'desktop',site?'Pages':'offline','passed. Two languages, 34 chapters, 88 captions, 25 legs, 26 readings, 10 greetings, credits, playback continuity and storage.')
 }finally{
   if(errors.length)console.error(errors.slice(0,4))
   await browser.close()

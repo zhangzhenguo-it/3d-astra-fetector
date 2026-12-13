@@ -24,6 +24,12 @@
 
 日冕、日珥和黄道光由程序模拟。主带与外侧的冰质碎屑按空间分布生成，亮度、数量和尺度均有夸张。薄弧线标示各颗行星的轨道，颜色用于区分远近。
 
+## 南门二
+
+比邻星和南门二 A、B 的光球、星斑、对流与星冕由程序模拟。沿磁场上升的等离子体由多束三维弧线组成。比邻星耀斑发生的时刻与形态为镜头设计。选章菜单中的恒星小图使用调色后的太阳缩略图。
+
+比邻星 d 和 b 没有已测绘的地表。两份 4096 × 2048 高度场与选章缩略图均由 `scripts/assets/proxima.cpp` 生成。渲染器以高度场塑造地形，用红矮星的方向计算明暗。d 的岩石和撞击坑、b 的冰层、云和大气均为艺术想象。测量值及轨道来源收录在航程和天体观测说明中。
+
 ## 旅行者 1 号与金色唱片
 
 - 探测器依据 NASA 的[结构介绍](https://science.nasa.gov/mission/voyager/spacecraft/)、[外形尺寸](https://science.nasa.gov/mission/voyager/frequently-asked-questions/)、[安装照片 PIA21740](https://science.nasa.gov/photojournal/voyager-installing-the-golden-record/)和 [NASA VTAD 三维模型](https://science.nasa.gov/resource/voyager-3d-model/)作参考，在项目中重新构建。十面设备舱、直径约 3.7 米的碟形天线、三组热电发生器和科学仪器平台分别建模。紧固件、布线、隔热材料、色泽与照明经过艺术处理。
@@ -45,7 +51,7 @@ Use case: photorealistic-natural. Generate a very wide 2.3:1 cinematic backgroun
 
 ## 配乐和声音
 
-《Earthlight》为这次飞行专门编写。通过 `scripts/assets/score.cpp` 的合成器生成弦乐织体、低音、键盘和金属泛音，四音动机在环绕地球、飞掠土星和航程末段多次出现。倒计时、点火、分离和仪器展开等音效也由程序合成。
+《Earthlight》为这次飞行专门编写。通过 `scripts/assets/score.cpp` 的合成器生成弦乐织体、低音、键盘和金属泛音，四音动机在环绕地球、飞掠土星和航程末段多次出现。南门二段的乐谱见 `scripts/assets/centauri-score.hpp`，三颗恒星的旋律在全景中汇合。倒计时、点火、分离和仪器展开等音效也由程序合成。
 
 唱片特写选用 NASA / JPL 1977 年[金色唱片的 55 种问候](https://science.nasa.gov/mission/voyager/golden-record-contents/greetings/)中的十段原声。录音取自 [Voyager Golden Record – Greetings In 55 Languages](https://commons.wikimedia.org/wiki/File:Voyager_Golden_Record_-_Greetings_In_55_Languages.mp3)，该归档页标为美国公有领域作品。语种参照[分段时间表](https://commons.wikimedia.org/wiki/TimedText:Voyager_Golden_Record_-_Greetings_In_55_Languages.mp3.en.srt)核对。未选用唱片中的音乐。
 

@@ -203,7 +203,7 @@ function softerMax(a:number,b:number){
   const h=Math.max(0,2.2-Math.abs(a-b))
   return Math.max(a,b)+h*h/8.8
 }
-function fit(x:number,y:number,z:number,ar:number,rx:number,ry:number,rz:number){
+export function fit(x:number,y:number,z:number,ar:number,rx:number,ry:number,rz:number){
   const margin=.46
   aim.set(rx,ry,rz,'ZXY')
   let limit=0

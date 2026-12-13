@@ -24,6 +24,12 @@ The wide view uses the same maps as the flybys. Earth samples daylight, city lig
 
 The corona, prominences and zodiacal light are procedural. The distribution of rocky debris in the main belt and icy debris farther out is exaggerated in brightness, number and scale. Thin arcs trace each orbit, with color indicating depth.
 
+## Alpha Centauri
+
+The renderer simulates stellar photospheres, starspots, convection and coronae. Bundles of three-dimensional arcs trace plasma flowing along the magnetic field. The timing and shape of Proxima’s flare serve the shot. The chapter picker uses recolored versions of the Sun thumbnail for its stars.
+
+The surfaces of Proxima d and b have yet to be mapped. `scripts/assets/proxima.cpp` generates both 4096 × 2048 height fields and their thumbnails. Terrain rises from the height field and receives light from the red dwarf. Rock and craters on d and ice, cloud and atmosphere on b are artistic interpretations. See the flight and observation notes for measurements and orbital sources.
+
 ## Voyager 1 and the Golden Record
 
 - The spacecraft is a new model based on NASA’s [spacecraft description](https://science.nasa.gov/mission/voyager/spacecraft/), [dimensions](https://science.nasa.gov/mission/voyager/frequently-asked-questions/), [installation photograph PIA21740](https://science.nasa.gov/photojournal/voyager-installing-the-golden-record/) and [VTAD 3D model](https://science.nasa.gov/resource/voyager-3d-model/). The ten-sided equipment bus, 3.7 m dish, three thermoelectric generators and science platform are separate components. Fasteners, wiring, insulation, color and lighting reflect artistic choices.
@@ -45,7 +51,7 @@ Use case: photorealistic-natural. Generate a very wide 2.3:1 cinematic backgroun
 
 ## Music and sound
 
-The original score, *Earthlight*, uses the synthesizer in `scripts/assets/score.cpp` for strings, bass, keyboard and metallic overtones. A four-note motif returns in Earth orbit, at Saturn and near the end of the flight. The countdown, ignition, stage separation and deployment sounds are also synthesized.
+The original score, *Earthlight*, uses the synthesizer in `scripts/assets/score.cpp` for strings, bass, keyboard and metallic overtones. A four-note motif returns in Earth orbit, at Saturn and near the end of the flight. The Alpha Centauri movement in `scripts/assets/centauri-score.hpp` brings the three stars’ musical themes together in the wide shot. The countdown, ignition, stage separation and deployment sounds are also synthesized.
 
 The record sequence uses ten original voices from NASA/JPL’s 1977 [Golden Record greetings in 55 languages](https://science.nasa.gov/mission/voyager/golden-record-contents/greetings/). The source is [Voyager Golden Record – Greetings In 55 Languages](https://commons.wikimedia.org/wiki/File:Voyager_Golden_Record_-_Greetings_In_55_Languages.mp3), whose archive page identifies it as public domain in the United States. The [timed transcript](https://commons.wikimedia.org/wiki/TimedText:Voyager_Golden_Record_-_Greetings_In_55_Languages.mp3.en.srt) identifies the languages. The sequence uses greetings only.
 

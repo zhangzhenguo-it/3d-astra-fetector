@@ -247,7 +247,6 @@ export class Probe {
     })
     this.plume=new T.Sprite(new T.SpriteMaterial({map:halo,blending:T.AdditiveBlending,depthWrite:false}))
     this.plume.position.z=-2.08
-    this.plume.scale.set(2.16,2.16,1)
     const beam=new T.CylinderGeometry(.96,.96,1,48,1,false).translate(0,-.5,0).rotateX(Math.PI*.5)
     this.jet=new T.Mesh(beam,new T.ShaderMaterial({
       uniforms:{power:{value:1},epoch:{value:0}},
@@ -274,9 +273,11 @@ export class Probe {
       boom.scale.y=.38+.62*smooth(.44,1,t)
     }
   }
-  thrust(p:number,epoch=0){
+  thrust(p:number,epoch=0,blur=0){
     this.plume.visible=this.jet.visible=p>.005
-    this.plume.material.opacity=p*.84
+    const halo=Math.hypot(2.16,blur)
+    this.plume.scale.set(halo,halo,1)
+    this.plume.material.opacity=p*.84*(2.16/halo)**.3
     this.jet.scale.z=1+p*4.21
     const u=(this.jet.material as T.ShaderMaterial).uniforms
     u.power.value=p

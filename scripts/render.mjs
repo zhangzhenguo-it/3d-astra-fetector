@@ -36,8 +36,8 @@ function outputMetadata(){
     '上述两项素材采用 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/',
     '其他观测、星历、模型及声音资料来自 NASA、Goddard SVS / Ernie Wright、JPL-Caltech、USGS、Space Science Institute 和 NASA / JPL 金色唱片问候录音。'
   ]
-  const metadata=[';FFMETADATA1','title=Astra 号 · 飞越太阳系',
-    'description=Astra 号从地球出发，飞越太阳系，驶向星际空间。本片为三维模拟，飞行时间和空间尺度经过艺术处理。',
+  const metadata=[';FFMETADATA1','title=Astra 号 · 星际远航',
+    'description=Astra 号从地球出发，穿越太阳系，探访南门二的三颗恒星和两颗系外行星。本片为三维模拟，飞行时间和空间尺度经过艺术处理。',
     'comment='+credits.join('  ·  ')]
   const subtitles=[]
   let count=0

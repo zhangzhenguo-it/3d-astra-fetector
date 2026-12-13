@@ -33,10 +33,11 @@ function collect(folder,pattern){
 try{
   collect('media',/^[\w-]+\.(jpg|png|mp3|bin)$/)
   collect('media/lite',/^[\w-]+\.jpg$/)
-  collect('planets',/^[\w-]+\.webp$/)
+  collect('planets',/^[\w-]+\.(webp|png)$/)
   collect('fonts',/^[\w-]+\.woff2$/)
   collect('credits',/^Astra(?:-en)?\.txt$/) // includes the complete license texts
-  for(const key of ['media/score.mp3','media/vesta.bin','media/arrokoth.bin','credits/Astra.txt','credits/Astra-en.txt']){
+  for(const key of ['media/score.mp3','media/vesta.bin','media/arrokoth.bin',
+    'media/proxima-b.jpg','media/proxima-d.jpg','planets/proxima-b.png','planets/proxima-d.png','credits/Astra.txt','credits/Astra-en.txt']){
     if(!manifest[key])throw Error('Missing release asset: '+key)
   }
   // Reuse the same asset lookup as the single-file export. Only immutable,

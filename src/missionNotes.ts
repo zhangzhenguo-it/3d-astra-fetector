@@ -1,17 +1,22 @@
 import {referenceDate} from './epoch'
 
 const zh=`
-      <p>Astra 号是一艘虚构的深空探测器。影片用实时三维画面串联起从地球到星际空间的航程。</p>
+      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二的三颗恒星。整个航程由浏览器实时渲染。</p>
       <h3>如何看观测数据</h3>
       <p>抵达天体时，短促的提示音响起，右下角逐项显示观测结果。暂停可阅读完整数据。按 D 切换观测数据、提示音、爬升高度和航程星图，按 C 单独切换左侧字幕。</p>
-      <p>「质量」旁的小字表示相当于多少个地球的质量。阿罗科斯的质量尚未直接测定，画面采用模型估算。</p>
+      <p>在太阳系内，「质量」旁的小字表示相当于多少个地球的质量。阿罗科斯的质量尚未直接测定，画面采用模型估算。</p>
       <p>相对远处的恒星，地球自转一周约需 23.93 小时。公转周期以地球日表示，卫星的读数为绕主星一周的时间。太阳一项采用赤道自转周期和绕银河系中心的公转周期。</p>
       <p>读数取自 NASA、JPL 等机构公布的资料。回传过程为模拟演示，爬升高度为剧情设定。质量以千克表示，平均直径取平均半径的两倍。太阳使用标称直径，阿罗科斯标注长、宽和厚度。资料来源可在下方保存。</p>
       <h3>如何看航程数据</h3>
-      <p>星图采用 NASA / JPL 的 ${referenceDate} 星历快照。金色光点是 Astra 号在模拟航线上的位置。远距离航段以太阳为中心，探访卫星时切换到行星附近。1 AU 约为 1.496 亿公里。</p>
+      <p>太阳系星图采用 NASA / JPL 的 ${referenceDate} 星历快照。金色光点是 Astra 号在模拟航线上的位置。远距离航段以太阳为中心，探访卫星时切换到行星附近。1 AU 约为 1.496 亿公里。</p>
       <p>「相距」是两个天体中心之间的三维直线距离。「距目标」随飞行变化，抵达时仍留有飞掠距离。「光行时」是光走完这段直线所需的时间。</p>
       <p>飞行时间已压缩。镜头、光照、碎屑和行星近景经过艺术编排，航线没有模拟真实任务的引力和轨道转移。日球层顶用约 120 AU 处的彩色光带示意。</p>
       <p>「回望太阳系」沿用星图中的行星方位。为了让各个天体在同一画面中更容易辨认，镜头压缩了轨道距离，放大了行星和卫星。自转和云带运动为延时模拟。</p>
+      <h3>南门二的三颗恒星</h3>
+      <p>离太阳约 4.24 光年的比邻星也叫南门二 C。它离 A、B 双星约 12,200 AU。双星间距随轨道位置改变，按本片星历日期估算约为 18 AU。星际航段依次使用光年、天文单位和公里显示剩余距离。</p>
+      <p>恒星质量用千克（kg）、半径用公里（km）、光度用瓦特（W）表示。质量和半径旁的小字分别与太阳的质量和半径作比较。行星的最小质量用千克表示，旁边的小字与地球质量作比较。</p>
+      <p>恒星表面的对流、黑子、日珥与耀斑由程序模拟。三星全景采用延时摄影的节奏，分别压缩双星轨道和比邻星的距离，放大星体以呈现这套引力系统。</p>
+      <p>比邻星 d 和 b 的公转周期、轨道半长轴和最小质量来自 NIRPS 等仪器的视向速度观测。读数中的速度半振幅表示行星引力使主恒星沿视线方向摆动的幅度。行星间距按圆轨道和假定方位估算。两颗行星的半径、大气和地表尚未确定，近景中的地貌、云层和冰原均为艺术想象。</p>
       <details id="encounter-notes"><summary>日球层外的镜头（含剧情）</summary>
       <p>旅行者 1 号于 2012 年 8 月 25 日进入星际空间。Astra 号与它的交会是虚构情节。飞行位置与速度取自同一时刻的 JPL 轨迹预报，临近时镜头从两艘探测器之间穿过。</p>
       <p>实物的磁强计伸展臂长约 13 米，两根等离子体波天线各长约 10 米。为让两艘探测器在同一画面里更容易辨认，模型将这三根长杆缩短了 40%，碟形天线保留 3.7 米的直径。</p>
@@ -27,17 +32,22 @@ const zh=`
       <p>发射场的海岸远景使用 OpenAI 图像生成工具制作。配乐《Earthlight》与飞行音效为本片原创，太空段的声音用于叙事。三维渲染使用 Three.js，字体采用 Manrope、IBM Plex Mono 和 Noto Sans SC。</p>
 `
 const en=`
-      <p>Astra is a fictional deep space probe. This journey from Earth to interstellar space unfolds in real time in your browser.</p>
+      <p>Astra is a fictional deep space probe. Its journey from Earth through the Solar System to the three stars of Alpha Centauri unfolds in real time in your browser.</p>
       <h3>Observations</h3>
       <p>A short tone signals each new observation. Pause to see all the readings at once. Press D to toggle observations, tones, altitude and flight charts. Press C to toggle captions independently.</p>
-      <p>The small number beside Mass compares each object with Earth. Arrokoth’s mass comes from a model. No spacecraft has measured it directly.</p>
+      <p>In the Solar System, the small number beside Mass compares each object with Earth. Arrokoth’s mass comes from a model. No spacecraft has measured it directly.</p>
       <p>Rotation measures one turn relative to distant stars. Earth takes about 23.93 hours. Orbit gives the time in Earth days to circle the Sun or, for a moon, its host planet. For the Sun we show the rotation at the equator and the orbit around the center of the Milky Way.</p>
       <p>The readings come from NASA, JPL and other published sources. The data transmission and ascent altitude are simulated. Mass is in kilograms. Mean diameter is twice the mean radius. We use the nominal diameter for the Sun and three dimensions for Arrokoth. You can save the sources below.</p>
       <h3>Reading the flight chart</h3>
-      <p>The chart uses NASA and JPL positions for ${referenceDate}. The gold dot tracks Astra along its simulated route. The view centers on the Sun for long journeys and on the planet for visits to its moons. One astronomical unit (AU) is about 149.6 million km.</p>
+      <p>The Solar System chart uses NASA and JPL positions for ${referenceDate}. The gold dot tracks Astra along its simulated route. The view centers on the Sun for long journeys and on the planet for visits to its moons. One astronomical unit (AU) is about 149.6 million km.</p>
       <p>Each leg lists the straight-line distance between the centers of the two bodies. Light time is how long light takes to cross that distance. Range measures the remaining distance to the target’s center, so it stays above zero during a flyby.</p>
       <p>Time is compressed. The camera, lighting, debris and close views are staged for the journey. The path omits the gravitational forces and orbital transfers of a real mission. The band of color at roughly 120 AU represents the heliopause.</p>
-      <p>In the final look back, the planets lie in the same directions as on the chart. We bring the orbits closer together and enlarge the planets and moons to help you see them. Rotation and cloud motion appear in time-lapse.</p>
+      <p>In the look back at the Solar System, the planets lie in the same directions as on the chart. We bring the orbits closer together and enlarge the planets and moons to help you see them. Rotation and cloud motion appear in time-lapse.</p>
+      <h3>The three stars of Alpha Centauri</h3>
+      <p>Proxima Centauri, also called Alpha Centauri C, is about 4.24 light-years away from the Sun. Roughly 12,200 AU separate it from A and B. The pair’s separation varies along its orbit and is about 18 AU at the chart date. Interstellar ranges switch from light-years to AU to kilometers as Astra approaches.</p>
+      <p>Stellar readings give mass in kilograms (kg), radius in kilometers (km) and luminosity in watts (W). The small figures beside mass and radius compare each with the Sun. Planetary minimum masses appear in kilograms, with a comparison to Earth’s mass beside the label.</p>
+      <p>Convection, starspots, prominences and flares are simulated. The wide shot shows the system in time-lapse, enlarging the stars and compressing the binary and outer distances separately.</p>
+      <p>The periods, semimajor axes and minimum masses of Proxima d and b come from radial velocity measurements with NIRPS and other instruments. RV semi-amplitude describes the host star’s motion along our line of sight due to each planet. The chart estimates their separation using circular orbits and illustrative positions. Their radii, atmospheres and surfaces are unknown. The landscape, clouds and ice are artistic interpretations.</p>
       <details id="encounter-notes"><summary>Beyond the heliopause (spoilers)</summary>
       <p>Voyager 1 entered interstellar space on August 25, 2012. Its meeting with Astra is fictional. Voyager’s position and speed come from the JPL trajectory forecast for the same instant as the chart. As the probes approach, the camera passes between them.</p>
       <p>The real magnetometer boom is about 13 m long. Each plasma wave antenna is about 10 m long. We shortened these three components by 40% so both probes could fit in the frame. The dish retains its 3.7 m diameter.</p>

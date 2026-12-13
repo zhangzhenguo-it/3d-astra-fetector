@@ -9,6 +9,6 @@ node scripts/assets/greetings.mjs
 # Avoid an MP3 generation and leave the offline player unchanged.
 if [ "${1:-}" = "--pcm" ]; then exit 0; fi
 ffmpeg -v error -f f32le -ar 44100 -ac 2 -i .work/score.f32 -c:a libmp3lame -b:a 160k \
-  -metadata title='Astra • Earthlight' -metadata album='Astra / 飞越太阳系' -y .work/score.mp3
+  -metadata title='Astra • Earthlight' -metadata album='Astra / 星际远航' -y .work/score.mp3
 mv .work/score.mp3 public/media/score.mp3
 rm .work/score.f32

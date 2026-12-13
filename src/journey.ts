@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { CentauriScene,deepSpaceStart } from './centauriScene'
 import { World } from './worlds'
 import { Debris,Parallax } from './debris'
 import { Eruption } from './plumes'
@@ -30,6 +31,7 @@ const windows=Object.entries(positions).map(([name,keys])=>({name,start:keys[0][
 export class Journey {
   readonly cache=new Map<string,World>()
   solar?:Solar
+  centauri?:CentauriScene
   frontier?:Frontier
   voyager?:Voyager
   eruption:Eruption
@@ -52,6 +54,7 @@ export class Journey {
     return (t+ahead>=171&&t<230)||(t+ahead>=299&&t<311)||(t+ahead>=426&&t<461)
   }
   ready(sec:number){
+    if(sec>=deepSpaceStart)return !!this.centauri?.loaded
     const t=sourceTime(sec)
     if(sec>=encounterIn&&sec<encounterOut&&!this.voyager?.loaded)return false
     if(this.inBelt(t)&&!this.debris?.u.surface.value)return false
@@ -98,6 +101,10 @@ export class Journey {
       this.voyager??=new Voyager(this.stage)
       promises.push(this.voyager.ready)
     }
+    if(sec+lookAhead>=deepSpaceStart){
+      this.centauri??=new CentauriScene(this.stage)
+      promises.push(this.centauri.ready)
+    }
     await Promise.all(promises)
   }
   prune(sec:number){
@@ -114,6 +121,7 @@ export class Journey {
     }
   }
   hide(){
+    if(this.centauri)this.centauri.root.visible=false
     this.glint.visible=false
     if(this.debris)this.debris.group.visible=false
     this.dust.mesh.visible=false
@@ -123,7 +131,12 @@ export class Journey {
     for(const body of this.cache.values())body.group.visible=false
     if(this.solar)this.solar.group.visible=false
   }
+  lightAt(t:number){
+    const [az,el]=track(t,illumination)
+    return lightDir(az,el)
+  }
   draw(sec:number){
+    if(sec>=deepSpaceStart)return this.centauri!.draw(sec)
     const t=sourceTime(sec)
     const trip=transitAt(sec),surge=passage(trip)
     const {stage}=this
@@ -142,8 +155,7 @@ export class Journey {
     craft.root.rotation.set(rig.rx,rig.ry,rig.rz,'ZXY')
     craft.deploy(1)
     craft.thrust(transit,sec)
-    const [az,el]=track(t,illumination)
-    const global=lightDir(az,el)
+    const global=this.lightAt(t)
     for(const w of this.active(t)){
       const base=viewFromShip(t,w.name as Body,trip)
       const moving=w.name==='earth'?smooth(49,54,t):1

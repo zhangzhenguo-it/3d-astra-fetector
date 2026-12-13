@@ -11,7 +11,7 @@ import { chapters, chapterAt, chapterLabel, chapterTitle, cueText, duration, sta
 import { Soundtrack } from './sound'
 import { preparePagesScore } from './pagesScore'
 import { navigationDisplay,paintNavigation } from './navigation'
-import { legs, orbitStart } from './voyage'
+import { flightPlan, orbitStart } from './voyage'
 import { clamp, mix } from './math'
 
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id)! as E
@@ -299,9 +299,9 @@ function showRouteList(byLeg:boolean){
   el('by-leg').setAttribute('aria-pressed',String(byLeg))
   el('by-chapter').setAttribute('aria-pressed',String(!byLeg))
   const entries=all(byLeg?'.crossing':'.entry')
-  const index=byLeg?legs.findIndex(l=>point>=l.start&&point<=l.end):chapterAt(point)
+  const index=byLeg?flightPlan.findIndex(l=>point>=l.start&&point<=l.end):chapterAt(point)
   entries.forEach((entry,k)=>entry.setAttribute('aria-current',String(k===index)))
-  const nearest=index>=0?index:legs.findIndex(l=>point<l.start)
+  const nearest=index>=0?index:flightPlan.findIndex(l=>point<l.start)
   entries[nearest<0?entries.length-1:nearest].scrollIntoView({block:'center'})
 }
 function showDialog(d:HTMLDialogElement){
@@ -437,7 +437,7 @@ function setup(){
     dismiss()
   })
   all('[data-to]').forEach(b=>b.onclick=()=>begin(chapters[Number(b.dataset.to)].start))
-  all('[data-leg]').forEach(b=>b.onclick=()=>begin(legs[Number(b.dataset.leg)].start))
+  all('[data-leg]').forEach(b=>b.onclick=()=>begin(flightPlan[Number(b.dataset.leg)].start))
   for(const d of [drawer,info]){
     d.addEventListener('close',()=>{
       wake()

@@ -57,7 +57,7 @@ export class Sky {
     dawn:{value:null as T.Texture|null},galaxy:{value:null as T.Texture|null},
     air:{value:0},plate:{value:0},plateMove:{value:new T.Vector4(.5,.5,1,1)},
     skyLight:{value:1},clock:{value:0},solar:{value:0},sunPos:{value:V(0,0,.015)},colorDrift:{value:0},
-    px:{value:1},
+    px:{value:1},baseline:{value:V()},
   }
   readonly ready:Promise<void>
   constructor(scene:T.Scene){
@@ -67,12 +67,16 @@ export class Sky {
     bg.frustumCulled=false; bg.renderOrder=-20000
     scene.add(bg)
     const random=rng(34917)
-    const points=[],c=[],s=[]
+    // Keep the original star directions and colors. Give each point an
+    // illustrative depth, in light-years, independent of its twinkle.
+    const depth=rng(813592)
+    const points=[],c=[],s=[],inverseRange=[]
     const dir=V(),clr=new T.Color()
     for(let i=0;i<61500;i++){
       const h=2*random()-1, a=TAU*random(),r=Math.sqrt(1-h*h)
       dir.set(r*Math.cos(a),h,r*Math.sin(a))
       points.push(dir.x,dir.y,dir.z)
+      inverseRange.push(1/(34+6200*depth()**1.65))
       const p=Math.pow(random(),9)
       s.push(.16+p*1.48+random()*.32,random(),1/(.45+random()))
       clr.setRGB(...(random()<.17?[1,.82,.56]:[.58+random()*.41,.75+random()*.23,1]) as [number,number,number])
@@ -83,11 +87,14 @@ export class Sky {
     g.setAttribute('position',new T.Float32BufferAttribute(points,3))
     g.setAttribute('size',new T.Float32BufferAttribute(s,3))
     g.setAttribute('shade',new T.Float32BufferAttribute(c,3))
+    g.setAttribute('inverseRange',new T.Float32BufferAttribute(inverseRange,1))
     const starField=new T.Points(g,new T.ShaderMaterial({
       uniforms:this.u,
       vertexShader:/* glsl */`
       attribute vec3 size;
       attribute vec3 shade;
+      attribute float inverseRange;
+      uniform vec3 baseline;
       uniform mat3 attitude;
       uniform float px;
       uniform float air;
@@ -95,12 +102,14 @@ export class Sky {
       uniform float skyLight;
       varying vec3 color;
       void main(){
-        vec3 view=position*attitude;
+        vec3 offset=baseline*inverseRange;
+        vec3 view=(position-offset)*attitude;
         gl_Position=projectionMatrix*vec4(view*140000.,1.);
         float radius=(1.36+size.x*2.82)*px;
         gl_PointSize=max(1.3,radius);
         float t=clock*size.z+size.y*45.;
-        color=shade*(.90+.1*sin(t))*(1.-smoothstep(.0,.54,air))*min(1.,skyLight)*min(1.,radius*radius*.1);
+        float flux=1./(1.+dot(offset,offset)-2.*dot(position,offset));
+        color=shade*flux*(.90+.1*sin(t))*(1.-smoothstep(.0,.54,air))*min(1.,skyLight)*min(1.,radius*radius*.1);
       }`,
       fragmentShader:/* glsl */`
       varying vec3 color;

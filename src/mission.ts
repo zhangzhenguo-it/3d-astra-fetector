@@ -113,9 +113,30 @@ const nextSystem:Itinerary=[
   [stops.triad,'triad','南门二三星系统','Alpha Centauri',
     ['镜头拉远，双星的轨道逐渐显现。','The two orbits emerge as the view widens.'],
     ['遥远的比邻星也与双星引力相连。','Gravity binds distant Proxima to the pair.']],
+  [stops.outbound,'toBarnard','飞向巴纳德星','To Barnard’s Star',
+    ['南门二的三颗恒星在身后渐渐合成一点。','The three lights of Alpha Centauri recede behind Astra.'],
+    ['从南门二到巴纳德星，光也要走近六年半。','Light takes nearly six and a half years to cross this gap.']],
+  [stops.barnard,'barnard','巴纳德星','Barnard’s Star',
+    ['这颗暗淡的红矮星，可能已有一百亿岁。','This faint red dwarf may be ten billion years old.'],
+    ['它是离太阳最近的单星，约每 142 天自转一周。','The nearest single star to the Sun spins once in about 142 days.']],
+  [stops.barnardD,'barnardD','巴纳德星 d','Barnard d',
+    ['四颗行星里，d 离母星最近。','The innermost of the four planets is Barnard d.'],
+    ['这里的一年，只有地球上的两天多。','A year here lasts just over two Earth days.']],
+  [stops.barnardB,'barnardB','巴纳德星 b','Barnard b',
+    ['每隔 3.15 天，母星的光谱就重复一次微小的偏移。','A tiny shift in the star’s spectrum repeats every 3.15 days.'],
+    ['凭借这道信号，天文学家率先确认了行星 b。','This signal gave astronomers their first confirmed planet here.']],
+  [stops.barnardC,'barnardC','巴纳德星 c','Barnard c',
+    ['行星 c 牵动母星，留下四颗行星中最强的速度信号。','Of the four planets, Barnard c gives the strongest velocity signal.'],
+    ['即使如此，测得的半振幅也只有每秒 45 厘米左右。','Even so, the semi-amplitude is only about 45 centimeters per second.']],
+  [stops.barnardE,'barnardE','巴纳德星 e','Barnard e',
+    ['四颗行星中，最外侧的 e 留下的信号最微弱。','The outermost planet, Barnard e, leaves the faintest signal.'],
+    ['两台光谱仪的观测汇在一起，才确认了它的存在。','It took measurements from two spectrographs to confirm this world.']],
+  [stops.quartet,'quartet','巴纳德恒星系统','The Barnard system',
+    ['四条轨道都挤在距母星不到 0.04 天文单位的范围内。','All four orbits fit inside 0.04 AU.'],
+    ['最外侧的行星绕行一周，最内侧的已绕行近三周。','As the outer planet completes one orbit, the inner one makes nearly three.']],
   [stops.interstellar,'interstellar','星际空间','Interstellar space',
-    ['从这里发回地球的信号，要四年多才能抵达。','A signal sent home from here will take over four years to arrive.'],
-    ['等地球收到这束信号，Astra 号已在更远的地方。','By the time it reaches Earth, Astra will be deeper among the stars.']]
+    ['从巴纳德星发出的信号，近六年后才会抵达地球。','A signal from Barnard’s Star takes nearly six years to reach Earth.'],
+    ['四颗行星隐入星光，Astra 号继续远航。','The four planets fade into the starlight. Astra flies on.']]
 ]
 function chapter([at,id,title,english,[brief,briefEn],[observation,observationEn]]:Itinerary[number],start=at):Chapter{
   return {start,id,title,english,brief,observation,briefEn,observationEn}
@@ -133,7 +154,7 @@ export const endOf=(i:number)=>chapters[i+1]?.start??duration
 // Leave the captions in the observation window, before the navigation view.
 export const observationEnd=(i:number)=>{
   const id=chapters[i].id
-  const leg=id==='crossing'?stellarLegs[0]:flightPlan.find(l=>l.from===(id==='kuiper'?'arrokoth':id))
+  const leg=id==='crossing'?stellarLegs[0]:id==='toBarnard'?stellarLegs.find(l=>l.to==='barnard'):flightPlan.find(l=>l.from===(id==='kuiper'?'arrokoth':id))
   return leg?Math.min(endOf(i),leg.start+1):endOf(i)
 }
 export const two=(n:number)=>String(n).padStart(2,'0')
@@ -157,7 +178,7 @@ export const route:[id:string,zh:string,en:string,thumbnail?:string][]=[
   ['saturn','土星','Saturn'],['neptune','海王星','Neptune'],['uranus','天王星','Uranus'],['pluto','冥王星','Pluto'],
   ['kuiper','柯伊伯带','Kuiper belt'],['heliosphere','日球层','Heliosphere'],
   ['voyager',beyond.title,'Beyond',beyond.id],['crossing','南门二','α Centauri'],
-  ['interstellar','星际空间','Interstellar']
+  ['toBarnard','巴纳德星','Barnard’s Star'],['interstellar','星际空间','Interstellar']
 ]
 // Keep a single clock for both languages, including every timed launch cue.
 type Cue=[start:number,end:number,zh:string,en:string]
@@ -214,6 +235,19 @@ function surveyCues(ch:Chapter):Cue[]{
     case 'toliman':return [intro,at(10.1,17.5)]
     case 'triad':return [at(0,4.5,brief,briefEn),at(4.8,9.6,
       '全景压缩了星间距离，放大了恒星。','Distances are compressed and the stars enlarged.'),at(9.9,14.5)]
+    case 'toBarnard':return [intro,at(8.6,16.5)]
+    case 'barnard':return [intro,at(7.4,14.3),at(16.6,24.1,
+      '从地球望去，它每年在星空中移动约 10.4 角秒。','Seen from Earth, it moves about 10.4 arcseconds across the sky each year.')]
+    case 'barnardD':return [intro,at(7.5,13.3),at(15.4,22.2,
+      '明暗交界处的环形盆地，是对岩质地表的想象。','The ringed basin along the terminator is an imagined rocky landscape.')]
+    case 'barnardB':return [intro,at(7.9,14.2),at(15.7,22.4,
+      '眼前的火山口和发亮的裂隙，来自艺术想象。','The caldera and glowing fissures are an artist’s interpretation.')]
+    case 'barnardC':return [intro,at(7.7,14.4),at(16.1,23.2,
+      '这幅假想景观里，风把尘埃卷过层层峡谷。','In this imagined landscape, winds sweep dust over terraced canyons.')]
+    case 'barnardE':return [intro,at(7.8,14.4),at(16,23.5,
+      '它是否有大气仍是未知数。眼前的极光是一种设想。','An atmosphere is still an open question. The aurora here is imagined.')]
+    case 'quartet':return [intro,at(7,13.6),at(14.3,19.8,
+      '画面放大了星体，轨道运动经过加速。','The bodies are enlarged and their orbital motion is sped up.')]
     default:return [intro,at(9.5,16.6)]
   }
 }
@@ -229,7 +263,7 @@ export const titleTracks=chapters.map((ch,i)=>{
       [mid,Math.min(mid+5.4,close),observation,observationEn]
     ]
   const end=cues[cues.length-1][1]
-  const site=id==='kuiper'?'arrokoth':id
+  const site=id==='kuiper'?'arrokoth':id==='toBarnard'?'centauri':id
   const arrival=flightPlan.find(l=>l.to===site),departure=flightPlan.find(l=>l.from===site)
   const afterChart=Math.max(start,arrival?.navigation[3]??start)
   const beforeChart=Math.min(end,departure?.navigation[0]??end)

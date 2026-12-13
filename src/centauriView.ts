@@ -1,5 +1,5 @@
 import {Quaternion,Euler} from 'three'
-import {AU,binaryBearing,discAtRange,orbitPoints,proximaLY,separationAB,starIds,stellarLegs,stellarTransit,stops,type StarId,type StellarTransit,type Target} from './centauri.ts'
+import {AU,binaryBearing,discAtRange,orbitPoints,proximaLY,separationAB,starIds,stellarLegs,stellarTransit,stops,type StarId,type StellarTransit,type StellarTarget,type Target} from './centauri.ts'
 import {halfH,mix,pulse,rad,screen,smooth,track,V,type Track} from './math.ts'
 import {trinity} from './trinity.ts'
 
@@ -78,6 +78,18 @@ export function crossingAxis(ar:number){
   const p=targetViews(reference,ar).list.find(v=>v.id==='proxima')!
   return screen(p.x,p.y,1,ar).normalize().applyEuler(attitude)
 }
+// Retain the third side of the parallax triangle after the second hop.
+// Use the same on-sky position angle as the distant AB glint below.
+export function centauriAxis(ar:number){
+  const line=crossingAxis(ar)
+  const across=V(.916,.4,0).applyEuler(attitude).projectOnPlane(line).normalize()
+  return line.multiplyScalar(Math.cos(binaryBearing(0))).addScaledVector(across,Math.sin(binaryBearing(0)))
+}
+export function binaryProgress(t:number,f:StellarTransit|null){
+  if(t>=stops.rigil)return 1
+  if(f?.leg.to!=='rigil')return 0
+  return (f.f-f.leg.first)/(f.leg.last-f.leg.first)
+}
 export function crossingDistance(t:number,f:StellarTransit|null){
   if(t>=stops.proxima)return proximaLY
   if(f?.leg.from!=='sol')return 0
@@ -138,7 +150,7 @@ const views:Record<Target,Track>={
     [1063,-.212,.012,.935],[1067,-.102,.026,.651]
   ]
 }
-export type View={id:Target,x:number,y:number,d:number,depth:number,flux:number}
+export type View<T extends StellarTarget=Target>={id:T,x:number,y:number,d:number,depth:number,flux:number}
 export function targetViews(t:number,ar:number,f:StellarTransit|null=stellarTransit(t)){
   const narrow=smooth(1.24,.48,ar)
   const w=Math.min(1,ar/1.12)
@@ -229,6 +241,7 @@ export function stellarGlare(d:number){
 
 export const activePole=V(-.909,.395,.153).normalize()
 export const starMotion={
+  barnard:{spin:-.014,apex:1214.6,tilt:-9,bearing:40},
   proxima:{spin:.033,apex:861.4,tilt:6,bearing:24},
   rigil:{spin:-.026,apex:1010,tilt:-8,bearing:34},
   toliman:{spin:.035,apex:1052,tilt:14,bearing:17}
@@ -238,18 +251,22 @@ export const starMotion={
 // letting the flare disappear beyond the left edge. This is a single
 // orientation per lens, so no region slides relative to the star.
 export function orientStar(id:StarId,ar:number){
-  const {apex,tilt,bearing}=starMotion[id]
-  const {x,y,d}=targetViews(apex,ar).list.find(v=>v.id===id)!
+  const view=targetViews(starMotion[id].apex,ar).list.find(v=>v.id===id)!
+  return orientArc(id,ar,view)
+}
+export function orientArc(id:keyof typeof starMotion,ar:number,{x,y,d}:View<StellarTarget>){
+  const {tilt,bearing}=starMotion[id]
   const pole=activePole.clone().applyAxisAngle(V(0,0,1),tilt*rad)
   const eye=screen(x,y,1,ar).normalize().negate()
-  const phi=mix(bearing,77,smooth(1.58,.405,ar))*rad
+  const phi=mix(bearing,77,id==='barnard'?smooth(1.83,.595,ar):smooth(1.58,.405,ar))*rad
   const tangent=V(-Math.cos(phi),Math.sin(phi),0).projectOnPlane(eye).normalize()
-  const cosine=d*halfH/Math.hypot(1,d*halfH)+(id==='proxima'?.112:.063)
+  const cosine=d*halfH/Math.hypot(1,d*halfH)+(id==='proxima'?.112:id==='barnard'?.121:.063)
   const normal=eye.multiplyScalar(cosine).addScaledVector(tangent,Math.sqrt(1-cosine*cosine))
   return new Quaternion().setFromUnitVectors(pole,normal)
 }
-export function stellarSpin(id:StarId,time:number){
+export function stellarSpin(id:keyof typeof starMotion,time:number){
   const {apex,spin,tilt}=starMotion[id],age=time-apex
+  if(id==='barnard')return new Euler(.055*Math.sin(.095*age),spin*age,tilt*rad+.064*Math.sin(.117*age),'ZXY')
   return new Euler(.087*Math.sin(.113*age),spin*age+.147*Math.sin(.17*age),
     tilt*rad+.124*Math.sin(.12*age),'ZXY')
 }

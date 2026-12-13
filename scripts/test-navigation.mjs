@@ -1,4 +1,5 @@
 // Numeric tests. No image capture, network or external ephemeris files.
+import {testBarnardGeometry} from './test-barnard.mjs'
 import assert from 'node:assert/strict'
 import {stellarTransit} from '../src/centauri.ts'
 import {states} from '../src/epoch.ts'
@@ -21,10 +22,10 @@ function close(a,b,absolute=1e-5){
   assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<absolute,a+' vs '+b)
 }
 assert.equal(legs.length,20)
-assert.equal(flightPlan.length,25)
-assert.equal(chapters.length,34)
+assert.equal(flightPlan.length,30)
+assert.equal(chapters.length,41)
 assert.equal(solarDuration,810)
-assert.equal(duration,1130)
+assert.equal(duration,1475)
 assert.equal(Math.round(earthMoon),405199)
 assert.equal(Math.round(legs[1].length),146992652)
 assert.equal(Math.round(legs[1].length/earthMoon),363)
@@ -42,7 +43,8 @@ assert.equal(voyagerStart,716)
 assert.equal(lookbackStart,763)
 assert.ok(crossing.end<outer.start&&outer.start<voyagerStart)
 assert.deepEqual(chapters.slice(23).map(c=>c.id),['heliosphere','voyager','lookback','crossing',
-  'proxima','proximaD','proximaB','rigil','toliman','triad','interstellar'])
+  'proxima','proximaD','proximaB','rigil','toliman','triad','toBarnard',
+  'barnard','barnardD','barnardB','barnardC','barnardE','quartet','interstellar'])
 for(const l of [crossing,outer]){
   const chart=charts[l.i]
   assert.ok(chart.outer)
@@ -324,3 +326,4 @@ for(const [width,height] of [[390,844],[375,667],[768,1024],[1920,1080],[844,390
 console.log('Jupiter flow and flyby framing passed.')
 testSystemGeometry()
 testCentauriGeometry()
+testBarnardGeometry()

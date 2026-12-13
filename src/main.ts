@@ -9,7 +9,6 @@ import { altitudeKm, liftoff } from './ascent'
 import { asset } from './files'
 import { chapters, chapterAt, chapterLabel, chapterTitle, cueText, duration, stamp, two, titleTracks, titleAt } from './mission'
 import { Soundtrack } from './sound'
-import { preparePagesScore } from './pagesScore'
 import { navigationDisplay,paintNavigation } from './navigation'
 import { flightPlan, orbitStart } from './voyage'
 import { clamp, mix } from './math'
@@ -29,7 +28,7 @@ const info=el<HTMLDialogElement>('credits')
 const canvas=el<HTMLCanvasElement>('scene')
 const displayNavigation=navigationDisplay(el<HTMLCanvasElement>('navigation'),el<HTMLCanvasElement>('star-chart'))
 const observation=el('observation')
-const soundtrack=new Soundtrack()
+const soundtrack=new Soundtrack(audioError)
 const displayObservation=observationDisplay(observation,()=>soundtrack.announce())
 let showNavigation=true,navDrawn=false
 function drawNavigation(){
@@ -44,6 +43,8 @@ function toggleNavigation(){
   drawNavigation();wake()
 }
 const busy=el('busy')
+const busyText=busy.querySelector<HTMLElement>('[data-copy]')!
+let bufferingSince=0,retryScore=false
 const modalOpen=()=>drawer.open||info.open
 const query=new URLSearchParams(location.search)
 const still=query.has('still')
@@ -71,13 +72,28 @@ const button=(name:string,symbol:string,text:string)=>{
 }
 function fail(error:unknown){
   console.error(error)
+  retryScore=false
   playing=false
   soundtrack.pause()
   busy.hidden=true
   el('boot').hidden=true
   el('error').hidden=false
+  el('error').querySelector('strong')!.textContent=copy.error
   const loadError=import.meta.env.MODE==='cloudflare'?copy.interrupted:copy.incomplete
   el('error').querySelector('p')!.textContent=stage?loadError:copy.webgl
+}
+function audioError(error:unknown){
+  play(false)
+  // A browser requiring a fresh gesture can resume via the play control.
+  if(error instanceof DOMException&&error.name==='NotAllowedError')return
+  console.warn(error)
+  retryScore=true
+  busy.hidden=true
+  const panel=el('error')
+  panel.querySelector('strong')!.textContent=copy.scoreError
+  panel.querySelector('p')!.textContent=copy.scoreRetry
+  panel.hidden=false
+  el('reload').focus()
 }
 function wake(){
   lastActivity=performance.now()
@@ -204,6 +220,8 @@ async function loadAt(t:number){
   if(!stage.journey.ready(t)||(t<orbitStart&&!stage.launchReady)){
     waiting=true
     soundtrack.pause()
+    busyText.dataset.copy='loading'
+    busyText.textContent=copy.loading
     const waitId=window.setTimeout(()=>{if(waiting&&req===serial)busy.hidden=false},180)
     try{
       if(t<orbitStart)await stage.loadLaunch()
@@ -266,7 +284,7 @@ function begin(t:number){
     info.close()
   }
   dismiss()
-  soundtrack.unlock()
+  soundtrack.unlock(t)
   if(active==='flight'){
     seek(t,true)
     return
@@ -323,7 +341,8 @@ function showAudioState(){
 function adjustAudio(){
   showAudioState()
   const audio=soundtrack.audio
-  if(active==='flight'&&playing&&!audio.muted&&audio.volume&&audio.paused&&!waiting)soundtrack.play(time,rate)
+  if(import.meta.env.MODE==='cloudflare'&&(audio.muted||!audio.volume))soundtrack.pause()
+  if(active==='flight'&&playing&&!audio.muted&&audio.volume&&audio.paused&&!waiting&&!scrubbing&&!document.hidden)soundtrack.play(time,rate)
 }
 function mute(){
   const audio=soundtrack.audio
@@ -379,7 +398,12 @@ function setup(){
   mode('title')
   subtitles(true)
   adjustAudio()
-  link('reload',()=>location.reload())
+  link('reload',()=>{
+    if(!retryScore){location.reload();return}
+    retryScore=false
+    el('error').hidden=true
+    play(true)
+  })
   link('begin',()=>begin(0))
   link('again',()=>begin(0))
   link('return',home)
@@ -514,7 +538,7 @@ function setup(){
     hoverPreview(e.clientX)
   })
   document.addEventListener('keydown',e=>{
-    if(e.metaKey||e.altKey||e.ctrlKey||!ready)return
+    if(e.metaKey||e.altKey||e.ctrlKey||!ready||retryScore)return
     const key=e.key.toLowerCase()
     if(key==='tab'){keyboardNav=true;wake()}
     if(locked){
@@ -576,7 +600,21 @@ function tick(now:number){
     titleTime+=elapsed
     drawing=true
   }
-  if(playing&&!scrubbing&&!waiting){
+  // Hold the shot during a cold audio seek or a network stall. Keep the
+  // controls live, and never advance past a cue while the score is buffering.
+  const buffering=playing&&!scrubbing&&!waiting&&soundtrack.buffering
+  if(buffering){
+    if(!bufferingSince)bufferingSince=now
+    if(now-bufferingSince>300&&busy.hidden){
+      busyText.dataset.copy='score'
+      busyText.textContent=copy.score
+      busy.hidden=false
+    }
+  }else if(bufferingSince){
+    bufferingSince=0
+    if(!waiting)busy.hidden=true
+  }
+  if(playing&&!scrubbing&&!waiting&&!buffering){
     // If a delayed frame crosses an asset boundary, resume from the new
     // media position after loading, not the last frame drawn before it.
     time=Math.min(duration,time+soundtrack.step(time,elapsed,rate))
@@ -607,9 +645,7 @@ async function init(){
   setup()
   stage=new Stage(canvas)
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail(new Error('WebGL context lost'))})
-  if(import.meta.env.MODE==='cloudflare'){
-    await Promise.all([stage.ready,preparePagesScore(soundtrack.audio,el('boot'),copy.score)])
-  }else await stage.ready
+  await stage.ready
   ready=true
   draw()
   el('boot').classList.add('out')
@@ -619,7 +655,7 @@ async function init(){
   if(still)draw()
   if(import.meta.env.DEV||query.has('qa')){
     Object.assign(window,{stage,loaded:true,astra:{
-      get state(){return {active,time,playing,waiting,rate,cc,ready,showNavigation,navDrawn,language,locked,audio:!soundtrack.audio.paused,audioTime:soundtrack.audio.currentTime}},
+      get state(){return {active,time,playing,waiting:waiting||soundtrack.buffering,rate,cc,ready,showNavigation,navDrawn,language,locked,audio:!soundtrack.audio.paused,audioTime:soundtrack.audio.currentTime}},
       seek,begin,toggle,home,play,paintNavigation,
       async frame(t:number){
         play(false);mode('flight');time=t;await loadAt(t);progress();draw()

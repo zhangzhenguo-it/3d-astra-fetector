@@ -1,7 +1,7 @@
 import {referenceDate} from './epoch'
 
 const zh=`
-      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二的三颗恒星。整个航程由浏览器实时渲染。</p>
+      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二和巴纳德星。整个航程由浏览器实时渲染。</p>
       <h3>如何看观测数据</h3>
       <p>抵达天体时，短促的提示音响起，右下角逐项显示观测结果。暂停可阅读完整数据。按 D 切换观测数据、提示音、爬升高度和航程星图，按 C 单独切换左侧字幕。</p>
       <p>在太阳系内，「质量」旁的小字表示相当于多少个地球的质量。阿罗科斯的质量尚未直接测定，画面采用模型估算。</p>
@@ -17,6 +17,10 @@ const zh=`
       <p>恒星质量用千克（kg）、半径用公里（km）、光度用瓦特（W）表示。质量和半径旁的小字分别与太阳的质量和半径作比较。行星的最小质量用千克表示，旁边的小字与地球质量作比较。</p>
       <p>恒星表面的对流、黑子、日珥与耀斑由程序模拟。三星全景采用延时摄影的节奏，分别压缩双星轨道和比邻星的距离，放大星体以呈现这套引力系统。</p>
       <p>比邻星 d 和 b 的公转周期、轨道半长轴和最小质量来自 NIRPS 等仪器的视向速度观测。读数中的速度半振幅表示行星引力使主恒星沿视线方向摆动的幅度。行星间距按圆轨道和假定方位估算。两颗行星的半径、大气和地表尚未确定，近景中的地貌、云层和冰原均为艺术想象。</p>
+      <h3>巴纳德星与四颗行星</h3>
+      <p>巴纳德星是离太阳第二近的恒星系统，也是最近的单星，距太阳约 5.96 光年。从南门二双星质心飞往这里，距离约 6.47 光年。恒星的质量和半径来自光谱与其他观测的综合估算。</p>
+      <p>从内向外依次是 d、b、c、e。读数来自 MAROON-X 与 ESPRESSO 的联合分析。最小质量是行星真实质量的下限。四颗行星都在估算的宜居带内缘以内。它们的半径、地貌和大气仍然未知。</p>
+      <p>星图使用观测得到的轨道半长轴，假设轨道共面且为圆形。行星方位和彼此间距为示意。全景放大星体，按各自的公转周期加速演示四条轨道。盆地、火山、尘云和极光均为艺术想象。</p>
       <details id="encounter-notes"><summary>日球层外的镜头（含剧情）</summary>
       <p>旅行者 1 号于 2012 年 8 月 25 日进入星际空间。Astra 号与它的交会是虚构情节。飞行位置与速度取自同一时刻的 JPL 轨迹预报，临近时镜头从两艘探测器之间穿过。</p>
       <p>实物的磁强计伸展臂长约 13 米，两根等离子体波天线各长约 10 米。为让两艘探测器在同一画面里更容易辨认，模型将这三根长杆缩短了 40%，碟形天线保留 3.7 米的直径。</p>
@@ -32,7 +36,7 @@ const zh=`
       <p>发射场的海岸远景使用 OpenAI 图像生成工具制作。配乐《Earthlight》与飞行音效为本片原创，太空段的声音用于叙事。三维渲染使用 Three.js，字体采用 Manrope、IBM Plex Mono 和 Noto Sans SC。</p>
 `
 const en=`
-      <p>Astra is a fictional deep space probe. Its journey from Earth through the Solar System to the three stars of Alpha Centauri unfolds in real time in your browser.</p>
+      <p>Astra is a fictional deep space probe. Its journey from Earth through the Solar System to Alpha Centauri and Barnard’s Star unfolds in real time in your browser.</p>
       <h3>Observations</h3>
       <p>A short tone signals each new observation. Pause to see all the readings at once. Press D to toggle observations, tones, altitude and flight charts. Press C to toggle captions independently.</p>
       <p>In the Solar System, the small number beside Mass compares each object with Earth. Arrokoth’s mass comes from a model. No spacecraft has measured it directly.</p>
@@ -48,6 +52,10 @@ const en=`
       <p>Stellar readings give mass in kilograms (kg), radius in kilometers (km) and luminosity in watts (W). The small figures beside mass and radius compare each with the Sun. Planetary minimum masses appear in kilograms, with a comparison to Earth’s mass beside the label.</p>
       <p>Convection, starspots, prominences and flares are simulated. The wide shot shows the system in time-lapse, enlarging the stars and compressing the binary and outer distances separately.</p>
       <p>The periods, semimajor axes and minimum masses of Proxima d and b come from radial velocity measurements with NIRPS and other instruments. RV semi-amplitude describes the host star’s motion along our line of sight due to each planet. The chart estimates their separation using circular orbits and illustrative positions. Their radii, atmospheres and surfaces are unknown. The landscape, clouds and ice are artistic interpretations.</p>
+      <h3>Barnard’s Star and its four planets</h3>
+      <p>The next stellar system after Alpha Centauri is the closest single star to the Sun. Barnard’s Star is about 5.96 light-years from the Sun and 6.47 light-years from the center of mass of Alpha Centauri A and B.</p>
+      <p>The order from the star outward is d, b, c, e. The measurements come from the combined MAROON-X and ESPRESSO analysis. Each minimum mass is a lower bound. All four planets orbit inside the inner edge of the estimated habitable zone.</p>
+      <p>The chart uses measured semimajor axes with circular orbits in one plane. Positions and interplanetary distances are illustrative. The wide shot enlarges the bodies and speeds up the orbits in proportion to their measured periods. Radii and atmospheres are unknown. The basins, volcanoes, dust clouds and aurora are artistic interpretations.</p>
       <details id="encounter-notes"><summary>Beyond the heliopause (spoilers)</summary>
       <p>Voyager 1 entered interstellar space on August 25, 2012. Its meeting with Astra is fictional. Voyager’s position and speed come from the JPL trajectory forecast for the same instant as the chart. As the probes approach, the camera passes between them.</p>
       <p>The real magnetometer boom is about 13 m long. Each plasma wave antenna is about 10 m long. We shortened these three components by 40% so both probes could fit in the frame. The dish retains its 3.7 m diameter.</p>

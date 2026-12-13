@@ -88,6 +88,7 @@ h1,h2,h3,p{margin:0}
 .triple i:nth-child(3){--halo:#ff5e3d;width:14%;height:14%;left:5%;top:74%}
 .star-icon.rigil{filter:saturate(.46) brightness(1.4) drop-shadow(0 0 6px #fff3bb88)}
 .star-icon.toliman{width:80%;filter:drop-shadow(0 0 5px #ffab5e85)}
+.star-icon.barnard{width:68%;filter:hue-rotate(-18deg) saturate(1.24) brightness(.93) drop-shadow(0 0 6px #f27a46aa)}
 .star-icon.proxima{width:60%;filter:hue-rotate(-23deg) saturate(1.5) drop-shadow(0 0 5px #ff5d3b82)}
 .rocks{position:relative;width:100%;aspect-ratio:1;display:block;transform:rotate(-21deg)}
 .rocks img{position:absolute;filter:brightness(1.1)}
@@ -168,7 +169,7 @@ dialog::backdrop{background:#00040d77}
 .summary button[aria-pressed=true]{color:var(--amber);border-color:currentColor}
 .summary>span{margin-left:auto;font:12px Plex,"PingFang SC",Noto,monospace}
 .epoch{font-size:12px;letter-spacing:.04em;padding:0 14px 14px;color:#abb8ca;margin:0}
-.stellar-epoch{color:var(--amber);padding-top:24px}
+.stellar-epoch,.barnard-epoch{color:var(--amber);padding-top:24px}
 .crossing{display:flex;align-items:center}
 .crossing .course{color:var(--amber);margin:0 4px}
 .crossing .dest small{font-size:12px;letter-spacing:.015em;color:#bac6d5}
@@ -393,13 +394,13 @@ dialog::backdrop{background:#00040d77}
 .reading-periods{padding:.38em 0 .55em;margin-bottom:.4em;border-bottom:1px solid #c5dcff40}
 .reading-periods dt span{margin-left:.6em;font-size:.93em;letter-spacing:.02em;color:#becddd}
 /* Keep comparisons beside their labels and both rows on the same divider. */
-#observation:is([data-body=proxima],[data-body=rigil],[data-body=toliman]) .reading-numbers{
+#observation[data-object=star] .reading-numbers{
   grid-template-columns:1fr 1fr;font-size:min(1em,calc(var(--reading-width)*.048))
 }
-#observation:is([data-body=proximaB],[data-body=proximaD]) .reading-numbers{
+#observation[data-object=exoplanet] .reading-numbers{
   grid-template-columns:55% 45%;font-size:min(1em,calc(var(--reading-width)*.047))
 }
-#observation:is([data-body=proximaB],[data-body=proximaD]) .reading-numbers>div+div dd small{font:450 .71em/1 Manrope,"PingFang SC","Microsoft YaHei",Noto,sans-serif}
+#observation[data-object=exoplanet] .reading-numbers>div+div dd small{font:450 .71em/1 Manrope,"PingFang SC","Microsoft YaHei",Noto,sans-serif}
 .reading-periods dd{font-size:1.22em}
 .reading-periods dd small{font:450 .8em/1 Manrope,"PingFang SC","Microsoft YaHei",Noto,sans-serif}
 .reading-line{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:.7em;padding-top:.31em}
@@ -471,7 +472,7 @@ dialog::backdrop{background:#00040d77}
 :root:lang(en) :is(.copy,.ending) p{letter-spacing:.016em}
 :root:lang(en) :is(.pill,.popup,#playlist,.dest b,.summary button,.reading,.reading h3,.drawer-head h2){letter-spacing:.01em}
 :root:lang(en) .stop-name{font-size:clamp(11px,.89vw,17px);letter-spacing:0;white-space:nowrap}
-:root:lang(en) .stop:is(.belt,.kuiper,.heliosphere,.centauri,.interstellar){flex-grow:1.36}
+:root:lang(en) .stop:is(.belt,.kuiper,.heliosphere,.centauri,.toBarnard,.interstellar){flex-grow:1.36}
 :root:lang(en) .level button{padding-inline:6px}
 :root:lang(en) .titles h2{letter-spacing:-.02em;line-height:1.22}
 :root:lang(en) .caption-lines{letter-spacing:.013em;text-wrap:pretty}
@@ -481,7 +482,7 @@ dialog::backdrop{background:#00040d77}
 :root:lang(en) #observation[data-body=voyager]{width:min(25vw,510px)}
 :root:lang(en) #observation[data-body=voyager] .reading-numbers{grid-template-columns:1fr 1.18fr}
 :root:lang(en) .reading-numbers dt small{margin-left:.48em}
-:root:lang(en) #observation:is([data-body=proximaD],[data-body=proximaB]) .reading-numbers{font-size:min(1em,calc(var(--reading-width)*.0412))}
+:root:lang(en) #observation[data-object=exoplanet] .reading-numbers{font-size:min(1em,calc(var(--reading-width)*.0412))}
 :root:lang(en) .reading-line{gap:.54em}
 :root:lang(en) .crossing .dest small{text-transform:none;letter-spacing:0}
 :root:lang(en) .summary{gap:19px;white-space:nowrap}
@@ -491,7 +492,7 @@ dialog::backdrop{background:#00040d77}
   :root:lang(en) .rail{left:0;right:0;justify-content:flex-start;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
   :root:lang(en) .stations{width:max-content;padding:6px 4.14vw}
   :root:lang(en) .stop{min-width:72px}
-  :root:lang(en) .stop:is(.belt,.kuiper,.heliosphere,.centauri,.interstellar){min-width:90px}
+  :root:lang(en) .stop:is(.belt,.kuiper,.heliosphere,.centauri,.toBarnard,.interstellar){min-width:90px}
 }
 @media(max-aspect-ratio:24/25){
   :root:lang(en) .copy h1,:root:lang(en) .ending h2{font-size:min(8.3vw,6.6vh);letter-spacing:-.04em}
@@ -521,4 +522,18 @@ dialog::backdrop{background:#00040d77}
   :root:lang(en) .summary{padding-inline:18px;gap:10px}
   :root:lang(en) .entries{padding-inline:10px}
   :root:lang(en) .level button{padding-inline:3px}
+}
+
+/* Leave a clear sightline to the basin, vents and aurora above the
+   stacked caption and observation rows on short portrait displays. */
+@media (orientation:portrait) and (max-width:690px) and (min-height:445px) and (max-height:789px){
+  #observation:is([data-body^=barnard],[data-body=quartet]){
+    font-size:clamp(10.7px,3.02vw,12px);line-height:1.27
+  }
+  #observation:is([data-body^=barnard],[data-body=quartet]) .reading-numbers dd{line-height:1.34}
+  :root .player .titles.with-observation:is([data-chapter^=barnard],[data-chapter=quartet]){
+    bottom:calc(var(--reading-bottom) + clamp(157px,44vw,180px))
+  }
+  .titles.with-observation:is([data-chapter^=barnard],[data-chapter=quartet]) h2{font-size:21px}
+  .titles.with-observation:is([data-chapter^=barnard],[data-chapter=quartet]) .caption-lines{font-size:12px}
 }

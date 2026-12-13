@@ -537,6 +537,7 @@ void voyager(){
   }
 }
 #include "centauri-score.hpp"
+#include "barnard-score.hpp"
 
 // Eight delay lines coupled by a Householder reflection. Damping, slight
 // modulation and different prime-length paths give the score a long tail.
@@ -608,7 +609,7 @@ void master(){
 int main(){
   for(int i=0;i<=N;i++)sine[i]=std::sin(i*2.*pi/N);
   fprintf(stderr,"Rendering launch...\n");ascent();
-  fprintf(stderr,"Rendering Earthlight...\n");bed();melody();voyager();centauri();
+  fprintf(stderr,"Rendering Earthlight...\n");bed();melody();voyager();centauri();barnard();
   fprintf(stderr,"Rendering hall...\n");hall();
   fprintf(stderr,"Mastering...\n");master();
 }

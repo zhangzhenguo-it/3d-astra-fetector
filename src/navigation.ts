@@ -198,9 +198,9 @@ function drawStellarChart(g:Ink,f:StellarTransit,language:Language){
   line(g,a,p,gold,1.6)
   for(const label of labels){
     const {id,p,dy}=label
-    const planet=kind==='local'&&id!=='proxima'
+    const planet=kind==='local'&&id!=='proxima'&&id!=='barnard'
     const name=planet?id.slice(-1).toLowerCase():names[id]
-    const color=id==='proxima'?'#ff8672':id==='toliman'?'#ffb96d':white
+    const color=id==='proxima'||id==='barnard'?'#ff8672':id==='toliman'?'#ffb96d':white
     dot(g,p,planet?2.8:3.6,color)
     type(g,name,p[0],p[1]+dy,en?14.4:15,white,'center')
   }
@@ -239,6 +239,8 @@ function stellarReadout(g:Ink,f:StellarTransit,language:Language){
   const note=approx+lengthText(l.length,language)+(en?'   ·   Light time ':'   ·   光行时 ')+lightText(l.length,language)
   type(g,note,0,-16,en?14.8:15.6,'#e2ebf4')
   const text=l.from==='sol'?(en?'Nearest star to the Sun':'离太阳最近的恒星'):
+    l.from==='centauri'?(en?'From the center of mass of Alpha Cen AB':'从南门二双星质心算起'):
+    l.to==='barnardD'?(en?'Circular orbit model':'按圆轨道估算'):
     l.simulation?(en?'Planet positions are illustrative':'行星方位为示意'):
     l.to==='proximaD'?(en?'Circular orbit model':'按圆轨道估算'):
     l.to==='rigil'?(en?'From Proxima to the central pair':'从比邻星飞向双星'):

@@ -1,5 +1,6 @@
-// Exercise the single file offline or the extracted Pages ZIP on loopback.
+// Exercise the single file offline or an isolated Pages build on loopback.
 import {chromium,webkit,firefox} from 'playwright'
+import {testBarnard} from './test-barnard.mjs'
 import {testCentauri} from './test-centauri.mjs'
 import {testJupiter} from './test-jupiter.mjs'
 import {testEncounter} from './test-encounter.mjs'
@@ -28,7 +29,10 @@ const errors=[]
 const target=resolve(dir,'Astra 单文件测试.html')
 let site
 try{
-  if(process.argv.includes('--cloudflare')){
+  if(process.argv.includes('--pages')){
+    const {servePagesDirectory}=await import('./test-cloudflare.mjs')
+    site=await servePagesDirectory()
+  }else if(process.argv.includes('--cloudflare')){
     const {servePagesArchive}=await import('./test-cloudflare.mjs')
     site=await servePagesArchive(dir)
   }else await copyFile('Astra.html',target)
@@ -91,10 +95,13 @@ try{
   assert.equal(await p.locator('.crossing').count(),flightPlan.length)
   if(site)await p.waitForFunction(()=>[...document.images].every(im=>im.complete))
   assert.ok(await p.evaluate(()=>[...document.images].every(im=>im.complete&&im.naturalWidth>0)))
+  if(site)assert.deepEqual(site.requests,[{start:0,size:128*1024}],'Only preload the opening block on the title')
   if(site&&!flight){
     await click('#routes')
     await click('.entry[data-to="'+chapterAt(voyagerStart)+'"]')
     await p.waitForFunction(t=>astra.state.audio&&astra.state.audioTime>t&&Math.abs(astra.state.time-astra.state.audioTime)<.3,voyagerStart)
+    assert.ok(site.requests.some(b=>b.start>13e6)&&!site.requests.some(b=>b.start>5e6&&b.start<12e6),
+      'Cold seek must fetch the encounter directly')
     await p.evaluate(t=>astra.seek(t,true),voyagerStart+23.8)
     await p.waitForFunction(t=>astra.state.audioTime>t&&Math.abs(astra.state.time-astra.state.audioTime)<.3&&
       document.querySelector('.record-language')?.textContent==='普通话',voyagerStart+24)
@@ -238,7 +245,9 @@ try{
     const box=await p.locator('#scrub').boundingBox()
     const fraction=screenTime(168)/duration
     const x=box.x+box.width*fraction,y=box.y+box.height/2
-    if(mobile)await p.touchscreen.tap(x,y)
+    // Touch coordinates are integral CSS pixels on WebKit. Aim for the
+    // nearest reachable point now that a 390 px screen spans 24m35s.
+    if(mobile)await p.touchscreen.tap(Math.round(x),Math.round(y))
     else{
       await p.mouse.move(box.x+box.width*.8,y)
       await p.mouse.down()
@@ -246,7 +255,8 @@ try{
       await p.mouse.up()
     }
     await p.waitForFunction(()=>!astra.state.waiting)
-    assert.ok(Math.abs((await read()).time-fraction*duration)<2.25,'Scrubber missed its target')
+    const tappedTime=(await read()).time
+    assert.ok(Math.abs(tappedTime-fraction*duration)<2.25,'Scrubber missed its target '+JSON.stringify({tappedTime,x,y,box}))
     assert.equal((await read()).playing,false)
     await key(']')
     assert.equal((await read()).time,chapters[9].start)
@@ -266,6 +276,18 @@ try{
     await click('#by-chapter')
     await click('.entry[data-to="'+chapterAt(stops.triad)+'"]')
     await p.waitForFunction(()=>document.querySelector('#observation').dataset.body==='triad'&&astra.state.time>1067)
+    await click('#home')
+    await p.waitForFunction(()=>astra.state.active==='title')
+    await click('.stop.toBarnard')
+    await p.waitForFunction(()=>astra.state.playing&&!astra.state.waiting&&document.querySelector('#name').textContent==='飞向巴纳德星')
+    await click('#playlist')
+    await click('#by-leg')
+    await click('[data-leg="25"]')
+    await p.waitForFunction(()=>astra.state.navDrawn&&astra.state.audioTime>1125)
+    await click('#playlist')
+    await click('#by-chapter')
+    await click('.entry[data-to="'+chapterAt(stops.barnardE)+'"]')
+    await p.waitForFunction(()=>document.querySelector('#observation').dataset.body==='barnardE'&&astra.state.audioTime>1390)
     await click('#home')
     await p.waitForFunction(()=>astra.state.active==='title')
     await click('.stop.sun')
@@ -341,6 +363,7 @@ try{
     await testLookback(p)
     await testJupiter(p)
     await testCentauri(p)
+    await testBarnard(p)
     const approach=await p.evaluate(async times=>{
       const samples=[]
       for(const t of times){
@@ -473,7 +496,9 @@ try{
     await visit('proxima')
     await visit('proximaB')
     await visit('triad')
-    assert.deepEqual(await cues(),['earth','jupiter','proxima','proximaB','triad'],'Pause, mute, hidden data or a seek replayed the cue')
+    const extension=['barnard','barnardD','barnardB','barnardC','barnardE','quartet']
+    for(const id of extension)await visit(id)
+    assert.deepEqual(await cues(),['earth','jupiter','proxima','proximaB','triad',...extension],'Pause, mute, hidden data or a seek replayed the cue')
     await p.evaluate(value=>astra.seek(value,true),duration-.55)
     await p.waitForFunction(()=>astra.state.active==='end')
     assert.equal((await read()).playing,false)
@@ -482,9 +507,9 @@ try{
     await key('k')
     await click('#home')
     assert.deepEqual(errors,[])
-    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages ZIP.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length-1)+' bodies, triple, Voyager, record, sound, controls, end and replay.')
+    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length-2)+' bodies, triple and quartet, Voyager, record, sound, controls, end and replay.')
   }
-  site?.check()
+  site?.check(flight)
 }finally{
   if(errors.length)console.error(errors.slice(0,5))
   await browser.close()

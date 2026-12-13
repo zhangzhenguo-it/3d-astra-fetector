@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {fit,dolly,thrust} from './choreography'
-import {starIds,stellarTransit,stops,worldIds,type Target} from './centauri'
-import {crossingAxis,crossingDistance,stellarFraming,stellarGlare,heatPulse,stellarSky,targetViews,type View} from './centauriView'
+import {binaryLY,starIds,stellarTransit,stops,worldIds,type Target} from './centauri'
+import {binaryProgress,centauriAxis,crossingAxis,crossingDistance,stellarFraming,stellarGlare,heatPulse,stellarSky,targetViews,type View} from './centauriView'
 import {Star} from './starlight'
 import {Exoplanet} from './exoplanet'
 import {halfH,mix,pulse,screen,smooth,TAU,track,V} from './math'
@@ -54,6 +54,7 @@ export class CentauriScene{
   readonly paths=new BinaryTracks()
   readonly ready:Promise<void>
   private axis=V()
+  private pair=V()
   private aspect=0
   loaded=false
   constructor(private readonly stage:Stage){
@@ -80,7 +81,7 @@ export class CentauriScene{
     // Match the original camera on either side, including its end-of-leg
     // bank and thrust. No cuts or screen fades between the two systems.
     const ending=sec>=stops.triad
-    const nominal=ending?Math.max(494,499+sec-stops.interstellar):Math.min(528,512+sec-deepSpaceStart)
+    const nominal=ending?Math.max(494,499+sec-stops.outbound):Math.min(528,512+sec-deepSpaceStart)
     const base=dolly(nominal,ar)
     const next=stellarFraming(sec,ar)
     const x=mix(base.x,next.x,mixRig),y=mix(base.y,next.y,mixRig)
@@ -102,8 +103,9 @@ export class CentauriScene{
     if(this.aspect!==ar){
       this.aspect=ar
       this.axis.copy(crossingAxis(ar))
+      this.pair.copy(centauriAxis(ar)).multiplyScalar(binaryLY)
     }
-    sky.u.baseline.value.copy(this.axis).multiplyScalar(distance)
+    sky.u.baseline.value.copy(this.axis).multiplyScalar(distance).lerp(this.pair,binaryProgress(sec,f))
     const crossing=f?.leg.from==='sol'
     // A fast foreground crossing, a long quiet interval in the open
     // field and a final wave of nearby motes as the lens catches up.

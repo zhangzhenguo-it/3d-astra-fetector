@@ -6,7 +6,8 @@ import { englishReadings } from './observations.en.ts'
 import { chapters } from './mission.ts'
 import { greetingAt,greetingEnd } from './greetings.ts'
 import { legs, siteNames, parentBody, screenTime, voyagerStart, lookbackStart, voyagerSpeed, voyagerAU } from './voyage.ts'
-import {binary,binaryLY,planets,proximaLY,radii,separationAB,separationC,stars,stellarWindows,stops,targetNames,type Target} from './centauri.ts'
+import {binary,binaryLY,planets,proximaLY,radii,separationAB,separationC,stars,stellarWindows,stops,targetNames,type StellarTarget} from './centauri.ts'
+import {barnardLY,barnardProperMotion} from './astrometry.ts'
 import { smooth } from './math.ts'
 
 export type Reading={
@@ -130,7 +131,7 @@ function scientific(r:Reading,language:Language){
 const row=([key,value]:[string,string])=>'<div class="reading-line"><dt>'+key+'</dt><dd>'+value+'</dd></div>'
 // Convert the published ratios before rounding. Planetary masses are
 // RV lower bounds, independent of the radii used to frame the flybys.
-function stellarContents(id:Target|'triad',language:Language){
+function stellarContents(id:StellarTarget|'triad'|'quartet',language:Language){
   const en=language==='en'
   const tr=(zh:string,english:string)=>en?english:zh
   const rounded=(value:number)=>Number(value.toPrecision(4))
@@ -158,28 +159,41 @@ function stellarContents(id:Target|'triad',language:Language){
         [tr('南门二 C','Alpha Centauri C'),tr('比邻星 · 红矮星','Proxima · red dwarf')]
       ])
   }
+  if(id==='quartet'){
+    return panel(tr('轨道尺度','Orbital scales'),tr('全景示意','Illustrated view'),
+      pair(tr('最内侧 · d','Innermost · d'),planets.barnardD.axis,'AU')+
+      pair(tr('最外侧 · e','Outermost · e'),planets.barnardE.axis,'AU'),
+      pair(tr('最短公转周期','Shortest year'),planets.barnardD.days,tr('天','days'))+
+      pair(tr('最长公转周期','Longest year'),planets.barnardE.days,tr('天','days')),[
+        [tr('由内向外','Inside to outside'),'d  ·  b  ·  c  ·  e'],
+        [tr('行星方位','Planet positions'),tr('示意','Illustrative')],
+        [tr('星体尺寸','Body sizes'),tr('放大显示','Enlarged')]
+      ])
+  }
   const name=targetNames[language][id]
-  if(id==='proximaD'||id==='proximaB'){
+  if(id==='proximaD'||id==='proximaB'||id==='barnardD'||id==='barnardB'||id==='barnardC'||id==='barnardE'){
     const world=planets[id]
     return panel(name,tr('已确认系外行星','Confirmed exoplanet'),
       pair(tr('最小质量','Minimum mass'),powerOfTen(rounded(world.minimum*earthMassKg)),'kg',comparison(world.minimum,'earth',language))+
       pair(tr('公转周期','Orbital period'),world.days,tr('天','days')),
       pair(tr('轨道半长轴','Semimajor axis'),world.axis,'AU')+
       pair(tr('视向速度半振幅','RV semi-amplitude'),world.rvCms,'cm/s'),[
-        [tr('主恒星','Host star'),tr('比邻星（南门二 C）','Proxima Centauri')],
+        [tr('主恒星','Host star'),id.startsWith('barnard')?targetNames[language].barnard:tr('比邻星（南门二 C）','Proxima Centauri')],
         [tr('半径与大气','Radius and atmosphere'),tr('尚未确定','Unknown')],
         [tr('地表景观','Surface features'),tr('艺术想象','Artist’s concept')]
       ])
   }
   const star=stars[id],red=id==='proxima'
-  const kind=red?tr('红矮星 · 南门二 C','Red dwarf · α Cen C'):tr('主序星','Main-sequence star')
+  const kind=id==='barnard'?tr('红矮星 · GJ 699','Red dwarf · GJ 699'):red?tr('红矮星 · 南门二 C','Red dwarf · α Cen C'):tr('主序星','Main-sequence star')
   return panel(name,kind,
     pair(tr('质量','Mass'),powerOfTen(rounded(star.mass*solarMassKg)),'kg',comparison(star.mass,'sun',language))+
     pair(tr('半径','Radius'),rounded(radii[id]).toLocaleString('en-US'),'km',comparison(star.radius,'sun',language)),
     pair(tr('光度','Luminosity'),powerOfTen(rounded(star.luminosity*solarLuminosityW)),'W')+
     pair(tr('光谱型','Spectral type'),star.spectral),[
+      id==='barnard'?[tr('有效温度','Effective temperature'),stars.barnard.temperature+' K']:
       [tr('直径','Diameter'),tr('约 ','≈ ')+Number((radii[id]*2).toPrecision(3)).toLocaleString('en-US')+' km'],
-      [tr('距太阳','From the Sun'),(red?proximaLY:binaryLY).toFixed(2)+tr(' 光年',' ly')],
+      [tr('距太阳','From the Sun'),(id==='barnard'?barnardLY:red?proximaLY:binaryLY).toFixed(2)+tr(' 光年',' ly')],
+      id==='barnard'?[tr('自行','Proper motion'),barnardProperMotion.toFixed(2)+tr(' 角秒/年',' arcsec/yr')]:
       red?[tr('自转周期','Rotation period'),tr('约 83 天','About 83 days')]:
         [tr('双星公转周期','Binary period'),binary.years.toFixed(2)+tr(' 年',' years')]
     ])
@@ -268,6 +282,9 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
     const {id,start,end}=target
     if(target!==previous||language!==previousLanguage){
       panel.dataset.body=id
+      if(id in planets)panel.dataset.object='exoplanet'
+      else if(id in stars)panel.dataset.object='star'
+      else delete panel.dataset.object
       if(target.id==='voyager'){
         panel.dataset.focus=target.focus
         panel.innerHTML=encounterContents(target.focus,language)

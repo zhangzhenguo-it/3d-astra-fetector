@@ -1,8 +1,8 @@
 # Astra 号 · 星际远航
 
-双击本地构建的 **`Astra.html`**，选择「开始旅程」进入中英双语实时三维版。跟随探测器穿越太阳系，飞向南门二，探访三颗恒星和两颗系外行星。全程 18 分 50 秒，含 34 个章节和 25 段飞行。点火、分离与飞行画面跟随原创立体声配乐《Earthlight》展开。
+双击本地构建的 **`Astra.html`**，选择「开始旅程」进入中英双语实时三维版。跟随探测器穿越太阳系，飞向南门二和巴纳德星，探访四颗恒星和六颗系外行星。全程 24 分 35 秒，含 41 个章节和 30 段飞行。点火、分离与飞行画面跟随原创立体声配乐《Earthlight》展开。
 
-**Interstellar Odyssey**　Travel from Earth to Alpha Centauri in 18 minutes and 50 seconds. After `npm ci` and `npm run build`, open `Astra.html` and select **Start journey**. To start at the interstellar crossing, choose **α Centauri** on the opening screen or **To Alpha Centauri** (13:05) in the flight plan. Use the gear in the upper right to choose **中文** or **English**. During playback, select the padlock to hide the controls and prevent accidental taps. Select the same button or press Esc to unlock. See [images and sound](./docs/assets.en.md), [flight data](./docs/navigation.en.md) and [observations](./docs/observations.en.md).
+**Interstellar Odyssey**　Travel from Earth to Alpha Centauri and Barnard’s Star in 24 minutes and 35 seconds. After `npm ci` and `npm run build`, open `Astra.html` and select **Start journey**. Choose **α Centauri** (13:05) or **Barnard’s Star** (18:25) on the opening screen to start at either interstellar crossing. Use the gear in the upper right to choose **中文** or **English**. During playback, select the padlock to hide the controls and prevent accidental taps. Select the same button or press Esc to unlock. See [images and sound](./docs/assets.en.md), [flight data](./docs/navigation.en.md) and [observations](./docs/observations.en.md).
 
 ## 从源码开始
 
@@ -19,7 +19,7 @@ npm run dev
 
 ## 电影版
 
-- 南门二航程已加入实时三维版。此前导出的 13 分 30 秒电影只包含太阳系航程。当前版本如需另行导出，见[导出和检查电影](#导出和检查电影)。
+- 南门二和巴纳德星航程已加入实时三维版。此前导出的 13 分 30 秒电影只包含太阳系航程。当前版本如需另行导出，见[导出和检查电影](#导出和检查电影)。
 - 章节标题、中文字幕、航程星图和天体数据已绘入画面。视频没有网页播放控件。支持章节的播放器可直接选章。另附的内嵌中文文本轨默认关闭，若播放器自动叠加第二行字幕，可关闭其字幕选项。
 - 想在观看时隐藏文字或数据，可打开实时三维版。下文的快捷键和交互操作适用于网页版。
 
@@ -34,6 +34,10 @@ npm run dev
 **南门二**　从片头点「南门二」，或按 L 选「飞向南门二」（13:05）。14:10 抵达比邻星，14:21 左右耀斑照亮探测器。随后飞掠比邻星 d 和 b，穿越约 12,200 AU 飞往 A、B 双星。系外行星的地貌和气候是艺术想象，读数列出视向速度观测得到的最小质量。
 
 **三星全景**　按 L 选「南门二三星系统」（17:47）。镜头从橙色的 B 星退向两颗恒星共用的质心，再将遥远的红矮星比邻星纳入画面。18:01 左右，字幕和数据淡出。画面会放大星体并分别压缩两层轨道距离，实际距离见[航程说明](./docs/navigation.md)。
+
+**巴纳德星**　片头点「巴纳德星」，或按 L 选「飞向巴纳德星」（18:25）。南门二退到远处后，镜头从太阳翼旁拉远，Astra 号缩成微光。20:00 抵达这颗暗淡的红矮星。四颗已确认行星按轨道由内向外依次探访。地貌、云和极光属于艺术想象，右下角显示观测得到的公转周期、轨道半长轴、最小质量和视向速度半振幅。
+
+**四条轨道**　按 L 选「巴纳德恒星系统」（23:39）。镜头从最外侧的 e 继续拉远，按各自公转周期加速演示四颗行星的相对运动。23:59 至 24:10 留出完整的无字幕、无读数全景。
 
 **回望太阳系**　按 L 选「回望太阳系」（12:43）。12:51 至 12:54，留意左侧的木星云带和大红斑、右下方的土星环影，以及海卫一落在海王星上的影子。13:00 左右，八条行星轨道完整入画。建议横屏以 1× 播放，按 C 可隐藏字幕。
 
@@ -58,13 +62,13 @@ npm run dev
 - 按 L 打开「航程总览」，选择「飞行航段」中的「火星 → 灶神星」（04:14）。约 04:24 可见远处的岩块，04:40 前后抵达小行星带，之后从近处掠过的岩块越来越多。
 - 从「章节」选择「木星」（05:48）。提示音响起时，右下角逐项显示观测数据。「质量」旁的小字显示「约 318 个地球」，下方保留千克读数。第二行列出自转周期（小时）与公转周期（天）。卫星的公转周期旁会标明绕行的天体。暂停即可看完整读数。
 - 从「飞行航段」选择「土卫六 → 土卫二」（07:50），留意土星左上方的冷白光点。约 07:58 起，光点逐渐展开成明亮的冰面，接着可以看到南极的喷流。
-- 冥王星一章还会切换到卡戎，柯伊伯带一章观测阿罗科斯。阿罗科斯的质量采用模型估算。25 个天体的[数据口径与来源](./docs/observations.md)和[航程数据](./docs/navigation.md)也收录在离线网页的许可说明中。
+- 冥王星一章还会切换到卡戎，柯伊伯带一章观测阿罗科斯。阿罗科斯的质量采用模型估算。30 个天体的[数据口径与来源](./docs/observations.md)和[航程数据](./docs/navigation.md)也收录在离线网页的许可说明中。
 - 从「章节」选择「飞向南门二」（13:05）。13:33 前后可以近看太阳翼，随后镜头落后，探测器在银河前逐渐缩小。留意前方的两个光点，随着航程推进，它们会越分越开。14:04 前后，比邻星的红色星盘逐渐显现。
 - 按 D 切换高度、星图和天体数据，按 C 独立切换字幕。左下角的高度、航程读数和章节字幕都使用全透明背景。配乐和机械声保留，持续气流声和掠过声进一步降低。
 
 ## 离线观看
 
-- **实时三维版**只需要 `Astra.html` 这一个文件，约 128 MiB。可以单独复制到另一台电脑，断网后从本地磁盘打开。模型、地形、纹理、字体、配乐及许可说明都已内嵌。无需安装 Node.js、开启服务或下载其他素材。
+- **实时三维版**只需要 `Astra.html` 这一个文件，约 158 MiB。可以单独复制到另一台电脑，断网后从本地磁盘打开。模型、地形、纹理、字体、配乐及许可说明都已内嵌。无需安装 Node.js、开启服务或下载其他素材。
 - 推荐在支持 WebGL 2 且已开启硬件加速的桌面浏览器里横屏观看。首次打开需要解码纹理。若系统把文件当作文字或预览打开，请在浏览器中用 `⌘O` 或 `Ctrl+O` 选择该文件。源码目录的 `index.html` 是开发入口。
 - 原版 `original/Astra.html` 只在本机保留，方便对照。`docs/` 下的旧图仍对应 8 分 44 秒的原版。
 
@@ -115,7 +119,14 @@ npm run dev
 | 16:39 – 17:23 | 南门二 A | 黄白色光球上的米粒组织和对流 |
 | 17:23 – 17:47 | 南门二 B | 橙色星盘、星冕与磁场拱环 |
 | 17:47 – 18:25 | 南门二三星系统 | 双星绕共同质心运动，三颗恒星同框，镜头继续拉远 |
-| 18:25 – 18:50 | 星际空间 | 探测器朝银河深处飞去 |
+| 18:25 – 20:00 | 飞向巴纳德星 | 离开南门二，跨越约 6.47 光年 |
+| 20:00 – 20:50 | 巴纳德星 | 追随恒星边缘的磁拱，近看对流颗粒和星斑 |
+| 20:50 – 21:35 | 巴纳德星 d | 掠过明暗交界处的多环撞击盆地 |
+| 21:35 – 22:22 | 巴纳德星 b | 越过嵌套的火山口与发光裂隙 |
+| 22:22 – 23:10 | 巴纳德星 c | 尘云掠过层状峡谷，投下移动的阴影 |
+| 23:10 – 23:39 | 巴纳德星 e | 从光照面转到夜侧，沿极区掠过极光 |
+| 23:39 – 24:10 | 巴纳德恒星系统 | 四颗行星同框，轨道半径比例和公转周期分别取自同一组观测 |
+| 24:10 – 24:35 | 星际空间 | 探测器飞离巴纳德星，向银河深处飞去 |
 
 太阳系星图基于 2026 年 12 月 13 日 00:00 TDB 的星历快照。航段间距按三维位置计算，探测器的位置由模拟航线给出。影片压缩飞行时间，保留近景构图与艺术光照。回望镜头保留天体方位，分别调整轨道间距、卫星距离和天体大小，行星自转也经过加速。阴影按画面中的相对位置计算。日球层顶取约 120 AU 并采用伪彩色表现。天体影像与测高数据的出处、海岸远景的生成提示词和声音制作方法见[素材说明](./docs/assets.md)。离线时也可在网页的「设置 → 关于任务与影像来源」中保存完整来源及许可文本。
 
@@ -131,7 +142,15 @@ npm run dev
 2. 如果账号中还没有这个 Pages 项目，运行 `npx wrangler pages project create 3d-astra-fetector --production-branch main` 创建一次。已有同名项目可跳过此步。
 3. 在 `main` 分支运行 `npm run deploy`。它先构建并校验站点，成功后才调用 `wrangler pages deploy`。发布完成后，终端会显示访问地址。
 
-本地检查可执行 `npm run build:pages`。用 `npm run pages:dev` 可在本机启动 Pages 预览。这两条命令都不会发布。静态文件使用内容指纹，配乐约 22.6 MB，会在首次播放前载入以便直接跳到任意章节。`_headers` 和 `404.html` 随站点发布。详见 [Pages 的 Wrangler 配置](https://developers.cloudflare.com/pages/functions/wrangler-configuration/)和[直接上传说明](https://developers.cloudflare.com/pages/get-started/direct-upload/)。
+本地检查可执行 `npm run build:pages`。用 `npm run pages:dev` 可在本机启动 Pages 预览。这两条命令都不会发布。`_headers`、`404.html` 和 `score-worker.js` 随站点发布。详见 [Pages 的 Wrangler 配置](https://developers.cloudflare.com/pages/functions/wrangler-configuration/)和[直接上传说明](https://developers.cloudflare.com/pages/get-started/direct-upload/)。
+
+### 线上配乐
+
+`npm run deploy` 直接使用已有的 `public/media/score.mp3`，不会重新合成或转码。首页与配乐并行载入，只预取开头的 128 KiB（约 6.5 秒）。开始播放后，浏览器按进度读取后续 256 KiB 的分块，跳章时直接请求目标附近的数据。分块按内容命名，未变化的分块可以复用缓存。完整听完一遍仍需约 29.5 MB 音频数据。
+
+浏览器端的 [Service Worker](https://developer.mozilla.org/zh-CN/docs/Web/API/ServiceWorkerContainer/register) 只处理本站配乐的[字节范围请求](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.7)，无需额外部署后端。播放器始终解码同一条立体声音轨，保留原来的配乐、音效和问候时序。网络跟不上播放速度时，画面会等配乐恢复。下载或校验失败会自动重试一次，仍失败时可点「重新载入」从当前位置继续。
+
+线上使用 HTTPS，本机测试使用 `localhost` 或 `127.0.0.1`。浏览器禁用 Service Worker 时，仍可立即打开首页，首次有声播放要等完整音轨下载。单文件离线版继续内嵌完整 MP3，无需联网。
 
 ### 手动上传 ZIP
 
@@ -149,13 +168,15 @@ npm run dev
 | --- | --- |
 | `npm run build:pages` | 更新供 Wrangler 发布的 `dist-pages/`，无需安装 ZIP 工具 |
 | `npm run build:cloudflare` | 生成 `dist-pages/` 和 Pages ZIP，校验入口、文件数量、大小与压缩包完整性。需要系统的 `zip` 和 `unzip`，不会改写离线 HTML、电影或 `dist/` |
-| `npm run test:cloudflare` | 在临时目录解压并用本机 HTTP 服务测试全部章节，模拟 Pages 返回完整音轨的行为。可用 `RATE=8 npm run test:cloudflare -- --flight` 连播全片 |
-| `npm run test:navigation` | 核对 25 段飞行的距离、投影、转场、交会构图、木星风场与全片时钟，在 12 种画幅下检查太阳系回望、星际远景和三星全景的取景与遮挡 |
+| `npm run test:pages` | 用本机 HTTP 服务检查刚构建的 `dist-pages/`，逐字节校验分段音轨，测试跨段选章和声音同步，无需压缩包 |
+| `npm run test:score` | 对 `dist-pages/` 模拟首包延迟、播放中断、数据损坏和跳章，核对浏览器读取的整轨 SHA-256，并检查禁用 Service Worker 时的播放 |
+| `npm run test:cloudflare` | 在临时目录解压并用本机 HTTP 服务测试全部章节，模拟 Pages 返回各个完整静态文件的行为。可用 `RATE=8 npm run test:cloudflare -- --flight` 连播全片 |
+| `npm run test:navigation` | 核对 30 段飞行的距离、投影、转场、交会构图、木星风场与全片时钟，在 12 种画幅下检查太阳系回望、星际远景、三星全景与巴纳德星四行星全景的取景与遮挡 |
 | `npm run test:language` | 从离线版检查首选语言、手动切换、偏好保存、存储受限、锁定与解锁、双语下载和英文字幕、星图、读数及问候提示。加 `-- --cloudflare` 检查上传包，也可指定 `MOBILE=1 BROWSER=webkit` |
 | `npm run test:greetings` | 使用 FFmpeg 解码混音和十段原声，核对每一句的时间、波形相关性和远近电平 |
-| `npm test` | 复制单文件到独立临时目录，断网检查各章及航段中的关键时刻、太阳系与南门二读数、三颗恒星的光晕亮度过渡、固定镜头下的云纹运动、旅行者 1 号和唱片的特写、回望时的海卫一投影和土星环，以及字幕、透明面板、声音、选章、拖动与重播 |
+| `npm test` | 复制单文件到独立临时目录，断网检查各章及航段中的关键时刻、太阳系、南门二和巴纳德星读数、四颗恒星的光晕亮度过渡、固定镜头下的云纹运动、旅行者 1 号和唱片的特写、回望时的海卫一投影和土星环，以及字幕、透明面板、声音、选章、拖动与重播 |
 | `MOBILE=1 BROWSER=webkit npm test` | 以触控竖屏检查 WebKit。另可选 `BROWSER=firefox` 或默认 Chrome |
-| `npm run test:flight` | 从开场播到片尾，逐帧检查 34 个标题的出现次数和位置、88 句说明、观测提示音和问候语顺序，记录帧率。可加 `RATE=8` 加快测试，`LANGUAGE=en` 测试英文版 |
+| `npm run test:flight` | 从开场播到片尾，逐帧检查 41 个标题的出现次数和位置、108 句说明、观测提示音和问候语顺序，记录帧率。可加 `RATE=8` 加快测试，`LANGUAGE=en` 测试英文版 |
 
 浏览器测试使用 Playwright，优先调用已安装的 Chrome。其他引擎需要对应的 Playwright 浏览器。以上命令不导出视频和预览图。需要重制网页配乐时，可使用 C++17 编译器和带有 libmp3lame 的 FFmpeg 执行 `sh scripts/assets/score.sh`，再重新构建。
 
@@ -172,11 +193,13 @@ npm run test:video -- --current --layers --decode
 
 导出器逐帧驱动三维场景，每帧在 1/120 秒内取样四次，再合成文字和图表。配乐从未压缩的合成音轨生成，混入问候语和观测提示音。封装完成后替换同名 MP4，保留网页版。渲染中断后，保持网页、源码和参数不变，可用 `RESUME=1 npm run render` 从最近的完整片段继续。
 
-视频测试核对画面与声音的时间戳、章节和字幕、十段问候语的波形。`--layers` 根据字幕、航段、观测和问候语的时间表抽取画面，逐项对照原始字形。当前版本共检查 152 个时刻。`--decode` 解码整条音轨和每一帧画面，检查黑帧与相邻重复帧。
+视频测试核对画面与声音的时间戳、章节和字幕、十段问候语的波形。`--layers` 根据字幕、航段、观测和问候语的时间表抽取画面，逐项对照原始字形。当前版本共检查 183 个时刻。`--decode` 解码整条音轨和每一帧画面，检查黑帧与相邻重复帧。
 
 ### 源码索引
 
 语言识别和手动偏好在 `src/language.ts`。界面文案、任务说明、天体描述分别在 `src/messages.ts`、`src/missionNotes.ts` 和 `src/observations.en.ts`。两种字幕共用 `src/mission.ts` 的时间点。锁定状态和输入处理见 `src/main.ts`。来源与许可文本由 `scripts/notices.mjs` 汇总两种语言的素材说明、航程和观测文档，保留相同的许可原文。
+
+巴纳德星的参数和时刻见 [barnard.ts](./src/barnard.ts)，两个恒星系统的间距见 [astrometry.ts](./src/astrometry.ts)。[barnardView.ts](./src/barnardView.ts) 计算观测方向与取景，[barnardWorld.ts](./src/barnardWorld.ts) 负责地形和大气，[quartet.ts](./src/quartet.ts) 控制四行星全景。
 
 后续增加观测目标时，在 [centauri.ts](./src/centauri.ts) 中查阅南门二的测量值、到达时间与星际航段，在 [centauriView.ts](./src/centauriView.ts) 中查阅运镜和接近过程。星图在 [stellarChart.ts](./src/stellarChart.ts)，三星全景与双星轨道在 [trinity.ts](./src/trinity.ts)，恒星和行星的三维模型在 [starlight.ts](./src/starlight.ts) 和 [exoplanet.ts](./src/exoplanet.ts)。片尾飞离使用独立的 25 秒镜头，后续航程可以从这里接续。
 

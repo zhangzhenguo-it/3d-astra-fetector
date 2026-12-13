@@ -10,6 +10,8 @@
     "build:cloudflare": "node scripts/notices.mjs && tsc --noEmit && node scripts/cloudflare.mjs",
     "pages:dev": "npm run build:pages && wrangler pages dev",
     "deploy": "npm run build:pages && wrangler pages deploy",
+    "test:pages": "node scripts/test.mjs --pages",
+    "test:score": "node scripts/test-score.mjs",
     "test:cloudflare": "node scripts/test.mjs --cloudflare",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node scripts/test-navigation.mjs && node scripts/test.mjs",

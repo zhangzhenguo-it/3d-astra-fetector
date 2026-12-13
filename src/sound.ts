@@ -1,4 +1,5 @@
 import {asset} from './files'
+import {PagesScore} from './pagesScore'
 
 // A single, short two-tone return. G and D echo the launch countdown.
 // Synthesize once at the output sample rate so speed changes leave it intact.
@@ -28,12 +29,14 @@ export class Soundtrack {
   readonly audio=new Audio()
   private wantsPlay=false
   private touched=false
+  private readonly pages?:PagesScore
   private signal?:{ctx:AudioContext,buffer:AudioBuffer}
   private ringing?:{source:AudioBufferSourceNode,level:GainNode}
-  constructor(){
+  constructor(onError:(error:unknown)=>void){
     this.audio.preload='none'
     this.audio.volume=.72
     this.audio.preservesPitch=true
+    if(import.meta.env.MODE==='cloudflare')this.pages=new PagesScore(this.audio,onError)
     this.audio.addEventListener('volumechange',()=>{
       if(this.audio.muted||!this.audio.volume)this.stopSignal()
       else if(this.ringing){
@@ -42,11 +45,12 @@ export class Soundtrack {
       }
     })
   }
-  unlock(){
+  unlock(destination?:number){
+    if(destination!==undefined)this.pages?.prime(destination)
     if(!this.touched){
       this.touched=true
-      if(!this.audio.src)this.audio.src=asset('media/score.mp3')
-      this.audio.load()
+      if(!this.pages)this.audio.src=asset('media/score.mp3')
+      if(this.audio.src)this.audio.load()
       // Unlock both audio paths within the user's first play gesture.
       try{
         const ctx=new AudioContext({latencyHint:'interactive'})
@@ -88,11 +92,17 @@ export class Soundtrack {
   play(t:number,rate:number){
     this.unlock()
     this.wantsPlay=true
+    if(this.pages){
+      this.audio.playbackRate=rate
+      if(!this.audio.muted)void this.pages.play(t)
+      return
+    }
     this.audio.currentTime=t
     this.audio.playbackRate=rate
     if(!this.audio.muted)this.audio.play().catch(()=>{})
   }
-  pause(){this.wantsPlay=false;this.stopSignal();this.audio.pause()}
+  pause(){this.wantsPlay=false;this.pages?.cancel();this.stopSignal();this.audio.pause()}
+  get buffering(){return this.wantsPlay&&this.pages?.buffering===true}
   // The media clock keeps running when a costly frame blocks the camera.
   // Recover on the picture side only. Seeking the score here would repeat
   // or cut words in the greetings. Never move the scene backwards either.

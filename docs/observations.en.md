@@ -71,6 +71,21 @@ The [combined radial velocity study](https://arxiv.org/abs/2507.21751) confirmed
 
 Proxima b orbits in the estimated habitable zone. The presence of an atmosphere or surface water remains unknown. The terrain on both planets is speculative. Model radii serve only to frame the flybys. [Proxima c](https://exoplanetarchive.ipac.caltech.edu/docs/removed_targets.html) and [source S1 near Alpha Centauri A](https://science.nasa.gov/asset/webb/alpha-centauri-a-planet-candidate-artists-concept/) remain candidates and do not appear on the route.
 
+## Barnard’s Star and four planets
+
+At 20:00 Astra reaches Barnard’s Star (GJ 699), an old M3.5 V to M4 V red dwarf about 5.96 light-years from the Sun. It is our [nearest single star](https://science.nasa.gov/universe/exoplanets/discovery-alert-four-little-planets-one-big-step/). [Age estimates](https://doi.org/10.3847/1538-3881/abb465) span 7 to 12 billion years. [González Hernández et al. (2024), Table 2](https://arxiv.org/pdf/2410.00569#page=5) give 0.162 solar masses and 0.185 solar radii. With the constants used above, its mass, radius and luminosity are approximately 3.221 × 10²⁹ kg, 128,700 km and 1.362 × 10²⁴ W. Its effective temperature is about 3,195 K and its estimated rotation period is 142 ± 9 days. The proper motion of about 10.39 arcseconds per year describes its motion across our sky.
+
+[Basant et al. (2025), Table 3](https://arxiv.org/html/2503.08095v1) give the joint MAROON-X and ESPRESSO radial velocity solution. The table below follows the orbits from the inside out. The semi-amplitude refers to the motion of the star along our line of sight. Each minimum mass is m sin i. The orbital inclinations are unknown, so the actual masses may be higher.
+
+| Arrival | Planet | Minimum mass (kg) | Minimum mass (Earth masses) | Period (days) | Semimajor axis (AU) | Semi-amplitude (cm/s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 20:50 | Barnard d | 1.571 × 10²⁴ | 0.263 ± 0.024 | 2.3402 | 0.0188 | 42.8 |
+| 21:35 | Barnard b | 1.786 × 10²⁴ | 0.299 ± 0.026 | 3.1542 | 0.0229 | 44.0 |
+| 22:22 | Barnard c | 2.001 × 10²⁴ | 0.335 ± 0.030 | 4.1244 | 0.0274 | 45.2 |
+| 23:10 | Barnard e | 1.153 × 10²⁴ | 0.193 ± 0.033 | 6.7392 | 0.0381 | 22.1 |
+
+All four orbit closer to their star than the estimated inner edge of its habitable zone, about 0.049 AU. The planets’ radii, atmospheres and landscapes remain unknown. The basins, lava, dust storms and aurora are artistic interpretations.
+
 ## Composition and limits of observation
 
 - For Earth see the [USGS guide to the crust](https://pubs.usgs.gov/gip/dynamic/tectonic.html). For the Moon see NASA’s [lunar exosphere](https://science.nasa.gov/moon/lunar-atmosphere/) and [lunar rocks](https://science.nasa.gov/wp-content/uploads/2024/01/exploring-the-moon-teachers-guide.pdf) material.

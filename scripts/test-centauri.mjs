@@ -2,9 +2,9 @@
 // flight. Read the framebuffer only for numeric comparisons.
 import assert from 'node:assert/strict'
 import {Euler} from 'three'
-import {AU,binaryBearing,binaryLY,discAtRange,flightEnd,lightYear,planets,proximaLY,
+import {AU,binaryBearing,binaryLY,discAtRange,lightYear,planets,proximaLY,
   radii,separationAB,separationC,starIds,stars,stellarLegs,stellarTransit,stellarWindows,stops} from '../src/centauri.ts'
-import {activePole,crossingAxis,crossingDistance,orientStar,starMotion,stellarFraming,stellarSky,stellarSpin,targetViews} from '../src/centauriView.ts'
+import {activePole,centauriAxis,crossingAxis,crossingDistance,orientStar,starMotion,stellarFraming,stellarSky,stellarSpin,targetViews} from '../src/centauriView.ts'
 import {stellarCharts} from '../src/stellarChart.ts'
 import {halfH,rad,screen,track} from '../src/math.ts'
 import {chapters,chapterAt,titleAt} from '../src/mission.ts'
@@ -39,9 +39,8 @@ function testCrossing(ar){
 }
 
 export function testCentauriGeometry(){
-  assert.equal(flightEnd,1130)
-  assert.deepEqual(stellarLegs.map(l=>l.to),['proxima','proximaD','proximaB','rigil','toliman'])
-  assert.deepEqual(Object.keys(planets).sort(),['proximaB','proximaD'])
+  assert.deepEqual(stellarLegs.slice(0,5).map(l=>l.to),['proxima','proximaD','proximaB','rigil','toliman'])
+  assert.deepEqual(Object.keys(planets).filter(id=>id.startsWith('proxima')).sort(),['proximaB','proximaD'])
   close(proximaLY,4.244,.001)
   close(binaryLY,4.344,.001)
   close(binaryBearing(0)/rad,2.2,.05)
@@ -60,7 +59,7 @@ export function testCentauriGeometry(){
     assert.equal(observationAt(w.end-.0001)?.id,w.id)
     assert.notEqual(observationAt(w.end)?.id,w.id)
   }
-  for(const [i,l] of stellarLegs.entries()){
+  for(const [i,l] of stellarLegs.slice(0,5).entries()){
     const {a,b,scale,paths}=stellarCharts[i]
     close(Math.hypot(a[0]-b[0],a[1]-b[1]),l.length*scale)
     assert.ok(paths.flat().every(p=>Math.hypot(...p)<101))
@@ -153,7 +152,7 @@ export function testCentauriGeometry(){
 // missing exponent, a misplaced comparison or a full-size unit.
 export async function testCentauriUnits(page,language){
   const en=language==='en'
-  const cases=stellarWindows.filter(w=>w.id!=='triad').map(({id,start})=>{
+  const cases=stellarWindows.filter(w=>w.id!=='triad'&&w.id!=='quartet').map(({id,start})=>{
     const star=stars[id],planet=planets[id]
     const solar=n=>en?'≈ '+n+' Suns':'约 '+n+' 个太阳'
     const earth=n=>en?'≈ '+n+' Earths':'约 '+n+' 个地球'
@@ -190,13 +189,12 @@ export async function testCentauriUnits(page,language){
 // draws, then sample the actual graded halo on either side of each old
 // switch point. The flare on the surface at 861 s is a separate event.
 async function testApproachLight(page){
-  const result=await page.evaluate(async ly=>{
+  const result=await page.evaluate(async pair=>{
     await astra.frame(827)
     const c=stage.cinema,j=stage.journey,gl=c.renderer.getContext()
     const baseline=stage.sky.u.baseline.value
     const field=c.scene.children.find(o=>o.geometry?.attributes.inverseRange)
     const ranges=field.geometry.attributes.inverseRange.array
-    const axis=baseline.clone().normalize()
     if(!ranges.some(x=>x>1/50)||!ranges.some(x=>x<1/3000)||baseline.length()<2||
       j.dust.u.focus.value.length()===0||j.dust.u.level.value>.25)
       throw Error('Missing depth in the crossing')
@@ -244,7 +242,7 @@ async function testApproachLight(page){
         last=values
       }
     }
-    if(baseline.distanceTo(axis.multiplyScalar(ly))>1e-6)throw Error('Parallax reset after arrival')
+    if(baseline.distanceTo(baseline.clone().fromArray(pair))>1e-6)throw Error('Parallax reset after arrival')
     const radius=Math.ceil(h*.05),size=2*radius,data=new Uint8Array(size*size*4)
     const halo=(slot,t)=>{
       stage.fly(t)
@@ -271,7 +269,7 @@ async function testApproachLight(page){
     await astra.frame(770)
     if(baseline.lengthSq()||c.flares.slice(1).some(v=>v.z))throw Error('Light leaked into the Solar System')
     return {maxStep,jump}
-  },proximaLY)
+  },centauriAxis(page.viewportSize().width/page.viewportSize().height).multiplyScalar(binaryLY).toArray())
   assert.ok(result.maxStep<.006&&result.jump<6,'Sudden light on approach '+JSON.stringify(result))
   console.log('Stellar approaches. Peak lens step',result.maxStep.toFixed(4),'sampled halo change',result.jump.toFixed(2))
 }
@@ -372,8 +370,8 @@ export async function testCentauri(page){
     await astra.frame(1088)
     const replay=maximum(a,pixels(1088))
     await astra.frame(1129)
-    if(j.frontier.system.visible||Object.values(j.centauri.bodies).some(b=>b.group.visible||b.beacon.mesh.visible))
-      throw Error('A body lingered into the coda')
+    if(j.frontier.system.visible||j.centauri.root.visible||!j.barnard.root.visible)
+      throw Error('The camera did not leave Alpha Centauri')
     for(const {id,start} of visits){
       await astra.frame(start+1.5)
       if(document.querySelector('#observation').dataset.body!==id)throw Error('Seek missed '+id)

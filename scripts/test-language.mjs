@@ -13,7 +13,7 @@ import {observationWindows} from '../src/observations.ts'
 import {greetings} from '../src/greetings.ts'
 import {testLock} from './test-lock.mjs'
 import {testCentauriUnits} from './test-centauri.mjs'
-import {servePagesArchive} from './test-cloudflare.mjs'
+import {servePagesArchive,servePagesDirectory} from './test-cloudflare.mjs'
 
 for(const locale of ['zh','zh-CN','zh-TW','zh-Hant-HK','ZH_hans','zh-SG'])assert.equal(systemLanguage(locale),'zh')
 for(const locale of ['en','ja-JP','fr-CA','ko','de','zhx','en-zh',''])assert.equal(systemLanguage(locale),'en')
@@ -25,7 +25,8 @@ const offline=resolve(dir,'Astra.html')
 const errors=[]
 let site
 try{
-  if(process.argv.includes('--cloudflare'))site=await servePagesArchive(dir)
+  if(process.argv.includes('--pages'))site=await servePagesDirectory()
+  else if(process.argv.includes('--cloudflare'))site=await servePagesArchive(dir)
   else await copyFile('Astra.html',offline)
   const url=site?.url??pathToFileURL(offline).href
   const makePage=async (locale,blockStorage=false)=>{
@@ -80,6 +81,9 @@ try{
   assert.match(await value('.crossing[data-leg="20"]'),/4\.24 ly · Light time 4\.24 yr/)
   assert.match(await value('.crossing[data-leg="22"]'),/Model 5\.12 million km/)
   assert.match(await value('.crossing[data-leg="23"]'),/12,200 AU/)
+  assert.match(await value('.crossing[data-leg="25"]'),/6\.47 ly · Light time 6\.47 yr/)
+  assert.match(await value('.crossing[data-leg="29"]'),/Model 5\.9 million km/)
+  assert.equal(await page.locator('.stop.toBarnard').getAttribute('title'),'Barnard’s Star · 18:25')
   assert.match(await value('.crossing[data-leg="1"]'),/147 million km · Light time 8 min 10 s/)
   assert.equal(await page.locator('.stop.voyager').getAttribute('title'),'Beyond the heliopause · 11:56')
   assert.ok(await page.locator('#lock').isHidden())
@@ -144,7 +148,7 @@ try{
     return seen
   },[...observationWindows,...stellarWindows])
   assert.deepEqual(readings,[...observationWindows.map(w=>siteNames.en[w.id]),
-    ...stellarWindows.map(w=>w.id==='triad'?'Orbital scales':targetNames.en[w.id])])
+    ...stellarWindows.map(w=>w.id==='triad'||w.id==='quartet'?'Orbital scales':targetNames.en[w.id])])
   await testCentauriUnits(page,'en')
   const chart=await page.evaluate(async times=>{
     let data=[],map=[]
@@ -185,7 +189,7 @@ try{
       assert.match(words,/Light time/)
       const names=leg.stellar?targetNames.en:siteNames.en
       for(const id of [leg.from,leg.to]){
-        const local=['proximaD','proximaB'].includes(leg.to)&&id!=='proxima'
+        const local=['proximaD','proximaB','barnardD','barnardB','barnardC','barnardE'].includes(leg.to)&&!['proxima','barnard'].includes(id)
         assert.ok(words.includes(names[id])&&map.includes(local?id.at(-1).toLowerCase():names[id]),words+' / '+map)
       }
     }
@@ -250,7 +254,7 @@ try{
   await language('en',limited)
   await limited.close()
   assert.deepEqual(errors,[])
-  console.log(engine,mobile?'mobile':'desktop',site?'Pages':'offline','passed. Two languages, 34 chapters, 88 captions, 25 legs, 26 readings, 10 greetings, credits, playback continuity and storage.')
+  console.log(engine,mobile?'mobile':'desktop',site?'Pages':'offline','passed. Two languages,',chapters.length,'chapters,',titleTracks.flatMap(t=>t.cues).length,'captions,',flightPlan.length,'legs,',readings.length,'readings,',greetings.length,'greetings, credits, playback continuity and storage.')
 }finally{
   if(errors.length)console.error(errors.slice(0,4))
   await browser.close()

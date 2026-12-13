@@ -1,8 +1,9 @@
 import * as T from 'three'
 import {noiseMap} from './workshop'
 import {halfH,rng,screen,smooth,TAU,V} from './math'
-import type {StarId} from './centauri'
-import {activePole as pole,heatPulse,orientStar,starMotion,stellarSpin,type View} from './centauriView'
+import type {StellarTarget} from './centauri'
+import {closeView} from './barnardView'
+import {activePole as pole,heatPulse,orientArc,orientStar,starMotion,stellarSpin,type View} from './centauriView'
 import body from './shaders/world.vert.glsl?raw'
 import plasma from './shaders/stellar.glsl?raw'
 import disk from './shaders/photosphere.frag.glsl?raw'
@@ -12,7 +13,9 @@ import fluxTube from './shaders/prominences.vert.glsl?raw'
 import diffraction from './shaders/diffraction.glsl?raw'
 import ray from './shaders/beacon.frag.glsl?raw'
 
+type StarId=keyof typeof starMotion
 const profiles={
+  barnard:{seed:69919,flame:[1.726,.335,.116],limb:[.557,.055,.019],activity:.38},
   proxima:{seed:8123,flame:[2.13,.213,.083],limb:[.783,.026,.014],activity:.98},
   rigil:  {seed:3111,flame:[1.911,1.24,.739],limb:[1.015,.44,.155],activity:.26},
   toliman:{seed:5531,flame:[2.197,.655,.167],limb:[1.1,.176,.016],activity:.59}
@@ -24,11 +27,12 @@ const materials={transparent:true,depthWrite:false,blending:T.AdditiveBlending}
 function magneticLoops(id:StarId){
   const random=rng(profiles[id].seed)
   const coords:number[]=[],strands:number[]=[],radial:number[]=[],sides:number[]=[],faces:number[]=[]
-  for(let i=0;i<39;i++){
+  const quiet=id==='barnard'
+  for(let i=0;i<(quiet?23:39);i++){
     const az=TAU*random(),origin=i===0?pole:V(Math.cos(az),Math.sin(az),random()*1.14-.48).normalize()
     const tangent=V(-origin.y,origin.x,0).normalize().applyAxisAngle(origin,(random()-.5)*.82)
     const side=V().crossVectors(origin,tangent).normalize()
-    const reach=i===0?.148:.019+random()**2*.119
+    const reach=i===0?(quiet?.119:.148):.019+random()**2*(quiet?.067:.119)
     const n=i===0?20:4+Math.floor(random()*4)
     const plane=i===0?54:30
     for(let j=0;j<n;j++){
@@ -68,7 +72,7 @@ function magneticLoops(id:StarId){
   return geo
 }
 
-export function setDisc(object:T.Object3D,view:View,aspect:number){
+export function setDisc(object:T.Object3D,view:View<StellarTarget>,aspect:number){
   const {x,y,d,depth}=view
   object.position.copy(screen(x,y,1,aspect)).setLength(depth)
   object.scale.setScalar(depth*d*halfH/Math.hypot(1,d*halfH))
@@ -86,7 +90,7 @@ export class Beacon{
     this.mesh.renderOrder=-25
     this.mesh.visible=false
   }
-  show(view:View,ar:number,px:number,planet=false){
+  show(view:View<StellarTarget>,ar:number,px:number,planet=false){
     const {x,y,d,depth,flux}=view
     const magnification=smooth(0,4.3,Math.log2(1+d*1750))
     const halfWidth=planet?Math.max(.021,19/px):Math.max(.047,29/px)+magnification*.094
@@ -120,17 +124,18 @@ export class Star{
       detail:{value:0},resolved:{value:0},pole:{value:pole},activity:{value:activity},
       flame:{value:V().fromArray(flame)},limb:{value:V().fromArray(limb)},flareDirection:{value:V()}
     }
+    const defines=id==='barnard'?{BARNARD:1}:{}
     const photosphere=new T.Mesh(new T.SphereGeometry(1,224,144),new T.ShaderMaterial({
-      vertexShader:body,fragmentShader:plasma+disk,uniforms
+      defines,vertexShader:body,fragmentShader:plasma+disk,uniforms
     }))
     photosphere.name='convective photosphere'
     this.corona=new T.Mesh(new T.SphereGeometry(1.94,112,84),new T.ShaderMaterial({
-      ...materials,vertexShader:body,fragmentShader:plasma+halo,uniforms,side:T.BackSide
+      ...materials,defines,vertexShader:body,fragmentShader:plasma+halo,uniforms,side:T.BackSide
     }))
     this.corona.name='chromosphere and corona'
     this.corona.renderOrder=-37
     this.loops=new T.Mesh(magneticLoops(id),new T.ShaderMaterial({
-      ...materials,vertexShader:fluxTube,fragmentShader:plasma+arcs,uniforms,side:T.DoubleSide
+      ...materials,defines,vertexShader:fluxTube,fragmentShader:plasma+arcs,uniforms,side:T.DoubleSide
     }))
     this.loops.name='magnetic arcades'
     this.loops.renderOrder=-36
@@ -142,7 +147,7 @@ export class Star{
   }
   get noise(){return this.u.grain.value}
   hide(){this.group.visible=this.beacon.mesh.visible=false}
-  show(view:View,t:number,ar:number,px:number){
+  show(view:View<StellarTarget>,t:number,ar:number,px:number){
     const {apex}=starMotion[this.id]
     this.beacon.show(view,ar,px)
     const pixels=view.d*px
@@ -153,7 +158,7 @@ export class Star{
     const burst=this.id==='proxima'?heatPulse(t):0
     if(this.aspect!==ar){
       this.aspect=ar
-      this.orientation=orientStar(this.id,ar)
+      this.orientation=this.id==='barnard'?orientArc(this.id,ar,closeView(this.id,apex,ar)):orientStar(this.id,ar)
     }
     this.group.quaternion.setFromEuler(stellarSpin(this.id,t)).premultiply(this.orientation)
     this.u.flareDirection.value.copy(pole).applyQuaternion(this.group.quaternion)

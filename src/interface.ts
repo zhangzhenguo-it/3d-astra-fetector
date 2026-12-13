@@ -13,6 +13,8 @@ function planet(id:string):string{
   if(['launch','separation','deployment'].includes(id))id='earth'
   if(id==='kuiper')id='arrokoth'
   if(id==='lookback')id='sun'
+  if(id==='toBarnard'||id==='barnard'||id==='quartet')return '<span class="star-icon barnard">'+planet('sun')+'</span>'
+  if(id.startsWith('barnard'))return '<img src="'+asset('planets/barnard-'+id.slice(-1).toLowerCase()+'.png')+'" alt="" draggable="false" />'
   if(id==='crossing'||id==='triad')return '<span class="triple" aria-hidden="true"><i></i><i></i><i></i></span>'
   if(['rigil','toliman','proxima'].includes(id))return '<span class="star-icon '+id+'">'+planet('sun')+'</span>'
   if(id==='proximaD'||id==='proximaB')return '<img src="'+asset('planets/proxima-'+id.slice(-1).toLowerCase()+'.png')+'" alt="" draggable="false" />'
@@ -72,7 +74,7 @@ export function updateEncounterEntry(now:number,language:Language){
 
 const markers=chapters.slice(1).map(c=>'<i style="left:'+c.start*100/duration+'%"></i>').join('')
 const listing=chapters.map((_,i)=>`<button class="entry" type="button" data-to="${i}"></button>`).join('')
-const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
+const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
     <span class="seq">${two(i+1)}</span>
     <span class="dest"></span>
     <span class="chapter-time">${stamp(l.start)}</span>${icon('play')}
@@ -124,6 +126,7 @@ export function translateInterface(root:HTMLElement,language:Language,now:number
   const date=referenceDate.slice(0,10)
   root.querySelector('.epoch')!.textContent=en?`Solar System · ${date} · Distances between centers`:`太阳系 · ${date} 星历 · 航段两端间距`
   root.querySelector('.stellar-epoch')!.textContent=en?'Alpha Centauri · Orbital models and estimates':'南门二 · 轨道模型与估算间距'
+  root.querySelector('.barnard-epoch')!.textContent=en?'Barnard’s Star · Four confirmed planets':'巴纳德星 · 四颗已确认行星'
   root.querySelector('.mission-notes')!.innerHTML=missionNotes[language]
 }
 

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { BarnardScene } from './barnardScene'
+import { barnardStops } from './barnard'
 import { CentauriScene,deepSpaceStart } from './centauriScene'
 import { World } from './worlds'
 import { Debris,Parallax } from './debris'
@@ -32,6 +34,7 @@ export class Journey {
   readonly cache=new Map<string,World>()
   solar?:Solar
   centauri?:CentauriScene
+  barnard?:BarnardScene
   frontier?:Frontier
   voyager?:Voyager
   eruption:Eruption
@@ -54,6 +57,7 @@ export class Journey {
     return (t+ahead>=171&&t<230)||(t+ahead>=299&&t<311)||(t+ahead>=426&&t<461)
   }
   ready(sec:number){
+    if(sec>=barnardStops.transfer)return !!this.barnard?.ready(sec)
     if(sec>=deepSpaceStart)return !!this.centauri?.loaded
     const t=sourceTime(sec)
     if(sec>=encounterIn&&sec<encounterOut&&!this.voyager?.loaded)return false
@@ -101,13 +105,18 @@ export class Journey {
       this.voyager??=new Voyager(this.stage)
       promises.push(this.voyager.ready)
     }
-    if(sec+lookAhead>=deepSpaceStart){
+    if(sec+lookAhead>=deepSpaceStart&&sec<barnardStops.transfer){
       this.centauri??=new CentauriScene(this.stage)
       promises.push(this.centauri.ready)
+    }
+    if(sec+lookAhead>=barnardStops.transfer){
+      this.barnard??=new BarnardScene(this.stage)
+      promises.push(this.barnard.prepare(sec,lookAhead))
     }
     await Promise.all(promises)
   }
   prune(sec:number){
+    this.barnard?.prune(sec)
     const t=sourceTime(sec)
     // Keep meshes and compiled materials across seeks. Deleting programs while
     // the driver is linking them can invalidate an in-flight shader query.
@@ -122,6 +131,7 @@ export class Journey {
   }
   hide(){
     if(this.centauri)this.centauri.root.visible=false
+    if(this.barnard)this.barnard.root.visible=false
     this.glint.visible=false
     if(this.debris)this.debris.group.visible=false
     this.dust.mesh.visible=false
@@ -136,6 +146,7 @@ export class Journey {
     return lightDir(az,el)
   }
   draw(sec:number){
+    if(sec>=barnardStops.transfer)return this.barnard!.draw(sec)
     if(sec>=deepSpaceStart)return this.centauri!.draw(sec)
     const t=sourceTime(sec)
     const trip=transitAt(sec),surge=passage(trip)

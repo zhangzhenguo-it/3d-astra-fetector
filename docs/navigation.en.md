@@ -83,6 +83,22 @@ On the way to Proxima, the camera passes the solar arrays and falls behind until
 
 See [centauri.ts](../src/centauri.ts) for the measurements and flight legs, [stellarChart.ts](../src/stellarChart.ts) for local charts and [trinity.ts](../src/trinity.ts) for the wide shot. At 18:25 Astra heads back into interstellar space.
 
+## From Alpha Centauri to Barnard’s Star
+
+Astra leaves the triple at 18:25. The interstellar chart begins at 18:45. The camera falls behind and watches the spacecraft dwindle to a point of light. Dust rushes past while nearby stars show more parallax than the distant Milky Way. Only late in the approach does the point ahead resolve into a red disk with starspots and prominences.
+
+| Playback time | Leg | Center-to-center distance | Light time |
+| --- | --- | ---: | ---: |
+| 18:45 – 20:00 | Alpha Centauri AB barycenter → Barnard’s Star | About 6.47 ly | 6.47 years |
+| 20:31 – 20:50 | Barnard’s Star → d | About 2.81 million km | 9.38 s |
+| 21:17 – 21:35 | d → b | Model distance of 3.26 million km | 10.9 s |
+| 22:02 – 22:22 | b → c | Model distance of 4.19 million km | 14.0 s |
+| 22:50 – 23:10 | c → e | Model distance of 5.90 million km | 19.7 s |
+
+Barnard’s Star lies about 5.96 light-years from the Sun. The crossing uses the AB barycenter in [Akeson et al., Tables 8 and 9](https://arxiv.org/pdf/2104.10086#page=16) and GJ 699 in [González Hernández et al., Table 2](https://arxiv.org/pdf/2410.00569#page=5). The calculation propagates the AB direction to J2016 with its proper motion, converts both parallaxes to distances from the Sun and takes the separation of the two positions in three dimensions. It holds both distances fixed and neglects stellar motion during the trip. Light time provides a sense of scale. Playback compresses travel time.
+
+The four semimajor axes come from [Basant et al., Table 3](https://arxiv.org/html/2503.08095v1). The chart and the flybys share a circular model in one plane. The illustrative starting angles are 22°, 84°, 151° and 223°. Each transfer follows the chord between two fixed positions. The camera turns from the receding body to the next target as its angular size grows. At 23:39 the camera pulls away from e, enlarges the bodies and starts the time lapse. By 24:10, e has completed one orbit and d about 2.88.
+
 ## Solar System data and reproducibility
 
 The SPICE files below come from NASA/JPL NAIF. The frame is heliocentric ECLIPJ2000, with barycentric dynamical time (TDB), positions in km and velocities in km/s. The states use geometric positions without light-time or stellar aberration corrections.

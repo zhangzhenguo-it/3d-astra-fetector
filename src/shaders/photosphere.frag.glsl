@@ -65,6 +65,28 @@ void main(){
     float hot=lanes(plasma,t*1.7);
     grainContrast+=.464*(hot-.67)*(1.-smoothstep(.0025,.006,lod));
   }
+  #ifdef BARNARD
+  // A quieter dwarf. Long, narrow downflows cross a broken field of
+  // magnetic pores. Two active longitudes rotate through the close view.
+  float quietLanes=1.;
+  if(lod<.008){
+    vec3 tile=p*116.+vec3(swirl,fire,wav)*.96+flow*2.6;
+    quietLanes=lanes(tile,t*1.26);
+    grainContrast+=.495*(quietLanes-.68)*(1.-smoothstep(.003,.008,lod));
+  }
+  vec3 belt=normalize(vec3(-.14,.32,.956));
+  vec3 trail=normalize(vec3(.66,.16,.74));
+  float knots=field(p*42.+vec3(swirl,fire,wav)*.96-.37*t);
+  float band=exp(-abs(p.y-.265+.072*(swirl-.5))*19.);
+  float pores=1.-smoothstep(.07,.283,knots+.28*(fire-.54));
+  float spots=starSpot(q,belt,.124,wav,t);
+  spots=max(spots,starSpot(q,normalize(belt+vec3(-.132,-.062,0.)),.058,fire,t));
+  spots=max(spots,starSpot(q,trail,.081,fire,t));
+  spots=max(spots,pores*band*.87);
+  spots=max(spots,.81*starSpot(q,normalize(vec3(.232,-.34,.91)),.045,swirl,t));
+  bright=.46*bright+.33*band*(.23+fire)*smoothstep(.41,.78,swirl);
+  grainContrast+=.236*(swirl-.5)-.081;
+  #else
   // The M dwarf has larger, colder active regions than the G dwarf.
   float spots=starSpot(q,normalize(vec3(-.52,.32,.8)),.041+.14*activity,fire,t);
   spots=max(spots,starSpot(q,normalize(vec3(-.305,.245,.93)),.018+.092*activity,wav,t));
@@ -83,6 +105,7 @@ void main(){
     spots=max(spots,starSpot(q,normalize(centre+.11*u-.021*v),.047,wav,t));
     bright+=.36*exp(-21.*abs(zone-.12))*fire*smoothstep(.83,.95,ray.z);
   }
+  #endif
   float voids=smoothstep(.69,.85,regions+.17*(fire-.5));
   float envelope=.35+.65*pow(mu,.61);
   float heat=clamp(grainContrast*.87+bright*.25-.14,0.,1.8);

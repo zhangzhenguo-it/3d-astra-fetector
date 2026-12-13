@@ -24,7 +24,10 @@ export function rng(seed:number){
 // Shape-preserving Hermite curves. The camera must never overshoot a limb
 // when a fast transfer and a slow observation share a control point.
 export type Track = number[][]
-export function track(t:number, points:Track):number[] {
+// A pass can meet a neighbouring shot in motion. Endpoint slopes are in
+// units per track time, with the usual resting ends for unspecified axes.
+type TrackEnds={start?:number[],end?:number[]}
+export function track(t:number, points:Track, ends?:TrackEnds):number[] {
   if(t<=points[0][0])return points[0].slice(1)
   const n=points.length
   if(t>=points[n-1][0])return points[n-1].slice(1)
@@ -33,7 +36,8 @@ export function track(t:number, points:Track):number[] {
   const a=points[i],b=points[i+1],dt=b[0]-a[0],u=(t-a[0])/dt
   const slope=(j:number,k:number)=> (points[j+1][k]-points[j][k])/(points[j+1][0]-points[j][0])
   const tangent=(j:number,k:number)=>{
-    if(j===0||j===n-1)return 0
+    if(j===0)return ends?.start?.[k-1]??0
+    if(j===n-1)return ends?.end?.[k-1]??0
     const l=slope(j-1,k),r=slope(j,k)
     return l*r<=0?0:2*l*r/(l+r)
   }

@@ -1,11 +1,12 @@
 // Orthographic scales for the inset, independent of the film's lenses.
 // In the local views the same scale applies to both coordinates. Distances
 // along the dashed route therefore agree with the changing range.
-import {AU,binary,eccentricAnomaly,lightYear,orbitPoints,planets,stars,stellarLegs,type StellarLeg} from './centauri.ts'
+import {AU,binary,eccentricAnomaly,lightYear,orbitPoints,planets,stars,stellarLegs,type Origin,type StellarLeg} from './centauri.ts'
+import {barnardPosition,barnardWorlds,barnardIds,type BarnardTarget} from './barnard.ts'
 import type {XY} from './charts.ts'
 import {TAU} from './math.ts'
 
-type Point={p:XY,id:'proxima'|'proximaD'|'proximaB'|'rigil'|'toliman'|'sol',dy:number}
+type Point={p:XY,id:Origin,dy:number}
 type Chart={
   kind:'local'|'binary'|'long',a:XY,b:XY,scale:number,bar:number,
   paths:XY[][],labels:Point[],center?:XY
@@ -13,6 +14,18 @@ type Chart={
 const circle=(r:number):XY[]=>Array.from({length:144},(_,i)=>[r*Math.cos(TAU*i/144),r*Math.sin(TAU*i/144)])
 
 function project(leg:StellarLeg):Chart{
+  if(leg.from.startsWith('barnard')){
+    const scale=91/(planets.barnardE.axis*AU)
+    const map=(id:BarnardTarget):XY=>{
+      const p=barnardPosition(id)
+      return [scale*p.x,-scale*p.y]
+    }
+    const a=map(leg.from as BarnardTarget),b=map(leg.to as BarnardTarget)
+    return {kind:'local',a,b,scale,bar:2e6,
+      paths:barnardWorlds.map(id=>circle(scale*planets[id].axis*AU)),
+      labels:barnardIds.map(id=>({id,p:map(id),dy:id==='barnard'||id==='barnardE'?18:-15}))
+    }
+  }
   if(leg.to==='proximaD'||leg.to==='proximaB'){
     // The two periods and semimajor axes are measured. The plane and
     // angle between the worlds are illustrative, as they are in the film.
@@ -49,7 +62,7 @@ function project(leg:StellarLeg):Chart{
   const a:XY=[-78,36],b:XY=[78,-36]
   const scale=Math.hypot(156,72)/leg.length
   return {
-    kind:'long',a,b,scale,bar:leg.from==='sol'?lightYear:2000*AU,paths:[],
+    kind:'long',a,b,scale,bar:leg.from==='sol'||leg.from==='centauri'?lightYear:2000*AU,paths:[],
     labels:[{p:a,id:leg.from,dy:19},{p:b,id:leg.to,dy:-19}]
   }
 }

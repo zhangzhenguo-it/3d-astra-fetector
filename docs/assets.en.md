@@ -30,6 +30,12 @@ The renderer simulates stellar photospheres, starspots, convection and coronae. 
 
 The surfaces of Proxima d and b have yet to be mapped. `scripts/assets/proxima.cpp` generates both 4096 × 2048 height fields and their thumbnails. Terrain rises from the height field and receives light from the red dwarf. Rock and craters on d and ice, cloud and atmosphere on b are artistic interpretations. See the flight and observation notes for measurements and orbital sources.
 
+## Barnard’s Star
+
+The photosphere, granules, spots, corona and magnetic loops are generated at runtime. The landscapes of the four planets are speculative. `scripts/assets/barnard.cpp` produces four 4096 × 2048 terrain maps and menu icons. Individual channels store elevation, geological regions and surface features. The browser calculates relief, light and shadow. Low sunlight skims the basin on d. Lava moves along fissures on b. A separate layer of drifting dust casts shadows on the canyons of c. Three folded auroral curtains trace the magnetic field on the night side of e.
+
+The third movement in `scripts/assets/barnard-score.hpp` gives each planet a short musical figure. Their repetitions follow the ratios of the orbital periods in the wide shot. The browser plays observation tones separately as the measurements appear.
+
 ## Voyager 1 and the Golden Record
 
 - The spacecraft is a new model based on NASA’s [spacecraft description](https://science.nasa.gov/mission/voyager/spacecraft/), [dimensions](https://science.nasa.gov/mission/voyager/frequently-asked-questions/), [installation photograph PIA21740](https://science.nasa.gov/photojournal/voyager-installing-the-golden-record/) and [VTAD 3D model](https://science.nasa.gov/resource/voyager-3d-model/). The ten-sided equipment bus, 3.7 m dish, three thermoelectric generators and science platform are separate components. Fasteners, wiring, insulation, color and lighting reflect artistic choices.

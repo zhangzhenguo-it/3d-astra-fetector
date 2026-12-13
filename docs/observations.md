@@ -71,6 +71,21 @@
 
 比邻星 b 位于估计的宜居带内，能否保有大气或地表液态水仍然未知。两颗行星的外观均为艺术想象。模型半径仅控制镜头取景，未列入观测值。[比邻星 c](https://exoplanetarchive.ipac.caltech.edu/docs/removed_targets.html) 和[南门二 A 附近的 S1 光源](https://science.nasa.gov/asset/webb/alpha-centauri-a-planet-candidate-artists-concept/)仍属候选，本次航程未列入。
 
+## 巴纳德星与四颗行星
+
+20:00 抵达巴纳德星（GJ 699）。这颗古老的 M3.5 V 至 M4 V 型红矮星是[离太阳最近的单星](https://science.nasa.gov/universe/exoplanets/discovery-alert-four-little-planets-one-big-step/)，距太阳约 5.96 光年。[年龄估算](https://doi.org/10.3847/1538-3881/abb465)约在 70 亿至 120 亿年之间。根据 [González Hernández 等人（2024），表 2](https://arxiv.org/pdf/2410.00569#page=5)，质量约为太阳的 0.162 倍，半径约为太阳的 0.185 倍。用上文相同的换算常数得到约 3.221 × 10²⁹ kg、128,700 km 和 1.362 × 10²⁴ W。有效温度约 3,195 K，自转周期估计为 142 ± 9 天。自行约 10.39 角秒/年，表示从太阳系看去它在天球上每年的位置变化。
+
+[Basant 等人（2025），表 3](https://arxiv.org/html/2503.08095v1) 给出 MAROON-X 与 ESPRESSO 的联合视向速度解。表中按轨道从内到外排列，字母沿用发现命名。半振幅是母星沿视线方向的速度变化幅度，最小质量是 m sin i。轨道倾角未知，真实质量可能更大。
+
+| 抵达 | 行星 | 最小质量（kg） | 最小质量（地球质量） | 公转周期（天） | 半长轴（AU） | 半振幅（cm/s） |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 20:50 | 巴纳德星 d | 1.571 × 10²⁴ | 0.263 ± 0.024 | 2.3402 | 0.0188 | 42.8 |
+| 21:35 | 巴纳德星 b | 1.786 × 10²⁴ | 0.299 ± 0.026 | 3.1542 | 0.0229 | 44.0 |
+| 22:22 | 巴纳德星 c | 2.001 × 10²⁴ | 0.335 ± 0.030 | 4.1244 | 0.0274 | 45.2 |
+| 23:10 | 巴纳德星 e | 1.153 × 10²⁴ | 0.193 ± 0.033 | 6.7392 | 0.0381 | 22.1 |
+
+四条轨道都比估计的宜居带内缘（约 0.049 AU）更靠近母星。四颗行星的半径、大气和地貌尚未确定。镜头中的盆地、熔岩、风沙和极光均为艺术设想。
+
 ## 成分与观测限制的补充资料
 
 - 地球岩石见 [USGS 的地壳介绍](https://pubs.usgs.gov/gip/dynamic/tectonic.html)。月球见 [NASA 月球外逸层](https://science.nasa.gov/moon/lunar-atmosphere/)与[月岩资料](https://science.nasa.gov/wp-content/uploads/2024/01/exploring-the-moon-teachers-guide.pdf)。

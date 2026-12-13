@@ -2,7 +2,7 @@
 // Stage it first so an incomplete build cannot be sent by the deploy script.
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renameSync,rmSync,statSync} from 'node:fs'
+import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renameSync,rmSync,statSync,writeFileSync} from 'node:fs'
 import {dirname,extname,resolve} from 'node:path'
 import {build} from 'vite'
 
@@ -15,6 +15,23 @@ const work=mkdtempSync(resolve('.work/pages-'))
 const root=resolve(work,'site'),zip=resolve(work,filename)
 const manifest={}
 const files=new Map()
+const hash=data=>createHash('sha256').update(data).digest('hex').slice(0,16)
+// Keep the original MP3 including its seek table, encoder delay and padding.
+// Only the transfer is split. Unchanged blocks survive additions to the score.
+const score={bytes:0,first:128*1024,chunk:256*1024,parts:[]}
+function packScore(data){
+  if(!data.length)throw Error('Empty public/media/score.mp3')
+  score.bytes=data.length
+  for(let pos=0;pos<data.length;){
+    const part=data.subarray(pos,pos+(pos?score.chunk:score.first))
+    const id=hash(part)
+    files.set('assets/score/'+id+'.bin',part)
+    score.parts.push(id)
+    pos+=part.length
+  }
+  // The native player requests this virtual resource from score-worker.js.
+  manifest['media/score.mp3']='./assets/score/track-'+hash(data)+'.mp3'
+}
 function collect(folder,pattern){
   for(const entry of readdirSync('public/'+folder,{withFileTypes:true})){
     if(!entry.isFile()||!pattern.test(entry.name))continue
@@ -22,9 +39,13 @@ function collect(folder,pattern){
     if(src==='media/family.jpg')continue // unused atlas from the original edition
     let path=src
     if(folder!=='fonts'){
-      const digest=createHash('sha256').update(readFileSync('public/'+src)).digest('hex').slice(0,16)
+      const data=readFileSync('public/'+src)
+      if(src==='media/score.mp3'){
+        packScore(data)
+        continue
+      }
       const ext=extname(src)
-      path='assets/'+src.slice(0,-ext.length)+'-'+digest+ext
+      path='assets/'+src.slice(0,-ext.length)+'-'+hash(data)+ext
       manifest[src]='./'+path
     }
     files.set(path,'public/'+src)
@@ -37,22 +58,24 @@ try{
   collect('fonts',/^[\w-]+\.woff2$/)
   collect('credits',/^Astra(?:-en)?\.txt$/) // includes the complete license texts
   for(const key of ['media/score.mp3','media/vesta.bin','media/arrokoth.bin',
-    'media/proxima-b.jpg','media/proxima-d.jpg','planets/proxima-b.png','planets/proxima-d.png','credits/Astra.txt','credits/Astra-en.txt']){
+    ...['proxima-b','proxima-d','barnard-d','barnard-b','barnard-c','barnard-e'].flatMap(id=>['media/'+id+'.jpg','planets/'+id+'.png']),
+    'credits/Astra.txt','credits/Astra-en.txt']){
     if(!manifest[key])throw Error('Missing release asset: '+key)
   }
   // Reuse the same asset lookup as the single-file export. Only immutable,
   // content-addressed files go under /assets/. CSS resolves the font URLs.
   const define={
     'window.__astra':JSON.stringify(manifest),
-    'import.meta.env.ASTRA_SCORE_BYTES':String(statSync('public/media/score.mp3').size)
+    'import.meta.env.ASTRA_SCORE':JSON.stringify(score)
   }
   await build({mode:'cloudflare',define,
     build:{outDir:root,copyPublicDir:false,emptyOutDir:true}})
-  for(const name of ['404.html','_headers'])files.set(name,'scripts/cloudflare/'+name)
+  for(const name of ['404.html','_headers','score-worker.js'])files.set(name,'scripts/cloudflare/'+name)
   for(const [dest,src] of files){
     const path=resolve(root,dest)
     mkdirSync(dirname(path),{recursive:true})
-    copyFileSync(src,path)
+    if(Buffer.isBuffer(src))writeFileSync(path,src)
+    else copyFileSync(src,path)
   }
   const entries=readdirSync(root,{recursive:true}).filter(f=>statSync(resolve(root,f)).isFile()).sort()
   const sizes=entries.map(f=>statSync(resolve(root,f)).size)

@@ -30,6 +30,12 @@
 
 比邻星 d 和 b 没有已测绘的地表。两份 4096 × 2048 高度场与选章缩略图均由 `scripts/assets/proxima.cpp` 生成。渲染器以高度场塑造地形，用红矮星的方向计算明暗。d 的岩石和撞击坑、b 的冰层、云和大气均为艺术想象。测量值及轨道来源收录在航程和天体观测说明中。
 
+## 巴纳德星
+
+光球、米粒组织、星斑、星冕与磁拱由实时程序生成。四颗行星的地貌为艺术设想。`scripts/assets/barnard.cpp` 生成四张 4096 × 2048 的地形图和选章图标。不同通道保存高度、地质区域和表面特征。光照、阴影与地形起伏在浏览器里计算。d 的盆地受低角度光照，b 的熔岩沿火山裂隙流动，c 的独立尘云层在峡谷投下阴影，e 的夜侧由三层沿磁场延伸的极光幕照亮。
+
+第三乐章见 `scripts/assets/barnard-score.hpp`。四颗行星各有一段短旋律，全景时按公转周期的比例重复出现。提示音仍由网页在读数出现时单独播放。
+
 ## 旅行者 1 号与金色唱片
 
 - 探测器依据 NASA 的[结构介绍](https://science.nasa.gov/mission/voyager/spacecraft/)、[外形尺寸](https://science.nasa.gov/mission/voyager/frequently-asked-questions/)、[安装照片 PIA21740](https://science.nasa.gov/photojournal/voyager-installing-the-golden-record/)和 [NASA VTAD 三维模型](https://science.nasa.gov/resource/voyager-3d-model/)作参考，在项目中重新构建。十面设备舱、直径约 3.7 米的碟形天线、三组热电发生器和科学仪器平台分别建模。紧固件、布线、隔热材料、色泽与照明经过艺术处理。

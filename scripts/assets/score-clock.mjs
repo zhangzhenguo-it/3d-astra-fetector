@@ -2,8 +2,11 @@
 // used by the camera determines cue starts, accents and harmonic durations.
 import {writeFileSync} from 'node:fs'
 import {duration, clockSegments, voyagerStart} from '../../src/voyage.ts'
+import {barnardPlanets,barnardStops,barnardWorlds} from '../../src/barnard.ts'
 import {passTimes} from '../../src/belt.ts'
 writeFileSync('.work/voyage-clock.h', [
+'constexpr float planetDays[]={'+barnardWorlds.map(id=>barnardPlanets[id].days+'f').join(',')+'};',
+'constexpr float planetArrivals[]={'+barnardWorlds.map(id=>barnardStops[id]).join(',')+'};',
 'constexpr int duration='+duration+';',
 'constexpr float voyagerStart='+voyagerStart+';',
 'constexpr float beltPasses[]={'+passTimes.map(t=>t.toFixed(6)+'f').join(',')+'};',

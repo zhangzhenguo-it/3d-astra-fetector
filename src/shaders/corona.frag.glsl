@@ -23,5 +23,10 @@ void main(){
   col+=flame*(.3*exp(-h*129.)+.068*glow);
   float velocity=pow(max(0.,dot(ray,flareDirection)),58.);
   col+=burst*velocity*vec3(1.98,2.11,4.02)*exp(-h*5.3)*(.27+plume+fieldLines);
+  #ifdef BARNARD
+  // A low chromosphere with one fan of coronal loops above it.
+  col*=.55+.19*exp(-9.*h)+.31*velocity;
+  col+=flame*velocity*fieldLines*exp(-27.*h)*.22;
+  #endif
   gl_FragColor=vec4(col*resolved*(1.-smoothstep(.51,.934,h)),1.);
 }

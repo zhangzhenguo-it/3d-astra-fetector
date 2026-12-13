@@ -146,11 +146,13 @@ npm run dev
 
 ### 线上配乐
 
-`npm run deploy` 直接使用已有的 `public/media/score.mp3`，不会重新合成或转码。首页与配乐并行载入，只预取开头的 128 KiB（约 6.5 秒）。开始播放后，浏览器按进度读取后续 256 KiB 的分块，跳章时直接请求目标附近的数据。分块按内容命名，未变化的分块可以复用缓存。完整听完一遍仍需约 29.5 MB 音频数据。
+`npm run deploy` 直接使用已有的 `public/media/score.mp3`，不会重新合成或转码。打开首页就开始下载整首配乐，无需点击「开始旅程」。停留在首页、播放、暂停、静音或返回片头时，下载都会继续到完成。下载不会触发自动播放。首次访问即使没有开始旅程，也可能下载约 29.5 MB 的配乐。
 
-浏览器端的 [Service Worker](https://developer.mozilla.org/zh-CN/docs/Web/API/ServiceWorkerContainer/register) 只处理本站配乐的[字节范围请求](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.7)，无需额外部署后端。播放器始终解码同一条立体声音轨，保留原来的配乐、音效和问候时序。网络跟不上播放速度时，画面会等配乐恢复。下载或校验失败会自动重试一次，仍失败时可点「重新载入」从当前位置继续。
+首页无需等配乐下载完。先连续加载开头的 128 KiB 和下一块，再并行下载其余分块。慢速连接会集中带宽依次下载，应用不设速率上限，分块之间也不插入等待。播放和跳章可以优先请求当前位置所需的分块。已下载的部分会在本页保留，重播时直接复用。分块按内容命名，刷新或再次访问时可以复用浏览器缓存。
 
-线上使用 HTTPS，本机测试使用 `localhost` 或 `127.0.0.1`。浏览器禁用 Service Worker 时，仍可立即打开首页，首次有声播放要等完整音轨下载。单文件离线版继续内嵌完整 MP3，无需联网。
+浏览器端的 [Service Worker](https://developer.mozilla.org/zh-CN/docs/Web/API/ServiceWorkerContainer/register) 只处理本站配乐的[字节范围请求](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.7)，无需额外部署后端。播放器始终解码同一条立体声音轨，保留原来的配乐、音效和问候时序。网络跟不上播放速度时，画面会等配乐恢复。单个分块下载或校验失败会自动重试一次。后台下载中断后会再次尝试补齐缺失的分块，网络恢复时也会继续补齐。若播放报错，可点「重新载入」从当前位置继续。
+
+线上使用 HTTPS，本机测试使用 `localhost` 或 `127.0.0.1`。浏览器禁用 Service Worker 时，同样从首页开始下载，整首下载完成后才能有声播放。单文件离线版继续内嵌完整 MP3，无需联网。
 
 ### 手动上传 ZIP
 
@@ -169,7 +171,7 @@ npm run dev
 | `npm run build:pages` | 更新供 Wrangler 发布的 `dist-pages/`，无需安装 ZIP 工具 |
 | `npm run build:cloudflare` | 生成 `dist-pages/` 和 Pages ZIP，校验入口、文件数量、大小与压缩包完整性。需要系统的 `zip` 和 `unzip`，不会改写离线 HTML、电影或 `dist/` |
 | `npm run test:pages` | 用本机 HTTP 服务检查刚构建的 `dist-pages/`，逐字节校验分段音轨，测试跨段选章和声音同步，无需压缩包 |
-| `npm run test:score` | 对 `dist-pages/` 模拟首包延迟、播放中断、数据损坏和跳章，核对浏览器读取的整轨 SHA-256，并检查禁用 Service Worker 时的播放 |
+| `npm run test:score` | 检查首页、播放、暂停、静音和返回片头时能否下载整首配乐并复用分块，模拟首包延迟、播放中断、数据损坏和跳章，核对浏览器读取的整轨 SHA-256，并检查禁用 Service Worker 时的播放 |
 | `npm run test:cloudflare` | 在临时目录解压并用本机 HTTP 服务测试全部章节，模拟 Pages 返回各个完整静态文件的行为。可用 `RATE=8 npm run test:cloudflare -- --flight` 连播全片 |
 | `npm run test:navigation` | 核对 30 段飞行的距离、投影、转场、交会构图、木星风场与全片时钟，在 12 种画幅下检查太阳系回望、星际远景、三星全景与巴纳德星四行星全景的取景与遮挡 |
 | `npm run test:language` | 从离线版检查首选语言、手动切换、偏好保存、存储受限、锁定与解锁、双语下载和英文字幕、星图、读数及问候提示。加 `-- --cloudflare` 检查上传包，也可指定 `MOBILE=1 BROWSER=webkit` |

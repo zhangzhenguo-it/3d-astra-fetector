@@ -95,13 +95,12 @@ try{
   assert.equal(await p.locator('.crossing').count(),flightPlan.length)
   if(site)await p.waitForFunction(()=>[...document.images].every(im=>im.complete))
   assert.ok(await p.evaluate(()=>[...document.images].every(im=>im.complete&&im.naturalWidth>0)))
-  if(site)assert.deepEqual(site.requests,[{start:0,size:128*1024}],'Only preload the opening block on the title')
+  if(site)assert.deepEqual(site.requests[0],{start:0,size:128*1024},'Start downloading the score on the title screen')
   if(site&&!flight){
     await click('#routes')
     await click('.entry[data-to="'+chapterAt(voyagerStart)+'"]')
     await p.waitForFunction(t=>astra.state.audio&&astra.state.audioTime>t&&Math.abs(astra.state.time-astra.state.audioTime)<.3,voyagerStart)
-    assert.ok(site.requests.some(b=>b.start>13e6)&&!site.requests.some(b=>b.start>5e6&&b.start<12e6),
-      'Cold seek must fetch the encounter directly')
+    assert.ok(site.requests.some(b=>b.start>13e6&&b.start<15e6),'Missing audio for the encounter')
     await p.evaluate(t=>astra.seek(t,true),voyagerStart+23.8)
     await p.waitForFunction(t=>astra.state.audioTime>t&&Math.abs(astra.state.time-astra.state.audioTime)<.3&&
       document.querySelector('.record-language')?.textContent==='普通话',voyagerStart+24)
@@ -109,7 +108,7 @@ try{
     await click('#home')
     await p.waitForFunction(()=>astra.state.active==='title')
     await p.evaluate(()=>{window.signals=[]})
-    console.log('Pages: audio and Mandarin label synchronized after a cold seek.')
+    console.log('Pages audio and Mandarin label synchronized after chapter selection.')
   }
   if(flight){
     assert.ok([.5,1,1.5,2,4,8].includes(rate),'Unsupported playback rate')

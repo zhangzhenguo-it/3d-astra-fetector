@@ -10,7 +10,8 @@ import {voyagerStart} from '../src/voyage.ts'
 const engine=process.env.BROWSER||'chrome'
 const browser=engine==='webkit'?await webkit.launch():engine==='firefox'?await firefox.launch():
   await chromium.launch({channel:'chrome',args:['--enable-gpu']}).catch(()=>chromium.launch({args:['--enable-gpu']}))
-let allow=0,truncate=true,damaged=false
+let allow=0,tail=Infinity,truncate=true,damaged=false
+const allowed=start=>start<allow||start>=tail
 const held=new Set()
 const site=await servePagesDirectory(({start},res,data)=>{
   if(truncate){
@@ -23,13 +24,14 @@ const site=await servePagesDirectory(({start},res,data)=>{
     res.end(Buffer.alloc(data.length)) // correct length, wrong bytes
     return true
   }
-  if(start<allow)return false
+  if(allowed(start))return false
   held.add({start,res,data})
   return true
 })
-function release(limit=Infinity){
+function release(limit=Infinity,from=Infinity){
   allow=limit
-  for(const item of held)if(item.start<limit){
+  tail=from
+  for(const item of held)if(allowed(item.start)){
     held.delete(item)
     item.res.end(item.data)
   }
@@ -81,7 +83,7 @@ const check=async (fallback=false)=>{
     assert.ok(stalled.time>1&&stalled.time<7.1,'Unexpected stop at '+stalled.time)
     await p.waitForTimeout(400)
     assert.equal((await read()).time,stalled.time,'Picture drifted through a network stall')
-    release()
+    release(2e6) // keep the background queue busy before testing direct seeks
     await p.waitForFunction(()=>astra.state.time>8&&Math.abs(astra.state.audioTime-astra.state.time)<.35)
     await p.evaluate(()=>document.querySelector('[data-rate="1"]').click())
     // Interrupt a long seek, then replace it before the server responds.
@@ -91,9 +93,14 @@ const check=async (fallback=false)=>{
     await p.evaluate(t=>astra.seek(t,true),voyagerStart+23.9)
     await busy()
     assert.equal((await read()).time,voyagerStart+23.9)
-    release()
+    assert.ok([...held].some(r=>r.start>26e6),'The late chapter must bypass the background queue')
+    // Some decoders finish the previous read before issuing the new one.
+    // Release both seeks while the sequential queue is still blocked.
+    release(2e6,13e6)
     await p.waitForFunction(t=>astra.state.audioTime>t&&Math.abs(astra.state.time-astra.state.audioTime)<.25&&
       document.querySelector('.record-language')?.textContent==='普通话',voyagerStart+24)
+    assert.ok(site.requests.some(b=>b.start>13e6&&b.start<15e6))
+    assert.ok(!site.requests.some(b=>b.start>5e6&&b.start<12e6))
     assert.deepEqual(errors,[])
     // A failed seek can otherwise retry forever inside the native decoder.
     damaged=true
@@ -104,6 +111,7 @@ const check=async (fallback=false)=>{
     const stopped=(await read()).time
     assert.ok(Math.abs(stopped-393)<.3)
     damaged=false
+    release()
     await p.click('#reload')
     await p.waitForFunction(t=>astra.state.audioTime>t+.15&&Math.abs(astra.state.time-astra.state.audioTime)<.3,stopped)
     assert.equal(await p.evaluate(()=>score.playbackRate),2)
@@ -111,6 +119,49 @@ const check=async (fallback=false)=>{
     console.log(engine,'Title independent of audio, first-block playback, stall, interrupted seek, integrity checks and recovery passed.')
   }catch(e){console.error(errors,await read().catch(()=>null),site.requests.slice(-8));throw e}
   finally{release();await p.close()}
+}
+async function completeInBackground(mode){
+  // Hold the continuation, then require the whole score without another
+  // gesture. Disable the HTTP cache to catch duplicate downloads on replay.
+  const p=await browser.newPage({reducedMotion:'reduce',viewport:{width:960,height:540}})
+  await p.route('**/assets/score/*.bin',route=>route.continue())
+  const before=site.requests.length
+  const onTitle=mode==='title'||mode==='home'
+  allow=1
+  try{
+    await p.goto(site.url+'?qa',{waitUntil:'domcontentloaded'})
+    await p.waitForFunction(()=>window.loaded)
+    if(mode!=='title'){
+      await p.click('#begin')
+      await p.waitForFunction(()=>astra.state.audioTime>.1&&astra.state.time>.1)
+      if(mode==='paused')await p.keyboard.press('k')
+      if(mode==='muted')await p.keyboard.press('m')
+      if(mode==='home')await p.click('#home')
+    }
+    const initial=await p.evaluate(()=>astra.state)
+    assert.equal(initial.active,onTitle?'title':'flight')
+    assert.equal(initial.playing,mode==='playing'||mode==='muted')
+    assert.equal(initial.audio,mode==='playing')
+    release()
+    await p.waitForFunction(count=>performance.getEntriesByType('resource')
+      .filter(r=>r.name.endsWith('.bin')&&r.name.includes('/assets/score/')).length===count,
+      site.blockCount,{timeout:15000})
+    const done=await p.evaluate(()=>astra.state)
+    assert.equal(done.active,initial.active)
+    assert.equal(done.playing,initial.playing)
+    assert.equal(done.audio,initial.audio)
+    if(!initial.playing)assert.equal(done.time,initial.time)
+    assert.equal(new Set(site.requests.slice(before).map(b=>b.start)).size,site.blockCount)
+    allow=0 // replay and distant seeks must work without the origin
+    if(onTitle)await p.click('#begin')
+    else if(mode==='paused')await p.keyboard.press('k')
+    else if(mode==='muted')await p.keyboard.press('m')
+    await p.waitForFunction(t=>astra.state.audio&&astra.state.audioTime>t+.15,initial.time)
+    await p.evaluate(()=>astra.seek(1390,true))
+    await p.waitForFunction(()=>astra.state.audioTime>1390.2&&Math.abs(astra.state.audioTime-astra.state.time)<.3)
+    assert.equal(site.requests.length-before,site.blockCount,'A cached block was fetched twice')
+    console.log(engine,mode,site.blockCount,'blocks completed. Playback state preserved, no repeat transfers.')
+  }finally{release();await p.close()}
 }
 async function verifyTrack(){
   const p=await browser.newPage({reducedMotion:'reduce'})
@@ -148,5 +199,6 @@ try{
   await check()
   allow=0
   await check(true)
+  for(const mode of ['title','playing','paused','muted','home'])await completeInBackground(mode)
   await verifyTrack()
 }finally{release();await browser.close();site.close()}

@@ -8,7 +8,8 @@ type Index={bytes:number,first:number,chunk:number,parts:string[]}
 export class PagesScore {
   private readonly index:Index=import.meta.env.ASTRA_SCORE
   private readonly track=new URL(asset('media/score.mp3'),location.href).href
-  private readonly blocks=new Map<number,Promise<ArrayBuffer>>()
+  private readonly blocks=new Map<number,Promise<Blob>>()
+  private filling?:Promise<void>
   private readonly ready:Promise<void>
   private fallback?:Promise<string>
   private streaming=false
@@ -17,8 +18,15 @@ export class PagesScore {
   private pending=false
 
   constructor(private audio:HTMLAudioElement,private fail:(error:unknown)=>void){
-    // Just the opening seconds on the title screen, in parallel with the scene.
-    void this.block(0).catch(()=>{})
+    // The page owns the download. Neither a play gesture nor a decoder's
+    // decision to suspend buffering should affect progress.
+    const preload=()=>void this.fill().catch(()=>{
+      // A short outage need not fire an online event. Make one repair pass
+      // for missing blocks, without repeatedly polling a broken origin.
+      window.setTimeout(()=>void this.fill().catch(()=>{}),3000)
+    })
+    preload()
+    window.addEventListener('online',preload)
     this.ready=this.connect().catch(()=>{}) // restricted browsers use the Blob path on play
     // A network failure after play() has resolved only fires a media event.
     audio.addEventListener('error',()=>{if(audio.error)this.interrupted(audio.error)})
@@ -66,15 +74,16 @@ export class PagesScore {
     void this.block(this.partAt(offset)).catch(()=>{})
   }
 
-  private async download(i:number){
+  private async download(i:number,background:boolean){
     const {parts,bytes}=this.index
     const url='./assets/score/'+parts[i]+'.bin'
     const size=Math.min(bytes,this.start(i+1))-this.start(i)
     for(let attempt=0;;attempt++){
       const controller=new AbortController()
-      const timer=setTimeout(()=>controller.abort(),12000)
+      const timer=setTimeout(()=>controller.abort(),20000)
       try{
-        const response=await fetch(url,{cache:attempt?'reload':'default',signal:controller.signal})
+        const response=await fetch(url,{cache:attempt?'reload':'default',signal:controller.signal,
+          priority:background?'low':'high'})
         if(!response.ok||response.headers.get('Content-Type')?.includes('text/html'))
           throw Error('Audio unavailable: '+response.status)
         const data=await response.arrayBuffer()
@@ -84,7 +93,7 @@ export class PagesScore {
           const id=Array.from(new Uint8Array(hash,0,8),n=>n.toString(16).padStart(2,'0')).join('')
           if(id!==parts[i])throw Error('Damaged audio block')
         }
-        return data
+        return new Blob([data])
       }catch(error){
         if(attempt)throw error
         await new Promise(resolve=>setTimeout(resolve,200))
@@ -93,16 +102,40 @@ export class PagesScore {
     }
   }
 
-  private block(i:number){
-    const pending=this.blocks.get(i)??this.download(i).catch(error=>{
+  private block(i:number,background=false){
+    const existing=this.blocks.get(i)
+    if(existing)return existing
+    // Retain the original compressed bytes for this tab, even if the HTTP
+    // cache is unavailable. Prefetch, seeks and replay share in-flight work.
+    const pending=this.download(i,background).catch(error=>{
       if(this.blocks.get(i)===pending)this.blocks.delete(i)
       throw error
     })
-    // Shared probes and overlapping range requests reuse the same download.
-    this.blocks.delete(i)
     this.blocks.set(i,pending)
-    if(this.blocks.size>10)this.blocks.delete(this.blocks.keys().next().value!)
     return pending
+  }
+
+  private fill(){
+    return this.filling??=this.downloadAll().catch(error=>{
+      this.filling=undefined
+      throw error
+    })
+  }
+
+  private async downloadAll(){
+    const {parts,bytes,first}=this.index
+    // Keep the opening playable on slow links before sharing bandwidth.
+    const started=performance.now()
+    let next=0
+    while(next<Math.min(2,parts.length))await this.block(next++)
+    const pull=async()=>{
+      while(next<parts.length)await this.block(next++,true)
+    }
+    // If the opening took longer to transfer than the first block plays,
+    // keep the whole link on the next block. Never sleep between requests.
+    if(performance.now()-started>1000*duration*first/bytes)return pull()
+    const results=await Promise.allSettled([pull(),pull(),pull()])
+    for(const result of results)if(result.status==='rejected')throw result.reason
   }
 
   private async respond(range:string|null,port:MessagePort){
@@ -122,8 +155,7 @@ export class PagesScore {
       const base=this.start(i)
       // A 206 may supply a subset of the requested range (RFC 9110 §15.3.7).
       // Cap open-ended reads at one block. The decoder requests the next byte.
-      if(offset===base&&i>0)await this.pace(offset)
-      const data=(await this.block(i)).slice(offset-base,end-base)
+      const data=await (await this.block(i)).slice(offset-base,end-base).arrayBuffer()
       port.postMessage({data,offset,total},[data])
     }catch(error){
       // A decoder can retry a broken range indefinitely without firing error.
@@ -138,32 +170,9 @@ export class PagesScore {
     finally{port.close()}
   }
 
-  // Some decoders read to EOF even while paused. Pace only speculative reads.
-  // Time estimates affect prefetch, never which bytes play or where seeks land.
-  private async pace(offset:number){
-    const a=this.audio
-    const position=a.seeking&&this.target!==undefined?this.target:a.currentTime
-    const ahead=offset/this.index.bytes*a.duration-position
-    if(!(ahead>Math.max(45,15*a.playbackRate))||a.readyState<3&&!a.seeking)return
-    await new Promise<void>(resolve=>{
-      const events=['seeking','ratechange','waiting','emptied']
-      const resume=()=>{
-        clearTimeout(timer)
-        for(const event of events)a.removeEventListener(event,resume)
-        resolve()
-      }
-      const reserve=Math.max(32,10*a.playbackRate)
-      const timer=setTimeout(resume,Math.min(16000,1000*(ahead-reserve)/a.playbackRate))
-      for(const event of events)a.addEventListener(event,resume)
-    })
-  }
-
   private async whole(){
-    const parts:ArrayBuffer[]=[]
-    for(let i=0;i<this.index.parts.length;i+=4){
-      const group=this.index.parts.slice(i,i+4)
-      parts.push(...await Promise.all(group.map((_,k)=>this.block(i+k))))
-    }
+    await this.fill()
+    const parts=await Promise.all(this.index.parts.map((_,i)=>this.block(i)))
     return new Blob(parts,{type:'audio/mpeg'})
   }
 

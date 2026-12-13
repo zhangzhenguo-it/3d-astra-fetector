@@ -1,0 +1,33 @@
+{
+  "name": "astra-flight",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/notices.mjs && vite --host 127.0.0.1",
+    "build": "node scripts/notices.mjs && tsc --noEmit && vite build && node scripts/offline.mjs",
+    "build:pages": "node scripts/notices.mjs && tsc --noEmit && node scripts/cloudflare.mjs --directory-only",
+    "build:cloudflare": "node scripts/notices.mjs && tsc --noEmit && node scripts/cloudflare.mjs",
+    "pages:dev": "npm run build:pages && wrangler pages dev",
+    "deploy": "npm run build:pages && wrangler pages deploy",
+    "test:cloudflare": "node scripts/test.mjs --cloudflare",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node scripts/test-navigation.mjs && node scripts/test.mjs",
+    "test:navigation": "node scripts/test-navigation.mjs",
+    "test:language": "node scripts/test-language.mjs",
+    "test:greetings": "node scripts/test-greetings.mjs",
+    "test:flight": "node scripts/test.mjs --flight",
+    "test:video": "node scripts/check-video.mjs",
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "three": "^0.181.2"
+  },
+  "devDependencies": {
+    "@types/three": "^0.181.0",
+    "playwright": "^1.58.2",
+    "typescript": "5.9",
+    "vite": "^7.3.8",
+    "wrangler": "4.173.1"
+  }
+}

@@ -1,0 +1,46 @@
+const zh={
+  title:'飞越太阳系',
+  description:'跟随 Astra 号探测器，从地球发射升空，穿越太阳系，驶向星际空间。',
+  scene:'Astra 号的三维飞行画面',intro:'片头',eyebrow:'Solar System Odyssey',
+  invitation:'跟随 Astra 号探测器，从地球启程，飞向星际空间。',
+  begin:'开始旅程',routes:'航程总览',stations:'直接前往目的地',
+  home:'返回片头',mute:'关闭声音 M',unmute:'开启声音 M',settings:'播放设置',
+  lock:'锁定',unlock:'解锁',fullscreen:'全屏 F',exitFullscreen:'退出全屏 F',
+  player:'飞行播放器',observation:'观测数据与任务资料',scrub:'播放进度',
+  prev:'上一章 [',next:'下一章 ]',pause:'暂停 Space',resume:'继续播放 Space',
+  speed:'播放速度',captionsOn:'开启字幕 C',captionsOff:'关闭字幕 C',playlist:'航程总览 L',
+  ending:'星际空间',farewell:'地球已经看不见了，Astra 号还在飞行。',again:'再次启航',
+  language:'语言',quality:'画质',auto:'自动',balanced:'均衡',ultra:'极致',volume:'音量',
+  captions:'章节字幕',navigation:'航程与观测数据',about:'关于任务与影像来源',
+  plan:'Flight plan',closePlan:'关闭航程总览',browse:'选播方式',chapters:'章节',legs:'飞行航段',total:'全程',
+  notes:'Mission notes',aboutTitle:'关于这次远航',closeNotes:'关闭任务说明',
+  download:'保存来源与许可说明',filename:'Astra-影像来源与许可.txt',
+  loading:'正在载入画面',score:'正在载入配乐',error:'无法载入画面',reload:'重新载入',
+  interrupted:'资源载入中断，请检查网络连接后重新载入。',
+  incomplete:'本地资源未能完成载入，请确认 Astra.html 文件完整，并重新打开。',
+  webgl:'需要支持 WebGL 2 的浏览器和硬件加速。请在 Chrome、Edge 或 Safari 中打开。'
+}
+const en:Record<keyof typeof zh,string>={
+  title:'Solar System Odyssey',
+  description:'Follow Astra from launch on Earth through the Solar System and into interstellar space.',
+  scene:'Astra’s flight in 3D',intro:'Opening screen',eyebrow:'Deep space exploration',
+  invitation:'Follow Astra from Earth to interstellar space.',
+  begin:'Start journey',routes:'Flight plan',stations:'Jump to a destination',
+  home:'Back to start',mute:'Mute M',unmute:'Unmute M',settings:'Playback settings',
+  lock:'Lock controls',unlock:'Unlock controls',fullscreen:'Full screen F',exitFullscreen:'Exit full screen F',
+  player:'Flight player',observation:'Observations and mission data',scrub:'Playback position',
+  prev:'Previous chapter [',next:'Next chapter ]',pause:'Pause Space',resume:'Resume Space',
+  speed:'Playback speed',captionsOn:'Show captions C',captionsOff:'Hide captions C',playlist:'Flight plan L',
+  ending:'Interstellar space',farewell:'Earth is out of sight. Astra flies on.',again:'Fly again',
+  language:'Language',quality:'Graphics quality',auto:'Auto',balanced:'Balanced',ultra:'Ultra',volume:'Volume',
+  captions:'Chapter captions',navigation:'Flight and observation data',about:'Mission notes and credits',
+  plan:'Astra',closePlan:'Close flight plan',browse:'Browse by',chapters:'Chapters',legs:'Flight legs',total:'Total',
+  notes:'Mission notes',aboutTitle:'About the journey',closeNotes:'Close mission notes',
+  download:'Save sources and licenses',filename:'Astra-sources-and-licenses.txt',
+  loading:'Loading scene',score:'Loading soundtrack',error:'Unable to load the scene',reload:'Reload',
+  interrupted:'The download was interrupted. Check your connection and reload the page.',
+  incomplete:'Some local files could not load. Check that Astra.html is complete, then open it again.',
+  webgl:'This flight requires WebGL 2 and hardware acceleration. Open it in Chrome, Edge or Safari.'
+}
+export const messages={zh,en}
+export type Message=keyof typeof zh

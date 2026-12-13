@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {createServer} from 'node:http'
+import {once} from 'node:events'
+import {lstatSync,readFileSync} from 'node:fs'
+import {extname,resolve} from 'node:path'
+import {createHash} from 'node:crypto'
+
+// Only the unpacked ZIP is visible to the browser. In particular, do not
+// let Vite's dev server supply missing assets or respond to Range with 206.
+export async function servePagesArchive(dir){
+  const zip='Astra-Cloudflare-Pages.zip'
+  const paths=execFileSync('unzip',['-Z1',zip],{encoding:'utf8'}).trim().split('\n')
+  assert.ok(paths.length<=1000&&new Set(paths).size===paths.length)
+  for(const name of ['index.html','_headers','404.html'])assert.ok(paths.includes(name))
+  assert.ok(paths.every(p=>/^(?:404\.html|index\.html|_headers|(?:assets|fonts)\/(?:[\w-]+\/)*[\w-]+\.(?:js|css|jpg|png|mp3|bin|webp|woff2|txt))$/.test(p)))
+  execFileSync('unzip',['-q',zip,'-d',dir])
+  const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
+    '.mp3':'audio/mpeg','.jpg':'image/jpeg','.png':'image/png','.bin':'application/octet-stream',
+    '.webp':'image/webp','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'}
+  const assets=new Map()
+  for(const path of paths){
+    const file=resolve(dir,path)
+    assert.ok(lstatSync(file).isFile())
+    const data=readFileSync(file)
+    assert.ok(data.length>0&&data.length<=25*1048576,path)
+    if(path==='_headers'){
+      assert.match(data.toString(),/\/assets\/\*\s+Cache-Control: public, max-age=31536000, immutable/)
+      continue
+    }
+    const hash=path.match(/-([a-f0-9]{16})\.[^.]+$/)
+    if(hash)assert.equal(createHash('sha256').update(data).digest('hex').slice(0,16),hash[1])
+    assets.set('/'+path,{mime:mime[extname(path)],data})
+  }
+  let audioRequests=0
+  const server=createServer((req,res)=>{
+    const pathname=req.url.split('?')[0]
+    const target=assets.get(pathname==='/'?'/index.html':pathname)
+    const {mime,data}=target??assets.get('/404.html')
+    if(mime==='audio/mpeg')audioRequests++
+    res.writeHead(target?200:404,{'Content-Type':mime,'Content-Length':data.length,
+      'X-Content-Type-Options':'nosniff','Cache-Control':pathname.startsWith('/assets/')?'public, max-age=31536000, immutable':'no-cache'})
+    res.end(data)
+  })
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  return {
+    url:'http://127.0.0.1:'+server.address().port+'/',
+    check(){assert.equal(audioRequests,1,'The soundtrack should load exactly once per visit')},
+    close(){server.closeAllConnections();server.close()}
+  }
+}

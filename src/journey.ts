@@ -1,0 +1,213 @@
+import * as T from 'three'
+import { World } from './worlds'
+import { Debris,Parallax } from './debris'
+import { Eruption } from './plumes'
+import { Frontier } from './frontier'
+import { Voyager,encounterIn,encounterOut } from './voyager'
+import { Solar } from './solar'
+import { glowTexture } from './pyro'
+import { dolly, thrust } from './choreography'
+import { positions,lightDir } from './orbits'
+import { sourceTime,transitAt } from './voyage'
+import { viewFromShip,passage,transferImpulse } from './cruise'
+import { stormPass,probePass,ioPass } from './jovianPass'
+import type { Body } from './epoch'
+import { screen, halfH, smooth, mix, pulse, track, V, type Track } from './math'
+import type { Stage } from './stage'
+
+const illumination:Track=[
+  [49,-102,22],[56,-29,29],[62,78,15],[68,159,1],[73,245,16],[78,341,24],[84,416,19],[91,482,24],
+  [98,516,14],[105,536,4],[113,595,0],[121,562,3],[127,654,22],[133,686,19],[143,776,28],[151,811,14],
+  [161,681,17],[174,613,14],[183,664,21],[195,694,27],[207,643,14],[217,657,28],[225,637,15],
+  [236,689,18],[248,633,18],[262,686,14],[269,658,12],[277,697,21],[287,610,18],[294,565,24],[303,447,19],
+  [314,480,19],[323,420,17],[338,409,18],[347,463,5],[356,643,17],[366,681,21],[374,659,14],
+  [383,688,16],[391,636,22],[404,672,8],[414,658,14],[422,694,10],[430,633,15],
+  [440,744,24],[452,772,16],[465,809,-7],[476,766,27],[486,610,14],[495,544,18],[502,673,31],[515,728,10],[524,737,11]
+]
+
+const windows=Object.entries(positions).map(([name,keys])=>({name,start:keys[0][0],end:keys.at(-1)![0]}))
+
+export class Journey {
+  readonly cache=new Map<string,World>()
+  solar?:Solar
+  frontier?:Frontier
+  voyager?:Voyager
+  eruption:Eruption
+  debris?:Debris
+  dust:Parallax
+  readonly glint=new T.Sprite(new T.SpriteMaterial({
+    map:glowTexture(),blending:T.AdditiveBlending,transparent:true,depthWrite:false
+  }))
+  constructor(readonly stage:Stage){
+    this.cache.set('earth',stage.earth)
+    this.glint.visible=false
+    stage.cinema.scene.add(this.glint)
+    this.dust=new Parallax(stage.cinema.scene)
+    this.eruption=new Eruption(stage.cinema.scene)
+  }
+  active(time:number,extra=0){
+    return windows.filter(w=>w.start<=time+extra&&w.end>=time)
+  }
+  inBelt(t:number,ahead=0){
+    return (t+ahead>=171&&t<230)||(t+ahead>=299&&t<311)||(t+ahead>=426&&t<461)
+  }
+  ready(sec:number){
+    const t=sourceTime(sec)
+    if(sec>=encounterIn&&sec<encounterOut&&!this.voyager?.loaded)return false
+    if(this.inBelt(t)&&!this.debris?.u.surface.value)return false
+    if(t>=447&&!this.frontier?.ready(t))return false
+    return this.active(t).every(w=>w.name==='sun'?this.solar?.loaded:this.cache.get(w.name)?.loaded)
+  }
+  async prepare(sec:number,lookAhead=0){
+    const t=sourceTime(sec),extra=lookAhead?sourceTime(sec+lookAhead)-t:0
+    const promises:Promise<unknown>[]=[]
+    for(const w of this.active(t,extra)){
+      if(w.name==='sun'){
+        const sun=this.solar??=new Solar(this.stage.cinema.scene)
+        if(!sun.resident&&t<w.start)promises.push(sun.ready.then(()=>this.stage.cinema.preflight(sun.group,[sun.u.solarMap.value!,sun.u.grain.value])))
+        promises.push(sun.ready)
+      }else{
+        let world=this.cache.get(w.name)
+        if(!world){
+          world=new World(w.name,this.stage.cinema.scene)
+          this.cache.set(w.name,world)
+        }
+        if(!world.resident&&t<w.start){
+          const body=world
+          promises.push(body.ready.then(()=>{
+            const textures=Object.values(body.u).map(v=>v.value).filter((v): v is T.Texture=>v instanceof T.Texture&&!v.isRenderTargetTexture)
+            if(body.weather)this.stage.cinema.preflight(body.weather.field)
+            this.stage.cinema.preflight(body.group,textures)
+          }))
+        }
+        promises.push(world.ready)
+      }
+    }
+    if(this.inBelt(t,extra)){
+      if(!this.debris){
+        const rocks=this.debris=new Debris(this.stage.cinema.scene)
+        if(extra>0)promises.push(rocks.ready.then(()=>this.stage.cinema.preflight(rocks.group,[rocks.u.surface.value!])))
+      }
+      promises.push(this.debris.ready)
+    }
+    if(t+extra>=447){
+      this.frontier??=new Frontier(this.stage)
+      promises.push(this.frontier.prepare(t,sec,lookAhead))
+    }
+    if(sec+lookAhead>=encounterIn&&sec<encounterOut){
+      this.voyager??=new Voyager(this.stage)
+      promises.push(this.voyager.ready)
+    }
+    await Promise.all(promises)
+  }
+  prune(sec:number){
+    const t=sourceTime(sec)
+    // Keep meshes and compiled materials across seeks. Deleting programs while
+    // the driver is linking them can invalidate an in-flight shader query.
+    // Evict only the large, immutable maps and any queued uploads.
+    for(const w of windows){
+      if(w.name==='earth'||(w.start<t+36&&w.end>t-25))continue
+      const body=w.name==='sun'?this.solar:this.cache.get(w.name)
+      if(!body?.loaded)continue
+      this.stage.cinema.cancelUploads(body.group)
+      body.releaseMaps()
+    }
+  }
+  hide(){
+    this.glint.visible=false
+    if(this.debris)this.debris.group.visible=false
+    this.dust.mesh.visible=false
+    this.frontier?.hide()
+    this.voyager?.hide()
+    this.eruption.group.visible=false
+    for(const body of this.cache.values())body.group.visible=false
+    if(this.solar)this.solar.group.visible=false
+  }
+  draw(sec:number){
+    const t=sourceTime(sec)
+    const trip=transitAt(sec),surge=passage(trip)
+    const {stage}=this
+    const {sky,cinema,craft,aspect:ar}=stage
+    const rig=dolly(t,ar),narrow=smooth(1.15,.49,ar)
+    const transit=transferImpulse(trip,thrust(t)),hot=pulse(99,105,118,127,t)
+    this.debris?.update(t,sec)
+    this.dust.update(t,transit,cinema.resolution.y,sec,surge)
+    const deep=smooth(330,495,t)
+    const bank=trip?surge*Math.sin((trip.u-.5)*Math.PI*2):0
+    sky.aim(ar,cinema.resolution.y,sec,rig.sky[0]+bank*.24,rig.sky[1]+surge*.107,rig.sky[2]-bank*.127)
+    sky.u.skyLight.value=rig.sky[3]+.092*surge
+    sky.u.colorDrift.value=smooth(190,321,t)*.52
+    probePass(t,ar,rig)
+    craft.root.position.copy(screen(rig.x,rig.y,rig.z,ar))
+    craft.root.rotation.set(rig.rx,rig.ry,rig.rz,'ZXY')
+    craft.deploy(1)
+    craft.thrust(transit,sec)
+    const [az,el]=track(t,illumination)
+    const global=lightDir(az,el)
+    for(const w of this.active(t)){
+      const base=viewFromShip(t,w.name as Body,trip)
+      const moving=w.name==='earth'?smooth(49,54,t):1
+      base.diameter*=1-.285*narrow*moving
+      const {x,y,diameter:d,spin,tilt,roll,light}=w.name==='jupiter'?stormPass(base,t,ar,innerHeight):
+        w.name==='io'?ioPass(base,t,ar):base
+      // A destination with a subpixel disc first resolves as a point. Cross
+      // fade the lens response into the same line of sight as the mesh.
+      const iceMoon=w.name==='enceladus'
+      if(trip&&(!trip.leg.host||iceMoon)&&w.name===trip.leg.to&&w.name!=='sun'&&d>.000004&&d<.0056){
+        const flux=iceMoon
+          ?smooth(.045,.32,trip.u)*smooth(.0056,.0015,d)*.68
+          :pulse(.000004,.00026,.0019,.0056,d)
+        const depth=15000
+        this.glint.visible=true
+        this.glint.position.copy(screen(x,y,depth,ar))
+        this.glint.scale.setScalar(2*halfH*depth*Math.max(.0085,6/cinema.resolution.y))
+        this.glint.material.opacity=flux*(.71+.25*light.z)
+        this.glint.material.color.setHex(iceMoon||w.name==='neptune'||w.name==='uranus'?0xc5e6ff:0xffebd2)
+      }
+      if(d<.00018)continue
+      if(w.name==='sun'){
+        this.solar?.pose(ar,t,x,y,d,spin,tilt,roll)
+        const sun=screen(x,y,1,ar).sub(screen(rig.x,rig.y,1,ar))
+        sun.z=-1.12
+        global.lerp(sun.normalize(),pulse(92.24,98.74,120,126,t)*.86).normalize()
+        cinema.flare.set(x,y,pulse(90.9,94,125,132,t)*(.27+.99*smooth(.003,.19,d)+.2*smooth(.17,.4,d))*smooth(.001,.007,d))
+        cinema.glowColor.set(1,.395,.078)
+      }else{
+        const body=this.cache.get(w.name)
+        body?.pose(ar,t,x,y,d,spin,tilt,roll,light)
+        body?.weather?.evolve(cinema.renderer,t)
+      }
+    }
+    if(t>234.47&&t<253){
+      const giant=this.cache.get('jupiter'),moon=this.cache.get('io')?.group
+      if(giant?.group.visible&&moon?.visible){
+        const planet=giant.group,R=planet.scale.x
+        // Keep angular size, place the moon ahead of the nearest cloud
+        // top, and cast from that very same centre along the solar rays.
+        const z=.79*(planet.position.length()-R)
+        moon.scale.multiplyScalar(z/moon.position.length())
+        moon.position.setLength(z)
+        giant.u.shadow.value.subVectors(moon.position,planet.position).divideScalar(R)
+        giant.u.shadowR.value=moon.scale.x/R*pulse(234.65,235.6,248.5,251.5,t)
+      }
+    }
+    if(t>64&&t<72){
+      const s=pulse(64.3,67.7,68.55,71.79,t)
+      if(s>.001)stage.sunrise(-.047+.106*smooth(65,71,t),s)
+    }
+    this.eruption.update(t,this.cache.get(t<300?'io':'enceladus'),cinema.resolution.y)
+    this.frontier?.update(t,sec,global)
+    const inSpace=smooth(49,53,t)
+    stage.lights(global,craft.root.position,mix(8.6,7.3,inSpace))
+    stage.sun.intensity=mix(3.12,3.56,inSpace)+hot*2.33-deep*.4
+    stage.sun.color.setHex(0xffebd5).lerp(new T.Color(0xff8e3a),hot)
+    stage.bounce.intensity=.329+.065*inSpace
+    stage.kicker.intensity=.79+.437*inSpace
+    cinema.scene.environmentIntensity=.305+.184*inSpace-.179*deep
+    cinema.exposure=.88+.138*inSpace-.191*hot+.039*deep
+    if(sec>=encounterIn&&sec<encounterOut){
+      this.dust.u.level.value*=1-pulse(encounterIn+9,encounterIn+18,encounterOut-5,encounterOut,sec)
+      this.voyager?.update(stage,sec,global)
+    }
+  }
+}

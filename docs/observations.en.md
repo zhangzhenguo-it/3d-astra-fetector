@@ -1,0 +1,59 @@
+# Astra’s observations
+
+At the start of each observation a short tone sounds. The lower right shows the name, size, mass, rotation period, orbital period, composition and one feature. The readings take over when the chart fades. Pause to read all values. Press D to toggle readings, tones, ascent altitude and the flight chart. Press C to switch the captions independently. The system preference for reduced motion makes the readings appear immediately.
+
+The display follows the playback clock. Published observations supply the data. Astra, its path, ascent altitude and transmission times are fictional. The composition fields give representative substances. For giant planets without a solid surface, the panel distinguishes atmosphere, clouds and models of the interior.
+
+## Measurements
+
+- Earth’s mass appears in kilograms only (5.972 × 10²⁴ kg). For other bodies the smaller figure beside Mass gives the ratio to Earth’s mass with two or three significant digits. Jupiter has about 318 times Earth’s mass and the Moon about 0.0123 times. Kilograms appear below.
+- The masses and mean radii of the eight planets, Ceres and Pluto come from [JPL’s planetary physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html). Mean diameter is twice the mean radius. Jupiter’s mean diameter is 139,822 km. Its equatorial diameter is larger. The rendering model maintains separate reference radii.
+- Data for the Moon, Io, Europa, Titan, Enceladus, Triton and Charon come from [JPL’s satellite parameters](https://ssd.jpl.nasa.gov/sats/phys_par/sep.html). To obtain kilograms, multiply the tabulated gravitational parameter GM by 10⁹ and divide by G. The value of G is 6.67430 × 10⁻¹¹ m³/(kg·s²), from [JPL’s astrodynamic constants](https://ssd.jpl.nasa.gov/astro_par.html). The display rounds the results.
+- The solar mass uses that table’s gravitational parameter for the Sun. The Sun lacks a solid surface. The nominal diameter uses the radius of 695,700 km in [IAU Resolution B3 of 2015](https://www.iau.org/common/Uploaded%20files/IAUGA2015-Resolution-B3-recommended-nominal-conversion.pdf).
+- [NASA Vesta Trek](https://trek.nasa.gov/vesta/jpl/assets/quickfacts/vesta/quick-facts.html) gives Vesta’s mean diameter as about 525 km and its mass as about 2.59 × 10²⁰ kg.
+- Three dimensions describe Arrokoth’s shape. New Horizons could not measure its mass directly. The estimate uses the [shape and density model of Keane and colleagues](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2021JE007068). Roughly 7.5 × 10¹⁴ kg corresponds to about 1.3 × 10⁻¹⁰ Earth masses. The density remains uncertain. An undetected atmosphere could still exist below the limits of the observations.
+- Earth’s atmospheric percentages are approximate volume fractions for dry air near the surface. Gases near many moons are extremely tenuous. For Enceladus, the panel lists gases in the south polar plumes. The plumes alone cannot establish the composition of a global atmosphere.
+
+## Rotation and orbit
+
+Rotation is the time in hours for a body to turn once relative to distant stars. Earth takes about 23.93 hours. The mean solar day used in daily life is 24 hours. A retrograde spin still has a positive duration. Orbital periods use Earth days of 24 hours each.
+
+- Periods around the Sun for the eight planets and Pluto come from [JPL’s sidereal period table](https://ssd.jpl.nasa.gov/planets/phys_par.html), converted with 365.25 days per [Julian year](https://ssd.jpl.nasa.gov/astro_par.html). The giant planets rotate at different rates across latitudes. The display uses the reference periods in the table. Ceres uses the rotation period from the same table and the [orbital period in days from NASA](https://science.nasa.gov/dwarf-planets/ceres/facts/).
+- These seven moons rotate synchronously. For example, the Moon takes the same time to turn once and to circle Earth. The display rounds hours and days separately. NASA’s fact sheets cover [the Moon](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html), [Jupiter’s moons](https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html), [Saturn’s moons](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html), [Neptune’s moons](https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html) and [Pluto and Charon](https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html). Charon’s period describes the motion of Pluto and Charon around their shared center of mass.
+- The [Sun](https://science.nasa.gov/sun/facts/) takes about 25 days to turn at its equator and 36 days at its poles. The reading uses about 600 hours at the equator. Its orbit around the center of the Milky Way takes roughly 230 million years or 84 billion days.
+- [Vesta](https://ntrs.nasa.gov/api/citations/20140000992/downloads/20140000992.pdf#page=2) rotates in about 5.34 hours and orbits the Sun in about 1,325 days. [Arrokoth](https://science.nasa.gov/solar-system/kuiper-belt/arrokoth-2014-mu69/facts/) rotates in about 15.92 hours and completes an orbit in about 107,000 days, based on an estimate of 293 years.
+
+## Observation data and NASA references
+
+The times below locate the observations in the player. The star chart fades before the readings appear. Pluto and Charon share a chapter. Arrokoth appears in the Kuiper belt chapter.
+
+| Time | Body | Rotation (hours) | Orbit (days) | Orbits | Feature |
+| --- | --- | ---: | ---: | --- | --- |
+| 01:29 | [Earth](https://science.nasa.gov/earth/facts/) | 23.93 | 365.26 | Sun | Oceans cover about 71% of the surface |
+| 02:00 | [Moon](https://science.nasa.gov/moon/facts/) | 655.72 | 27.322 | Earth | The same side always faces Earth |
+| 02:35 | [Sun](https://science.nasa.gov/sun/facts/) | ≈ 600 (equator) | ≈ 84 billion | Galactic center | Hydrogen fusion releases energy in the core |
+| 03:06 | [Mercury](https://science.nasa.gov/mercury/facts/) | 1,407.51 | 87.97 | Sun | Deep polar craters may hold water ice |
+| 03:33 | [Venus](https://science.nasa.gov/venus/facts/) | 5,832.43 | 224.7 | Sun | One rotation takes longer than one orbit |
+| 04:01 | [Mars](https://science.nasa.gov/mars/facts/) | 24.62 | 686.98 | Sun | Ancient channels and deltas record flowing water |
+| 04:52 | [Vesta](https://science.nasa.gov/solar-system/asteroids/4-vesta/) | 5.34 | 1,325 | Sun | A south polar impact basin about 500 km wide |
+| 05:18 | [Ceres](https://science.nasa.gov/dwarf-planets/ceres/facts/) | 9.07 | 1,682 | Sun | The largest body in the asteroid belt |
+| 05:48 | [Jupiter](https://science.nasa.gov/jupiter/facts/) | 9.925 | 4,333 | Sun | The Great Red Spot is wider than Earth |
+| 06:15 | [Io](https://science.nasa.gov/jupiter/jupiter-moons/io/facts/) | 42.46 | 1.769 | Jupiter | Tidal heating sustains active volcanoes |
+| 06:34 | [Europa](https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/) | 85.23 | 3.551 | Jupiter | A global ocean likely lies beneath the ice |
+| 07:07 | [Saturn](https://science.nasa.gov/saturn/facts/) | 10.66 | 10,756 | Sun | A hexagonal jet stream circles the north pole |
+| 07:40 | [Titan](https://science.nasa.gov/saturn/moons/titan/facts/) | 382.69 | 15.945 | Saturn | Liquid methane falls as rain |
+| 08:01 | [Enceladus](https://science.nasa.gov/saturn/moons/enceladus/) | 32.89 | 1.37 | Saturn | South polar cracks connect to the subsurface ocean |
+| 08:34 | [Neptune](https://science.nasa.gov/neptune/facts/) | 16.11 | 60,190 | Sun | Winds can exceed 2,000 km/h |
+| 08:57 | [Triton](https://science.nasa.gov/neptune/moons/triton/) | 141.04 | 5.877 | Neptune | Orbits against the direction of Neptune’s spin |
+| 09:29 | [Uranus](https://science.nasa.gov/uranus/facts/) | 17.24 | 30,687 | Sun | The spin axis tilts by about 97.77° |
+| 10:07 | [Pluto](https://science.nasa.gov/dwarf-planets/pluto/facts/) | 153.29 | 90,553 | Sun | Water ice forms mountains |
+| 10:15 | [Charon](https://science.nasa.gov/dwarf-planets/pluto/moons/charon/) | 153.29 | 6.387 | Pluto | Slightly more than half as wide as Pluto |
+| 10:43 | [Arrokoth](https://science.nasa.gov/solar-system/kuiper-belt/arrokoth-2014-mu69/facts/) | 15.92 | ≈ 107,000 | Sun | Two flattened lobes touch |
+
+## Composition and limits of observation
+
+- For Earth see the [USGS guide to the crust](https://pubs.usgs.gov/gip/dynamic/tectonic.html). For the Moon see NASA’s [lunar exosphere](https://science.nasa.gov/moon/lunar-atmosphere/) and [lunar rocks](https://science.nasa.gov/wp-content/uploads/2024/01/exploring-the-moon-teachers-guide.pdf) material.
+- The inner planets draw on [Mercury mineralogy](https://ntrs.nasa.gov/citations/20260000297), [Venus landing site studies](https://ntrs.nasa.gov/citations/20210023723) and [Martian basalt](https://science.nasa.gov/resource/supercam-close-up-of-maaz/). The Venus description applies to the landing sites.
+- Asteroid belt sources include [pyroxene spectra for Vesta](https://ntrs.nasa.gov/citations/20240006843) and [Dawn’s observations of Ceres](https://science.nasa.gov/mission/dawn/science/ceres/).
+- The [Europa Clipper mission FAQ](https://science.nasa.gov/mission/europa-clipper/mission-faq/) covers oxygen around Europa. [Cassini plume research](https://science.nasa.gov/resource/hydrothermal-activity-in-enceladus-core-and-the-rise-of-organic-rich-bubbles/) covers Enceladus.
+- For Charon see the [New Horizons surface spectra](https://science.nasa.gov/blogs/new-horizons/2016/01/15/studying-pluto-from-3-billion-miles-away/) and [atmospheric upper limits](https://arxiv.org/abs/1608.06955). Evidence for methanol ice on Arrokoth comes from [New Horizons spectroscopy](https://pubmed.ncbi.nlm.nih.gov/32054693/).

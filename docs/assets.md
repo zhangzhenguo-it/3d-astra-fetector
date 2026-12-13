@@ -1,0 +1,58 @@
+# Astra 影像与声音
+
+这是一次虚构的单探测器飞行。航图采用 2026 年 12 月 13 日 00:00 TDB 的太阳系几何位置。镜头压缩了飞行时间，近掠构图和碎屑密度经过艺术编排。日球层边界采用伪彩色可视化。部分卫星和矮行星的观测数据只覆盖一侧，镜头优先展示测绘清晰的区域。所有媒体随作品保存在本地，以下链接仅用于查阅来源。
+
+## 天文素材
+
+- [Solar System Scope — Solar Textures](https://www.solarsystemscope.com/textures/) 提供地球白昼、夜间、云层与镜面反射，太阳、水星、金星大气、火星、土星及环、天王星和海王星纹理。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。项目对原始纹理进行转码、尺寸调整、重采样、色彩变换、着色和动态光照处理。
+- [NASA SVS — Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/) 提供银河和恒星背景。NASA/Goddard Space Flight Center Scientific Visualization Studio。取银河坐标 8K EXR 图的辐亮度数据混合、映射并压缩。
+- [NASA SVS — CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) 提供 LRO / LROC 地表和 LOLA 高程，Ernie Wright，NASA/Goddard Space Flight Center Scientific Visualization Studio。高程数据按每度 64 个样本读取，计算东西、南北方向的坡度，保存为切线空间法线及高程。
+- [NASA Planetary Data System — MGS MOLA MEGDR](https://pds-geosciences.wustl.edu/missions/mgs/megdr.html) 提供火星地形。采用 32 像素/度的全球高程产品 `megt90n000fb.img`，来源为 Mars Global Surveyor 的 Mars Orbiter Laser Altimeter。
+- [USGS Astrogeology — Mercury MESSENGER Global DEM 665m](https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m) 提供水星地形。采用 MESSENGER 的 Mercury Dual Imaging System 全球数字高程模型第二版。火星和水星的测绘栅格都经过经度对齐、重采样和坡度计算，近掠时放大了部分地形起伏。气态行星的细小风带、日珥、木卫一喷发及土卫二的冰雾均为程序化表现。
+- [卡西尼号木星全球云图 PIA07782](https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/) 由 NASA/JPL/Space Science Institute 提供。原始栅格为 2000 年 12 月的圆柱投影。去掉重复边界，经纬度对应到扁球体，并在着色器中重建光照与云带的局部对比度。
+- 大红斑近景采用 NASA/JPL-Caltech/SwRI/MSSS 的 [JunoCam 第七次近木飞行数据](https://planetarydata.jpl.nasa.gov/img/data/juno/JNOJNC_0005/DATA/RDR/JUPITER/ORBIT_07/)，产品为 2017 年 7 月 11 日的 JNCR_2017192_07C00059_V01 至 07C00062_V01。依据 [NAIF 轨迹和姿态](https://naif.jpl.nasa.gov/pub/naif/JUNO/kernels/)和[相机模型](https://naif.jpl.nasa.gov/pub/naif/JUNO/kernels/ik/juno_junocam_v03.ti)把各滤色片的窄条扫描投到木星扁球上。红蓝波段的比值控制红色分布，多尺度亮度差异控制云团和高层薄云。云层高度、明暗与小尺度细节是渲染模型的结果。
+- 西侧尾流参考[朱诺号 PIA23606](https://science.nasa.gov/photojournal/the-great-red-spot/)，数据来自 NASA/JPL-Caltech/SwRI/MSSS，原图由 Kevin M. Gill 处理，© [CC BY](https://creativecommons.org/licenses/by/4.0/)。采用 2019 年 2 月的两张 JunoCam 观测合成图，校正明暗和色彩，按涡旋位置与前两组不同时期的资料融合。
+- [哈勃的大红斑风速观测](https://science.nasa.gov/asset/hubble/winds-in-jupiters-great-red-spot/)为外快内慢的逆时针环流提供了依据。片中用随纬度换向的急流、椭圆环流和次级涡旋模拟云层运动，按电影时间加速。云团的逐帧位置和木卫一凌日均为模拟。
+- [Jupiter Global Map (2019)](https://science.nasa.gov/asset/hubble/jupiter-global-map-2019/) 早期版本和木星缩略图采用 Hubble OPAL 全球地图。NASA, ESA, A. Simon (Goddard Space Flight Center), and M. H. Wong (University of California, Berkeley)。未观测极区做渐变处理。
+- [灶神星](https://science.nasa.gov/resource/vesta-3d-model/)、[谷神星](https://science.nasa.gov/resource/ceres-3d-model/)、[木卫一](https://science.nasa.gov/resource/io-3d-model/)、[木卫二](https://science.nasa.gov/resource/europa-3d-model/)、[土卫六](https://science.nasa.gov/resource/titan-3d-model/)、[土卫二](https://science.nasa.gov/resource/enceladus-3d-model/)、[海卫一](https://science.nasa.gov/resource/triton-3d-model/)、[冥王星](https://science.nasa.gov/resource/pluto-3d-model/)、[卡戎](https://science.nasa.gov/resource/charon-3d-model/)和[阿罗科斯](https://science.nasa.gov/resource/arrokoth-3d-model/)采用 NASA Science 提供的三维资料。重编码了材质贴图，为灶神星和阿罗科斯另提取并量化了几何和纹理坐标。轨道缩略图使用这些素材在本项目中重新渲染。
+- 天文背景参考 NASA 的[太阳系概览](https://science.nasa.gov/solar-system/solar-system-facts/)、[行星](https://science.nasa.gov/solar-system/planets/)、[卫星](https://science.nasa.gov/asset/webb/moons-active-worlds/)、[阿罗科斯](https://science.nasa.gov/solar-system/kuiper-belt/arrokoth-2014-mu69/facts/)与[日球层的组成](https://science.nasa.gov/learn/heat/resource/components-of-the-heliosphere/)。
+- 本作品独立制作，引用观测资料不代表相关机构对本作品的认可。
+
+## 回望太阳系
+
+全景与近掠镜头共用上列测绘和影像资料。地球分开采样白昼、城市灯光、水面与云层。木星使用卡西尼号全球云图和朱诺号大红斑资料，土星环的透明度变化取自环带纹理。灶神星和阿罗科斯沿用不规则三维网格。一次显示多颗天体时，按画面中的大小降低各自纹理的分辨率。
+
+日冕、日珥和黄道光由程序模拟。主带与外侧的冰质碎屑按空间分布生成，亮度、数量和尺度均有夸张。薄弧线标示各颗行星的轨道，颜色用于区分远近。
+
+## 旅行者 1 号与金色唱片
+
+- 探测器依据 NASA 的[结构介绍](https://science.nasa.gov/mission/voyager/spacecraft/)、[外形尺寸](https://science.nasa.gov/mission/voyager/frequently-asked-questions/)、[安装照片 PIA21740](https://science.nasa.gov/photojournal/voyager-installing-the-golden-record/)和 [NASA VTAD 三维模型](https://science.nasa.gov/resource/voyager-3d-model/)作参考，在项目中重新构建。十面设备舱、直径约 3.7 米的碟形天线、三组热电发生器和科学仪器平台分别建模。紧固件、布线、隔热材料、色泽与照明经过艺术处理。
+- 实物的[磁强计伸展臂](https://pds.nasa.gov/data/vg1-j-pos-6-summ-s3coords-v1.1/vg_1501/document/mag/maginst.htm)约长 13 米。远离机身有助于减少探测器自身的磁场干扰。[两根等离子体波天线](https://pds.nasa.gov/data/vg1-j-spice-6-spk-v2.0/vg_1501/document/pws/pwsinst.htm)各长约 10 米。为方便两艘探测器同框，模型的桁架和两根细天线采用实长的 60%，分别约 7.8 米和 6 米。两只低场磁强计仍位于伸展臂约 57% 处和末端。数据栏注明实物长度。
+- 保护盖与唱片正面的纹理取自 NASA/JPL 的[金色唱片保护盖资料](https://science.nasa.gov/mission/voyager/golden-record-cover/)。原始照片分别为 [Voyager Record Cover](https://science.nasa.gov/wp-content/uploads/2024/03/voyager-record-cover-446eb9.jpg) 和 [Voyager Gold Record](https://science.nasa.gov/wp-content/uploads/2024/03/voyager-gold-record-display.jpg)。两张照片各自配准在独立的三维表面上，金属刻纹、音槽和反光随镜头重新着色。盖面短暂变透明用于展示内部结构，飞行中的唱片保持封装。
+- [唱片实物](https://science.nasa.gov/photojournal/voyagers-special-cargo-the-golden-record/)标称直径 12 英寸，换算为 30.48 厘米。唱片基材、保护盖和收录内容参考 [NASA 制作记录](https://science.nasa.gov/mission/voyager/making-of-the-golden-record/)、[唱片内容](https://science.nasa.gov/mission/voyager/golden-record-contents/)及[旅行者 1 号任务档案](https://science.nasa.gov/mission/voyager/voyager-1/)。特写段的原创键盘声每 3.6 秒重复一次节拍，对应封面刻出的播放周期。
+
+## 星历与航线
+
+[航程数据说明](navigation.md)列出各段距离和计算方法。参考 NASA/JPL NAIF 的 [DE440s 行星星历](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/)、[卫星星历](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/)、[小行星星历](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/asteroids/)及 [New Horizons SPICE 资料](https://naif.jpl.nasa.gov/pub/naif/pds/data/nh-j_p_ss-spice-6-v1.0/nhsp_1000/data/spk/)。光速、天文单位与引力参数取自 [JPL 天体动力学参数](https://ssd.jpl.nasa.gov/astro_par.html)。网页内只保留所选时刻的坐标与速度，离线播放无需调用外部服务。
+
+## 发射场海岸远景
+
+使用内置 imagegen 工具生成，最终本地路径为 `public/media/dawn.jpg`。远景是天空与远海的静态环境底图。运载火箭、Astra 号、塔架、分离结构、火焰和烟雾均由引擎独立生成并在三维空间中运动。
+
+### 生成提示词原文
+
+Use case: photorealistic-natural. Generate a very wide 2.3:1 cinematic background plate, ideally 3840 x 1664, for a 3D rocket launch scene. It is a real IMAX shot at dawn, from a camera mounted 40 metres above the coastal wetlands facing out across a sprawling subtropical Atlantic launch site toward distant sea. The sky is the subject, filling the top 76% of the picture. Thin dark distant horizontal low coastline at 76 percent of the image height. Bottom quarter shows very distant coastal wetlands in shadow, access roads, tidal inlets reflecting sunrise, a few faraway low industrial buildings and pinprick golden lights. Expansive atmospheric depth. Rich velvety storm blue sky up top gradually changing to pale blue and saturated amber apricot along the horizon, a few breathtaking banks of large scattered photoreal cumulonimbus clouds above the sea flanking both sides of the scene, beautiful natural textures and rippling thin cirrus streaks. Dramatic shafts of golden sunlight raking the low clouds from a brilliant sun peeking through a narrow cloud gap on the LEFT at x=24%, y=63%, luminous silver linings. Space in the central sky. Photographic realism, subtle anamorphic film look, high dynamic range, fine crisp detail. The ambience is still and majestic, minutes before liftoff. This is only the distant landscape and sky. NO foreground objects, NO rocket, no launch pad or launch tower, no vehicles, no people, no explosions, no fire, no streaks, no space objects, no text of any kind, no UI, no letterbox bars.
+
+## 配乐和声音
+
+《Earthlight》为这次飞行专门编写。通过 `scripts/assets/score.cpp` 的合成器生成弦乐织体、低音、键盘和金属泛音，四音动机在环绕地球、飞掠土星和航程末段多次出现。倒计时、点火、分离和仪器展开等音效也由程序合成。
+
+唱片特写选用 NASA / JPL 1977 年[金色唱片的 55 种问候](https://science.nasa.gov/mission/voyager/golden-record-contents/greetings/)中的十段原声。录音取自 [Voyager Golden Record – Greetings In 55 Languages](https://commons.wikimedia.org/wiki/File:Voyager_Golden_Record_-_Greetings_In_55_Languages.mp3)，该归档页标为美国公有领域作品。语种参照[分段时间表](https://commons.wikimedia.org/wiki/TimedText:Voyager_Golden_Record_-_Greetings_In_55_Languages.mp3.en.srt)核对。未选用唱片中的音乐。
+
+12:09.50 至 12:34.63 依次响起韩语、德语、印地语、西班牙语、法语、普通话、英语、日语、俄语和葡萄牙语。保留说话速度和音高，重新安排顺序和句间停顿。原录音的剪辑点和片内时间见 `src/greetings.ts`。镜头靠近时，混音逐渐提高人声清晰度，减弱混响。镜头退远时，声音渐轻，余响散向两侧。这是电影配音，飞行中的唱片保持密封。
+
+观测提示音由 `src/sound.ts` 通过 Web Audio 合成。两个音沿用倒计时的音高，持续约 0.3 秒。每组观测数据首次出现时播放一次，音量随播放器调节。按 D 隐藏观测数据后，提示音也会关闭，配乐和问候声照常播放。
+
+## 软件与字体
+
+Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依据 SIL Open Font License 使用，中文字体已按片内文字子集化。完整许可证见 public/credits 目录及离线播放器的“关于任务与影像来源”。

@@ -1,0 +1,252 @@
+import {charts,type XY} from './charts'
+import {AU,C,legs,earthMoon,siteNames,locationOf,transitAt,beltTime,boundaryAU,type Site,type Transit} from './voyage'
+import type {Language} from './language'
+import {pulse} from './math'
+type Ink=CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D
+const gold='#ffce91',white='#f8fafc',fog='#b9c7d4'
+const family='"PingFang SC","Microsoft YaHei",Noto,sans-serif'
+const digits=new Intl.NumberFormat('en-US',{maximumFractionDigits:0})
+const clean=(v:number)=>Number(v.toPrecision(3)).toString()
+export function lengthText(km:number,language:Language='zh'){
+  if(language==='en'){
+    if(km>=1e9)return clean(km/1e9)+' billion km'
+    if(km>=1e6)return clean(km/1e6)+' million km'
+    return digits.format(km)+' km'
+  }
+  if(km>1e8)return clean(km/1e8)+' 亿公里'
+  if(km>1e7)return Math.round(km/1e4)+' 万公里'
+  return clean(km/1e4)+' 万公里'
+}
+export function lightText(km:number,language:Language='zh'){
+  const t=km/C
+  const en=language==='en',s=en?' s':' 秒',min=en?' min':' 分',h=en?' h':' 小时'
+  if(t<10)return t.toFixed(2)+s
+  const sec=Math.round(t)
+  if(sec<60)return sec+s
+  if(sec<3600)return Math.floor(sec/60)+min+' '+sec%60+s
+  const m=Math.round(t/60)
+  return Math.floor(m/60)+h+' '+m%60+min
+}
+function line(g:Ink,p:XY,q:XY,color:string,width=1){
+  g.beginPath();g.moveTo(...p);g.lineTo(...q);g.lineWidth=width;g.strokeStyle=color;g.stroke()
+}
+function dot(g:Ink,p:XY,r:number,fill:string,stroke='',width=1){
+  g.beginPath();g.arc(p[0],p[1],r,0,Math.PI*2)
+  if(fill){g.fillStyle=fill;g.fill()}
+  if(stroke){g.lineWidth=width;g.strokeStyle=stroke;g.stroke()}
+}
+function type(g:Ink,s:string,x:number,y:number,size:number,color:string,align:CanvasTextAlign='left',face='sans'){
+  g.font=face==='mono'?('400 '+size+'px Plex,monospace'):((face==='bold'?'550 ':'400 ')+size+'px '+family)
+  g.fillStyle=color;g.textAlign=align;g.textBaseline='middle'
+  g.fillText(s,x,y)
+}
+function chartShade(g:Ink){
+  g.save();g.translate(5,8);g.scale(219,172)
+  const veil=g.createRadialGradient(0,0,0,0,0,1)
+  veil.addColorStop(0,'rgba(1,5,12,.85)');veil.addColorStop(.53,'rgba(1,5,12,.6)');veil.addColorStop(1,'rgba(1,5,12,0)')
+  g.fillStyle=veil;g.fillRect(-1,-1,2,2);g.restore()
+}
+function drawChart(g:Ink,f:Transit,language:Language){
+  const en=language==='en',names=siteNames[language]
+  const {leg:l}=f
+  const {start:a,end:b,paths,center,scale,span,route,project,outer}=charts[l.i]
+  chartShade(g)
+  g.lineCap='round'
+  for(let i=0;i<48;i++){
+    const x=Math.cos(i*Math.PI/24),y=Math.sin(i*Math.PI/24)
+    const r=i%12?107:111
+    line(g,[105*x,105*y],[x*r,y*r],i%12?'#e1ecff40':'#e1ecff8c',1)
+  }
+  g.save()
+  g.beginPath();g.arc(0,0,102,0,Math.PI*2);g.clip()
+  for(const {points,body,selected} of paths){
+    g.beginPath();g.moveTo(...points[0])
+    for(let i=1;i<points.length;i++)g.lineTo(...points[i])
+    g.closePath()
+    g.strokeStyle=selected?'#b3ceea88':'#a5c0d847'
+    g.lineWidth=selected?1:.7;g.stroke()
+    if(!selected)dot(g,body,1.9,'#c7d8e7ab')
+  }
+  if(outer)dot(g,[0,0],boundaryAU*AU*scale,'','#f0b69280')
+  g.restore()
+  const p=project(f.position)
+  g.setLineDash([3,4]);g.beginPath();g.moveTo(...a)
+  for(const v of route)g.lineTo(...v)
+  g.strokeStyle='#edf5ffe0';g.lineWidth=1.1;g.stroke();g.setLineDash([])
+  g.beginPath();g.moveTo(...a)
+  for(let i=1;i<route.length&&i<(route.length-1)*f.f;i++)g.lineTo(...route[i])
+  g.lineTo(...p);g.strokeStyle=gold;g.lineWidth=1.55;g.stroke()
+  g.shadowBlur=9;g.shadowColor=gold
+  dot(g,[0,0],3.5,center==='sun'?gold:'#e6ebf3')
+  g.shadowBlur=0
+  dot(g,a,3.5,white);dot(g,b,4,'#101723',gold,1.5)
+  dot(g,p,7,'#ffbc6540');dot(g,p,3,gold,'#fff8db',1.2)
+  g.shadowColor='#030610';g.shadowBlur=4
+  const place=(p:XY,other:XY,id:Site)=>{
+    const dir=p[0]<other[0]?-1:1
+    type(g,names[id],p[0]+dir*10,p[1]-4,en?14:15.5,white,dir<0?'right':'left')
+  }
+  place(a,b,l.from);place(b,a,l.to)
+  if(center!==l.from&&center!==l.to){
+    type(g,names[center],0,(a[1]+b[1])>0?-17:18,13.5,fog,'center')
+  }
+  const spanKm=span*.44
+  const unit=l.host?1e4:AU
+  const factor=10**Math.floor(Math.log10(spanKm/unit))
+  const amount=[5,2,1].find(n=>n*factor<=spanKm/unit)??1
+  const km=amount*factor*unit,len=km*scale
+  const format=l.host?(en?digits.format(km)+' km':String(km/1e4)+' 万公里'):Number((km/AU).toPrecision(2))+' AU'
+  const label=en?(l.host?names[center]+' system':outer?'Flight plane':'Ecliptic plane'):
+    (l.host?names[center]+'系':outer?'航线平面':'黄道投影')
+  type(g,label,-10,129,12.5,fog,'right')
+  line(g,[1,129],[1+len,129],fog)
+  for(const q of [1,1+len])line(g,[q,126],[q,132],fog)
+  type(g,format,9+len,129,12.5,fog)
+}
+function readout(g:Ink,f:Transit,sec:number,language:Language){
+  const l=f.leg
+  const en=language==='en',names=siteNames[language]
+  // Leave the data canvas transparent right up to the lettering and ticks.
+  const scale=g.getTransform().a
+  g.shadowColor='#000';g.shadowBlur=2.4*scale;g.shadowOffsetY=.7*scale
+  if(l.to==='voyager'){
+    // Only the boundary is known to the viewer. Its radius is fixed even
+    // as Astra continues outwards and the distant glint comes into view.
+    line(g,[0,-60],[24,-60],gold,1.4)
+    type(g,names.heliosphere,35,-60,18.5,white,'left','bold')
+    type(g,en?'≈':'距太阳约',0,-15,en?19:14.3,fog)
+    const value=String(boundaryAU)
+    const offset=en?23:72
+    type(g,value,offset,-16,32,white,'left','mono')
+    const unitX=offset+10+g.measureText(value).width
+    type(g,'AU',unitX,-12,16,gold,'left','mono')
+    if(en)type(g,'from the Sun',unitX+31,-13,14.3,fog)
+    return
+  }
+  const solar=l.to==='heliosphere'
+  const title=names[l.from]+'  →  '+names[l.to]
+  const prefix=en?(solar?'≈ ':''):(solar?'示意航段约 ':'相距 ')
+  const note=prefix+lengthText(l.length,language)+(en?'   ·   Light time ':'   ·   光行时 ')+lightText(l.length,language)
+  const w=313
+  line(g,[0,-122],[24,-122],gold,1.4)
+  type(g,String(l.i+1).padStart(2,'0')+' / '+legs.length,35,-122,13.5,gold,'left','mono')
+  type(g,title,108,-122,en?17.5:18.5,white,'left','bold')
+  const value=solar?(f.position.length()/AU).toFixed(2):digits.format(f.toKm)
+  const label=en?(solar?'To Sun':'Range'):(solar?'距太阳':'距目标')
+  type(g,label,0,-76,14.3,fog)
+  type(g,value,62,-77,32,white,'left','mono')
+  type(g,solar?'AU':'km',72+g.measureText(value).width,-73,16,gold,'left','mono')
+  const passed=(f.f-l.first)/(l.last-l.first)
+  line(g,[0,-43],[w,-43],'#dce9ff52',1.2)
+  line(g,[0,-43],[w*passed,-43],gold,1.6)
+  dot(g,[w*passed,-43],3.1,white)
+  type(g,note,0,-16,en?14.8:15.6,'#e2ebf4')
+  if(l.from==='moon'){
+    const ratio=Math.round(l.length/earthMoon)
+    type(g,en?'About '+ratio+' times the Earth–Moon distance':'约为地月间距的 '+ratio+' 倍',0,12,14,gold)
+  }else if(l.to==='vesta'&&sec>beltTime-14){
+    const phase=en?(sec<beltTime?'Asteroid belt ahead':'Entering the asteroid belt'):(sec<beltTime?'前方是小行星带':'进入小行星带')
+    const range=(f.position.length()/AU).toFixed(2)+' AU'
+    type(g,en?phase+'  ·  '+range+' from the Sun':phase+'　·　距太阳 '+range,0,12,14,gold)
+  }else if(l.host){
+    const km=f.position.distanceTo(locationOf(l.host))
+    const range=digits.format(km)+' km'
+    type(g,en?range+' from '+names[l.host]:'距'+names[l.host]+' '+range,0,12,14,gold)
+  }else if(!solar){
+    const range=(f.position.length()/AU).toFixed(3)+' AU'
+    type(g,en?range+' from the Sun':'距太阳 '+range,0,12,14,gold)
+  }else{
+    type(g,en?'Heliopause at about '+boundaryAU+' AU':'日球层顶约在 '+boundaryAU+' AU 处',0,12,14,gold)
+  }
+}
+// The two small live canvases can move independently of the playback tools.
+// The 4K master uses exactly the same drawing code on the full frame.
+type Panel={x:number,y:number,s:number,upper:boolean}
+function layout(w:number,h:number,f:Transit){
+  const portrait=w/h<.94
+  const pad=w*(portrait?.066:.048)
+  const s=portrait?Math.min(w/410,h/696,Math.max(.9,w/693,h/918)):Math.min(w/935,h/534,Math.max(w/1610,h/956,.946))
+  const q=s*(portrait?.772:.95)
+  const upper=portrait||f.leg.from==='jupiter'||f.leg.from==='mercury'
+  const bottom=h-Math.max(36,h*(portrait?.094:.085))
+  const top=portrait?Math.max(.235*h,74+110*q):h*.064+111*q
+  const data:Panel={x:pad,y:bottom,s,upper:false}
+  const chart:Panel={x:w-pad-139*q,y:upper?top:bottom-130*q,s:q,upper}
+  return {data,chart}
+}
+function panels(w:number,h:number,sec:number){
+  const f=transitAt(sec)
+  if(!f)return
+  const alpha=pulse(...f.leg.navigation,sec)
+  if(alpha<.001)return
+  const {data,chart}=layout(w,h,f)
+  return {data,chart:f.leg.to==='voyager'?null:chart,f,alpha}
+}
+function paint(g:Ink,frame:Panel,alpha:number,f:Transit,sec:number,chart:boolean,language:Language){
+  g.save()
+  g.translate(frame.x,frame.y);g.scale(frame.s,frame.s)
+  g.globalAlpha=alpha
+  if(chart)drawChart(g,f,language)
+  else readout(g,f,sec,language)
+  g.restore()
+}
+export function paintNavigation(g:Ink,w:number,h:number,sec:number,language:Language='zh'){
+  const p=panels(w,h,sec)
+  if(!p)return false
+  paint(g,p.data,p.alpha,p.f,sec,false,language)
+  if(p.chart)paint(g,p.chart,p.alpha,p.f,sec,true,language)
+  return true
+}
+
+function panelRenderer(canvas:HTMLCanvasElement,chart:boolean){
+  const g=canvas.getContext('2d')!
+  // Only the corner surfaces are allocated. Anchor in local coordinates.
+  const [left,top,width,height]=chart?[225,168,450,350]:[110,258,655,414]
+  let last=''
+  return (panel:Panel,f:Transit,alpha:number,sec:number,language:Language)=>{
+    const density=Math.min(2,devicePixelRatio)
+    const {x,y,s,upper}=panel
+    const key=[x,Math.round(y),s,upper,density,innerHeight].join('/')
+    if(key!==last){
+      const w=Math.ceil(width*s*density),h=Math.ceil(height*s*density)
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+      canvas.style.width=w/density+'px'
+      canvas.style.height=h/density+'px'
+      canvas.style.left=Math.round(x-left*s)+'px'
+      canvas.style.top=Math.round(y-top*s)+'px'
+      const foot=chart?139:22
+      canvas.style.setProperty('--below',Math.round(innerHeight-y-foot*s-17)+'px')
+      canvas.style.setProperty('--above',Math.round(y-114*s-9)+'px')
+      if(!chart){
+        // The asteroid belt is crossed mid-leg. Leave space for its title
+        // above the live range, even when playback controls are visible.
+        const player=canvas.parentElement!
+        player.style.setProperty('--range-left',Math.round(x)+'px')
+        player.style.setProperty('--range-top',
+          'max('+Math.ceil(innerHeight-y+134*s)+'px, calc(var(--controls-edge,100px) + '+Math.ceil((134+foot)*s+17)+'px))')
+      }
+      canvas.classList.toggle('upper',upper)
+      last=key
+    }
+    g.clearRect(0,0,canvas.width,canvas.height)
+    const z=s*density
+    paint(g,{x:left*z,y:top*z,s:z,upper},alpha,f,sec,chart,language)
+  }
+}
+export function navigationDisplay(data:HTMLCanvasElement,chart:HTMLCanvasElement){
+  const values=panelRenderer(data,false),map=panelRenderer(chart,true)
+  return (sec:number,enabled:boolean,language:Language)=>{
+    const p=enabled&&panels(innerWidth,innerHeight,sec)
+    if(!p){
+      if(!data.hidden)chart.hidden=data.hidden=true
+      return false
+    }
+    if(data.hidden)data.hidden=false
+    values(p.data,p.f,p.alpha,sec,language)
+    if(p.chart){
+      if(chart.hidden)chart.hidden=false
+      map(p.chart,p.f,p.alpha,sec,language)
+    }else if(!chart.hidden)chart.hidden=true
+    return true
+  }
+}

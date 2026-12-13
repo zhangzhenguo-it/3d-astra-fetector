@@ -1,0 +1,200 @@
+import type {Language} from './language.ts'
+import {chapterTime,duration,legs,orbitStart,screenTime,voyagerStart,lookbackStart} from './voyage.ts'
+import {smooth} from './math.ts'
+export {duration}
+
+export type Chapter={
+  start:number, id:string, title:string, english:string, brief:string, observation:string, briefEn:string, observationEn:string
+}
+type Line=[zh:string,en:string]
+const itinerary:[number,string,string,string,Line,Line][]=[
+  [0,'launch','点火升空','Liftoff',
+    ['地球 · 海滨发射场','Earth · Coastal launch site'],
+    ['Astra 号穿过低空云层，开始向东转弯。','Astra climbs through low clouds and turns east.']],
+  [18,'separation','级间分离','Staging',
+    ['两侧助推器关机，向外分离。','Both boosters shut down and fall away.'],
+    ['上面级接力点火，整流罩即将打开。','The upper stage ignites. The fairing is about to open.']],
+  [36,'deployment','释放探测器','Deployment',
+    ['末级关机，Astra 号脱离适配器。','The final engine shuts down and Astra slips free.'],
+    ['太阳翼锁定，天线开始对准地球。','Arrays lock. The dish turns to Earth.']],
+  [49,'earth','环绕地球','Earth orbit',
+    ['Astra 号沿近地轨道飞行一周。','Astra makes one circuit of Earth in low orbit.'],
+    ['越过晨昏线，城市的灯光在云层下浮现。','Across the night side, city lights shine through the clouds.']],
+  [76,'moon','月球','The Moon',
+    ['灰色的月海铺展在明亮的高地之间。','Dark lunar plains stretch between bright highlands.'],
+    ['月球地平线上方，仍能望见蓝色的地球。','Blue Earth still hangs above the lunar horizon.']],
+  [96,'sun','太阳','The Sun',
+    ['探测器转向太阳，逐渐靠近日冕。','Astra turns toward the Sun and closes in on its corona.'],
+    ['炽热的等离子体沿磁场升起，形成拱形的日珥。','Hot plasma arches along magnetic fields in solar prominences.']],
+  [121,'mercury','水星','Mercury',
+    ['水星从太阳的强光中显露。','Mercury emerges from the glare of the Sun.'],
+    ['密布的撞击坑保留着太阳系早期的痕迹。','Its craters record impacts from the early Solar System.']],
+  [140,'venus','金星','Venus',
+    ['淡黄色的硫酸云遮住了金星的地表。','Pale clouds of sulfuric acid hide the surface of Venus.'],
+    ['高层云带绕行一圈，比金星自转一周快得多。','The upper clouds race around Venus far faster than it spins.']],
+  [158,'mars','火星','Mars',
+    ['铁的氧化物给火星染上了赤红色。','Iron oxides give Mars its rusty red color.'],
+    ['巨大的峡谷横贯赤道附近的高原。','Vast canyons cut across the highlands near the equator.']],
+  [178,'belt','小行星带','Asteroid belt',
+    ['越过火星轨道，岩石碎片从舷侧掠过。','Beyond Mars, fragments of rock sweep past Astra.'],
+    ['残留的岩块记录着行星形成时的碰撞。','These rocks bear the scars of collisions as planets formed.']],
+  [194,'vesta','灶神星','Vesta',
+    ['Astra 号迎向小行星带里的岩石世界。','Astra closes in on a rocky world in the asteroid belt.'],
+    ['猛烈的撞击改变了灶神星南半球的轮廓。','Powerful impacts reshaped Vesta’s southern hemisphere.']],
+  [210,'ceres','谷神星','Ceres',
+    ['前方是小行星带最大的天体，矮行星谷神星。','Ceres is a dwarf planet, the largest body in the asteroid belt.'],
+    ['陨石坑里的亮斑，来自曾经抵达地表的盐水。','Brine once reached the surface, leaving bright salts in craters.']],
+  [226,'jupiter','木星','Jupiter',
+    ['木卫一从木星前方掠过，影子扫过云带。','Io crosses Jupiter, casting a shadow on the cloud bands.'],
+    ['大红斑逆时针旋转，外圈的云比中心转得快。','The Great Red Spot spins counterclockwise, fastest at its rim.']],
+  [252,'io','木卫一','Io',
+    ['木星的引力反复拉伸木卫一，产生巨大的热量。','Jupiter’s gravity flexes Io, generating intense heat.'],
+    ['喷发的火山在地表涂上硫磺的颜色。','Volcanic eruptions paint the surface in shades of sulfur.']],
+  [268,'europa','木卫二','Europa',
+    ['暗红色的裂纹纵横交错，切开明亮的冰壳。','Dark red fractures crisscross the bright shell of ice.'],
+    ['冰层之下，很可能藏着一片咸水海洋。','A saltwater ocean likely lies beneath the ice.']],
+  [288,'saturn','土星','Saturn',
+    ['无数冰粒在不同的轨道上绕行，构成土星环。','Countless grains of ice orbit Saturn to form its rings.'],
+    ['飞抵环面，宽阔的光环收成一条细线。','Seen edge-on, the broad rings narrow to a fine line.']],
+  [318,'titan','土卫六','Titan',
+    ['浓厚的橙色霾层笼罩着泰坦。','A thick orange haze envelops Titan.'],
+    ['在极地，液态甲烷和乙烷汇成湖海。','Liquid methane and ethane fill lakes and seas near the poles.']],
+  [335,'enceladus','土卫二','Enceladus',
+    ['冰雪覆盖的土卫二，在土星环前升起。','Ice-covered Enceladus rises against Saturn’s rings.'],
+    ['水蒸气与冰粒从南极附近的裂缝中喷出。','Water vapor and ice erupt from cracks near the south pole.']],
+  [354,'neptune','海王星','Neptune',
+    ['Astra 号抵达遥远的蓝色冰巨星。','Astra reaches a distant blue ice giant.'],
+    ['高速的风卷动高空的明亮云层。','Powerful winds sweep bright clouds high above Neptune.']],
+  [374,'triton','海卫一','Triton',
+    ['这颗冰冷的卫星逆着海王星自转的方向公转。','This icy moon orbits against the spin of Neptune.'],
+    ['掠过冰原之后，探测器转向天王星。','Past the ice plains, Astra turns toward Uranus.']],
+  [390,'uranus','天王星','Uranus',
+    ['天王星几乎横躺在公转轨道上。','Uranus spins almost on its side as it orbits the Sun.'],
+    ['沿着倾斜的赤道，暗淡而狭窄的环带逐渐显现。','Faint, narrow rings appear around its tilted equator.']],
+  [410,'pluto','冥王星','Pluto',
+    ['冥王星和它的卫星卡戎一同进入视野。','Pluto and its moon Charon come into view together.'],
+    ['心形亮区的西半部是一片广阔的氮冰平原。','A plain of nitrogen ice fills the western half of Pluto’s heart.']],
+  [432,'kuiper','柯伊伯带','Kuiper belt',
+    ['越过冥王星，四周散布着冰质小天体。','Beyond Pluto lies a scattering of small, icy worlds.'],
+    ['阿罗科斯的两个叶瓣，曾是分开的天体。','The two lobes of Arrokoth were once separate bodies.']],
+  [453,'heliosphere','日球层边界','Heliopause',
+    ['太阳风逐渐减速，星际介质的影响开始增强。','The solar wind slows. Interstellar gas begins to dominate.'],
+    ['穿过日球层顶，Astra 号进入星际介质。','Astra crosses the heliopause into the interstellar medium.']],
+  [473,'voyager','旅行者 1 号','Voyager 1',
+    ['在日球层之外，Astra 号追上了旅行者 1 号。','Beyond the heliopause, Astra catches up to Voyager 1.'],
+    ['它带着地球的声音，继续飞向群星。','It carries the sounds of Earth onward to the stars.']],
+  [477,'lookback','回望太阳系','Looking back',
+    ['Astra 号转过身，最后一次对准太阳。','Astra turns back toward the Sun one last time.'],
+    ['在那一点微光附近，有我们出发的地方。','Somewhere near that speck of light is home.']],
+  [499,'interstellar','星际空间','Interstellar space',
+    ['航向重新对准银河。','Astra turns once more toward the Milky Way.'],
+    ['地球已经看不见了，Astra 号还在飞行。','Earth is out of sight. Astra flies on.']]
+]
+export const chapters:Chapter[]=itinerary.map(([at,id,title,english,[brief,briefEn],[observation,observationEn]])=>({
+  start:Math.round(chapterTime(id,at)*1000)/1000,id,title,english,brief,observation,briefEn,observationEn
+}))
+export const chapterAt=(time:number)=>{
+  let i=0
+  while(i<chapters.length-1&&time>=chapters[i+1].start)i++
+  return i
+}
+export const endOf=(i:number)=>chapters[i+1]?.start??duration
+// Leave the captions in the observation window, before the navigation view.
+export const observationEnd=(i:number)=>{
+  const id=chapters[i].id
+  const leg=legs.find(l=>l.from===(id==='kuiper'?'arrokoth':id))
+  return leg?Math.min(endOf(i),leg.start+1):endOf(i)
+}
+export const two=(n:number)=>String(n).padStart(2,'0')
+export function stamp(t:number){
+  const sec=Math.max(0,Math.floor(t))
+  return two(Math.floor(sec/60))+':'+two(sec%60)
+}
+// A neutral chapter name keeps the destination private on the opening rail,
+// the chapter picker and the seek tooltip until the two probes meet.
+const beyond={id:'beyond',title:'日球层外',english:'Beyond the heliopause'}
+export function chapterLabel(ch:Chapter,now:number){
+  return ch.id==='voyager'&&now<voyagerStart?beyond:ch
+}
+export function chapterTitle(ch:Pick<Chapter,'title'|'english'>,language:Language){
+  return language==='en'?ch.english:ch.title
+}
+
+export const route:[id:string,zh:string,en:string,thumbnail?:string][]=[
+  ['launch','地球','Earth','earth'],['moon','月球','Moon'],['sun','太阳','Sun'],['mercury','水星','Mercury'],
+  ['venus','金星','Venus'],['mars','火星','Mars'],['belt','小行星带','Asteroid belt'],['jupiter','木星','Jupiter'],
+  ['saturn','土星','Saturn'],['neptune','海王星','Neptune'],['uranus','天王星','Uranus'],['pluto','冥王星','Pluto'],
+  ['kuiper','柯伊伯带','Kuiper belt'],['heliosphere','日球层','Heliosphere'],
+  ['voyager',beyond.title,'Beyond',beyond.id],['interstellar','星际空间','Interstellar']
+]
+// Keep a single clock for both languages, including every timed launch cue.
+type Cue=[start:number,end:number,zh:string,en:string]
+export const cueText=(cue:Cue,language:Language)=>language==='en'?cue[3]:cue[2]
+// These captions follow the actual burn and deployment events. Leave
+// breathing room between lines without replaying the chapter heading.
+const [launch,separation,deployment]=chapters
+export const launchCues:Cue[]=[
+  [0,4.15,launch.brief,launch.briefEn],
+  [4.3,5.84,'主发动机点火','Main engine ignition.'],
+  [5.9,10.56,'固定臂释放，火箭升空。','The clamps release. Liftoff.'],
+  [13.3,17.94,'越过发射塔，海岸线渐渐远去。','The rocket clears the tower. The coast recedes.'],
+  [20.4,25.2,'火箭穿过低空云层。','The rocket climbs through low clouds.'],
+  [28.2,33.25,'云海在下方铺开，火箭向东转弯。','Clouds stretch out below as the rocket turns east.'],
+  [37.8,43.35,'地平线渐渐弯曲，天空由蓝转暗。','The horizon curves. The blue sky darkens.'],
+  [screenTime(18),50.45,separation.brief,separation.briefEn],
+  [52,55.84,'火箭继续爬升，大气越来越稀薄。','The air thins as the rocket climbs.'],
+  [57.43,60.04,'芯一级关机，与上面级分离。','The core stage shuts down and separates.'],
+  [screenTime(26.05),64.84,'上面级点火，继续加速。','The upper stage fires, picking up speed.'],
+  [screenTime(30.11),71.8,'整流罩分离，探测器露出。','The fairing falls away, revealing Astra.'],
+  [screenTime(36),80.18,deployment.brief,deployment.briefEn],
+  [80.41,86.38,'太阳翼展开，伸出磁强计探杆。','Solar arrays unfold. The magnetometer boom extends.'],
+  [86.63,orbitStart-.07,deployment.observation,deployment.observationEn]
+]
+const voyager=chapters.find(c=>c.id==='voyager')!
+const encounterCues:Cue[]=[
+  [0,6.3,voyager.brief,voyager.briefEn],
+  [6.3,12.2,'那面白色的天线，依然朝着地球。','The white dish still points back at Earth.'],
+  [12.2,17.3,'机身侧面，固定着一张镀金铜唱片。','A gold-plated copper record is mounted on the spacecraft.'],
+  [17.3,23.4,'盖上的脉冲星图标出了太阳的位置。','A map of pulsars on the cover marks the Sun’s location.'],
+  [23.4,28.8,'透过保护盖，能看到《地球之声》的音槽。','The cover fades, revealing the grooves of The Sounds of Earth.'],
+  [28.8,34.6,'海浪、鲸鸣和人类的问候都刻在这里。','They hold the sounds of waves, whales and human greetings.'],
+  [34.6,40.7,'2012 年，它率先穿过了日球层顶。','In 2012, Voyager 1 became the first craft to cross the heliopause.'],
+  [40.7,lookbackStart-voyagerStart,voyager.observation,voyager.observationEn]
+]
+export const voyagerCues:Cue[]=encounterCues.map(([lo,hi,zh,en])=>[voyagerStart+lo,voyagerStart+hi,zh,en])
+
+// A chapter has one continuous title, even when its narration has pauses.
+// Use film time for both fades so a seek or a rate change cannot replay them.
+export const titleTracks=chapters.map(({id,start,brief,observation,briefEn,observationEn},i)=>{
+  const close=observationEnd(i),mid=start+.49*(close-start)
+  const cues:Cue[]=start<orbitStart?launchCues.filter(([at])=>at>=start&&at<close):
+    id==='voyager'?voyagerCues:[
+      [start,Math.min(start+5.3,mid),brief,briefEn],
+      [mid,Math.min(mid+5.4,close),observation,observationEn]
+    ]
+  const end=cues[cues.length-1][1]
+  const site=id==='kuiper'?'arrokoth':id
+  const arrival=legs.find(l=>l.to===site),departure=legs.find(l=>l.from===site)
+  const afterChart=Math.max(start,arrival?.navigation[3]??start)
+  const beforeChart=Math.min(end,departure?.navigation[0]??end)
+  return {cues,start,end,afterChart,beforeChart}
+})
+function cueIndex(cues:Cue[],time:number){
+  let i=cues.length-1
+  while(i>0&&time<cues[i][0])i--
+  return i
+}
+export function caption(time:number,language:Language='zh'){
+  const {cues}=titleTracks[chapterAt(time)]
+  return cueText(cues[cueIndex(cues,time)],language)
+}
+export function titleAt(i:number,time:number,data:boolean,instant:boolean){
+  const track=titleTracks[i]
+  const start=data?track.afterChart:track.start,end=data?track.beforeChart:track.end
+  const cue=cueIndex(track.cues,time)
+  const [from,to]=track.cues[cue]
+  const title=instant?Number(time>=start&&time<end):smooth(start,start+.54,time)*smooth(end,end-.42,time)
+  const line=instant?Number(time>=from&&time<to):
+    (cue===0?1:smooth(from,from+.32,time))*(to>=end?1:smooth(to,to-.23,time))
+  return {cue,title,line}
+}

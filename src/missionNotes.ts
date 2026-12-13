@@ -1,0 +1,55 @@
+import {referenceDate} from './epoch'
+
+const zh=`
+      <p>Astra 号是一艘虚构的深空探测器。影片用实时三维画面串联起从地球到星际空间的航程。</p>
+      <h3>如何看观测数据</h3>
+      <p>抵达天体时，短促的提示音响起，右下角逐项显示观测结果。暂停可阅读完整数据。按 D 切换观测数据、提示音、爬升高度和航程星图，按 C 单独切换左侧字幕。</p>
+      <p>「质量」旁的小字表示相当于多少个地球的质量。阿罗科斯的质量尚未直接测定，画面采用模型估算。</p>
+      <p>相对远处的恒星，地球自转一周约需 23.93 小时。公转周期以地球日表示，卫星的读数为绕主星一周的时间。太阳一项采用赤道自转周期和绕银河系中心的公转周期。</p>
+      <p>读数取自 NASA、JPL 等机构公布的资料。回传过程为模拟演示，爬升高度为剧情设定。质量以千克表示，平均直径取平均半径的两倍。太阳使用标称直径，阿罗科斯标注长、宽和厚度。资料来源可在下方保存。</p>
+      <h3>如何看航程数据</h3>
+      <p>星图采用 NASA / JPL 的 ${referenceDate} 星历快照。金色光点是 Astra 号在模拟航线上的位置。远距离航段以太阳为中心，探访卫星时切换到行星附近。1 AU 约为 1.496 亿公里。</p>
+      <p>「相距」是两个天体中心之间的三维直线距离。「距目标」随飞行变化，抵达时仍留有飞掠距离。「光行时」是光走完这段直线所需的时间。</p>
+      <p>飞行时间已压缩。镜头、光照、碎屑和行星近景经过艺术编排，航线没有模拟真实任务的引力和轨道转移。日球层顶用约 120 AU 处的彩色光带示意。</p>
+      <p>「回望太阳系」沿用星图中的行星方位。为了让各个天体在同一画面中更容易辨认，镜头压缩了轨道距离，放大了行星和卫星。自转和云带运动为延时模拟。</p>
+      <details id="encounter-notes"><summary>日球层外的镜头（含剧情）</summary>
+      <p>旅行者 1 号于 2012 年 8 月 25 日进入星际空间。Astra 号与它的交会是虚构情节。飞行位置与速度取自同一时刻的 JPL 轨迹预报，临近时镜头从两艘探测器之间穿过。</p>
+      <p>实物的磁强计伸展臂长约 13 米，两根等离子体波天线各长约 10 米。为让两艘探测器在同一画面里更容易辨认，模型将这三根长杆缩短了 40%，碟形天线保留 3.7 米的直径。</p>
+      <p>金色唱片《地球之声》装在机身侧面。镜头先展示保护盖上的播放说明和脉冲星图，再以透视方式显示盖内的唱片。保护盖在飞行中保持密封。机身结构、盖面和唱片影像参考 NASA、JPL 与 NASA VTAD 的资料。</p>
+      <p>特写中能听到 1977 年金色唱片里 10 种语言的问候。录音来自 NASA / JPL，远近变化为本片混音效果。</p>
+      </details>
+      <h3>播放操作</h3>
+      <p>空格键播放或暂停，方向键 ← / → 快退或快进 5 秒，按 [ / ] 切换章节。M 切换声音，C 切换字幕，D 切换航程与观测数据，L 打开航程总览，F 切换全屏。播放时可在右上角锁定操作区以免误触，点同一位置解锁。</p>
+      <h3>影像与数据</h3>
+      <p>地球、太阳、部分行星和土星环采用 Solar System Scope 的纹理，依据 CC BY 4.0 授权进行转码、着色和光照处理。</p>
+      <p>月球彩色地图与高程来自 NASA SVS 的 CGI Moon Kit，银河与恒星来自 Deep Star Maps 2020。火星地形来自 MOLA 激光测高，水星地形来自 USGS 的 MESSENGER 全球高程模型。小天体、冥王星及卫星采用 NASA Science 3D 模型资料。</p>
+      <p>木星全球云图来自卡西尼号 PIA07782（NASA/JPL/Space Science Institute）。大红斑的云层依据朱诺号第七次近木飞行的四组 JunoCam 观测重建。云带和风暴的运动为延时模拟。西侧尾流参考朱诺号 PIA23606（NASA/JPL-Caltech/SwRI/MSSS，Kevin M. Gill 处理，CC BY）。影像经过球面配准、调色和动态光照，细云丝由程序模拟。回望镜头采用卡西尼号和朱诺号的资料，缩略图保留哈勃 OPAL 影像。</p>
+      <p>发射场的海岸远景使用 OpenAI 图像生成工具制作。配乐《Earthlight》与飞行音效为本片原创，太空段的声音用于叙事。三维渲染使用 Three.js，字体采用 Manrope、IBM Plex Mono 和 Noto Sans SC。</p>
+`
+const en=`
+      <p>Astra is a fictional deep space probe. This journey from Earth to interstellar space unfolds in real time in your browser.</p>
+      <h3>Observations</h3>
+      <p>A short tone signals each new observation. Pause to see all the readings at once. Press D to toggle observations, tones, altitude and flight charts. Press C to toggle captions independently.</p>
+      <p>The small number beside Mass compares each object with Earth. Arrokoth’s mass comes from a model. No spacecraft has measured it directly.</p>
+      <p>Rotation measures one turn relative to distant stars. Earth takes about 23.93 hours. Orbit gives the time in Earth days to circle the Sun or, for a moon, its host planet. For the Sun we show the rotation at the equator and the orbit around the center of the Milky Way.</p>
+      <p>The readings come from NASA, JPL and other published sources. The data transmission and ascent altitude are simulated. Mass is in kilograms. Mean diameter is twice the mean radius. We use the nominal diameter for the Sun and three dimensions for Arrokoth. You can save the sources below.</p>
+      <h3>Reading the flight chart</h3>
+      <p>The chart uses NASA and JPL positions for ${referenceDate}. The gold dot tracks Astra along its simulated route. The view centers on the Sun for long journeys and on the planet for visits to its moons. One astronomical unit (AU) is about 149.6 million km.</p>
+      <p>Each leg lists the straight-line distance between the centers of the two bodies. Light time is how long light takes to cross that distance. Range measures the remaining distance to the target’s center, so it stays above zero during a flyby.</p>
+      <p>Time is compressed. The camera, lighting, debris and close views are staged for the journey. The path omits the gravitational forces and orbital transfers of a real mission. The band of color at roughly 120 AU represents the heliopause.</p>
+      <p>In the final look back, the planets lie in the same directions as on the chart. We bring the orbits closer together and enlarge the planets and moons to help you see them. Rotation and cloud motion appear in time-lapse.</p>
+      <details id="encounter-notes"><summary>Beyond the heliopause (spoilers)</summary>
+      <p>Voyager 1 entered interstellar space on August 25, 2012. Its meeting with Astra is fictional. Voyager’s position and speed come from the JPL trajectory forecast for the same instant as the chart. As the probes approach, the camera passes between them.</p>
+      <p>The real magnetometer boom is about 13 m long. Each plasma wave antenna is about 10 m long. We shortened these three components by 40% so both probes could fit in the frame. The dish retains its 3.7 m diameter.</p>
+      <p>The Golden Record, <i>The Sounds of Earth</i>, sits on the side of the spacecraft. The camera shows the playback instructions and pulsar map, then looks through the cover to reveal the record. The real cover stays sealed. The spacecraft, cover and record draw on material from NASA, JPL and NASA VTAD.</p>
+      <p>The close-up features greetings in ten languages from the 1977 Golden Record. NASA and JPL supplied the recordings. The changing sense of distance comes from the sound mix.</p>
+      </details>
+      <h3>Playback controls</h3>
+      <p>Space plays or pauses. The left and right arrows skip five seconds. Use [ and ] to change chapters, M for sound, C for captions, D for flight data, L for the flight plan and F for full screen. Lock the controls at the top right to prevent accidental taps. Select the same button to unlock.</p>
+      <h3>Images and data</h3>
+      <p>Solar System Scope supplied textures for Earth, the Sun, several planets and Saturn’s rings under CC BY 4.0. We converted, shaded and relit the textures.</p>
+      <p>Lunar color and elevation come from NASA SVS’s CGI Moon Kit. Deep Star Maps 2020 supplies the stars and the Milky Way. MOLA laser altimetry provides terrain for Mars and the USGS MESSENGER global elevation model provides Mercury’s. Small bodies, Pluto and moons use NASA Science 3D model data.</p>
+      <p>Jupiter’s global cloud map comes from Cassini PIA07782 (NASA/JPL/Space Science Institute). Four JunoCam observations from Juno’s seventh close pass provide the Great Red Spot. The bands and storm move in simulated time-lapse. The western wake uses Juno PIA23606 (NASA/JPL-Caltech/SwRI/MSSS, processed by Kevin M. Gill, CC BY). We mapped the images to the planet, adjusted color and lighting, and simulated fine cloud filaments. The look back uses Cassini and Juno data. The thumbnail uses Hubble OPAL imagery.</p>
+      <p>OpenAI’s image generation tool created the distant launch coast. The score <i>Earthlight</i> and the flight effects are original. Sounds in space serve the story. Three.js renders the scene. The typefaces are Manrope, IBM Plex Mono and Noto Sans SC.</p>
+`
+export const missionNotes={zh,en}

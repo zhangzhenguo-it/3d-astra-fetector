@@ -1,0 +1,109 @@
+import {asset} from './files'
+
+// A single, short two-tone return. G and D echo the launch countdown.
+// Synthesize once at the output sample rate so speed changes leave it intact.
+function observationTone(ctx:AudioContext){
+  const rate=ctx.sampleRate
+  const buffer=ctx.createBuffer(2,Math.round(rate*.30),rate)
+  const strike=(t:number,hz:number,decay:number)=>{
+    if(t<=0)return 0
+    const envelope=(1-Math.exp(-t/.0028))*Math.exp(-t/decay)
+    const phase=Math.PI*2*(hz*t+.075*(1-Math.exp(-t/.006)))
+    return envelope*(Math.sin(phase)+.19*Math.exp(-t/.017)*Math.sin(phase*2.013))
+  }
+  for(let c=0;c<2;c++){
+    const samples=buffer.getChannelData(c)
+    for(let i=0;i<samples.length;i++){
+      const t=i/rate
+      const ping=.064*strike(t,783.99,.03)+.074*strike(t-.067,1174.66,.049)
+      const echo=.011*strike(t-(c ? .105 : .119),1174.66,.059)
+      const fade=Math.min(1,(samples.length-1-i)/(.028*rate))
+      samples[i]=((c?1:.91)*ping+echo)*fade*fade
+    }
+  }
+  return buffer
+}
+
+export class Soundtrack {
+  readonly audio=new Audio()
+  private wantsPlay=false
+  private touched=false
+  private signal?:{ctx:AudioContext,buffer:AudioBuffer}
+  private ringing?:{source:AudioBufferSourceNode,level:GainNode}
+  constructor(){
+    this.audio.preload='none'
+    this.audio.volume=.72
+    this.audio.preservesPitch=true
+    this.audio.addEventListener('volumechange',()=>{
+      if(this.audio.muted||!this.audio.volume)this.stopSignal()
+      else if(this.ringing){
+        const {level}=this.ringing
+        level.gain.setTargetAtTime(this.audio.volume,level.context.currentTime,.005)
+      }
+    })
+  }
+  unlock(){
+    if(!this.touched){
+      this.touched=true
+      if(!this.audio.src)this.audio.src=asset('media/score.mp3')
+      this.audio.load()
+      // Unlock both audio paths within the user's first play gesture.
+      try{
+        const ctx=new AudioContext({latencyHint:'interactive'})
+        this.signal={ctx,buffer:observationTone(ctx)}
+      }catch{
+        // Keep the score playable even in browsers that deny Web Audio.
+      }
+    }
+    const ctx=this.signal?.ctx
+    if(ctx&&ctx.state!=='running')void ctx.resume().catch(()=>{})
+  }
+  announce(){
+    if(!this.signal||!this.wantsPlay||this.audio.muted||!this.audio.volume||document.hidden)return
+    const {ctx,buffer}=this.signal
+    if(ctx.state!=='running')return
+    this.stopSignal()
+    const source=ctx.createBufferSource(),level=ctx.createGain()
+    source.buffer=buffer
+    level.gain.value=this.audio.volume
+    source.connect(level).connect(ctx.destination)
+    source.onended=()=>{
+      source.disconnect()
+      level.disconnect()
+      if(this.ringing?.source===source)this.ringing=undefined
+    }
+    this.ringing={source,level}
+    source.start()
+  }
+  stopSignal(){
+    if(!this.ringing)return
+    const {source,level}=this.ringing,now=level.context.currentTime
+    this.ringing=undefined
+    // A short release prevents clicks on pause, mute, seek or hide.
+    level.gain.cancelScheduledValues(now)
+    level.gain.setValueAtTime(level.gain.value,now)
+    level.gain.linearRampToValueAtTime(0,now+.006)
+    source.stop(now+.008)
+  }
+  play(t:number,rate:number){
+    this.unlock()
+    this.wantsPlay=true
+    this.audio.currentTime=t
+    this.audio.playbackRate=rate
+    if(!this.audio.muted)this.audio.play().catch(()=>{})
+  }
+  pause(){this.wantsPlay=false;this.stopSignal();this.audio.pause()}
+  // The media clock keeps running when a costly frame blocks the camera.
+  // Recover on the picture side only. Seeking the score here would repeat
+  // or cut words in the greetings. Never move the scene backwards either.
+  step(t:number,dt:number,rate:number){
+    const a=this.audio
+    const delta=dt*rate
+    if(!this.wantsPlay||a.paused||a.muted||a.readyState<3||a.seeking)return delta
+    const ahead=a.currentTime-t
+    const drift=ahead-delta
+    if(Math.abs(drift)>.12*rate)return Math.max(0,ahead)
+    // Ease out small timing differences without tracking decoder jitter.
+    return delta+Math.max(-.065*delta,Math.min(.065*delta,drift*dt*2.3))
+  }
+}

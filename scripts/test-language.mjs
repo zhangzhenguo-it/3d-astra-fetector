@@ -1,0 +1,248 @@
+// Check the actual single-file player or the contents of the Pages upload.
+import assert from 'node:assert/strict'
+import {copyFile,mkdtemp,readFile,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {chromium,firefox,webkit} from 'playwright'
+import {systemLanguage} from '../src/language.ts'
+import {chapters,titleTracks,chapterAt,duration} from '../src/mission.ts'
+import {legs,siteNames,voyagerStart} from '../src/voyage.ts'
+import {observationWindows} from '../src/observations.ts'
+import {greetings} from '../src/greetings.ts'
+import {testLock} from './test-lock.mjs'
+import {servePagesArchive} from './test-cloudflare.mjs'
+
+for(const locale of ['zh','zh-CN','zh-TW','zh-Hant-HK','ZH_hans','zh-SG'])assert.equal(systemLanguage(locale),'zh')
+for(const locale of ['en','ja-JP','fr-CA','ko','de','zhx','en-zh',''])assert.equal(systemLanguage(locale),'en')
+const mobile=process.env.MOBILE==='1',engine=process.env.BROWSER||'chrome'
+const browser=engine==='webkit'?await webkit.launch():engine==='firefox'?await firefox.launch():
+  await chromium.launch({channel:'chrome',args:['--enable-gpu']}).catch(()=>chromium.launch({args:['--enable-gpu']}))
+const dir=await mkdtemp(resolve(tmpdir(),'astra-language-'))
+const offline=resolve(dir,'Astra.html')
+const errors=[]
+let site
+try{
+  if(process.argv.includes('--cloudflare'))site=await servePagesArchive(dir)
+  else await copyFile('Astra.html',offline)
+  const url=site?.url??pathToFileURL(offline).href
+  const makePage=async (locale,blockStorage=false)=>{
+    const p=await browser.newPage({locale,offline:!site&&engine!=='webkit',reducedMotion:'reduce',
+      viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile&&engine!=='firefox',hasTouch:mobile})
+    p.setDefaultTimeout(15000)
+    p.on('pageerror',e=>errors.push(e.message.slice(0,200)))
+    p.on('request',r=>{
+      if(![url,'blob:','data:'].some(prefix=>r.url().startsWith(prefix)))errors.push('Request outside release '+r.url().slice(0,160))
+    })
+    await p.route(/^https?:/,route=>site&&route.request().url().startsWith(url)?route.continue():route.abort())
+    await p.addInitScript(block=>{
+      if(block)Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Unavailable','SecurityError')}})
+      window.playStarts=0
+      const play=HTMLMediaElement.prototype.play
+      HTMLMediaElement.prototype.play=function(...args){window.playStarts++;return play.apply(this,args)}
+    },blockStorage)
+    await p.goto(url+'?qa',{timeout:45000})
+    await ready(p)
+    return p
+  }
+  async function ready(p){
+    await p.waitForFunction(()=>window.loaded||document.getElementById('error')?.hidden===false,null,{timeout:45000})
+    assert.ok(await p.locator('#error').isHidden())
+    await p.evaluate(()=>document.fonts.ready)
+    assert.deepEqual(errors,[])
+  }
+  const page=await makePage('ja-JP')
+  const state=()=>page.evaluate(()=>astra.state)
+  const click=selector=>mobile?page.tap(selector):page.click(selector)
+  const frame=t=>page.evaluate(t=>astra.frame(t),t)
+  const value=selector=>page.locator(selector).textContent()
+  const language=async (key,p=page)=>{
+    assert.equal(await p.locator('html').getAttribute('lang'),key==='en'?'en':'zh-CN')
+    assert.equal(await p.title(),'ASTRA · '+(key==='en'?'Solar System Odyssey':'飞越太阳系'))
+    assert.equal(await p.locator('[data-language][aria-pressed="true"]').getAttribute('data-language'),key)
+    assert.equal(await p.locator('#begin').textContent(),key==='en'?'Start journey':'开始旅程')
+    assert.equal(await p.locator('#settings').getAttribute('title'),key==='en'?'Playback settings':'播放设置')
+    assert.equal(await p.locator('#lock').getAttribute('aria-label'),key==='en'?'Lock controls':'锁定')
+  }
+  const choose=async key=>{
+    if(await page.locator('#quality-panel').isHidden())await click('#settings')
+    await click('[data-language="'+key+'"]')
+    await language(key)
+  }
+  await language('en')
+  assert.deepEqual(await page.locator('[data-language]').allTextContents(),['中文','English'])
+  const stored=()=>page.evaluate(()=>{try{return localStorage.getItem('astra.language')}catch{return undefined}})
+  const storage=await stored()
+  assert.ok(storage==null)
+  for(const id of ['.intro','#chapter-list','#leg-list'])assert.doesNotMatch(await value(id),/Voyager|旅行者/i)
+  assert.match(await value('.crossing[data-leg="1"]'),/147 million km · Light time 8 min 10 s/)
+  assert.equal(await page.locator('.stop.voyager').getAttribute('title'),'Beyond the heliopause · 11:56')
+  assert.ok(await page.locator('#lock').isHidden())
+  await click('#begin')
+  await page.waitForFunction(()=>astra.state.time>.5&&astra.state.audio)
+  await testLock(page,mobile)
+
+  // One paused frame must switch all layers without modifying the flight.
+  await frame(358)
+  await click('#sound')
+  await click('#speed')
+  await click('[data-rate="2"]')
+  await click('#settings')
+  await click('[data-quality="1"]')
+  await page.locator('#volume').fill('43')
+  await click('#show-captions')
+  const snapshot=()=>page.evaluate(()=>{
+    const {active,playing,cc,showNavigation,rate,time}=astra.state
+    return {active,playing,cc,showNavigation,rate,time,volume:document.getElementById('volume').value,
+      quality:stage.cinema.quality,plays:window.playStarts}
+  })
+  const prior=await snapshot()
+  await choose('zh')
+  assert.deepEqual(await snapshot(),prior)
+  assert.equal(await value('#name'),'木星')
+  assert.match(await value('#observation'),/约 318 个地球/)
+  assert.equal(await page.locator('#subtitles').getAttribute('aria-label'),'开启字幕 C')
+  await choose('en')
+  assert.deepEqual(await snapshot(),prior)
+  assert.equal(await value('#name'),'Jupiter')
+  assert.match(await value('#observation'),/≈ 318 Earths/)
+  assert.equal(await page.locator('#subtitles').getAttribute('aria-label'),'Show captions C')
+  await click('#show-captions')
+  await page.keyboard.press('Escape')
+
+  const chaptersSeen=await page.evaluate(async tracks=>{
+    const seen=[]
+    for(const [index,track] of tracks.entries()){
+      const [from,to]=track.cues[0]
+      await astra.frame((from+to)/2)
+      const get=selector=>document.querySelector(selector)
+      const name=get('#name').textContent
+      if(!get('#scrub').getAttribute('aria-valuetext').startsWith(name+' '))throw Error('Stale timeline label '+name)
+      if(get('#segment').textContent.includes(name))throw Error('Repeated heading '+name)
+      seen.push([name,...Array.from(document.querySelectorAll('.caption-lines span'),s=>s.textContent)])
+    }
+    return seen
+  },titleTracks)
+  assert.deepEqual(chaptersSeen,chapters.map((ch,i)=>[ch.english,...titleTracks[i].cues.map(c=>c[3])]))
+  const readings=await page.evaluate(async windows=>{
+    const seen=[]
+    for(const {id,start,end} of windows){
+      await astra.frame((start+end)/2)
+      const panel=document.getElementById('observation')
+      const rect=el=>el.getBoundingClientRect()
+      const box=rect(panel),title=rect(document.querySelector('.titles'))
+      if(panel.hidden||panel.scrollWidth>panel.clientWidth+1||box.right>innerWidth||box.top<0||
+        box.left<title.right&&box.top<title.bottom||panel.querySelectorAll('dd').length!==7||
+        /\p{Script=Han}/u.test(panel.textContent))throw Error('Bad English observation '+id+' at '+start)
+      seen.push(panel.querySelector('strong').textContent)
+    }
+    return seen
+  },observationWindows)
+  assert.deepEqual(readings,observationWindows.map(w=>siteNames.en[w.id]))
+  const chart=await page.evaluate(async times=>{
+    let data=[],map=[]
+    for(const [id,words] of [['navigation',data],['star-chart',map]]){
+      const ctx=document.getElementById(id).getContext('2d')
+      // Pausing before a seek may repaint the previous chart. Only check
+      // the last visible paint of each surface.
+      const fill=ctx.fillText,clear=ctx.clearRect
+      ctx.clearRect=function(...args){words.length=0;return clear.apply(this,args)}
+      ctx.fillText=function(s,...args){words.push(s);return fill.call(this,s,...args)}
+    }
+    const results=[]
+    for(const time of times){
+      data.length=map.length=0
+      await astra.frame(time)
+      results.push([data.join(' '),document.getElementById('star-chart').hidden?'':map.join(' ')])
+    }
+    await astra.frame(times[1])
+    for(const key of ['zh','en']){
+      data.length=map.length=0
+      document.querySelector('[data-language="'+key+'"]').click()
+      results.push([data.join(' '),map.join(' ')])
+    }
+    for(const id of ['navigation','star-chart']){
+      const ctx=document.getElementById(id).getContext('2d')
+      delete ctx.fillText
+      delete ctx.clearRect
+    }
+    return results
+  },legs.map(l=>(l.start+l.end)/2))
+  for(const [i,leg] of legs.entries()){
+    const [words,map]=chart[i]
+    assert.doesNotMatch(words+map,/\p{Script=Han}|Voyager/iu)
+    if(leg.to==='voyager'){
+      assert.match(words,/Heliopause.*120 AU/)
+      assert.equal(map,'')
+    }else{
+      assert.match(words,/Light time/)
+      for(const name of [siteNames.en[leg.from],siteNames.en[leg.to]])assert.ok(words.includes(name)&&map.includes(name))
+    }
+  }
+  assert.match(chart.at(-2)[0],/光行时/)
+  assert.match(chart.at(-2)[1],/太阳/)
+  assert.match(chart.at(-1)[0],/Light time/)
+  assert.match(chart.at(-1)[1],/Sun/)
+
+  for(const [t,,from,to,en] of greetings){
+    await frame(voyagerStart+t+(to-from)/2)
+    assert.equal(await value('.record-language'),en)
+  }
+  await frame(voyagerStart+25)
+  await choose('zh')
+  assert.equal(await value('.record-language'),'普通话')
+  await choose('en')
+  assert.equal(await value('.record-language'),'Mandarin')
+  assert.equal(await value('.entry[data-to="'+chapterAt(voyagerStart)+'"] b'),'Voyager 1')
+  await page.keyboard.press('Escape')
+  await frame(voyagerStart-5)
+  await click('#playlist')
+  assert.equal(await value('.entry[data-to="'+chapterAt(voyagerStart)+'"] b'),'Beyond the heliopause')
+  await click('#dismiss')
+  await page.evaluate(t=>astra.seek(t,true),voyagerStart+24)
+  await page.waitForFunction(t=>astra.state.audioTime>t&&astra.state.audio,voyagerStart+24.2)
+  const running=await snapshot()
+  await choose('zh')
+  const after=await snapshot()
+  assert.equal(after.plays,running.plays)
+  assert.ok(after.playing&&after.time>=running.time&&after.time<running.time+5)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('k')
+  await frame(duration-1)
+  for(const key of ['en','zh']){
+    await choose(key)
+    await click('#about')
+    const download=page.waitForEvent('download')
+    await click('#acknowledgements')
+    const file=await download
+    assert.match(file.suggestedFilename(),key==='en'?/sources-and-licenses/:/来源与许可/)
+    assert.deepEqual(await readFile(await file.path()),await readFile(key==='en'?'public/credits/Astra-en.txt':'public/credits/Astra.txt'))
+    await click('#dismiss-info')
+  }
+  if(storage!==undefined){
+    assert.equal(await stored(),'zh')
+    await page.reload({timeout:45000})
+    await ready(page)
+    await language('zh')
+    await choose('en')
+    assert.equal(await stored(),'en')
+    if(site){
+      assert.equal((await page.goto(url+'missing/page')).status(),404)
+      assert.equal(await value('h1'),'Page not found')
+    }
+  }
+  await page.close()
+  const limited=await makePage('zh-TW',true)
+  await language('zh',limited)
+  await limited.click('#settings')
+  await limited.click('[data-language="en"]')
+  await language('en',limited)
+  await limited.close()
+  assert.deepEqual(errors,[])
+  console.log(engine,mobile?'mobile':'desktop',site?'Pages':'offline','passed. Two languages, 27 chapters, 69 captions, 20 legs, 20 observations, 10 greetings, credits, playback continuity and storage.')
+}finally{
+  if(errors.length)console.error(errors.slice(0,4))
+  await browser.close()
+  site?.close()
+  await rm(dir,{force:true,recursive:true})
+}

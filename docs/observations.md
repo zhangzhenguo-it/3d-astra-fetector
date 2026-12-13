@@ -1,0 +1,59 @@
+# Astra 号的天体观测
+
+每次开始观测一个天体时，会响起一声短提示音，右下角依次出现天体名称、大小、质量、自转周期、公转周期、成分和一项特征。星图与这组读数共用同一块画面。暂停可查看完整读数。按 D 可切换观测数据及其提示音、升空高度和航程星图，按 C 可以独立控制左侧字幕。启用系统的「减少动态效果」后，数据直接显示。
+
+回传动画按影片时间播放。读数采用已发表的资料，Astra 号是虚构的探测器。飞行轨迹、爬升高度和回传时间均为演示设定。成分栏只列出有代表性的物质。对没有固体表面的巨行星，读数会区分大气、云层和内部模型。
+
+## 数值口径
+
+- 地球的质量只显示千克读数（5.972 × 10²⁴ 千克）。其他天体在「质量」旁用小字显示与地球的质量比，保留两至三位有效数字。例如木星约为 318 个地球，月球约为 0.0123 个地球。千克读数保留在下方。
+- 八颗行星、谷神星与冥王星的质量和平均半径取自 [JPL 行星物理参数表](https://ssd.jpl.nasa.gov/planets/phys_par.html)。读数用平均半径乘二得到平均直径。例如木星平均直径为 139,822 公里，赤道直径会更大。绘图使用的参考半径与这张表分开维护。
+- 月球、木卫一、木卫二、土卫六、土卫二、海卫一和卡戎取自 [JPL 卫星物理参数表](https://ssd.jpl.nasa.gov/sats/phys_par/sep.html)。用表中的引力参数 GM 乘 10⁹，再除以 G 得到千克数。G 取 6.67430 × 10⁻¹¹ m³/(kg·s²)，见 [JPL 天体动力学常数](https://ssd.jpl.nasa.gov/astro_par.html)。显示数值经过舍入。
+- 太阳质量由同一份 JPL 常数表中的日心引力参数换算。太阳没有固体表面，按 [国际天文学联合会 2015 年 B3 决议](https://www.iau.org/common/Uploaded%20files/IAUGA2015-Resolution-B3-recommended-nominal-conversion.pdf) 的标称半径 695,700 公里给出标称直径。
+- [NASA Vesta Trek](https://trek.nasa.gov/vesta/jpl/assets/quickfacts/vesta/quick-facts.html) 给出灶神星平均直径约 525 公里和质量约 2.59 × 10²⁰ 千克。
+- 阿罗科斯用三个方向的尺度描述外形。新视野号飞掠时未能直接测出它的质量。画面中的「估算」采用 [Keane 等人提出的形状和密度模型](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2021JE007068)，取约 7.5 × 10¹⁴ 千克，折合约 1.3 × 10⁻¹⁰ 个地球。密度估计的不确定性较大。没有探测到大气只表示现有观测没有检出。
+- 地球大气的百分比是近地面干空气的近似体积分数。卫星表面的气体极为稀薄。土卫二列出南极喷流中的气体，不能据此推断存在同样成分的全球大气。
+
+## 怎样读周期
+
+自转周期以小时表示，指天体相对远处恒星转一周的时间。地球约为 23.93 小时，日常计时用的平均太阳日为 24 小时。逆行自转的时长仍用正数表示。公转周期以地球天数表示，每天 24 小时。
+
+- 八颗行星与冥王星绕太阳的周期采用 [JPL 的恒星周期表](https://ssd.jpl.nasa.gov/planets/phys_par.html)，按[儒略年](https://ssd.jpl.nasa.gov/astro_par.html)换算，每年 365.25 天。巨行星的不同纬度转速有差异，画面采用表列的参考自转周期。谷神星采用同表的自转周期和 [NASA 直接给出的公转天数](https://science.nasa.gov/dwarf-planets/ceres/facts/)。
+- 这七颗卫星都处于同步自转状态。以月球为例，它绕地球一周的时间和自身转一周的时间相同。小时和天数分别舍入。数据来自 NASA 的[月球](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html)、[木星卫星](https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html)、[土星卫星](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html)、[海王星卫星](https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html)和[冥王星与卡戎](https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html)参数表。卡戎的周期指它与冥王星绕共同质心运行的周期。
+- [太阳](https://science.nasa.gov/sun/facts/)赤道自转一周约需 25 天，两极约需 36 天。画面采用赤道值约 600 小时。绕银心公转一周约需 2.3 亿年，折合约 840 亿天。
+- [灶神星](https://ntrs.nasa.gov/api/citations/20140000992/downloads/20140000992.pdf#page=2)自转一周约 5.34 小时，绕太阳一周约 1,325 天。[阿罗科斯](https://science.nasa.gov/solar-system/kuiper-belt/arrokoth-2014-mu69/facts/)自转一周约 15.92 小时，按约 293 年估算，绕太阳一周约 107,000 天。
+
+## 各天体的观测资料
+
+表中的时刻是对应章节的入口。抵达镜头开始后，星图先淡出，观测读数随后出现。冥王星与卡戎共用一章，阿罗科斯出现在柯伊伯带章节。
+
+| 片内时间 | 天体与 NASA 资料 | 自转（小时） | 公转（天） | 绕行对象 | 画面中的观测特征 |
+| --- | --- | ---: | ---: | --- | --- |
+| 01:29 | [地球](https://science.nasa.gov/earth/facts/) | 23.93 | 365.26 | 太阳 | 海洋覆盖约 71% 的地表 |
+| 02:00 | [月球](https://science.nasa.gov/moon/facts/) | 655.72 | 27.322 | 地球 | 同一面始终朝向地球 |
+| 02:35 | [太阳](https://science.nasa.gov/sun/facts/) | 约 600（赤道） | 约 840 亿 | 银心 | 核心的氢聚变释放能量 |
+| 03:06 | [水星](https://science.nasa.gov/mercury/facts/) | 1,407.51 | 87.97 | 太阳 | 两极的深坑里可能藏有水冰 |
+| 03:33 | [金星](https://science.nasa.gov/venus/facts/) | 5,832.43 | 224.7 | 太阳 | 自转一周比公转一周更久 |
+| 04:01 | [火星](https://science.nasa.gov/mars/facts/) | 24.62 | 686.98 | 太阳 | 古河道与三角洲留下流水痕迹 |
+| 04:52 | [灶神星](https://science.nasa.gov/solar-system/asteroids/4-vesta/) | 5.34 | 1,325 | 太阳 | 南极撞击盆地宽约 500 公里 |
+| 05:18 | [谷神星](https://science.nasa.gov/dwarf-planets/ceres/facts/) | 9.07 | 1,682 | 太阳 | 小行星带中体积最大的天体 |
+| 05:48 | [木星](https://science.nasa.gov/jupiter/facts/) | 9.925 | 4,333 | 太阳 | 大红斑是一场比地球还宽的风暴 |
+| 06:15 | [木卫一](https://science.nasa.gov/jupiter/jupiter-moons/io/facts/) | 42.46 | 1.769 | 木星 | 潮汐加热维持着活跃的火山 |
+| 06:34 | [木卫二](https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/) | 85.23 | 3.551 | 木星 | 冰壳下很可能藏着全球性海洋 |
+| 07:07 | [土星](https://science.nasa.gov/saturn/facts/) | 10.66 | 10,756 | 太阳 | 北极上空有六边形气流 |
+| 07:40 | [土卫六](https://science.nasa.gov/saturn/moons/titan/facts/) | 382.69 | 15.945 | 土星 | 液态甲烷会像雨水一样落下 |
+| 08:01 | [土卫二](https://science.nasa.gov/saturn/moons/enceladus/) | 32.89 | 1.37 | 土星 | 南极裂缝连接着冰下海洋 |
+| 08:34 | [海王星](https://science.nasa.gov/neptune/facts/) | 16.11 | 60,190 | 太阳 | 风速可超过每小时 2,000 公里 |
+| 08:57 | [海卫一](https://science.nasa.gov/neptune/moons/triton/) | 141.04 | 5.877 | 海王星 | 公转方向与海王星自转相反 |
+| 09:29 | [天王星](https://science.nasa.gov/uranus/facts/) | 17.24 | 30,687 | 太阳 | 自转轴倾角约为 97.77° |
+| 10:07 | [冥王星](https://science.nasa.gov/dwarf-planets/pluto/facts/) | 153.29 | 90,553 | 太阳 | 水冰构成了这里的山脉 |
+| 10:15 | [卡戎](https://science.nasa.gov/dwarf-planets/pluto/moons/charon/) | 153.29 | 6.387 | 冥王星 | 直径略大于冥王星的一半 |
+| 10:43 | [阿罗科斯](https://science.nasa.gov/solar-system/kuiper-belt/arrokoth-2014-mu69/facts/) | 15.92 | 约 107,000 | 太阳 | 两个扁平的叶瓣相接 |
+
+## 成分与观测限制的补充资料
+
+- 地球岩石见 [USGS 的地壳介绍](https://pubs.usgs.gov/gip/dynamic/tectonic.html)。月球见 [NASA 月球外逸层](https://science.nasa.gov/moon/lunar-atmosphere/)与[月岩资料](https://science.nasa.gov/wp-content/uploads/2024/01/exploring-the-moon-teachers-guide.pdf)。
+- 内行星见[水星矿物学](https://ntrs.nasa.gov/citations/20260000297)、[金星着陆点研究](https://ntrs.nasa.gov/citations/20210023723)和[火星玄武质岩石](https://science.nasa.gov/resource/supercam-close-up-of-maaz/)。金星仅概述着陆点的岩石成分。
+- 小行星带见[灶神星的辉石光谱](https://ntrs.nasa.gov/citations/20240006843)和[黎明号对谷神星的探测](https://science.nasa.gov/mission/dawn/science/ceres/)。
+- 木卫二的氧气见[欧罗巴快船任务说明](https://science.nasa.gov/mission/europa-clipper/mission-faq/)。土卫二见[卡西尼号喷流研究](https://science.nasa.gov/resource/hydrothermal-activity-in-enceladus-core-and-the-rise-of-organic-rich-bubbles/)。
+- 卡戎见[新视野号表面光谱](https://science.nasa.gov/blogs/new-horizons/2016/01/15/studying-pluto-from-3-billion-miles-away/)和[大气探测上限](https://arxiv.org/abs/1608.06955)。阿罗科斯的甲醇冰见[新视野号光谱研究](https://pubmed.ncbi.nlm.nih.gov/32054693/)。

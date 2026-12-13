@@ -1,0 +1,237 @@
+import {asset} from './files'
+import {icon,logo} from './icons'
+import {messages,type Message} from './messages'
+import type {Language} from './language'
+import {missionNotes} from './missionNotes'
+import {chapters,chapterLabel,chapterTitle,route,duration,stamp,two,type Chapter} from './mission'
+import {boundaryAU,legs,siteNames} from './voyage'
+import {referenceDate} from './epoch'
+import {lengthText,lightText} from './navigation'
+
+function planet(id:string):string{
+  if(['launch','separation','deployment'].includes(id))id='earth'
+  if(id==='kuiper')id='arrokoth'
+  if(id==='lookback')id='sun'
+  if(id==='interstellar')return '<span class="distant-star"><i></i></span>'
+  if(id==='heliosphere')return '<span class="bubble"></span>'
+  if(id==='beyond')return `<svg class="voyager-mark" viewBox="0 0 48 48" aria-hidden="true">
+    <g fill="#bacfe8"><circle cx="9" cy="27" r="1.3"/><circle cx="32" cy="10" r="1.2"/>
+      <circle cx="39" cy="21" r=".9"/><circle cx="17" cy="14" r=".85"/><circle cx="31" cy="37" r="1.4"/>
+      <circle cx="14" cy="39" r=".65"/><circle cx="20" cy="33" r=".75"/></g>
+    <circle cx="25" cy="23" r="6" fill="#ffce8133"/><circle cx="25" cy="23" r="2.5" fill="#ffdfa3"/>
+    <circle cx="25" cy="23" r="1.35" fill="#fff"/></svg>`
+  if(id==='voyager')return `<svg class="voyager-mark" viewBox="0 0 48 48" aria-hidden="true">
+    <g transform="rotate(-28 24 24)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M21 26 4 15m16 13L4 30m23-3 16-4M20 29 12 44m15-15 9 15" fill="none" stroke="#a6b4c6" stroke-width="1.1"/>
+      <path d="m20 30 4 8 4-8m-9-12 5-11 5 11" fill="none" stroke="#d1d8e1" stroke-width="1"/>
+      <path d="M17 22h14v8H17zM39 21h5v6h-5zM3 28h8v4H3z" fill="#505c6f" stroke="#b7c5cc"/>
+      <path d="M10 15q14-4 28 0-14 19-28 0" fill="#e2e1d9"/>
+      <ellipse cx="24" cy="15" rx="14" ry="2.4" fill="#8994a4" stroke="#fff6dc"/>
+      <path d="M21 7h6m-3-3v4" stroke="#eed198" stroke-width="2"/>
+      <circle cx="24" cy="27" r="2.55" fill="#ffce75"/>
+    </g></svg>`
+  if(id==='belt')return '<span class="rocks">'+['vesta','ceres','vesta','vesta','ceres','vesta'].map(n=>planet(n)).join('')+'</span>'
+  return '<img src="'+asset('planets/'+id+'.webp')+'" alt="" draggable="false" />'
+}
+
+// Keep controls and canvases mounted. Changing language only replaces copy
+// and the contents of the destination list, never the buttons themselves.
+const text=(key:Message)=>`<span data-copy="${key}"></span>`
+const label=(key:Message)=>`data-label="${key}"`
+const tip=(key:Message)=>`data-tip="${key}"`
+function control(id:string,name:string,key:Message,cls=''){
+  return `<button type="button" id="${id}" class="control ${cls}" ${tip(key)}>${icon(name)}</button>`
+}
+
+const bar=route.map(([id,,,key])=>{
+  const index=chapters.findIndex(c=>c.id===id)
+  return `<button class="stop ${id}" data-to="${index}">
+      <span class="node"><span class="planet">${planet(key??id)}</span></span>
+      <span class="stop-name"></span>
+    </button>`
+}).join('')
+
+function entry(ch:Chapter,i:number,now:number,language:Language){
+  const item=chapterLabel(ch,now)
+  return `<span class="seq">${two(i+1)}</span>
+    <span class="entry-pic">${planet(item.id)}</span>
+    <span class="dest"><b>${chapterTitle(item,language)}</b>${language==='zh'?`<small lang="en">${item.english}</small>`:''}</span>
+    <span class="chapter-time">${stamp(ch.start)}</span>${icon('play')}`
+}
+
+// Refresh just this one destination on re-entry and backwards seeks.
+export function updateEncounterEntry(now:number,language:Language){
+  const i=chapters.findIndex(c=>c.id==='voyager')
+  const button=document.querySelector<HTMLElement>('.entry[data-to="'+i+'"]')!
+  button.innerHTML=entry(chapters[i],i,now,language)
+}
+
+const markers=chapters.slice(1).map(c=>'<i style="left:'+c.start*100/duration+'%"></i>').join('')
+const listing=chapters.map((_,i)=>`<button class="entry" type="button" data-to="${i}"></button>`).join('')
+const crossings=legs.map(l=>`<button class="crossing" type="button" data-leg="${l.i}">
+    <span class="seq">${two(l.i+1)}</span>
+    <span class="dest"></span>
+    <span class="chapter-time">${stamp(l.start)}</span>${icon('play')}
+  </button>`).join('')
+
+export function translateInterface(root:HTMLElement,language:Language,now:number){
+  const t=messages[language],names=siteNames[language],en=language==='en'
+  document.documentElement.lang=en?'en':'zh-CN'
+  document.title='ASTRA · '+t.title
+  document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content=t.description
+  document.getElementById('scene')!.setAttribute('aria-label',t.scene)
+  for(const el of root.querySelectorAll<HTMLElement>('[data-copy]')){
+    el.textContent=t[el.dataset.copy as Message]
+  }
+  for(const el of root.querySelectorAll<HTMLElement>('[data-label],[data-tip]')){
+    const value=t[(el.dataset.tip??el.dataset.label) as Message]
+    el.setAttribute('aria-label',value)
+    if(el.dataset.tip)el.title=value
+  }
+  for(const b of root.querySelectorAll<HTMLElement>('[data-language]')){
+    b.setAttribute('aria-pressed',String(b.dataset.language===language))
+  }
+  root.querySelectorAll<HTMLElement>('.stop').forEach((button,i)=>{
+    const [id,zh,english]=route[i],title=en?english:zh
+    const ch=chapters[Number(button.dataset.to)]
+    const fullTitle=en&&id==='voyager'?chapterLabel(ch,0).english:title
+    button.title=fullTitle+' · '+stamp(ch.start)
+    button.setAttribute('aria-label',en?'Start at '+fullTitle:'从'+title+'开始')
+    button.querySelector('.stop-name')!.textContent=title
+  })
+  root.querySelectorAll<HTMLElement>('.entry').forEach((button,i)=>{
+    button.innerHTML=entry(chapters[i],i,now,language)
+  })
+  root.querySelectorAll<HTMLElement>('.crossing .dest').forEach((dest,i)=>{
+    const l=legs[i]
+    if(l.to==='voyager'){
+      const range=en?`About ${boundaryAU} AU from the Sun`:`距太阳约 ${boundaryAU} AU`
+      dest.innerHTML=`<b>${names.heliosphere}</b> <small>${range}</small>`
+    }else{
+      const prefix=l.to==='heliosphere'?(en?'≈ ':'约 '):''
+      const light=en?'Light time ':'光行时 '
+      dest.innerHTML=`<b>${names[l.from]} <span class="course">→</span> ${names[l.to]}</b>
+        <small>${prefix}${lengthText(l.length,language)} · ${light}${lightText(l.length,language)}</small>`
+    }
+  })
+  const date=referenceDate.slice(0,10)
+  root.querySelector('.epoch')!.textContent=en?`Positions on ${date} · Distance between endpoints`:`${date} 星历　·　航段两端间距`
+  root.querySelector('.mission-notes')!.innerHTML=missionNotes[language]
+}
+
+export function layout(){
+  return `
+  <div class="exposure"></div>
+  <header class="mast">
+    <button class="brand" ${tip('home')} id="home">${logo}</button>
+    <div class="header-buttons">
+      ${control('sound','sound','mute','round')}
+      ${control('settings','settings','settings','round')}
+      ${control('fullscreen','full','fullscreen','round')}
+      ${control('lock','lock','lock','round')}
+    </div>
+  </header>
+  <section class="intro" ${label('intro')}>
+    <div class="copy">
+      <div class="eyebrow" lang="en">${text('eyebrow')}</div>
+      <h1>${text('title')}</h1>
+      <p>${text('invitation')}</p>
+      <div class="actions">
+        <button class="pill primary" id="begin">${icon('play')}${text('begin')}</button>
+        <button class="pill ghost" id="routes">${icon('chapter')}${text('routes')}</button>
+      </div>
+    </div>
+    <nav class="rail" ${label('stations')}><div class="stations">${bar}</div></nav>
+  </section>
+  <section class="player" ${label('player')}>
+    <canvas id="navigation" class="telemetry" aria-hidden="true" hidden></canvas>
+    <canvas id="star-chart" class="telemetry" aria-hidden="true" hidden></canvas>
+    <aside id="observation" ${label('observation')} hidden></aside>
+    <div class="titles">
+      <div class="eyebrow" id="segment" lang="en"></div>
+      <h2 id="name"></h2>
+      <div class="caption-lines"></div>
+    </div>
+    <div class="hud">
+      <div class="seek">
+        <div class="rail-line"><span id="fill"></span>${markers}<b id="cursor"></b></div>
+        <input id="scrub" type="range" ${label('scrub')} min="0" max="${duration}" step=".05" value="0" />
+        <output id="hover-time"></output>
+      </div>
+      <div class="controls">
+        <div class="playback">
+          ${control('prev','prev','prev')}
+          ${control('play','pause','pause','main-toggle')}
+          ${control('next','next','next')}
+          <span class="times"><span id="time">00:00</span><span class="slash">/</span>${stamp(duration)}</span>
+        </div>
+        <div class="options">
+          <button type="button" id="speed" ${tip('speed')}>1×</button>
+          ${control('subtitles','captions','captionsOff')}
+          <span class="divider"></span>
+          <button id="playlist" ${tip('playlist')}>${icon('chapter')}${text('routes')}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="ending">
+    <div class="eyebrow" lang="en">Beyond the Solar System</div>
+    <h2>${text('ending')}</h2>
+    <p>${text('farewell')}</p>
+    <div class="actions">
+      <button class="pill primary" id="again">${icon('replay')}${text('again')}</button>
+      <button class="pill ghost" id="return">${icon('back')}${text('home')}</button>
+    </div>
+  </section>
+  <aside id="quality-panel" class="popup" ${label('settings')} hidden>
+    <div class="setting-title" id="language-label">${text('language')}</div>
+    <div class="level" role="group" aria-labelledby="language-label">
+      <button type="button" data-language="zh" lang="zh-CN">中文</button>
+      <button type="button" data-language="en" lang="en">English</button>
+    </div>
+    <div class="setting-title" id="quality-label">${text('quality')}</div>
+    <div class="level" role="group" aria-labelledby="quality-label">
+      <button data-quality="0" aria-pressed="true">${text('auto')}</button>
+      <button data-quality="1" aria-pressed="false">${text('balanced')}</button>
+      <button data-quality="2" aria-pressed="false">${text('ultra')}</button>
+    </div>
+    <label for="volume" class="volume-label">${text('volume')}<span id="level">72%</span></label>
+    <input id="volume" type="range" min="0" max="100" step="1" value="72" />
+    <button class="popup-item" id="show-captions">${text('captions')}<span class="switch"></span></button>
+    <button class="popup-item" id="show-navigation" aria-pressed="true" title="D">${text('navigation')}<span class="switch"></span></button>
+    <button class="popup-item" id="about">${text('about')}${icon('arrow')}</button>
+  </aside>
+  <aside class="popup" id="speed-panel" ${label('speed')} hidden>
+    ${[.5,1,1.5,2,4,8].map(n=>'<button data-rate="'+n+'" aria-pressed="'+(n===1)+'">'+n+'×</button>').join('')}
+  </aside>
+  <dialog id="chapters" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <div><div class="eyebrow" lang="en">${text('plan')}</div><h2 id="drawer-title">${text('routes')}</h2></div>
+      ${control('dismiss','close','closePlan','round')}
+    </div>
+    <div class="summary" role="group" ${label('browse')}>
+      <button id="by-chapter" aria-pressed="true" aria-controls="chapter-list">${text('chapters')} <span class="count">${chapters.length}</span></button>
+      <button id="by-leg" aria-pressed="false" aria-controls="leg-list">${text('legs')} <span class="count">${legs.length}</span></button>
+      <span>${text('total')} ${stamp(duration)}</span>
+    </div>
+    <div id="chapter-list" class="entries">${listing}</div>
+    <div id="leg-list" class="entries" hidden>
+      <p class="epoch"></p>
+      ${crossings}
+    </div>
+  </dialog>
+  <dialog id="credits" aria-labelledby="notes-title">
+    <div class="drawer-head">
+      <div><div class="eyebrow" lang="en">${text('notes')}</div><h2 id="notes-title">${text('aboutTitle')}</h2></div>
+      ${control('dismiss-info','close','closeNotes','round')}
+    </div>
+    <div class="reading">
+      <div class="mission-notes"></div>
+      <button class="download" id="acknowledgements">${text('download')}</button>
+    </div>
+  </dialog>
+  <div class="curtain"></div>
+  <div id="busy" role="status" hidden><span class="spinner"></span>${text('loading')}</div>
+  <div id="boot" role="status"><div class="brand">${logo}</div><span class="progress"></span></div>
+  <div id="error" hidden role="alert"><strong>${text('error')}</strong><p></p><button class="pill primary" id="reload">${text('reload')}</button></div>`
+}

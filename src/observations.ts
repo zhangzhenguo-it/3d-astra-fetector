@@ -1,0 +1,239 @@
+// Physical measurements are independent of the lens, art-direction scales
+// and the fictional spacecraft. Provenance and rounding: docs/observations.md.
+import type { Body } from './epoch.ts'
+import type { Language } from './language.ts'
+import { englishReadings } from './observations.en.ts'
+import { chapters } from './mission.ts'
+import { greetingAt,greetingEnd } from './greetings.ts'
+import { legs, siteNames, parentBody, screenTime, voyagerStart, lookbackStart, voyagerSpeed, voyagerAU } from './voyage.ts'
+import { smooth } from './math.ts'
+
+export type Reading={
+  kind:string
+  diameter:number|null // km, twice the mean radius (nominal for the Sun)
+  mass:number|null // kg
+  estimatedMass?:number // kg from a model when no direct measurement exists
+  rotationHours:number // sidereal, positive duration regardless of spin direction
+  orbitDays:number // Earth days around the parent body
+  gas:[string,string]
+  material:[string,string]
+  feature:string
+}
+// All seven moons shown here rotate synchronously. Round only after conversion.
+const synchronous=(orbitDays:number)=>({orbitDays,rotationHours:orbitDays*24})
+const earthMassKg=5.972e24
+export const readings:Record<Body,Reading>={
+  earth:{kind:'岩石行星',diameter:12742,mass:earthMassKg,rotationHours:23.93,orbitDays:365.26,
+    gas:['大气','氮约 78%、氧约 21%'],material:['地壳','玄武岩、花岗岩等'],feature:'海洋覆盖约 71% 的地表'},
+  moon:{kind:'地球的卫星',diameter:3474.8,mass:7.346e22,...synchronous(27.32166),
+    gas:['外逸层','氦、氖、氩，极稀薄'],material:['岩石','月海多玄武岩，高地多斜长岩'],feature:'同一面始终朝向地球'},
+  sun:{kind:'恒星',diameter:1391400,mass:1.988e30,rotationHours:600,orbitDays:84_000_000_000,
+    gas:['主要元素','氢、氦'],material:['物质状态','高温等离子体'],feature:'核心的氢聚变释放能量'},
+  mercury:{kind:'岩石行星',diameter:4878.8,mass:3.301e23,rotationHours:1407.51,orbitDays:87.97,
+    gas:['外逸层','氧、钠、氢、氦、钾'],material:['地壳','富镁硅酸盐等'],feature:'两极的深坑里可能藏有水冰'},
+  venus:{kind:'岩石行星',diameter:12103.6,mass:4.867e24,rotationHours:5832.43,orbitDays:224.7,
+    gas:['大气','以二氧化碳为主，含氮'],material:['岩石','着陆点多为玄武质岩石'],feature:'自转一周比公转一周更久'},
+  mars:{kind:'岩石行星',diameter:6779,mass:6.417e23,rotationHours:24.62,orbitDays:686.98,
+    gas:['大气','二氧化碳、氮、氩'],material:['地表','玄武岩、含氧化铁的尘土'],feature:'古河道与三角洲留下流水痕迹'},
+  vesta:{kind:'主带小行星',diameter:525,mass:2.59e20,rotationHours:5.34,orbitDays:1325,
+    gas:['大气','无显著大气'],material:['岩石','富含辉石的玄武质岩石'],feature:'南极撞击盆地宽约 500 公里'},
+  ceres:{kind:'矮行星',diameter:939.4,mass:9.384e20,rotationHours:9.07,orbitDays:1682,
+    gas:['大气','极稀薄，曾探测到水蒸气'],material:['地表','含水矿物、碳酸盐等'],feature:'小行星带中体积最大的天体'},
+  jupiter:{kind:'气态巨行星',diameter:139822,mass:1.898e27,rotationHours:9.925,orbitDays:4333,
+    gas:['大气','以氢、氦为主'],material:['云层','氨冰晶和水云'],feature:'大红斑是一场比地球还宽的风暴'},
+  io:{kind:'木星的卫星',diameter:3643,mass:8.930e22,...synchronous(1.769138),
+    gas:['大气','稀薄，以二氧化硫为主'],material:['地表','硫、二氧化硫霜及熔岩'],feature:'潮汐加热维持着活跃的火山'},
+  europa:{kind:'木星的卫星',diameter:3121.6,mass:4.799e22,...synchronous(3.551181),
+    gas:['大气','极稀薄，以氧为主'],material:['表层','水冰，裂隙附近可能含盐'],feature:'冰壳下很可能藏着全球性海洋'},
+  saturn:{kind:'气态巨行星',diameter:116464,mass:5.683e26,rotationHours:10.66,orbitDays:10756,
+    gas:['大气','以氢、氦为主'],material:['内部','液态氢，更深处有金属氢'],feature:'北极上空有六边形气流'},
+  titan:{kind:'土星的卫星',diameter:5149.5,mass:1.345e23,...synchronous(15.945421),
+    gas:['大气','以氮为主，含少量甲烷'],material:['表层','水冰和有机物'],feature:'液态甲烷会像雨水一样落下'},
+  enceladus:{kind:'土星的卫星',diameter:504.2,mass:1.080e20,...synchronous(1.370218),
+    gas:['喷流气体','水蒸气、二氧化碳、甲烷'],material:['表层','水冰，喷出的冰粒含盐'],feature:'南极裂缝连接着冰下海洋'},
+  neptune:{kind:'冰巨行星',diameter:49244,mass:1.024e26,rotationHours:16.11,orbitDays:60190,
+    gas:['大气','氢、氦和少量甲烷'],material:['内部模型','水、氨、甲烷等高温流体'],feature:'风速可超过每小时 2,000 公里'},
+  triton:{kind:'海王星的卫星',diameter:2705.2,mass:2.140e22,...synchronous(5.876854),
+    gas:['大气','稀薄的氮和少量甲烷'],material:['表层','氮冰覆盖冰质地壳'],feature:'公转方向与海王星自转相反'},
+  uranus:{kind:'冰巨行星',diameter:50724,mass:8.681e25,rotationHours:17.24,orbitDays:30687,
+    gas:['大气','氢、氦和少量甲烷'],material:['内部模型','水、氨、甲烷等高温流体'],feature:'自转轴倾角约为 97.77°'},
+  pluto:{kind:'矮行星',diameter:2376.6,mass:1.302e22,rotationHours:153.29,orbitDays:90553,
+    gas:['大气','氮、甲烷和一氧化碳'],material:['表层','氮冰、甲烷冰和水冰'],feature:'水冰构成了这里的山脉'},
+  charon:{kind:'冥王星的卫星',diameter:1212,mass:1.59e21,...synchronous(6.3872),
+    gas:['大气','尚未探测到'],material:['表层','以水冰为主'],feature:'直径略大于冥王星的一半'},
+  arrokoth:{kind:'柯伊伯带天体',diameter:null,mass:null,estimatedMass:7.5e14,rotationHours:15.92,orbitDays:107000,
+    gas:['大气','尚未探测到'],material:['表层','探测到甲醇冰和有机物'],feature:'两个扁平的叶瓣相接'}
+}
+
+// Hand over the right corner only after the approach chart has withdrawn.
+// A second pass in the Pluto shot resolves Charon while both are in view.
+export const observationWindows=chapters.flatMap(ch=>{
+  const id=ch.id==='kuiper'?'arrokoth':ch.id
+  if(!Object.hasOwn(readings,id))return []
+  const end=legs.find(leg=>leg.from===id)!.start
+  const start=ch.start
+  if(id==='pluto'){
+    const split=screenTime(421.1)
+    return [{id:'pluto' as Body,start,end:split},{id:'charon' as Body,start:split,end}]
+  }
+  return [{id:id as Body,start,end}]
+})
+// It is one encounter, with one announcement. Change instruments quietly
+// on the push in to the cover and bring the flight data back on departure.
+const recordIn=voyagerStart+12.2,recordOut=voyagerStart+greetingEnd+.72
+export const encounterWindows=[
+  {id:'voyager',focus:'craft',start:voyagerStart,end:recordIn},
+  {id:'voyager',focus:'record',start:recordIn,end:recordOut},
+  {id:'voyager',focus:'departure',start:recordOut,end:lookbackStart-.65}
+] as const
+export function observationAt(t:number){
+  return t>=voyagerStart?encounterWindows.find(w=>t>=w.start&&t<w.end):
+    observationWindows.find(w=>t>=w.start&&t<w.end)
+}
+
+export function earthMasses(id:Body){
+  const r=readings[id],kg=r.mass??r.estimatedMass
+  if(!kg)return null
+  const ratio=kg/earthMassKg
+  // Keep the smallest bodies nonzero without strings of insignificant digits.
+  return Number(ratio.toPrecision(ratio<.001?2:3))
+}
+function massLabel(id:Body,language:Language){
+  if(id==='earth')return ''
+  const n=earthMasses(id)
+  if(n===null)return ''
+  let value=String(n)
+  if(n>=10000)value=language==='en'?n.toLocaleString('en-US'):String(n/10000)
+  else if(n<.00001){
+    const [base,exponent]=n.toExponential().split('e-')
+    value=base+'×10<sup>−'+exponent+'</sup>'
+  }
+  const text=language==='en'?'≈ '+value+' Earths':'约 '+value+(n>=10000?' 万个地球':' 个地球')
+  return '<small class="earth-masses">'+text+'</small>'
+}
+function scientific(r:Reading,language:Language){
+  const mass=r.mass??r.estimatedMass
+  if(!mass)return language==='en'?'Not measured':'尚未直接测定'
+  const [value,exponent]=mass.toExponential().split('e+')
+  const estimate=r.mass===null?'<small class="mass-estimate">'+(language==='en'?'Est.':'估算')+'</small> ':''
+  return estimate+value+'<span class="times-ten"> × 10</span><sup>'+exponent+'</sup> <small>kg</small>'
+}
+const row=([key,value]:[string,string])=>'<div class="reading-line"><dt>'+key+'</dt><dd>'+value+'</dd></div>'
+function encounterContents(focus:typeof encounterWindows[number]['focus'],language:Language){
+  const en=language==='en'
+  const record=focus==='record',leaving=focus==='departure'
+  const head=record?(en?'Golden Record':'金色唱片'):siteNames[language].voyager
+  const kind=en?(record?'The Sounds of Earth':leaving?'Interstellar mission':'Simulated encounter'):
+    (record?'地球之声':leaving?'星际任务':'模拟交会')
+  const pair=(title:string,value:string,unit:string)=>'<div><dt>'+title+'</dt><dd>'+value+' <small>'+unit+'</small></dd></div>'
+  const numbers=record?
+    pair(en?'Diameter':'唱片直径','30.48','cm')+pair(en?'One turn':'播放一圈','3.6',en?'s':'秒'):
+    pair(en?'From the Sun':'距太阳',voyagerAU.toFixed(2),'AU')+pair(en?'Heliocentric speed':'日心速度',voyagerSpeed.toFixed(2),'km/s')
+  const spoken='<span class="record-language"></span>'
+  const facts=en?(record?[
+    ['Greetings'+spoken,'55 languages'],['Materials','Gold-plated copper, aluminum cover'],['Contents','115 images, about 90 min of music']
+  ]:leaving?[
+    ['Jupiter flyby','Mar 5, 1979'],['Saturn flyby','Nov 12, 1980'],['Heliopause crossing','Aug 25, 2012']
+  ]:[
+    ['Launch','Sep 5, 1977'],['High-gain antenna','About 3.7 m across'],['Magnetometer boom','About 13 m long']
+  ]):record?[
+    ['问候语'+spoken,'55 种语言'],['材质','镀金铜盘，铝制保护盖'],['收录','115 幅图像、约 90 分钟音乐']
+  ]:leaving?[
+    ['飞掠木星','1979 年 3 月 5 日'],['飞掠土星','1980 年 11 月 12 日'],['穿过日球层顶','2012 年 8 月 25 日']
+  ]:[
+    ['发射日期','1977 年 9 月 5 日'],['高增益天线','直径约 3.7 米'],['磁强计伸展臂','实长约 13 米']
+  ]
+  return `<div class="reading-head">
+    <svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3">
+      ${record?'<circle cx="11" cy="11" r="9"/><circle cx="11" cy="11" r="3"/><path d="M4.5 11A6.5 6.5 0 0 1 11 4.5M17.5 11A6.5 6.5 0 0 1 11 17.5"/>':
+      '<path d="M3 6 16 19Q3 20 3 6ZM10 12l6-6M7 16l-3 4h10M14 2a6 6 0 0 1 6 6"/><circle cx="16" cy="6" r="1"/>'}
+    </svg>
+    <strong>${head}</strong><span>${kind}</span></div><div class="signal-line"></div>
+    <dl class="reading-numbers reading-periods">${numbers}</dl>
+    <dl>${facts.map(([key,value])=>row([key,value])).join('')}</dl>`
+}
+function contents(id:Body,language:Language){
+  const r=readings[id]
+  const en=language==='en',names=siteNames[language]
+  const description=en?englishReadings[id]:r
+  const size=r.diameter===null?(en?'≈ ':'约 ')+'35 × 20 × 10':r.diameter.toLocaleString('en-US')
+  const label=en?(r.diameter===null?'L × W × H':id==='sun'?'Nominal diameter':'Mean diameter'):
+    (r.diameter===null?'长 × 宽 × 厚':id==='sun'?'标称直径':'平均直径')
+  const parent=parentBody[id],solar=id==='sun'
+  const spinNote=solar?(en?'equator':'赤道'):['venus','uranus','pluto'].includes(id)?(en?'retrograde':'逆行'):''
+  const orbitNote=solar?(en?'galactic center':'绕银心'):parent?(en?'around ':'绕')+names[parent]:''
+  const hours=r.rotationHours.toLocaleString('en-US',{maximumFractionDigits:parent?2:3})
+  const days=solar?r.orbitDays/(en?1e9:1e8):r.orbitDays.toLocaleString('en-US')
+  const note=(s:string)=>s?'<span>'+s+'</span>':''
+  const approx='<small>'+(en?'≈':'约')+'</small> '
+  const dayUnit=en?(solar?'billion days':'days'):(solar?'亿天':'天')
+  return `<div class="reading-head">
+    <svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3">
+      <circle cx="11" cy="11" r="7"/><path d="M0 11h6m10 0h6M11 0v6m0 10v6"/>
+      <circle cx="11" cy="11" r="1.5" fill="currentColor" stroke="none"/>
+    </svg>
+    <strong>${names[id]}</strong><span>${description.kind}</span>
+  </div>
+  <div class="signal-line"></div>
+  <dl class="reading-numbers">
+    <div><dt>${label}</dt><dd>${size} <small>km</small></dd></div>
+    <div><dt>${en?'Mass':'质量'}${massLabel(id,language)}</dt><dd>${scientific(r,language)}</dd></div>
+  </dl>
+  <dl class="reading-numbers reading-periods">
+    <div><dt>${en?'Rotation':'自转周期'}${note(spinNote)}</dt><dd>${solar?approx:''}${hours} <small>${en?'hours':'小时'}</small></dd></div>
+    <div><dt>${en?'Orbit':'公转周期'}${note(orbitNote)}</dt><dd>${solar||id==='arrokoth'?approx:''}${days} <small>${dayUnit}</small></dd></div>
+  </dl>
+  <dl>
+    ${row(description.gas)}${row(description.material)}${row([en?'Feature':'特征',description.feature])}
+  </dl>`
+}
+export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
+  const instant=matchMedia('(prefers-reduced-motion: reduce)')
+  let previous:ReturnType<typeof observationAt>,announced:Body|'voyager'|undefined,rows:HTMLElement[]=[]
+  let previousLanguage:Language|undefined,spoken:HTMLElement|null=null
+  return (t:number,visible:boolean,playing:boolean,language:Language='zh')=>{
+    const target=observationAt(t)
+    // A paused or scrubbed-to reading is already visible. Resuming it
+    // should not cue a second arrival. The chart may still be fading out.
+    if(!target||!playing)announced=target?.id
+    if(!target||!visible){
+      if(!panel.hidden)panel.hidden=true
+      return
+    }
+    const {id,start,end}=target
+    if(target!==previous||language!==previousLanguage){
+      panel.dataset.body=id
+      if(target.id==='voyager'){
+        panel.dataset.focus=target.focus
+        panel.innerHTML=encounterContents(target.focus,language)
+      }else{
+        delete panel.dataset.focus
+        panel.innerHTML=contents(target.id,language)
+      }
+      rows=Array.from(panel.querySelectorAll<HTMLElement>('.reading-numbers,.reading-line'))
+      spoken=panel.querySelector('.record-language')
+      previous=target
+      previousLanguage=language
+    }
+    if(spoken){
+      const current=greetingAt(t-voyagerStart,language)
+      if(spoken.textContent!==current)spoken.textContent=current
+    }
+    panel.hidden=false
+    // All phases are functions of the player clock. Pausing, scrubbing
+    // or reduced motion exposes final measured values straight away.
+    const animate=playing&&!instant.matches
+    const age=t-start
+    panel.style.opacity=String(animate?smooth(0,.58,age)*smooth(end,end-.64,t):1)
+    panel.style.setProperty('--scan',String(animate?smooth(.21,1.92,age):1))
+    if(announced!==id&&(!animate||age>=.25)){
+      announced=id
+      if(age<1)onReveal()
+    }
+    for(const [i,el] of rows.entries()){
+      const f=animate?smooth(.27+.3*i,.72+.3*i,age):1
+      el.style.opacity=String(f)
+      el.style.transform='translateY('+((1-f)*4)+'px)'
+    }
+  }
+}

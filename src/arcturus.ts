@@ -11,7 +11,7 @@ export const arcturus={
   mass:1.08,radius,temperature,spectral:'K1.5 III',
   luminosity:4*Math.PI*(giantRadius*1000)**2*5.670374419e-8*temperature**4/3.828e26
 }
-export const giantKeys={arcturus:1850,interstellar:1926}
+export const giantKeys={arcturus:1850,toCygnus:1926}
 export const giantStops=playbackStops(giantKeys)
 export const giantPace={enter:.039,leave:-.052}
 export const giantDiameter=.258

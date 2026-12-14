@@ -5,7 +5,8 @@ import {playbackStops,stellarKeyTime,stellarScreenTime} from './stellarClock.ts'
 import {halfH, mix, rad, smooth, TAU, track, V, type Track} from './math.ts'
 import type {Language} from './language.ts'
 
-import {AU,lightYear,binaryLY,proximaLY,barnardLegLY,siriusLegLY,arcturusLegLY,eccentricAnomaly} from './astrometry.ts'
+import {AU,lightYear,binaryLY,proximaLY,barnardLegLY,siriusLegLY,arcturusLegLY,cygnusLegLY,eccentricAnomaly} from './astrometry.ts'
+import {approachRates,arrivalImpact,cygnusStops,hde,hdeRadius,pairDiameter,pairGap,shadowImpact,transferStart} from './cygnus.ts'
 import {arcturus,giantDiameter,giantFirst,giantPace,giantRadius,giantStops} from './arcturus.ts'
 import {siriusGap,siriusPace,siriusRadius,siriusStars,siriusStops,type SiriusId} from './sirius.ts'
 import {barnardGap,barnardPace,barnardPlanets,barnardStar,barnardStops,type BarnardTarget} from './barnard.ts'
@@ -13,7 +14,7 @@ export {AU,C,lightYear,proximaLY,binaryLY,eccentricAnomaly} from './astrometry.t
 export const centauriKeys={
   crossing:785,deepSpace:798,proximaFlight:800,proxima:850,proximaD:895,proximaB:933,rigil:999,toliman:1043,triad:1067
 }
-export const stops={...playbackStops(centauriKeys),...barnardStops,...siriusStops,...giantStops}
+export const stops={...playbackStops(centauriKeys),...barnardStops,...siriusStops,...giantStops,...cygnusStops}
 export const horizon=stops.crossing
 export const flightEnd=stops.interstellar+24
 export const starIds=['rigil','toliman','proxima'] as const
@@ -21,15 +22,17 @@ export const worldIds=['proximaD','proximaB'] as const
 export type StarId=typeof starIds[number]
 export type ExoId=typeof worldIds[number]
 export type Target=StarId|ExoId
-export type StellarTarget=Target|BarnardTarget|SiriusId|'arcturus'
+export type StellarTarget=Target|BarnardTarget|SiriusId|'arcturus'|'cygnus'|'hde'|'x1'
 export type Origin=StellarTarget|'sol'|'centauri'|'sirius'
 export const targetNames:Record<Language,Record<Origin,string>>={
   zh:{sol:'太阳系',proxima:'比邻星',proximaD:'比邻星 d',proximaB:'比邻星 b',rigil:'南门二 A',toliman:'南门二 B',
     centauri:'南门二',barnard:'巴纳德星',barnardD:'巴纳德星 d',barnardB:'巴纳德星 b',barnardC:'巴纳德星 c',barnardE:'巴纳德星 e',
-    siriusA:'天狼星 A',siriusB:'天狼星 B',sirius:'天狼星',arcturus:'大角星'},
+    siriusA:'天狼星 A',siriusB:'天狼星 B',sirius:'天狼星',arcturus:'大角星',
+    cygnus:'天鹅座 X-1',hde:'HDE 226868',x1:'黑洞'},
   en:{sol:'Sun',proxima:'Proxima',proximaD:'Proxima d',proximaB:'Proxima b',rigil:'α Cen A',toliman:'α Cen B',
     centauri:'α Centauri',barnard:'Barnard’s Star',barnardD:'Barnard d',barnardB:'Barnard b',barnardC:'Barnard c',barnardE:'Barnard e',
-    siriusA:'Sirius A',siriusB:'Sirius B',sirius:'Sirius',arcturus:'Arcturus'}
+    siriusA:'Sirius A',siriusB:'Sirius B',sirius:'Sirius',arcturus:'Arcturus',
+    cygnus:'Cygnus X-1',hde:'HDE 226868',x1:'Black hole'}
 }
 // Akeson et al. (2021), Tables 8 and 10. Eccentric anomaly from mean
 // anomaly. Both the plotted binary and the route use this same solution.
@@ -51,7 +54,7 @@ export const stars={
   rigil:{mass:1.0788,radius:1.2175,spectral:'G2 V',luminosity:1.5059},
   toliman:{mass:.9092,radius:.8591,spectral:'K1 V',luminosity:.4981},
   proxima:{mass:.1221,radius:.1542,spectral:'M5.5 V',luminosity:.00151},
-  barnard:barnardStar,...siriusStars,arcturus
+  barnard:barnardStar,...siriusStars,arcturus,hde
 }
 // NIRPS 2025. RV gives m sin i, not a measured mass or a radius. The
 // last value is a framing assumption used only for the rendered sphere.
@@ -61,7 +64,7 @@ export const planets={
   ...barnardPlanets
 }
 export const radii:Record<StellarTarget,number>={
-  ...siriusRadius,arcturus:giantRadius,
+  ...siriusRadius,arcturus:giantRadius,hde:hdeRadius,cygnus:hdeRadius,x1:shadowImpact,
   proxima:695700*stars.proxima.radius,rigil:695700*stars.rigil.radius,toliman:695700*stars.toliman.radius,
   proximaB:planets.proximaB.modelRadius,
   barnard:695700*stars.barnard.radius,barnardD:planets.barnardD.modelRadius,barnardB:planets.barnardB.modelRadius,
@@ -79,7 +82,7 @@ export const localGap=orbitPoints.proximaB.distanceTo(orbitPoints.proximaD)
 const distanceForDisc=(id:StellarTarget,diameter:number)=>radii[id]*Math.hypot(1,1/(halfH*diameter))
 export const discAtRange=(id:StellarTarget,km:number)=>1/(halfH*Math.sqrt(Math.max(1e-6,(km/radii[id])**2-1)))
 
-const pace:Partial<Record<Origin,{enter:number,leave:number}>>={...barnardPace,...siriusPace,arcturus:giantPace}
+const pace:Partial<Record<Origin,{enter:number,leave:number}>>={...barnardPace,...siriusPace,arcturus:giantPace,...approachRates}
 // d = 1 / (halfH * sqrt((range / radius)^2 - 1)). Convert the desired
 // disc velocity to a log-range velocity, then to log-odds per unit leg.
 // Departure range grows with the fraction, arrival range with its complement.
@@ -92,7 +95,8 @@ export function logRangeRate(d:number,speed:number){
 // after the scale chart has receded.
 function leg(from:Origin,to:StellarTarget,start:number,length:number,exit:number,enter:number,simulation=false){
   const end=stops[to]
-  const first=from==='sirius'?giantFirst:(from==='sol'||from==='centauri'||!exit?173*AU:distanceForDisc(from,exit))/length
+  const first=from==='sirius'?giantFirst:from==='arcturus'?.016/cygnusLegLY:from==='hde'?1-transferStart:
+    (from==='sol'||from==='centauri'||!exit?173*AU:distanceForDisc(from,exit))/length
   const last=1-distanceForDisc(to,enter)/length
   const logit=(x:number)=>Math.log(x/(1-x))
   const lo=logit(first),hi=logit(last)
@@ -100,7 +104,14 @@ function leg(from:Origin,to:StellarTarget,start:number,length:number,exit:number
   // The odds domain keeps sub-AU targets continuous across light-years.
   // Hold a broad, almost linear middle on the longest leg. The first
   // turn and the final approach get their own decades of range.
-  const path:Track=to==='arcturus'?[
+  const path:Track=to==='cygnus'?[
+    [0,lo],[.06,-6.9],[.13,-4.8],[.21,logit(.071)],[.32,logit(.28)],
+    [.45,logit(.58)],[.57,logit(.846)],[.65,logit(.97)],[.73,6.87],
+    [.794,10.1],[.86,13.94],[.92,16.59],[.966,18.59],[1,hi]
+  ]:to==='x1'?[
+    [0,lo],[.14,.71],[.26,1.61],[.4,2.93],[.55,4.79],
+    [.69,6.57],[.82,8.02],[.925,9],[1,hi]
+  ]:to==='arcturus'?[
     [0,lo],[.125,logit(.018)],[.21,logit(.068)],[.29,logit(.181)],
     [.42,logit(.464)],[.54,logit(.74)],[.625,logit(.913)],
     [.70,logit(.986)],[.77,7.64],[.84,10.99],[.91,13.25],[1,hi]
@@ -112,7 +123,8 @@ function leg(from:Origin,to:StellarTarget,start:number,length:number,exit:number
   const keyStart=stellarKeyTime(start),seconds=stellarKeyTime(end)-keyStart
   const out=pace[from],into=pace[to]
   const slopes={
-    start:from==='sirius'?[.316*seconds]:out&&exit?[logRangeRate(exit,out.leave)*seconds/(1-first)]:undefined,
+    start:from==='arcturus'?[.69*seconds]:from==='hde'?[.063*seconds/first]:
+      from==='sirius'?[.316*seconds]:out&&exit?[logRangeRate(exit,out.leave)*seconds/(1-first)]:undefined,
     end:into?[-logRangeRate(enter,into.enter)*seconds/last]:undefined
   }
   return {stellar:true as const,from,to,start,end,length,exit,enter,first,last,path,slopes,keyStart,seconds,navigation,simulation}
@@ -130,11 +142,14 @@ export const stellarLegs=[
   leg('barnardC','barnardE',stellarScreenTime(1370),barnardGap('barnardC','barnardE'),.52,.248,true),
   leg('barnard','siriusA',stops.siriusFlight,siriusLegLY*lightYear,0,.272),
   leg('siriusA','siriusB',stops.toDwarf,siriusGap,.56,.236),
-  leg('sirius','arcturus',stops.arcturusFlight,arcturusLegLY*lightYear,0,giantDiameter)
+  leg('sirius','arcturus',stops.arcturusFlight,arcturusLegLY*lightYear,0,giantDiameter),
+  leg('arcturus','cygnus',stops.cygnusFlight,cygnusLegLY*lightYear,0,pairDiameter),
+  leg('hde','x1',stops.x1Flight,pairGap,0,arrivalImpact)
 ]
 export type StellarLeg=typeof stellarLegs[number]
 const overview:Partial<Record<StellarTarget,number>>={
-  toliman:stops.triad,barnardE:stops.quartet,siriusB:stops.siriusPair,arcturus:stops.arcturus+58
+  toliman:stops.triad,barnardE:stops.quartet,siriusB:stops.siriusPair,arcturus:stops.arcturus+58,
+  cygnus:stops.cygnus+25,x1:stops.x1+38
 }
 const visits=stellarLegs.map((l,i)=>({
   id:l.to,start:l.end,end:overview[l.to]??stellarLegs[i+1].start,stellar:true as const
@@ -142,6 +157,10 @@ const visits=stellarLegs.map((l,i)=>({
 export const stellarWindows=[...visits,
   {id:'triad' as const,start:stops.triad,end:stops.triad+13.9,stellar:true as const},
   {id:'quartet' as const,start:stops.quartet,end:stops.quartet+13.9,stellar:true as const},
+  {id:'hde' as const,start:stops.hde,end:stops.hde+39,stellar:true as const},
+  {id:'cygnusWind' as const,start:stops.cygnusWind,end:stops.cygnusWind+21,stellar:true as const},
+  {id:'cygnusLens' as const,start:stops.cygnusLens,end:stops.cygnusLens+31,stellar:true as const},
+  {id:'cygnusJets' as const,start:stops.cygnusJets,end:stops.cygnusJets+47,stellar:true as const},
   {id:'siriusPair' as const,start:stops.siriusPair,end:stops.siriusPair+16,stellar:true as const}
 ].sort((a,b)=>a.start-b.start)
 export function stellarTransit(sec:number){
@@ -154,3 +173,19 @@ export function stellarTransit(sec:number){
     surge:smooth(0,.31,u)*smooth(1,.64,u)}
 }
 export type StellarTransit=NonNullable<ReturnType<typeof stellarTransit>>
+
+// Invert the same decreasing range used by the flight camera and readout.
+// Resolve a cue once, so edits to the cruise speed also move the entry point.
+export function stellarTimeAtRange(to:StellarTarget,km:number){
+  const leg=stellarLegs.find(l=>l.to===to)
+  if(!leg||!(km<=stellarTransit(leg.start)!.toKm&&km>=stellarTransit(leg.end)!.toKm)){
+    throw new RangeError(`Range ${km} km is outside the approach to ${to}`)
+  }
+  let lo=leg.start,hi=leg.end
+  for(let i=0;i<48;i++){
+    const mid=(lo+hi)/2
+    if(stellarTransit(mid)!.toKm>km)lo=mid
+    else hi=mid
+  }
+  return (lo+hi)/2
+}

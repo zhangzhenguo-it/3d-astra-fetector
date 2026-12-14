@@ -5,7 +5,7 @@ import type {Language} from './language'
 import {missionNotes} from './missionNotes'
 import {chapters,chapterLabel,chapterTitle,route,duration,stamp,two,type Chapter} from './mission'
 import {boundaryAU,flightPlan,siteNames} from './voyage'
-import {targetNames} from './centauri'
+import {AU,stellarTimeAtRange,targetNames} from './centauri'
 import {referenceDate} from './epoch'
 import {lengthText,lightText} from './navigation'
 
@@ -13,6 +13,16 @@ function planet(id:string):string{
   if(['launch','separation','deployment'].includes(id))id='earth'
   if(id==='kuiper')id='arrokoth'
   if(id==='lookback')id='sun'
+  if(id==='hde')return '<span class="hde-icon" aria-hidden="true">'+planet('sun')+'</span>'
+  if(id==='toCygnus'||id==='x1'||id.startsWith('cygnus'))return `<svg class="cygnus-icon" aria-hidden="true" viewBox="0 0 52 52">
+    <g transform="rotate(-19 26 26)">
+      <path d="M26 26 24 2 27 12 28 26 28 49 25 41Z" fill="#68c4ff" opacity=".86"/>
+      <ellipse cx="26" cy="26" rx="25" ry="4.6" stroke="#ef874b" stroke-width="2.6" fill="#ffb958" fill-opacity=".36"/>
+      <circle cx="26" cy="26" r="11.4" fill="#06070b" stroke="#de793c" stroke-width="3.7"/>
+      <circle cx="26" cy="26" r="10.7" fill="none" stroke="#ffdc99" stroke-width="1.4"/>
+      <path d="M2 26Q14 33 28 29T50 26Q29 36 2 26" fill="#fff1c2"/>
+      <path d="M9 28Q12 12 27 14Q38 15 41 25" fill="none" stroke="#fff9d4" stroke-width="1.5"/>
+    </g></svg>`
   if(id==='toArcturus'||id==='arcturus')return '<span class="giant-icon" aria-hidden="true">'+planet('sun')+'</span>'
   if(id==='toSirius'||id.startsWith('sirius'))return '<span class="dog-star '+id+'" aria-hidden="true"><i></i><i></i></span>'
   if(id==='toBarnard'||id==='barnard'||id==='quartet')return '<span class="star-icon barnard">'+planet('sun')+'</span>'
@@ -47,6 +57,18 @@ function planet(id:string):string{
 const text=(key:Message)=>`<span data-copy="${key}"></span>`
 const label=(key:Message)=>`data-label="${key}"`
 const tip=(key:Message)=>`data-tip="${key}"`
+// Classics can enter mid-chapter. The destination rail keeps each full flight.
+const classics=[
+  {id:'cygnus',start:stellarTimeAtRange('cygnus',20*AU),name:'cygnusFlight',play:'playCygnus'}
+] as const
+const classicButtons=classics.map(({id,start,name,play})=>{
+  const runtime=stamp(Math.round(duration-start))
+  return `<button type="button" class="classic-flight" data-classic="${id}" data-start="${start}" ${label(play)}>
+    <span class="classic-mark" aria-hidden="true">${planet(id)}</span>
+    ${text(name)}<span class="classic-length">${runtime}</span>
+    <span class="classic-play" aria-hidden="true">${icon('play')}</span>
+  </button>`
+}).join('')
 function control(id:string,name:string,key:Message,cls=''){
   return `<button type="button" id="${id}" class="control ${cls}" ${tip(key)}>${icon(name)}</button>`
 }
@@ -76,7 +98,7 @@ export function updateEncounterEntry(now:number,language:Language){
 
 const markers=chapters.slice(1).map(c=>'<i style="left:'+c.start*100/duration+'%"></i>').join('')
 const listing=chapters.map((_,i)=>`<button class="entry" type="button" data-to="${i}"></button>`).join('')
-const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
+const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':l.to==='cygnus'?'<p class="cygnus-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
     <span class="seq">${two(i+1)}</span>
     <span class="dest"></span>
     <span class="chapter-time">${stamp(l.start)}</span>${icon('play')}
@@ -131,15 +153,16 @@ export function translateInterface(root:HTMLElement,language:Language,now:number
   root.querySelector('.barnard-epoch')!.textContent=en?'Barnard’s Star · Four confirmed planets':'巴纳德星 · 四颗已确认行星'
   root.querySelector('.sirius-epoch')!.textContent=en?'Sirius · Binary orbit at '+date:'天狼星 · '+date+' 双星轨道'
   root.querySelector('.arcturus-epoch')!.textContent=en?'Arcturus · Red giant in Boötes':'大角星 · 牧夫座的红巨星'
+  root.querySelector('.cygnus-epoch')!.textContent=en?'Cygnus X-1 · X-ray binary':'天鹅座 X-1 · X 射线双星'
   root.querySelector('.mission-notes')!.innerHTML=missionNotes[language]
 }
 
 export function layout(){
   return `
   <div class="exposure"></div>
+  <output id="fps" ${label('fps')} aria-live="off" hidden><span id="fps-value">—</span> FPS</output>
   <header class="mast">
     <button class="brand" ${tip('home')} id="home">${logo}</button>
-    <output id="fps" ${label('fps')} aria-live="off" hidden><span id="fps-value">—</span> FPS</output>
     <div class="header-buttons">
       ${control('sound','sound','mute','round')}
       ${control('settings','settings','settings','round')}
@@ -153,9 +176,15 @@ export function layout(){
       <div class="eyebrow" lang="en">${text('eyebrow')}</div>
       <h1>${text('title')}</h1>
       <p>${text('invitation')}</p>
-      <div class="actions">
-        <button class="pill primary" id="begin">${icon('play')}${text('begin')}</button>
-        <button class="pill ghost" id="routes">${icon('chapter')}${text('routes')}</button>
+      <div class="launchpad">
+        <div class="actions">
+          <button class="pill primary" id="begin">${icon('play')}${text('begin')}</button>
+          <button class="pill ghost" id="routes">${icon('chapter')}${text('routes')}</button>
+        </div>
+        <section class="classics" aria-labelledby="classic-heading">
+          <h2 id="classic-heading">${text('classics')}</h2>
+          <div class="classic-list">${classicButtons}</div>
+        </section>
       </div>
     </div>
     <nav class="rail" ${label('stations')}><div class="stations">${bar}</div></nav>

@@ -78,3 +78,7 @@ Three.js uses the MIT license. Manrope, IBM Plex Mono and Noto Sans SC use the S
 ## The photosphere and wind of Arcturus
 
 A procedural three-dimensional convection field drives the relief, bright cells and cool lanes. The renderer integrates the light from atmospheric gas along the line of sight and draws individual bundles of outflow. The fifth movement of Earthlight grows out of the Sirius cadence. Its low register follows the simulated oscillation. See [observations](observations.en.md) for the measurements.
+
+## Cygnus X-1
+
+The supergiant, its wind and the jets are procedural. The same ray integral produces multiple images of the disk, companion and background stars. Close views use false color for high-energy emission. Radio observations inform the wide shot of the jets. See the [observations](observations.en.md). In the sixth movement of *Earthlight*, two voices exchange places in stereo during the orbit. Cross-rhythms in the inner flow give way to harmonics at the photon ring.

@@ -14,6 +14,7 @@ import {greetings} from '../src/greetings.ts'
 import {testLock} from './test-lock.mjs'
 import {testCentauriUnits} from './test-centauri.mjs'
 import {testGiantLayout} from './test-arcturus.mjs'
+import {testCygnusLayout} from './test-cygnus.mjs'
 import {testSiriusLayout} from './test-sirius.mjs'
 import {servePagesArchive,servePagesDirectory} from './test-cloudflare.mjs'
 
@@ -66,6 +67,11 @@ try{
     assert.equal(await p.title(),'ASTRA · '+(key==='en'?'Interstellar Odyssey':'星际远航'))
     assert.equal(await p.locator('[data-language][aria-pressed="true"]').getAttribute('data-language'),key)
     assert.equal(await p.locator('#begin').textContent(),key==='en'?'Start journey':'开始旅程')
+    assert.equal(await p.locator('#classic-heading').textContent(),key==='en'?'Classic flights':'经典航程')
+    const cygnus=p.locator('[data-classic="cygnus"]')
+    assert.equal(await cygnus.locator('[data-copy]').textContent(),key==='en'?'Cygnus X-1 Black Hole':'天鹅座 X-1 黑洞航程')
+    assert.equal(await cygnus.getAttribute('aria-label'),key==='en'?'Play the Cygnus X-1 black hole flight':'播放天鹅座 X-1 黑洞航程')
+    assert.equal(await cygnus.locator('.classic-length').textContent(),'05:32')
     assert.equal(await p.locator('#settings').getAttribute('title'),key==='en'?'Playback settings':'播放设置')
     assert.equal(await p.locator('#show-fps').textContent(),key==='en'?'Frame rate (FPS)':'实时帧率 (FPS)')
     assert.equal(await p.locator('#lock').getAttribute('aria-label'),key==='en'?'Lock controls':'锁定')
@@ -75,7 +81,41 @@ try{
     await click('[data-language="'+key+'"]')
     await language(key)
   }
+  async function checkStations(p){
+    const initial=p.viewportSize()
+    try{
+      const sizes=mobile?[[320,568],[568,320],[375,667],[844,390],[390,844]]:
+        [[920,580],[960,540],[1024,768],[1211,690],[1280,720],[1366,768],[1920,560],[1920,1080]]
+      for(const [width,height] of sizes){
+        await p.setViewportSize({width,height})
+        const issues=await p.evaluate(async()=>{
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+          const rail=document.querySelector('.rail'),issues=[]
+          const box=selector=>document.querySelector(selector).getBoundingClientRect()
+          const card=box('.classic-flight'),heading=box('#classic-heading')
+          if(box('.copy').top<box('.mast').bottom||heading.top<box('.actions').bottom||
+             card.top<heading.bottom||card.bottom>rail.getBoundingClientRect().top)issues.push('classic flight overlaps controls')
+          if(card.left<0||card.right>innerWidth||card.height<40||box('.classic-play').right>card.right||
+             box('.classic-flight [data-copy]').right>box('.classic-length').left)issues.push('clipped classic flight')
+          const stops=[...rail.querySelectorAll('.stop-name')]
+          const icons=[...rail.querySelectorAll('.node')].map(el=>el.getBoundingClientRect().top)
+          if(Math.max(...icons)-Math.min(...icons)>1)issues.push('uneven icons')
+          let end=-Infinity
+          for(const name of stops){
+            const r=name.getBoundingClientRect()
+            if(r.left<end+1||r.height>parseFloat(getComputedStyle(name).lineHeight)+1)issues.push(name.textContent)
+            end=r.right
+          }
+          const scrollable=['auto','scroll'].includes(getComputedStyle(rail).overflowX)
+          if(rail.scrollWidth>rail.clientWidth+1&&!scrollable)issues.push('unreachable stations')
+          return issues
+        })
+        assert.deepEqual(issues,[],'Opening screen at '+width+'×'+height+' '+issues.join(', '))
+      }
+    }finally{await p.setViewportSize(initial)}
+  }
   await language('en')
+  await checkStations(page)
   assert.deepEqual(await page.locator('[data-language]').allTextContents(),['中文','English'])
   const stored=()=>page.evaluate(()=>{try{return localStorage.getItem('astra.language')}catch{return undefined}})
   const storage=await stored()
@@ -88,6 +128,9 @@ try{
   assert.match(await value('.crossing[data-leg="29"]'),/Model 5\.9 million km/)
   assert.match(await value('.crossing[data-leg="30"]'),/14\.42 ly · Light time 14\.42 yr/)
   assert.match(await value('.crossing[data-leg="32"]'),/41\.25 ly · Light time 41\.25 yr/)
+  assert.match(await value('.crossing[data-leg="33"]'),/6,423 ly · Light time 6,423 yr/)
+  assert.match(await value('.crossing[data-leg="34"]'),/36\.5 million km · Light time 2 min 2 s/)
+  assert.equal(await page.locator('.stop.toCygnus').getAttribute('title'),'Cygnus X-1 · 27:47')
   assert.equal(await page.locator('.stop.toArcturus').getAttribute('title'),'Arcturus · 25:44')
   assert.equal(await page.locator('.stop.toSirius').getAttribute('title'),'Sirius · 22:14')
   assert.equal(await page.locator('.stop.toBarnard').getAttribute('title'),'Barnard’s Star · 17:40')
@@ -155,10 +198,12 @@ try{
     return seen
   },[...observationWindows,...stellarWindows])
   assert.deepEqual(readings,[...observationWindows.map(w=>siteNames.en[w.id]),
-    ...stellarWindows.map(w=>w.id==='triad'||w.id==='quartet'?'Orbital scales':w.id==='siriusPair'?'Binary orbit':targetNames.en[w.id])])
+    ...stellarWindows.map(w=>w.id==='triad'||w.id==='quartet'?'Orbital scales':w.id==='siriusPair'?'Binary orbit':
+      ({cygnusWind:'Focused wind',cygnusLens:'Gravitational lens',cygnusJets:'Bipolar jets',x1:'Cygnus X-1'})[w.id]??targetNames.en[w.id])])
   await testCentauriUnits(page,'en')
   await testSiriusLayout(page)
   await testGiantLayout(page)
+  await testCygnusLayout(page)
   const chart=await page.evaluate(async times=>{
     let data=[],map=[]
     for(const [id,words] of [['navigation',data],['star-chart',map]]){
@@ -258,9 +303,20 @@ try{
   await page.close()
   const limited=await makePage('zh-TW',true)
   await language('zh',limited)
+  await checkStations(limited)
   await limited.click('#settings')
   await limited.click('[data-language="en"]')
   await language('en',limited)
+  // First playback can be a deep seek into the embedded score. Verify
+  // that the decoder keeps playing past the cue in a fresh document.
+  await limited.keyboard.press('Escape')
+  const classic=limited.locator('[data-classic="cygnus"]')
+  const start=Number(await classic.getAttribute('data-start'))
+  if(mobile)await classic.tap()
+  else await classic.click()
+  await limited.waitForFunction(t=>astra.state.audio&&astra.state.playing&&astra.state.audioTime>t+1&&
+    Math.abs(astra.state.time-astra.state.audioTime)<.25,start)
+  assert.equal(await limited.locator('#name').textContent(),'To Cygnus X-1')
   await limited.close()
   assert.deepEqual(errors,[])
   console.log(engine,mobile?'mobile':'desktop',site?'Pages':'offline','passed. Two languages,',chapters.length,'chapters,',titleTracks.flatMap(t=>t.cues).length,'captions,',flightPlan.length,'legs,',readings.length,'readings,',greetings.length,'greetings, credits, playback continuity and storage.')

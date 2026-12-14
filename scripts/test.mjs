@@ -8,6 +8,7 @@ import {testEncounter} from './test-encounter.mjs'
 import {testOrientation} from './test-orientation.mjs'
 import {testRouteScroll} from './test-route-scroll.mjs'
 import {testGiant,testGiantLayout} from './test-arcturus.mjs'
+import {testCygnus,testCygnusLayout} from './test-cygnus.mjs'
 import {testFPS} from './test-fps.mjs'
 import {testLookback} from './test-lookback.mjs'
 import {mkdtemp,rm,copyFile} from 'node:fs/promises'
@@ -17,7 +18,7 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {chapters,chapterAt,duration,titleTracks} from '../src/mission.ts'
 import {greetings} from '../src/greetings.ts'
-import {stellarWindows,stops} from '../src/centauri.ts'
+import {AU,stellarTransit,stellarWindows,stops} from '../src/centauri.ts'
 import {legs,flightPlan,screenTime,beltTime,orbitStart,parentBody,names,voyagerStart,lookbackStart} from '../src/voyage.ts'
 import {observationWindows,encounterWindows,readings,earthMasses} from '../src/observations.ts'
 
@@ -261,7 +262,10 @@ try{
     }
     await p.waitForFunction(()=>!astra.state.waiting)
     const tappedTime=(await read()).time
-    assert.ok(Math.abs(tappedTime-fraction*duration)<2.25,'Scrubber missed its target '+JSON.stringify({tappedTime,x,y,box}))
+    // Compare with the coordinate actually sent. At 34:39 a single
+    // CSS pixel can span nearly six seconds on a portrait phone.
+    const targetTime=mobile?(Math.round(x)-box.x)/box.width*duration:fraction*duration
+    assert.ok(Math.abs(tappedTime-targetTime)<(mobile?.051:2.25),'Scrubber missed its target '+JSON.stringify({tappedTime,targetTime,x,y,box}))
     assert.equal((await read()).playing,false)
     await key(']')
     assert.equal((await read()).time,chapters[9].start)
@@ -308,6 +312,45 @@ try{
     await click('#by-chapter')
     await click('.entry[data-to="'+chapterAt(stops.siriusB)+'"]')
     await p.waitForFunction(t=>document.querySelector('#observation').dataset.body==='siriusB'&&astra.state.audioTime>t,stops.siriusB)
+    await click('#home')
+    await p.waitForFunction(()=>astra.state.active==='title')
+    // At this flight speed even one frame of drift changes the AU readout.
+    await p.evaluate(()=>{
+      const ctx=document.querySelector('#navigation').getContext('2d'),fill=ctx.fillText
+      ctx.fillText=function(text,...args){
+        if(text==='距目标')window.classicStart={time:astra.state.time,range:[]}
+        else if(window.classicStart){
+          window.classicStart.range.push(text)
+          if(window.classicStart.range.length===2)delete this.fillText
+        }
+        return fill.call(this,text,...args)
+      }
+    })
+    await click('[data-classic="cygnus"]')
+    await p.waitForFunction(()=>window.classicStart&&astra.state.playing&&astra.state.audio&&!astra.state.waiting&&
+      astra.state.audioTime>window.classicStart.time+.5&&Math.abs(astra.state.time-astra.state.audioTime)<.3)
+    const first=await p.evaluate(()=>window.classicStart)
+    assert.deepEqual(first.range,['20.00','AU'])
+    assert.ok(Math.abs(stellarTransit(first.time).toKm/AU-20)<1e-8)
+    assert.ok((await read()).time<stops.cygnus)
+    await click('#home')
+    await p.waitForFunction(()=>astra.state.active==='title')
+    await click('.stop.toCygnus')
+    await p.waitForFunction(t=>astra.state.playing&&!astra.state.waiting&&astra.state.audioTime>t&&
+      document.querySelector('#name').textContent==='飞向天鹅座 X-1',stops.toCygnus)
+    assert.ok((await read()).time<stops.cygnusFlight,'Skipped the departure from Arcturus')
+    await click('#playlist')
+    await click('#by-leg')
+    for(const [i,time] of [[33,stops.cygnusFlight],[34,stops.x1Flight]]){
+      await click('[data-leg="'+i+'"]')
+      await p.waitForFunction(t=>astra.state.navDrawn&&astra.state.time>t&&astra.state.audioTime>t,time)
+      await click('#playlist')
+      assert.equal(await p.locator('[data-leg="'+i+'"]').getAttribute('aria-current'),'true')
+    }
+    await click('#by-chapter')
+    await click('.entry[data-to="'+chapterAt(stops.x1)+'"]')
+    await p.waitForFunction(t=>document.querySelector('#observation').dataset.body==='x1'&&
+      astra.state.audioTime>t&&Math.abs(astra.state.audioTime-astra.state.time)<.3,stops.x1)
     await click('#home')
     await p.waitForFunction(()=>astra.state.active==='title')
     if(mobile&&browser.browserType()===chromium)await testRouteScroll(p,click)
@@ -391,6 +434,8 @@ try{
     await testSiriusLayout(p)
     await testGiant(p)
     await testGiantLayout(p)
+    await testCygnus(p)
+    await testCygnusLayout(p)
     const approach=await p.evaluate(async times=>{
       const samples=[]
       for(const t of times){
@@ -523,7 +568,8 @@ try{
     await visit('proxima')
     await visit('proximaB')
     await visit('triad')
-    const extension=['barnard','barnardD','barnardB','barnardC','barnardE','quartet','siriusA','siriusB','siriusPair','arcturus']
+    const extension=['barnard','barnardD','barnardB','barnardC','barnardE','quartet','siriusA','siriusB','siriusPair','arcturus',
+      'cygnus','hde','cygnusWind','x1','cygnusLens','cygnusJets']
     for(const id of extension)await visit(id)
     assert.deepEqual(await cues(),['earth','jupiter','proxima','proximaB','triad',...extension],'Pause, mute, hidden data or a seek replayed the cue')
     await p.evaluate(value=>astra.seek(value,true),duration-.55)
@@ -534,7 +580,7 @@ try{
     await key('k')
     await click('#home')
     assert.deepEqual(errors,[])
-    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length-3)+' bodies, triple, quartet and binary, Voyager, record, sound, controls, end and replay.')
+    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length)+' observation windows, including the triple, quartet, binaries and black hole, Voyager, record, sound, controls, end and replay.')
   }
   site?.check(flight)
 }finally{

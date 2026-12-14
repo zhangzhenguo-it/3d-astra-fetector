@@ -7,7 +7,8 @@ import { chapters } from './mission.ts'
 import { greetingAt,greetingEnd } from './greetings.ts'
 import { legs, siteNames, parentBody, screenTime, voyagerStart, lookbackStart, voyagerSpeed, voyagerAU } from './voyage.ts'
 import {binary,binaryLY,planets,proximaLY,radii,separationAB,separationC,stars,stellarWindows,stops,targetNames} from './centauri.ts'
-import {AU,barnardLY,barnardProperMotion,siriusLY,arcturusLY} from './astrometry.ts'
+import {AU,C,barnardLY,barnardProperMotion,siriusLY,arcturusLY,cygnusLY} from './astrometry.ts'
+import {cygnus,gravityRadius,hde,hdeRadius,jetSpeed,pairGap,shadowImpact} from './cygnus.ts'
 import {periodDays} from './arcturus.ts'
 import {dwarfDensity,dwarfRedshift,siriusOrbit,siriusGap,siriusStars} from './sirius.ts'
 import { smooth } from './math.ts'
@@ -184,6 +185,63 @@ function stellarContents(id:typeof stellarWindows[number]['id'],language:Languag
         [tr('距太阳','From the Sun'),siriusLY.toFixed(2)+tr(' 光年',' ly')]
       ])
   }
+  const km=(n:number)=>Number(n.toPrecision(3)).toLocaleString('en-US')
+  const days=tr('天','days')
+  if(id==='cygnus'){
+    return panel(targetNames[language].cygnus,tr('X 射线双星','X-ray binary'),
+      pair(tr('中心间距','Separation'),km(pairGap),'km')+
+      pair(tr('公转周期','Orbital period'),cygnus.period.toFixed(1),days),
+      pair(tr('黑洞质量','Black hole mass'),powerOfTen(rounded(cygnus.mass*solarMassKg)),'kg',comparison(cygnus.mass,'sun',language))+
+      pair(tr('伴星质量','Donor mass'),powerOfTen(rounded(hde.mass*solarMassKg)),'kg',comparison(hde.mass,'sun',language)),[
+        [tr('伴星','Companion'),'HDE 226868'],
+        [tr('所属星系','Galaxy'),tr('银河系','Milky Way')],
+        [tr('日心距离（航线）','Sun distance (route)'),cygnusLY.toLocaleString('en-US')+tr(' 光年',' ly')]
+      ])
+  }
+  if(id==='cygnusWind'){
+    return panel(tr('聚焦星风','Focused wind'),tr('双星模型','Binary model'),
+      pair(tr('伴星直径','Star diameter'),km(2*hdeRadius),'km')+
+      pair(tr('中心间距','Separation'),km(pairGap),'km'),
+      pair(tr('中心间光行时','Light travel time'),(pairGap/C).toFixed(1),tr('秒','s'))+
+      pair(tr('公转周期','Orbital period'),cygnus.period.toFixed(1),days),[
+        [tr('物质来源','Donor'),'HDE 226868'],
+        [tr('流向','Destination'),tr('黑洞吸积盘','Accretion disk')],
+        [tr('气体分布','Gas distribution'),tr('模拟','Simulation')]
+      ])
+  }
+  if(id==='x1'){
+    return panel(tr('天鹅座 X-1','Cygnus X-1'),tr('恒星级黑洞','Stellar black hole'),
+      pair(tr('质量','Mass'),powerOfTen(rounded(cygnus.mass*solarMassKg)),'kg',comparison(cygnus.mass,'sun',language))+
+      pair(tr('引力半径','Gravitational radius'),gravityRadius.toFixed(1),'km'),
+      pair(tr('史瓦西半径','Schwarzschild radius'),(2*gravityRadius).toFixed(1),'km')+
+      pair(tr('引力时间尺度','Gravitational time'),(gravityRadius/C*1e6).toFixed(1),'μs'),[
+        [tr('物质来源','Gas source'),tr('伴星的星风','Stellar wind')],
+        [tr('高能辐射','Radiation'),tr('X 射线','X-rays')],
+        [tr('颜色','Colors'),tr('科学伪彩色','False color')]
+      ])
+  }
+  if(id==='cygnusLens'){
+    return panel(tr('引力透镜','Gravitational lens'),tr('无自旋模型','Static model'),
+      pair(tr('视界半径','Horizon radius'),(2*gravityRadius).toFixed(1),'km')+
+      pair(tr('光子球半径','Photon sphere'),(3*gravityRadius).toFixed(1),'km'),
+      pair(tr('临界碰撞参数','Critical impact parameter'),shadowImpact.toFixed(1),'km')+
+      pair(tr('最内稳定圆轨道','Innermost stable orbit'),(6*gravityRadius).toFixed(1),'km'),[
+        [tr('时空模型','Spacetime'),tr('史瓦西','Schwarzschild')],
+        [tr('背景光源','Light sources'),tr('伴星与群星','Companion and stars')],
+        [tr('直接成像','Direct image'),tr('尚无','None to date')]
+      ])
+  }
+  if(id==='cygnusJets'){
+    return panel(tr('双极喷流','Bipolar jets'),tr('射电模型','Radio model'),
+      pair(tr('喷流速度','Jet speed'),km(jetSpeed),'km/s')+
+      pair(tr('相对光速','Fraction of light speed'),Math.round(cygnus.jetBeta*100),'%'),
+      pair(tr('轴线偏角','Axis misalignment'),cygnus.jetTilt,'°')+
+      pair(tr('观测跨度','Observing span'),18,tr('年','yr')),[
+        [tr('速度估计','Speed estimate'),tr('偏轴模型','Tilted jet model')],
+        [tr('弯曲原因','Bending'),tr('伴星的星风','Stellar wind')],
+        [tr('螺旋形态','Helical shape'),tr('模型预测','Model prediction')]
+      ])
+  }
   const name=targetNames[language][id]
   if(id==='proximaD'||id==='proximaB'||id==='barnardD'||id==='barnardB'||id==='barnardC'||id==='barnardE'){
     const world=planets[id]
@@ -198,7 +256,7 @@ function stellarContents(id:typeof stellarWindows[number]['id'],language:Languag
       ])
   }
   const star=stars[id],red=id==='proxima'
-  const kind=id==='arcturus'?tr('红巨星 · 牧夫座 α','Red giant · α Boo'):
+  const kind=id==='hde'?tr('O 型蓝超巨星','Blue supergiant'):id==='arcturus'?tr('红巨星 · 牧夫座 α','Red giant · α Boo'):
     id==='siriusA'?tr('蓝白色主序星','Blue-white star'):
     id==='siriusB'?tr('白矮星','White dwarf'):
     id==='barnard'?tr('红矮星 · GJ 699','Red dwarf · GJ 699'):red?tr('红矮星 · 南门二 C','Red dwarf · α Cen C'):tr('主序星','Main-sequence star')
@@ -206,7 +264,11 @@ function stellarContents(id:typeof stellarWindows[number]['id'],language:Languag
     pair(tr('质量','Mass'),powerOfTen(rounded(star.mass*solarMassKg)),'kg',comparison(star.mass,'sun',language))+
     pair(tr('半径','Radius'),rounded(radii[id]).toLocaleString('en-US'),'km',comparison(star.radius,'sun',language)),
     pair(tr('光度','Luminosity'),powerOfTen(rounded(star.luminosity*solarLuminosityW)),'W')+
-    pair(tr('光谱型','Spectral type'),star.spectral),id==='arcturus'?[
+    pair(tr('光谱型','Spectral type'),star.spectral),id==='hde'?[
+      [tr('有效温度','Effective temperature'),hde.temperature.toLocaleString('en-US')+' <small>K</small>'],
+      [tr('等效直径','Mean diameter'),km(2*hdeRadius)+' <small>km</small>'],
+      [tr('轨道周期','Orbital period'),cygnus.period.toFixed(1)+' <small>'+days+'</small>']
+    ]:id==='arcturus'?[
       [tr('有效温度','Effective temperature'),stars.arcturus.temperature.toLocaleString('en-US')+' <small>K</small>'],
       [tr('距太阳','From the Sun'),arcturusLY.toFixed(2)+' <small>'+tr('光年','ly')+'</small>'],
       [tr('振荡周期之一','Oscillation period'),tr('约 ','≈ ')+periodDays.toFixed(1)+' <small>'+tr('天','days')+'</small>']

@@ -134,3 +134,13 @@ A normal offline build uses [epoch.ts](../src/epoch.ts). To recompute the states
 Astra continues on its outgoing arc after the telescopic view of Sirius. At 25:55.5, the probe is 6,000 AU beyond the white dwarf. The camera turns for 11.5 seconds, then holds a wide view for 11 seconds, from 26:07 to 26:18. Nearby stars show parallax against a nearly fixed distant field. The flyby begins at 26:31.5. The clock compresses travel time. The chart, remaining range and angular diameter use the same trajectory.
 
 [Hipparcos astrometry for Arcturus](https://simbad.cds.unistra.fr/simbad/sim-basic?Ident=HIP69673) gives a parallax of 88.83 ± 0.54 mas and a solar distance of about 36.72 light-years. Proper motions of −1,093.39 and −2,000.06 mas/yr carry the J2000 coordinates to the common J2016 epoch. The angle at the Sun is about 116.26°, giving a spatial separation of 41.25 light-years from Sirius. The chart shows the plane of the three stars with ticks every five light-years. Two decimal places keep the model consistent. The distance uncertainty is about 0.2 light-years.
+
+## From Arcturus to Cygnus X-1
+
+Astra leaves Arcturus at 27:47.5 and starts turning at 28:00.5. From 28:21.5 to 28:45.5 the probe recedes to a glint. Nearby stars drift while the Milky Way stays nearly still. The binary survey begins at 29:15. The 87.5-second crossing includes departure, the turn, a 24-second wide shot and the final approach.
+
+This itinerary places Cygnus X-1 **6,432 light-years from the Sun**. The model propagates the [SIMBAD direction](https://simbad.harvard.edu/simbad/sim-id?Ident=Cygnus+X-1) to J2016 with [Reid et al.’s proper motion](https://iopscience.iop.org/article/10.1088/0004-637X/742/2/83). Subtracting the position of Arcturus gives a separation of about **6,423 light-years**. Ticks mark 1,000 light-years. The [2021 VLBI study](https://www.astronomie.nl/upload/files/2021/Miller-Jones-Science2021.pdf) reports a different solar distance of 2.22 kpc, about 7,240 light-years. The chart and light travel times use the adopted itinerary.
+
+## From HDE 226868 to the black hole
+
+Kepler’s third law gives a center-to-center separation of about 36.5 million km and a light time of 122 seconds for the modeled circular orbit. At 31:07 Astra leaves the focused stellar wind for the last 39 seconds of the approach. The chart rotates around the line joining the two centers to keep Astra and both centers in the same plane. The gold marker follows the curved path. Range is measured to the black hole’s center. The inner disk survey begins at 31:46.

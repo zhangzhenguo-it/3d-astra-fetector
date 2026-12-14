@@ -4,10 +4,29 @@ import {extname} from 'node:path'
 // Browsers treat file: URLs as opaque origins. Carry each resource as a
 // data URL so WebGL texture uploads, mesh decoding and audio need no server.
 const mime={'.woff2':'font/woff2','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg','.txt':'text/plain;charset=utf-8','.bin':'application/octet-stream'}
+// WebKit can report EOF when seeking far into a large data: MP3. Index
+// a second starting frame in the same string, without copying the music.
+// score.sh writes 44.1 kHz, 160 kb/s MPEG-1 Layer III with a LAME Info tag.
+function scoreCue(data){
+  const info=data.indexOf('Info')
+  if(info<0||data.readUInt32BE(info+4)!==15)return
+  const frames=data.readUInt32BE(info+8)
+  const delay=(data.readUInt16BE(info+141)>>4)+529 // encoder + decoder delay
+  let pos=data.length-data.readUInt32BE(info+12)
+  for(let n=-1;n<frames;n++){ // the Info frame carries no audio
+    if(pos<0||pos+4>data.length||data.readUInt16BE(pos)!==0xfffb||(data[pos+2]&0xfc)!==0xa0)return
+    // A multiple of three bytes also begins a complete base64 quartet.
+    if(n>=frames/2&&pos%3===0)return {start:(n*1152-delay)/44100,base64:pos/3*4}
+    pos+=Math.floor(144*160000/44100)+((data[pos+2]>>1)&1)
+  }
+}
+let cue
 const embedded=file=>{
   const type=mime[extname(file)]
   if(!type)throw new Error('Unknown format '+file)
-  return 'data:'+type+';base64,'+readFileSync('dist/'+file).toString('base64')
+  const bytes=readFileSync('dist/'+file)
+  if(file==='media/score.mp3')cue=scoreCue(bytes)
+  return 'data:'+type+';base64,'+bytes.toString('base64')
 }
 const bundle={}
 for(const dir of ['media','media/lite','planets']){
@@ -31,7 +50,7 @@ const js=readFileSync('dist/'+main[1],'utf8').replaceAll('</script','<\\/script'
 const css=readFileSync('dist/'+styles[1],'utf8').replace(/url\((?:["']?)[^)]*?(fonts\/[\w-]+\.woff2)["']?\)/g,(_,file)=>'url('+embedded(file)+')')
 if(/url\((?!data:)/.test(css))throw Error('Unresolved stylesheet asset')
 html=html.replace(main[0],'').replace(styles[0],()=>'<style>'+css+'</style>')
-const scripts='<script>window.__astra='+JSON.stringify(bundle)+'</script>\n<script type="module">'+js+'</script>\n'
+const scripts='<script>window.__astraScoreCue='+JSON.stringify(cue)+';window.__astra='+JSON.stringify(bundle)+'</script>\n<script type="module">'+js+'</script>\n'
 html=html.replace('</body>',()=>scripts+'</body>')
 writeFileSync('Astra.tmp',html)
 renameSync('Astra.tmp','Astra.html')

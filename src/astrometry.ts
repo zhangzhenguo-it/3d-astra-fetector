@@ -49,6 +49,15 @@ export const skyPositions={
 export const siriusLegLY=end.distanceTo(skyPositions.sirius)
 export const arcturusLegLY=skyPositions.sirius.distanceTo(skyPositions.arcturus)
 
+// Adopted distance for this itinerary, separately from the VLBI estimate.
+// HDE 226868, SIMBAD ICRS J2000, proper motion from Reid et al. (2011).
+export const cygnusLY=6432
+const cygDec=35+12/60+5.78451/3600
+const cygRA=15*(19+58/60+21.675736/3600)
+export const cygnusPosition=direction(cygRA-16*3.19/(3.6e6*Math.cos(cygDec*rad)),
+  cygDec-16*6.35/3.6e6).multiplyScalar(cygnusLY)
+export const cygnusLegLY=skyPositions.arcturus.distanceTo(cygnusPosition)
+
 export function eccentricAnomaly(mean:number,e:number){
   let E=mean
   for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E))

@@ -3,6 +3,8 @@ import { viewport } from './viewport'
 import * as T from 'three'
 import { SiriusScene } from './siriusScene'
 import { ArcturusScene } from './arcturusScene'
+import { CygnusScene } from './cygnusScene'
+import { cygnusStops } from './cygnus'
 import { siriusStops } from './sirius'
 import { BarnardScene } from './barnardScene'
 import { barnardStops } from './barnard'
@@ -43,6 +45,7 @@ export class Journey {
   barnard?:BarnardScene
   sirius?:SiriusScene
   arcturus?:ArcturusScene
+  cygnus?:CygnusScene
   frontier?:Frontier
   voyager?:Voyager
   eruption:Eruption
@@ -65,6 +68,7 @@ export class Journey {
     return (t+ahead>=171&&t<230)||(t+ahead>=299&&t<311)||(t+ahead>=426&&t<461)
   }
   ready(sec:number){
+    if(sec>=cygnusStops.cygnusFlight)return !!this.cygnus?.loaded
     if(sec>=siriusStops.arcturusFlight)return !!this.arcturus?.loaded
     if(sec>=siriusStops.siriusFlight)return !!this.sirius
     if(sec>=barnardStops.transfer)return !!this.barnard?.ready(sec)
@@ -124,9 +128,13 @@ export class Journey {
       promises.push(this.barnard.prepare(sec,lookAhead))
     }
     if(sec+lookAhead>=siriusStops.siriusFlight&&sec<siriusStops.arcturusFlight)this.sirius??=new SiriusScene(this.stage)
-    if(sec+lookAhead>=siriusStops.arcturusFlight){
+    if(sec+lookAhead>=siriusStops.arcturusFlight&&sec<cygnusStops.cygnusFlight){
       this.arcturus??=new ArcturusScene(this.stage,sec<siriusStops.arcturusFlight)
       promises.push(this.arcturus.ready)
+    }
+    if(sec+lookAhead>=cygnusStops.cygnusFlight){
+      this.cygnus??=new CygnusScene(this.stage,sec<cygnusStops.cygnusFlight)
+      promises.push(this.cygnus.ready)
     }
     await Promise.all(promises)
   }
@@ -145,6 +153,7 @@ export class Journey {
     }
   }
   hide(){
+    if(this.cygnus)this.cygnus.root.visible=false
     if(this.arcturus)this.arcturus.root.visible=false
     if(this.sirius)this.sirius.root.visible=false
     if(this.centauri)this.centauri.root.visible=false
@@ -163,6 +172,7 @@ export class Journey {
     return lightDir(az,el)
   }
   draw(sec:number){
+    if(sec>=cygnusStops.cygnusFlight)return this.cygnus!.draw(sec)
     if(sec>=siriusStops.arcturusFlight)return this.arcturus!.draw(sec)
     if(sec>=siriusStops.siriusFlight)return this.sirius!.draw(sec)
     if(sec>=barnardStops.transfer)return this.barnard!.draw(sec)

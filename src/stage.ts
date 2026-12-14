@@ -113,14 +113,18 @@ export class Stage {
     this.cinema.flare.set(lo,y,power*1.38)
     this.cinema.glowColor.set(1,.492,.198)
   }
-  title(t:number,px=0,py=0){
+  title(t:number,px:number,py:number,space:{top:number,bottom:number}){
     this.start()
-    const ar=this.aspect, mob=ar<.96
+    const ar=this.aspect, mob=ar<=.96
     const {cinema,sky,earth}=this, ship=this.craft.root
     const bob=Math.sin(t*.27),roll=Math.sin(t*.151)
     const light=V(-.78,.34,-.475).normalize()
-    const z=mob?15.8/ar:Math.max(16.2,17.26*(1.68/ar)**.7)
-    ship.position.copy(screen(mob?.065:.191+px*.007,(mob?.237:.109)+bob*.007+py*.006,z,ar))
+    // In portrait, leave 2% of the screen at each edge for the probe's
+    // motion. Its deployed wings span roughly 11.8 / z screen heights.
+    const room=Math.max(.06,space.bottom-space.top-.04)
+    const z=mob?Math.max(15.8/ar,11.8/room):Math.max(16.2,17.26*(1.68/ar)**.7)
+    const center=mob?.5-(space.top+space.bottom)*.5:.109
+    ship.position.copy(screen(mob?.065:.191+px*.007,center+bob*.007+py*.006,z,ar))
     ship.rotation.set(-.306+.027*bob+py*.041,-.928+.057*roll+px*.032,(mob?.17:.215)+.029*roll,'ZXY')
     this.craft.deploy(1)
     this.craft.thrust(0)

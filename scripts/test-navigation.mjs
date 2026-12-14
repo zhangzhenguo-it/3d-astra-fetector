@@ -1,6 +1,7 @@
 // Numeric tests. No image capture, network or external ephemeris files.
 import {testBarnardGeometry} from './test-barnard.mjs'
 import {testGiantGeometry} from './test-arcturus.mjs'
+import {testCygnusGeometry} from './test-cygnus.mjs'
 import {testSiriusGeometry} from './test-sirius.mjs'
 import assert from 'node:assert/strict'
 import {stellarTransit} from '../src/centauri.ts'
@@ -25,21 +26,22 @@ function close(a,b,absolute=1e-5){
   assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<absolute,a+' vs '+b)
 }
 assert.equal(legs.length,20)
-assert.equal(flightPlan.length,33)
-assert.equal(chapters.length,48)
+assert.equal(flightPlan.length,35)
+assert.equal(chapters.length,55)
 assert.equal(solarDuration,810)
-assert.equal(duration,1691.5)
+assert.equal(duration,2079)
 const startOf=id=>chapters.find(c=>c.id===id).start
 assert.equal(startOf('toBarnard')-startOf('proxima'),255)
 assert.equal(startOf('toSirius')-startOf('barnard'),250)
 assert.equal(startOf('siriusB')-startOf('siriusA'),90)
 assert.equal(startOf('toArcturus')-startOf('siriusLookback'),33)
-assert.equal(startOf('interstellar')-startOf('arcturus'),76)
+assert.equal(startOf('toCygnus')-startOf('arcturus'),76)
 // Retiming must traverse the entire original shot in order. The neighbouring
 // close passes keep their original speed right through the edit points.
 const crossings=[
   ['crossing','proxima',20,785,850],['toBarnard','barnard',24,1105,1200],
-  ['toSirius','siriusA',30,1450,1575],['toArcturus','arcturus',47.5,1755,1850]
+  ['toSirius','siriusA',30,1450,1575],['toArcturus','arcturus',47.5,1755,1850],
+  ['toCygnus','cygnus',87.5,1926,2113]
 ]
 for(const [from,to,seconds,first,last] of crossings){
   const lo=startOf(from),hi=startOf(to)
@@ -82,7 +84,8 @@ assert.equal(lookbackStart,763)
 assert.ok(crossing.end<outer.start&&outer.start<voyagerStart)
 assert.deepEqual(chapters.slice(23).map(c=>c.id),['heliosphere','voyager','lookback','crossing',
   'proxima','proximaD','proximaB','rigil','toliman','triad','toBarnard',
-  'barnard','barnardD','barnardB','barnardC','barnardE','quartet','toSirius','siriusA','siriusB','siriusPair','siriusLookback','toArcturus','arcturus','interstellar'])
+  'barnard','barnardD','barnardB','barnardC','barnardE','quartet','toSirius','siriusA','siriusB','siriusPair','siriusLookback','toArcturus','arcturus',
+  'toCygnus','cygnus','hde','cygnusWind','x1','cygnusLens','cygnusJets','interstellar'])
 for(const l of [crossing,outer]){
   const chart=charts[l.i]
   assert.ok(chart.outer)
@@ -367,3 +370,4 @@ testCentauriGeometry()
 testBarnardGeometry()
 testSiriusGeometry()
 testGiantGeometry()
+testCygnusGeometry()

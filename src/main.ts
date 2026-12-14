@@ -29,6 +29,7 @@ const volume=el<HTMLInputElement>('volume')
 const drawer=el<HTMLDialogElement>('chapters')
 const info=el<HTMLDialogElement>('credits')
 const canvas=el<HTMLCanvasElement>('scene')
+const titleSpace={top:.08,bottom:.45}
 const fps=el('fps')
 const displayFPS=frameRateDisplay(el('fps-value'))
 function toggleFPS(){
@@ -217,7 +218,7 @@ function play(on:boolean){
 function draw(){
   if(!ready||waiting)return
   drawing=false
-  if(active==='title')stage.title(titleTime,px,py)
+  if(active==='title')stage.title(titleTime,px,py,titleSpace)
   else stage.fly(time)
   drawNavigation()
 }
@@ -244,7 +245,8 @@ async function loadAt(t:number){
   if(req!==serial)return
   waiting=false
   busy.hidden=true
-  prevFrame=performance.now()
+  // Show the exact seek position before advancing the camera and range.
+  prevFrame=0
   drawing=true
   if(!scrubbing)hintLoad()
   if(playing&&!scrubbing&&!document.hidden)soundtrack.play(time,rate)
@@ -438,12 +440,17 @@ function setup(){
   // Size from the actual player, including the device safe area. Reading
   // offsets here avoids any layout measurement on the animation loop.
   const mast=ui.querySelector<HTMLElement>('.mast')!
+  const introCopy=ui.querySelector<HTMLElement>('.copy')!
   const insets=new ResizeObserver(()=>{
     const edge=controls.offsetHeight-timeline.offsetTop-.5*timeline.offsetHeight
+    const mastBottom=mast.offsetTop+mast.offsetHeight
     ui.style.setProperty('--controls-edge',Math.ceil(edge)+'px')
-    ui.style.setProperty('--mast-edge',(mast.offsetTop+mast.offsetHeight)+'px')
+    ui.style.setProperty('--mast-edge',mastBottom+'px')
+    titleSpace.top=mastBottom/viewport.height
+    titleSpace.bottom=introCopy.offsetTop/viewport.height
+    if(active==='title')drawing=true
   })
-  for(const panel of [ui,mast,controls])insets.observe(panel)
+  for(const panel of [ui,mast,controls,introCopy])insets.observe(panel)
 
   mode('title')
   subtitles(true)
@@ -514,6 +521,7 @@ function setup(){
     dismiss()
   })
   all('[data-to]').forEach(b=>b.onclick=()=>begin(chapters[Number(b.dataset.to)].start))
+  all('[data-classic]').forEach(b=>b.onclick=()=>begin(Number(b.dataset.start)))
   all('[data-leg]').forEach(b=>b.onclick=()=>begin(flightPlan[Number(b.dataset.leg)].start))
   for(const d of [drawer,info]){
     d.addEventListener('close',()=>{
@@ -674,7 +682,7 @@ function tick(now:number){
     bufferingSince=0
     if(!waiting)busy.hidden=true
   }
-  if(playing&&!scrubbing&&!waiting&&!buffering){
+  if(playing&&!scrubbing&&!waiting&&!buffering&&elapsed>0){
     // If a delayed frame crosses an asset boundary, resume from the new
     // media position after loading, not the last frame drawn before it.
     time=Math.min(duration,time+soundtrack.step(time,elapsed,rate))
@@ -720,7 +728,7 @@ async function init(){
   if(still)draw()
   if(import.meta.env.DEV||query.has('qa')){
     Object.assign(window,{stage,loaded:true,astra:{
-      get state(){return {active,time,playing,waiting:waiting||soundtrack.buffering,rate,cc,ready,showNavigation,navDrawn,language,locked,audio:!soundtrack.audio.paused,audioTime:soundtrack.audio.currentTime}},
+      get state(){return {active,time,playing,waiting:waiting||soundtrack.buffering,rate,cc,ready,showNavigation,navDrawn,language,locked,audio:!soundtrack.audio.paused,audioTime:soundtrack.currentTime}},
       seek,begin,toggle,home,play,paintNavigation,
       async frame(t:number){
         play(false);mode('flight');time=t;await loadAt(t);progress();draw()

@@ -3,7 +3,7 @@ import {arcturusLegLY,arcturusLY,lightYear,siriusLY} from '../src/astrometry.ts'
 import {arcturus,giantRadius,periodDays} from '../src/arcturus.ts'
 import {giantAxes,giantViews,giantFraming} from '../src/arcturusView.ts'
 import {siriusFraming,siriusViews} from '../src/siriusView.ts'
-import {flightEnd,stellarLegs,stops} from '../src/centauri.ts'
+import {stellarLegs,stops} from '../src/centauri.ts'
 import {stellarCharts} from '../src/stellarChart.ts'
 import {halfH,rad,screen} from '../src/math.ts'
 
@@ -14,8 +14,8 @@ export function testGiantGeometry(){
   close(arcturusLY,36.716917)
   close(arcturus.luminosity,196.14,.01)
   close(periodDays,3.29746,.00001)
-  const leg=stellarLegs.at(-1)
-  const {a,b,scale,bar,labels}=stellarCharts.at(-1)
+  const leg=stellarLegs.find(l=>l.to==='arcturus')
+  const {a,b,scale,bar,labels}=stellarCharts[stellarLegs.indexOf(leg)]
   const sun=labels.find(l=>l.id==='sol').p
   assert.equal(leg.to,'arcturus')
   for(const [p,q,ly] of [[a,b,arcturusLegLY],[a,sun,siriusLY],[b,sun,arcturusLY]]){
@@ -40,7 +40,7 @@ export function testGiantGeometry(){
     const before=incoming.primary,after=outgoing.sirius
     assert.ok(Math.hypot(ar*(before.x+after.x-2*prev.sirius.x),
       before.y+after.y-2*prev.sirius.y)<.00005,'Sirius jumped during the turn')
-    for(let i=start*60+1;i<=flightEnd*60;i++){
+    for(let i=start*60+1;i<stops.cygnusFlight*60;i++){
       const t=i/60,v=view(t),{star,transit,km,sky,q}=v
       const {x,y,z}=giantFraming(t,ar,h)
       const speed=q.angleTo(prev.q)*60/rad
@@ -69,7 +69,7 @@ export function testGiantGeometry(){
       prev=v;spin=speed
     }
     assert.ok(held>=11*60)
-    for(const t of [stops.arcturus,stops.interstellar]){
+    for(const t of [stops.arcturus,stops.toCygnus]){
       const [a,b,c]=[-1,0,1].map(i=>view(t+i/60).star.d)
       close((b-a)*60,(c-b)*60,.002)
       assert.ok(Math.abs(b-a)*60>.012)
@@ -78,7 +78,7 @@ export function testGiantGeometry(){
     assert.ok(Math.abs(x)+d/(2*ar)<.47&&Math.abs(y)+d/2<.47)
     const near=view(stops.arcturus+36).star
     assert.ok(near.d>5&&Math.abs(Math.atan(near.d*halfH)+Math.atan(near.y*2*halfH))<.1)
-    assert.ok(prev.km>lightYear&&prev.star.d<.000003)
+    assert.ok(prev.km>.029*lightYear&&prev.star.d<.00016)
   }
   console.log('Arcturus. Three baselines, 11 s distant hold and continuous limb crossing on',screens.length,'viewports.')
 }
@@ -86,7 +86,7 @@ export function testGiantGeometry(){
 // Measure the actual GPU passes. Suppress a layer at a time with the
 // lens, star orientation and grain locked. No screenshots are written.
 export async function testGiant(page){
-  const report=await page.evaluate(async ({stops,flightEnd})=>{
+  const report=await page.evaluate(async ({stops})=>{
     await astra.frame(stops.arcturusFlight-1)
     await astra.frame(stops.toArcturus+28.5)
     const {cinema:c,journey:j,craft}=stage
@@ -119,7 +119,7 @@ export async function testGiant(page){
     // while it can contribute light inside the gate.
     let last
     const optics={flare:0,step:0,disc:0,point:0}
-    for(let i=stops.arcturusFlight*60-1;i<=flightEnd*60;i++){
+    for(let i=stops.arcturusFlight*60-1;i<stops.cygnusFlight*60;i++){
       const t=i/60
       stage.start()
       j.draw(t)
@@ -163,7 +163,7 @@ export async function testGiant(page){
     await astra.frame(t)
     const replay=change(full,pixels(t))
     return {points,optics,layers,boiling,variation,replay}
-  },{stops,flightEnd})
+  },{stops})
   console.log('Arcturus, probe and star / photosphere, gas, wind / convection / oscillation / replay',JSON.stringify(report))
   assert.ok(report.points.every(n=>n>40))
   const {step,flare,disc,point}=report.optics

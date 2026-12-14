@@ -3,6 +3,7 @@ import {charts,type XY} from './charts'
 import {AU,C,legs,flightPlan,earthMoon,siteNames,locationOf,transitAt,beltTime,boundaryAU,type Site,type Transit} from './voyage'
 import type {Language} from './language'
 import {stellarCharts} from './stellarChart'
+import {hdeRadius} from './cygnus'
 import {lightYear,stellarLegs,stellarTransit,targetNames,type StellarTransit} from './centauri'
 import {pulse} from './math'
 type Passage=Transit|StellarTransit
@@ -12,6 +13,7 @@ const family='"PingFang SC","Microsoft YaHei",Noto,sans-serif'
 const digits=new Intl.NumberFormat('en-US',{maximumFractionDigits:0})
 const clean=(v:number)=>Number(v.toPrecision(3)).toString()
 export function lengthText(km:number,language:Language='zh'){
+  if(km>100*lightYear)return digits.format(km/lightYear)+(language==='en'?' ly':' 光年')
   if(km>lightYear*.5)return (km/lightYear).toFixed(2)+(language==='en'?' ly':' 光年')
   if(km>AU*1000)return digits.format(Math.round(km/AU/100)*100)+' AU'
   if(language==='en'){
@@ -26,6 +28,7 @@ export function lengthText(km:number,language:Language='zh'){
 export function lightText(km:number,language:Language='zh'){
   const t=km/C
   const en=language==='en',s=en?' s':' 秒',min=en?' min':' 分',h=en?' h':' 小时'
+  if(km>100*lightYear)return digits.format(km/lightYear)+(en?' yr':' 年')
   if(km>lightYear*.5)return (km/lightYear).toFixed(2)+(en?' yr':' 年')
   if(t>=86400)return clean(t/86400)+(en?' days':' 天')
   if(t<10)return t.toFixed(2)+s
@@ -168,10 +171,10 @@ function readout(g:Ink,f:Transit,sec:number,language:Language){
   }
 }
 function drawStellarChart(g:Ink,f:StellarTransit,language:Language){
-  const {a,b,scale,bar,kind,paths,labels,center}=stellarCharts[stellarLegs.indexOf(f.leg)]
+  const {a,b,scale,bar,kind,paths,labels,center,project,transfer}=stellarCharts[stellarLegs.indexOf(f.leg)]
   const en=language==='en'
   const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy)
-  const p:XY=[a[0]+f.f*dx,a[1]+f.f*dy]
+  const p:XY=project?project(f.u,f.toKm):[a[0]+f.f*dx,a[1]+f.f*dy]
   const names=targetNames[language]
   g.lineCap='round'
   g.shadowColor='#030610';g.shadowBlur=3
@@ -195,14 +198,24 @@ function drawStellarChart(g:Ink,f:StellarTransit,language:Language){
   if(center){
     line(g,[-4,0],[4,0],fog);line(g,[0,-4],[0,4],fog)
   }
-  g.setLineDash([3,4]);line(g,a,b,'#f1f6ffe8',1.2);g.setLineDash([])
-  line(g,a,p,gold,1.6)
+  if(transfer){
+    dot(g,a,hdeRadius*scale,'#558ef329','#9cd3ff9b',1.1)
+    const path=(end:number)=>{
+      g.beginPath();g.moveTo(...transfer[0])
+      for(let i=1;i<transfer.length&&i/(transfer.length-1)<=end;i++)g.lineTo(...transfer[i])
+    }
+    g.setLineDash([3,4]);path(1);g.strokeStyle=white;g.lineWidth=1.3;g.stroke();g.setLineDash([])
+    path(f.u);g.lineTo(...p);g.strokeStyle=gold;g.lineWidth=1.8;g.stroke()
+  }else{
+    g.setLineDash([3,4]);line(g,a,b,'#f1f6ffe8',1.2);g.setLineDash([])
+    line(g,a,p,gold,1.6)
+  }
   for(const label of labels){
     const {id,p,dy}=label
     const planet=kind==='local'&&id!=='proxima'&&id!=='barnard'
     const name=id==='sol'&&f.leg.to==='arcturus'&&!en?'太阳':planet?id.slice(-1).toLowerCase():names[id]
     const color=id==='proxima'||id==='barnard'?'#ff8672':id==='arcturus'?'#ff9447':
-      id==='toliman'||id==='sol'?'#ffcf8d':id==='siriusA'||id==='sirius'?'#9fceff':white
+      id==='toliman'||id==='sol'?'#ffcf8d':id==='siriusA'||id==='sirius'||id==='hde'||id==='cygnus'?'#9fceff':id==='x1'?'#020308':white
     dot(g,p,planet?2.8:3.6,color)
     type(g,name,p[0],p[1]+dy,en?14.4:15,white,'center')
   }
@@ -210,9 +223,9 @@ function drawStellarChart(g:Ink,f:StellarTransit,language:Language){
   g.shadowBlur=9;g.shadowColor=gold
   dot(g,p,7,'#ffbc6555');dot(g,p,3,gold,'#fff8db',1.2)
   g.shadowBlur=4;g.shadowColor='#02060d'
-  const label=en?(kind==='local'?'Orbit model':kind==='binary'?'Binary orbit':'Flight path'):
+  const label=kind==='wind'?(en?'Flight plane':'航线平面'):en?(kind==='local'?'Orbit model':kind==='binary'?'Binary orbit':'Flight path'):
     (kind==='local'?'轨道示意':kind==='binary'?'双星轨道':'星际航线')
-  const barText=bar>=lightYear?bar/lightYear+(en?' ly':' 光年'):bar<AU?(en?'2 million km':'200 万公里'):digits.format(bar/AU)+' AU'
+  const barText=bar>=lightYear?digits.format(bar/lightYear)+(en?' ly':' 光年'):bar<AU?lengthText(bar,language):digits.format(bar/AU)+' AU'
   const len=bar*scale
   type(g,label,-10,129,12.5,fog,'right')
   line(g,[1,129],[1+len,129],fog)
@@ -228,7 +241,7 @@ function stellarReadout(g:Ink,f:StellarTransit,language:Language){
   line(g,[0,-122],[24,-122],gold,1.4)
   type(g,n+' / '+flightPlan.length,35,-122,13.5,gold,'left','mono')
   type(g,names[l.from]+'  →  '+names[l.to],108,-122,en?16.3:18,white,'left','bold')
-  const [value,unit]=toKm>=lightYear*.1?[(toKm/lightYear).toFixed(3),en?'ly':'光年']:
+  const [value,unit]=toKm>=lightYear*.1?[toKm>=100*lightYear?digits.format(toKm/lightYear):(toKm/lightYear).toFixed(3),en?'ly':'光年']:
     toKm>=AU?[toKm/AU>=100?digits.format(toKm/AU):(toKm/AU).toFixed(2),'AU']:[digits.format(toKm),'km']
   type(g,en?'Range':'距目标',0,-76,14.3,fog)
   type(g,value,62,-77,32,white,'left','mono')
@@ -244,6 +257,8 @@ function stellarReadout(g:Ink,f:StellarTransit,language:Language){
     l.from==='centauri'?(en?'From the center of mass of Alpha Cen AB':'从南门二双星质心算起'):
     l.to==='siriusA'?(en?'Sirius is 8.61 ly from the Sun':'天狼星距太阳约 8.61 光年'):
     l.to==='arcturus'?(en?'Arcturus is 36.72 ly from the Sun':'大角星距太阳约 36.72 光年'):
+    l.to==='cygnus'?(en?'Adopted range from the Sun · 6,432 ly':'距太阳约 6,432 光年 · 航线采用值'):
+    l.to==='x1'?(en?'Range to the black hole’s center':'剩余距离量至黑洞中心'):
     l.to==='barnardD'?(en?'Circular orbit model':'按圆轨道估算'):
     l.simulation?(en?'Planet positions are illustrative':'行星方位为示意'):
     l.to==='proximaD'?(en?'Circular orbit model':'按圆轨道估算'):
@@ -260,7 +275,7 @@ function layout(w:number,h:number,f:Passage){
   const s=portrait?Math.min(w/410,h/696,Math.max(.9,w/693,h/918)):Math.min(w/935,h/534,Math.max(w/1610,h/956,.946))
   // Keep the scale and range visible throughout both transfers. A rises
   // on the right, and Astra crosses to that side after rounding the limb.
-  const binary=portrait&&(f.leg.to==='siriusA'||f.leg.to==='siriusB'||f.leg.to==='arcturus')
+  const binary=portrait&&(f.leg.to==='siriusA'||f.leg.to==='siriusB'||f.leg.to==='arcturus'||f.leg.to==='cygnus'||f.leg.to==='x1')
   const q=s*(binary?.707:portrait?.772:.95)
   const upper=portrait||f.leg.from==='jupiter'||f.leg.from==='mercury'
   const bottom=h-Math.max(36,h*(portrait?.094:.085))

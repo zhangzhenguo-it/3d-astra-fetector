@@ -6,8 +6,8 @@ import {compact} from './files'
 // between the closest two fronts, G locates rising gas. B and A are
 // independent turbulence seeds. Sample the same fields from both sides
 // of the limb, including the gas above the optical surface.
-export async function convectionField(preload:boolean){
-  const random=rng(69673)
+export async function convectionField(preload:boolean,seed=69673){
+  const random=rng(seed)
   const n=6,step=12,size=n*step,data=new Uint8Array(size**3*4)
   const cells=Array.from({length:n**3},()=>[.08+.84*random(),.08+.84*random(),.08+.84*random()])
   const neighbours=new Float32Array(81)

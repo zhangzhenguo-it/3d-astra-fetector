@@ -83,7 +83,7 @@ const away:Track=[
   [1926,.37],[1931,.146],[1936,.024],[1941,.00116],[1946,.000038],[1950,.000002]
 ].map(([t,d])=>[t,Math.log(d)])
 function angularSize(t:number){
-  if(t>s.interstellar)return Math.exp(track(t,away,{start:[giantPace.leave/.37]})[0])
+  if(t>s.toCygnus)return Math.exp(track(t,away,{start:[giantPace.leave/.37]})[0])
   return track(t,pass,{start:[giantPace.enter],end:[giantPace.leave]})[0]
 }
 // Offset of centre, height of exposed limb, roll, orbit and sky exposure.

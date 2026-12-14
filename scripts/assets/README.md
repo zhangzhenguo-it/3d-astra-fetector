@@ -55,7 +55,7 @@ node scripts/assets/jupiter.mjs --weather-only
 
 ## 星历和配乐时钟
 
-[航程数据说明](../../docs/navigation.md)列出了 `epoch.py` 依赖的星历来源。太阳系配乐时钟从 `src/voyage.ts` 导出。飞向南门二、巴纳德星、天狼星和大角星的四段时间映射都在 `src/stellarClock.ts` 中。`sh scripts/assets/score.sh` 会先通过 `score-clock.mjs` 生成本次合成使用的时间参数。改动飞行时长后再重制音乐，正常构建直接打包现有音轨。
+[航程数据说明](../../docs/navigation.md)列出了 `epoch.py` 依赖的星历来源。太阳系配乐时钟从 `src/voyage.ts` 导出。飞向南门二、巴纳德星、天狼星、大角星和天鹅座 X-1 的五段时间映射都在 `src/stellarClock.ts` 中。`sh scripts/assets/score.sh` 会先通过 `score-clock.mjs` 生成本次合成使用的时间参数。改动飞行时长后再重制音乐，正常构建直接打包现有音轨。
 
 ## 金色唱片问候录音
 
@@ -91,3 +91,5 @@ npm run build
 第四乐章见 `sirius-score.hpp`。`score-clock.mjs` 从 `src/sirius.ts` 读取离场、转向、抵达、双星观测和对齐的播放时刻。重制时执行 `sh scripts/assets/score.sh` 和 `npm run test:greetings`。中文版增加汉字后，运行 `sh scripts/fonts.sh` 更新离线字形。普通构建使用现有的配乐与字体。
 
 第五乐章在 `arcturus-score.hpp` 中。大角星的抵达时刻、飞离时刻及调制周期由 `score-clock.mjs` 读取，周期与光球共用 `src/arcturus.ts` 的时间倍率。用 `sh scripts/assets/score.sh` 重制后运行 `npm run test:greetings`。大角星体积场和风束由浏览器按固定种子生成，无额外贴图。
+
+第六乐章在 `cygnus-score.hpp` 中。以双星、蓝超巨星、星风、吸积盘、光子环、喷流和离场的章节时刻为同步点。天鹅座 X-1 的等势面和光线积分表由浏览器离线生成，无需下载额外贴图。

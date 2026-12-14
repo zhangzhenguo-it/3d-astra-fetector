@@ -1,7 +1,8 @@
 // Orthographic scales for the inset, independent of the film's lenses.
 // In the local views the same scale applies to both coordinates. Distances
 // along the dashed route therefore agree with the changing range.
-import {AU,binary,eccentricAnomaly,lightYear,orbitPoints,planets,stars,stellarLegs,type Origin,type StellarLeg} from './centauri.ts'
+import {AU,binary,eccentricAnomaly,lightYear,orbitPoints,planets,stars,stellarLegs,stellarTransit,type Origin,type StellarLeg} from './centauri.ts'
+import {cygnusStops,orbitView,pairGap} from './cygnus.ts'
 import {barnardPosition,barnardWorlds,barnardIds,type BarnardTarget} from './barnard.ts'
 import {siriusOrbit} from './sirius.ts'
 import {siriusLY,arcturusLY} from './astrometry.ts'
@@ -10,12 +11,28 @@ import {TAU} from './math.ts'
 
 type Point={p:XY,id:Origin,dy:number}
 type Chart={
-  kind:'local'|'binary'|'long',a:XY,b:XY,scale:number,bar:number,
-  paths:XY[][],labels:Point[],center?:XY
+  kind:'local'|'binary'|'long'|'wind',a:XY,b:XY,scale:number,bar:number,
+  paths:XY[][],labels:Point[],center?:XY,transfer?:XY[],project?:(u:number,km:number)=>XY
 }
 const circle=(r:number):XY[]=>Array.from({length:144},(_,i)=>[r*Math.cos(TAU*i/144),r*Math.sin(TAU*i/144)])
 
 function project(leg:StellarLeg):Chart{
+  if(leg.to==='x1'){
+    // Rotate the inset about the line of centres so the probe always
+    // lies in the plane of the chart. Both displayed ranges stay exact.
+    const scale=129/pairGap,a:XY=[-52,7],b:XY=[77,7]
+    const project=(u:number,km:number):XY=>{
+      const age=leg.start-cygnusStops.cygnus+u*leg.seconds
+      const {eye}=orbitView(age)
+      return [b[0]+scale*km*eye.x,b[1]-scale*km*Math.hypot(eye.y,eye.z)]
+    }
+    const transfer=Array.from({length:145},(_,i)=>{
+      const f=stellarTransit(leg.start+leg.seconds*i/144)!
+      return project(f.u,f.toKm)
+    })
+    return {kind:'wind',a,b,scale,bar:1e7,paths:[],transfer,project,
+      labels:[{p:a,id:'hde',dy:21},{p:b,id:'x1',dy:21}]}
+  }
   if(leg.to.startsWith('barnard')&&leg.to!=='barnard'){
     const scale=91/(planets.barnardE.axis*AU)
     const map=(id:BarnardTarget):XY=>{
@@ -76,7 +93,7 @@ function project(leg:StellarLeg):Chart{
     labels.push({id:'sol',p:[a[0]+(156*along-72*normal)/span,a[1]-(72*along+156*normal)/span],dy:-17})
   }
   return {
-    kind:'long',a,b,scale,bar:leg.to==='arcturus'?5*lightYear:leg.length>=lightYear?lightYear:2000*AU,
+    kind:'long',a,b,scale,bar:leg.to==='cygnus'?1000*lightYear:leg.to==='arcturus'?5*lightYear:leg.length>=lightYear?lightYear:2000*AU,
     paths:[],labels
   }
 }

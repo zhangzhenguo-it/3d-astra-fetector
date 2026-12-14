@@ -31,6 +31,8 @@ export class Soundtrack {
   private wantsPlay=false
   private touched=false
   private retried=false
+  private offset=0
+  private readonly cue=navigator.vendor.startsWith('Apple')?window.__astraScoreCue:undefined
   private readonly pages?:PagesScore
   private signal?:{ctx:AudioContext,buffer:AudioBuffer}
   private ringing?:{source:AudioBufferSourceNode,level:GainNode}
@@ -44,7 +46,7 @@ export class Soundtrack {
       // the embedded track as its end. Retry only once per play gesture.
       if(this.wantsPlay&&!this.retried&&this.audio.ended&&this.shortTrack()){
         this.retried=true
-        this.startTrack(this.audio.currentTime,this.audio.playbackRate)
+        this.startTrack(this.currentTime,this.audio.playbackRate)
       }
     })
     this.audio.addEventListener('volumechange',()=>{
@@ -55,12 +57,24 @@ export class Soundtrack {
       }
     })
   }
+  // Keep the player on its absolute clock even when the decoder reads
+  // only the later part of the embedded score. Allow MP3 preroll on seeks.
+  get currentTime(){return this.offset+this.audio.currentTime}
+  private selectTrack(t:number){
+    const cue=this.cue&&t>=this.cue.start+1?this.cue:undefined
+    const offset=cue?.start??0
+    if(this.touched&&this.offset===offset)return
+    const url=asset('media/score.mp3'),head=url.indexOf(',')+1
+    this.audio.src=cue?url.slice(0,head)+url.slice(head+cue.base64):url
+    this.offset=offset
+    this.audio.load()
+  }
   unlock(destination?:number){
     if(destination!==undefined)this.pages?.prime(destination)
     if(!this.touched){
+      if(!this.pages)this.selectTrack(destination??0)
+      else if(this.audio.src)this.audio.load()
       this.touched=true
-      if(!this.pages)this.audio.src=asset('media/score.mp3')
-      if(this.audio.src)this.audio.load()
       // Unlock both audio paths within the user's first play gesture.
       try{
         const ctx=new AudioContext({latencyHint:'interactive'})
@@ -111,18 +125,23 @@ export class Soundtrack {
     this.startTrack(t,rate)
   }
   private shortTrack(){
-    return this.audio.duration>0&&this.audio.duration<duration-1
+    return this.audio.duration>0&&this.offset+this.audio.duration<duration-1
   }
   private startTrack(t:number,rate:number){
+    this.selectTrack(t)
     // Reload before setting currentTime. Seeking on a truncated timeline
     // would clamp to its false end and play() would restart at zero.
     if(this.shortTrack())this.audio.load()
-    this.audio.currentTime=t
+    this.audio.currentTime=t-this.offset
     this.audio.playbackRate=rate
     if(!this.audio.muted)this.audio.play().catch(()=>{})
   }
   pause(){this.wantsPlay=false;this.pages?.cancel();this.stopSignal();this.audio.pause()}
-  get buffering(){return this.wantsPlay&&this.pages?.buffering===true}
+  get buffering(){
+    const a=this.audio
+    return this.wantsPlay&&(this.pages?this.pages.buffering:
+      !a.paused&&!a.muted&&!a.error&&(a.seeking||a.readyState<3))
+  }
   // The media clock keeps running when a costly frame blocks the camera.
   // Recover on the picture side only. Seeking the score here would repeat
   // or cut words in the greetings. Never move the scene backwards either.
@@ -130,7 +149,7 @@ export class Soundtrack {
     const a=this.audio
     const delta=dt*rate
     if(!this.wantsPlay||a.paused||a.muted||a.readyState<3||a.seeking)return delta
-    const ahead=a.currentTime-t
+    const ahead=this.currentTime-t
     const drift=ahead-delta
     if(Math.abs(drift)>.12*rate)return Math.max(0,ahead)
     // Ease out small timing differences without tracking decoder jitter.

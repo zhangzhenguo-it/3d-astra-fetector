@@ -156,9 +156,30 @@ const nextSystem:Itinerary=[
   [stops.arcturus,'arcturus','大角星','Arcturus',
     ['这颗红巨星的直径约为太阳的 25.4 倍。','This red giant spans about 25.4 times the diameter of the Sun.'],
     ['它的体积约为太阳的 1.6 万倍，质量却与太阳相近。','It fills the volume of 16,000 Suns with little more than the mass of one.']],
-  [stops.interstellar,'interstellar','星际空间','Interstellar space',
+  [stops.toCygnus,'toCygnus','飞向天鹅座 X-1','To Cygnus X-1',
     ['恒星风把大角星的物质带入星际空间。','The wind carries matter from Arcturus into interstellar space.'],
-    ['从这里发回的信号，近 37 年后才能抵达地球。','A signal sent home from here takes nearly 37 years to reach Earth.']]
+    ['沿这条航线，光也要走约 6,423 年。','Even light takes about 6,423 years to cover this distance.']],
+  [stops.cygnus,'cygnus','天鹅座 X-1','Cygnus X-1',
+    ['蓝超巨星与一颗恒星级黑洞，绕着共同的质心运行。','A blue supergiant and a stellar black hole circle their common center of mass.'],
+    ['两者中心相距约 3,650 万公里，比水星到太阳还近。','Just 36.5 million km separate them. Mercury orbits farther from the Sun.']],
+  [stops.hde,'hde','蓝超巨星 HDE 226868','HDE 226868',
+    ['这颗蓝白色超巨星，直径只比大角星小一点。','This blue supergiant is almost as wide as Arcturus.'],
+    ['它的表面温度却有 31,100 K，超过大角星的七倍。','At 31,100 K, its surface is over seven times as hot.']],
+  [stops.cygnusWind,'cygnusWind','星风汇流','The stellar wind',
+    ['恒星的辐射把气体推向太空。','Radiation drives gas away from the star.'],
+    ['黑洞的引力让一部分星风改变方向。','The black hole pulls some of the wind off course.']],
+  [stops.x1,'x1','黑洞与吸积盘','The accretion disk',
+    ['气体绕着黑洞旋转，逐渐失去角动量，向内漂移。','As the gas loses angular momentum, it spirals inward.'],
+    ['同一圈气体，朝我们运动的一侧显得格外明亮。','The approaching side of the disk looks brighter as the gas races toward us.']],
+  [stops.cygnusLens,'cygnusLens','光子环','The photon ring',
+    ['黑洞背面的盘面，沿弯曲的光路映到阴影上下。','Light from the far side of the disk bends above and below the shadow.'],
+    ['同一颗星的光沿不同路径抵达，映成多个像。','Light from a single star can reach us along several paths, forming multiple images.']],
+  [stops.cygnusJets,'cygnusJets','双极喷流','Bipolar jets',
+    ['沿着吸积盘的转轴，两束等离子体向相反方向喷出。','Two jets of plasma stream away from opposite sides of the disk.'],
+    ['十八年的射电观测，记录了喷流方向的细微变化。','Radio observations spanning 18 years reveal small changes in the jets’ direction.']],
+  [stops.interstellar,'interstellar','星际空间','Interstellar space',
+    ['蓝超巨星和吸积盘的光，渐渐汇成一点。','The supergiant and the glowing disk recede into a single point of light.'],
+    ['Astra 号继续飞向银河系深处。','Astra flies deeper into the Milky Way.']]
 ]
 function chapter([at,id,title,english,[brief,briefEn],[observation,observationEn]]:Itinerary[number],start=at):Chapter{
   return {start,id,title,english,brief,observation,briefEn,observationEn}
@@ -178,6 +199,7 @@ export const observationEnd=(i:number)=>{
   const id=chapters[i].id
   const leg=id==='crossing'?stellarLegs[0]:id==='toBarnard'?stellarLegs.find(l=>l.to==='barnard'):
     id==='toSirius'?stellarLegs.find(l=>l.to==='siriusA'):id==='toArcturus'?stellarLegs.find(l=>l.to==='arcturus'):
+    id==='toCygnus'?stellarLegs.find(l=>l.to==='cygnus'):id==='cygnusWind'?stellarLegs.find(l=>l.to==='x1'):
       flightPlan.find(l=>l.from===(id==='kuiper'?'arrokoth':id))
   return leg?Math.min(endOf(i),leg.start+1):endOf(i)
 }
@@ -203,7 +225,7 @@ export const route:[id:string,zh:string,en:string,thumbnail?:string][]=[
   ['kuiper','柯伊伯带','Kuiper belt'],['heliosphere','日球层','Heliosphere'],
   ['voyager',beyond.title,'Beyond',beyond.id],['crossing','南门二','α Centauri'],
   ['toBarnard','巴纳德星','Barnard’s Star'],['toSirius','天狼星','Sirius'],['toArcturus','大角星','Arcturus'],
-  ['interstellar','星际空间','Interstellar']
+  ['toCygnus','天鹅座 X-1','Cygnus X-1'],['interstellar','星际空间','Interstellar']
 ]
 // Keep a single clock for both languages, including every timed launch cue.
 type Cue=[start:number,end:number,zh:string,en:string]
@@ -291,6 +313,28 @@ function surveyCues(ch:Chapter):Cue[]{
       at(35,41.6,'越过明亮的星缘，稀薄的大气仍向外延伸。','A thin atmosphere stretches far beyond the bright limb.'),
       at(42.6,49.6,'气体向外加速，星风最终能达到每秒约 '+windSpeed+' 公里。','The gas accelerates outwards. The wind reaches about '+windSpeed+' km/s.'),
       at(50.7,57.8,'星光微微起伏，其中一种振荡约每 3.3 天重复一次。','The light varies slightly. One oscillation repeats about every 3.3 days.')]
+    case 'toCygnus':return [at(0,5.8,brief,briefEn),at(6.1,12.8)]
+    case 'cygnus':return [intro,at(7.6,14.8),at(16.3,23.5,
+      '这对双星每隔约 5.6 天就绕行一周。','The pair completes an orbit every 5.6 days.'),
+      at(24.7,31.5,'蓝超巨星的运动和强烈的 X 射线，揭示了首个公认的黑洞。','The star’s motion and intense X-rays revealed the first widely accepted black hole.')]
+    case 'hde':return [intro,at(7.8,14.5),at(16.1,22.6,
+      '黑洞的潮汐引力把朝向它的星面拉长了。','Tides stretch the side of the star facing the black hole.'),
+      at(24,30.4,'在这一侧，表面重力较弱，星光也稍暗。','The pull at the surface is weaker here, and the star shines a little less brightly.'),
+      at(32.1,39.2,'越过星缘，可以看到成股的气体从表面涌出。','Beyond the limb, streams of gas rise from the surface.')]
+    case 'cygnusWind':return [intro,at(7.6,14),at(15.3,22.1,
+      '被俘获的气体携带着角动量，在黑洞周围形成吸积盘。','The captured gas carries angular momentum and settles into a disk.')]
+    case 'x1':return [intro,at(7.6,14.3),at(15.5,22.9,
+      '越靠近黑洞，绕行越快。湍流把热斑拉成长丝。','Gas orbits faster near the center. Turbulence stretches hot patches into filaments.'),
+      at(24.1,30.5,'盘面上方的炽热日冕，让穿过它的光子获得更高的能量。','Above the disk, photons gain energy in the hot corona.'),
+      at(32,38.9,'这里的颜色映射了肉眼看不见的高能辐射。','False color brings invisible high-energy radiation into view.')]
+    case 'cygnusLens':return [intro,at(7.9,14.4),at(15.7,22.6,
+      '蓝超巨星的光也被弯成了弧。','Light from the blue supergiant bends into arcs, too.'),
+      at(24,30.9,'有些光绕过黑洞不止一圈，叠出一条极细的亮环。','Some light circles the hole repeatedly, tracing a fine ring.'),
+      at(33,40.1,'这是光线追踪模拟。人类尚未直接拍到这颗黑洞的阴影。','This is a simulation. We have yet to image the shadow of Cygnus X-1 directly.')]
+    case 'cygnusJets':return [intro,at(9.4,16.1),at(18.3,25.6,
+      '一种拟合模型给出的喷流速度，约为光速的 68%。','One fit puts the jets’ speed at about 68% of the speed of light.'),
+      at(27.8,34.5,'蓝超巨星吹来的星风，使两束喷流都向外偏转。','Wind from the supergiant bends both jets away from the star.'),
+      at(37.5,45.9,'随双星公转，弯曲的喷流可能在远处绕出螺旋。','As the pair orbits, the bent jets may trace spirals far from the binary.')]
     default:return [intro,at(9.5,16.6)]
   }
 }

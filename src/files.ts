@@ -1,7 +1,10 @@
 import * as T from 'three'
 
 declare global {
-  interface Window { __astra?: Record<string,string> }
+  interface Window {
+    __astra?:Record<string,string>
+    __astraScoreCue?:{start:number,base64:number}
+  }
 }
 export const asset=(name:string)=>window.__astra?.[name] ?? './'+name
 export const compact = Math.min(innerWidth,innerHeight)<620 && matchMedia('(pointer:coarse)').matches

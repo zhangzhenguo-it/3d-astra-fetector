@@ -1,7 +1,7 @@
 import {referenceDate} from './epoch'
 
 const zh=`
-      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二、巴纳德星、天狼星、大角星和天鹅座 X-1。整个航程由浏览器实时渲染。</p>
+      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二、巴纳德星、天狼星、大角星和天鹅座 X-1，最后深入仙后座 A 超新星遗迹。整个航程由浏览器实时渲染。</p>
       <h3>如何看观测数据</h3>
       <p>抵达天体时，短促的提示音响起，右下角逐项显示观测结果。暂停可阅读完整数据。按 D 切换观测数据、提示音、爬升高度和航程星图，按 C 单独切换左侧字幕。</p>
       <p>在太阳系内，「质量」旁的小字表示相当于多少个地球的质量。阿罗科斯的质量尚未直接测定，画面采用模型估算。</p>
@@ -33,6 +33,11 @@ const zh=`
       <p>两颗天体约 5.6 天绕行一周。镜头先加速公转，再放慢内盘的运动。蓝超巨星的轮廓由双星引力和自转共同决定，表面斑纹、星风和吸积盘的细节是模拟。探测器的飞行轨迹为虚构。</p>
       <p>近景以无自旋的史瓦西模型追踪光线。光子环围住的是黑洞的阴影，事件视界在更深处。这里没有直接拍摄的黑洞影像。盘面和日冕的颜色代表不同能量的辐射，星光与高能辐射分开曝光。</p>
       <p>2026 年《自然·天文学》发表的研究分析了 18 年的射电观测。片中采用偏轴模型的估计值，喷流速度约为光速的 68%。星风使喷流偏转，公转可能使它呈螺旋形。画面增强了喷流的亮度和弯曲程度。</p>
+      <h3>仙后座 A 的两种尺度</h3>
+      <p>仙后座 A 距地球约 11,000 光年。天文学家从爆炸的光抵达地球算起，给这片遗迹估出了约 350 年的年龄。沿用前一站的距离，天鹅座 X-1 与这颗中子星相距约 7,425 光年。</p>
+      <p>明亮的抛射物散布在约 13 光年宽的破碎壳层上，最外侧的冲击波还要更远。不同波段看到的边界并不一致。这里采用钱德拉团队的三维模型和韦伯望远镜的两组红外观测，模拟气团深度、运动、颜色和亮度。远处的光回声来自遗迹后方约 170 光年的尘埃。镜头用长焦放大它，再回到前方的冲击波。</p>
+      <p>钱德拉在 1999 年发现了 X 射线点源 CXOU J232327.9+584842。这颗年轻的中子星称作中央致密天体（CCO），自转周期至今未确定。镜头围绕它运动，星面热纹是艺术模拟。最后一段星图从内腔一处假设的富氧丝网算起。</p>
+      <p>碳大气光谱拟合的一组参数给出约 1.65 个太阳的质量和 12.9 公里的半径。按这组参数计算，远处的观测者能同时看见约 79% 的星面。光线追踪采用无自旋的史瓦西模型。光度为表面局部辐射功率，表观半径、引力红移和可见比例均按远处观测计算。星面近掠是虚构情节。</p>
       <details id="encounter-notes"><summary>日球层外的镜头（含剧情）</summary>
       <p>旅行者 1 号于 2012 年 8 月 25 日进入星际空间。Astra 号与它的交会是虚构情节。飞行位置与速度取自同一时刻的 JPL 轨迹预报，临近时镜头从两艘探测器之间穿过。</p>
       <p>实物的磁强计伸展臂长约 13 米，两根等离子体波天线各长约 10 米。为让两艘探测器在同一画面里更容易辨认，模型将这三根长杆缩短了 40%，碟形天线保留 3.7 米的直径。</p>
@@ -49,7 +54,7 @@ const zh=`
       <p>发射场的海岸远景使用 OpenAI 图像生成工具制作。配乐《Earthlight》与飞行音效为本片原创，太空段的声音用于叙事。三维渲染使用 Three.js，字体采用 Manrope、IBM Plex Mono 和 Noto Sans SC。</p>
 `
 const en=`
-      <p>Astra is a fictional deep space probe. Its journey from Earth through the Solar System to Alpha Centauri, Barnard’s Star, Sirius, Arcturus and Cygnus X-1 unfolds in real time in your browser.</p>
+      <p>Astra is a fictional deep space probe. Its journey from Earth through the Solar System to Alpha Centauri, Barnard’s Star, Sirius, Arcturus, Cygnus X-1 and Cassiopeia A unfolds in real time in your browser.</p>
       <h3>Observations</h3>
       <p>A short tone signals each new observation. Pause to see all the readings at once. Press D to toggle observations, tones, altitude and flight charts. Press C to toggle captions independently.</p>
       <p>In the Solar System, the small number beside Mass compares each object with Earth. Arrokoth’s mass comes from a model. No spacecraft has measured it directly.</p>
@@ -81,6 +86,11 @@ const en=`
       <p>The opening view speeds up a 5.6-day orbit. The close pass slows the inner disk down. Gravity and rotation shape the blue supergiant. The surface patterns, stellar wind and accretion flow are simulated. Astra follows a fictional trajectory.</p>
       <p>The camera traces light in a nonrotating Schwarzschild model. The photon ring outlines the shadow. The event horizon lies deeper in. This system’s shadow has yet to be imaged directly. The film uses false color for the disk and corona, exposing starlight and high-energy emission separately.</p>
       <p>A 2026 study in <i>Nature Astronomy</i> analyzed 18 years of radio observations. We use its tilted jet fit, with a speed of about 68% of light speed. The wind bends the jets, and orbital motion may give them a helical shape. The film enhances the jets’ brightness and curvature.</p>
+      <h3>Two scales in Cassiopeia A</h3>
+      <p>Cassiopeia A lies about 11,000 light-years from Earth. The supernova light reached us roughly 350 years ago. With the adopted distance to Cygnus X-1, the two objects are about 7,425 light-years apart.</p>
+      <p>The model spans about 13 light-years across the bright ejecta. The forward shock lies farther out. Different wavelengths trace different edges. The Chandra team’s 3D model and two Webb infrared mosaics guide the reconstruction. Depths, motions and false colors are illustrative. A long lens follows a thermal light echo in dust some 170 light-years behind the remnant.</p>
+      <p>Chandra detected the X-ray point source CXOU J232327.9+584842 in 1999. This young neutron star is a central compact object (CCO). Its spin period remains unknown. The camera orbits the star. The surface pattern and the final route from the oxygen web are illustrative.</p>
+      <p>One carbon-atmosphere fit gives a mass of 1.65 Suns and a radius of 12.9 km. A distant observer would see about 79% of the surface at once. The model traces rays in a nonrotating Schwarzschild spacetime. Luminosity is local to the surface. Apparent radius, redshift and visible fraction refer to a distant observer. The close pass is fictional.</p>
       <details id="encounter-notes"><summary>Beyond the heliopause (spoilers)</summary>
       <p>Voyager 1 entered interstellar space on August 25, 2012. Its meeting with Astra is fictional. Voyager’s position and speed come from the JPL trajectory forecast for the same instant as the chart. As the probes approach, the camera passes between them.</p>
       <p>The real magnetometer boom is about 13 m long. Each plasma wave antenna is about 10 m long. We shortened these three components by 40% so both probes could fit in the frame. The dish retains its 3.7 m diameter.</p>

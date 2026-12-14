@@ -3,6 +3,8 @@ import { viewport } from './viewport'
 import * as T from 'three'
 import { SiriusScene } from './siriusScene'
 import { ArcturusScene } from './arcturusScene'
+import { CassiopeiaScene } from './cassiopeiaScene'
+import { casStops } from './cassiopeia'
 import { CygnusScene } from './cygnusScene'
 import { cygnusStops } from './cygnus'
 import { siriusStops } from './sirius'
@@ -46,6 +48,7 @@ export class Journey {
   sirius?:SiriusScene
   arcturus?:ArcturusScene
   cygnus?:CygnusScene
+  cassiopeia?:CassiopeiaScene
   frontier?:Frontier
   voyager?:Voyager
   eruption:Eruption
@@ -68,6 +71,7 @@ export class Journey {
     return (t+ahead>=171&&t<230)||(t+ahead>=299&&t<311)||(t+ahead>=426&&t<461)
   }
   ready(sec:number){
+    if(sec>=casStops.casFlight)return !!this.cassiopeia?.loaded
     if(sec>=cygnusStops.cygnusFlight)return !!this.cygnus?.loaded
     if(sec>=siriusStops.arcturusFlight)return !!this.arcturus?.loaded
     if(sec>=siriusStops.siriusFlight)return !!this.sirius
@@ -132,9 +136,13 @@ export class Journey {
       this.arcturus??=new ArcturusScene(this.stage,sec<siriusStops.arcturusFlight)
       promises.push(this.arcturus.ready)
     }
-    if(sec+lookAhead>=cygnusStops.cygnusFlight){
+    if(sec+lookAhead>=cygnusStops.cygnusFlight&&sec<casStops.casFlight){
       this.cygnus??=new CygnusScene(this.stage,sec<cygnusStops.cygnusFlight)
       promises.push(this.cygnus.ready)
+    }
+    if(sec+lookAhead>=casStops.casFlight){
+      this.cassiopeia??=new CassiopeiaScene(this.stage,sec<casStops.casFlight)
+      promises.push(this.cassiopeia.ready)
     }
     await Promise.all(promises)
   }
@@ -153,6 +161,7 @@ export class Journey {
     }
   }
   hide(){
+    if(this.cassiopeia)this.cassiopeia.root.visible=false
     if(this.cygnus)this.cygnus.root.visible=false
     if(this.arcturus)this.arcturus.root.visible=false
     if(this.sirius)this.sirius.root.visible=false
@@ -172,6 +181,7 @@ export class Journey {
     return lightDir(az,el)
   }
   draw(sec:number){
+    if(sec>=casStops.casFlight)return this.cassiopeia!.draw(sec)
     if(sec>=cygnusStops.cygnusFlight)return this.cygnus!.draw(sec)
     if(sec>=siriusStops.arcturusFlight)return this.arcturus!.draw(sec)
     if(sec>=siriusStops.siriusFlight)return this.sirius!.draw(sec)

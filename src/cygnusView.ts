@@ -4,7 +4,8 @@
 import {Matrix4,Quaternion,type Vector3} from 'three'
 import {giantAxes,giantViews,giantFraming} from './arcturusView.ts'
 import {giantRadius} from './arcturus.ts'
-import {cygnusPosition,lightYear} from './astrometry.ts'
+import {casLegLY,casPosition,cygnusPosition,lightYear} from './astrometry.ts'
+import {casDeparture,casKeys} from './cassiopeia.ts'
 import {stellarKeyTime} from './stellarClock.ts'
 import {stellarTransit,logRangeRate} from './centauri.ts'
 import {arrivalGap,arrivalImpact,arrivalR,approachRates,cygnus,cygnusKeys,cygnusStops,
@@ -26,7 +27,8 @@ export function cygnusAxes(ar:number){
   const intercept=new Quaternion().setFromUnitVectors(forward.clone().applyQuaternion(last.q),heading)
     .multiply(last.q)
   const toSky=intercept.multiply(orbitBasis(0).invert())
-  return {previous,last,target,heading,toSky}
+  const outbound=casPosition.clone().applyQuaternion(previous.previous.toSky).sub(target).normalize()
+  return {previous,last,target,heading,toSky,outbound}
 }
 type Axes=ReturnType<typeof cygnusAxes>
 
@@ -196,6 +198,19 @@ export function cygnusViews(sec:number,ar:number,axes=cygnusAxes(ar),height=860)
   const observer=axis.clone().applyQuaternion(local).multiplyScalar(range)
   observer.x+=focus
   const frame=toSky.clone().multiply(orbitRotation(phase))
+  // Curve the final pullback into the next course once the binary is
+  // unresolved. Preserve its angular position and the true distance to
+  // both ends at the chart handover, including on narrow screens.
+  if(t>292){
+    const dt=t-(casKeys.casFlight-arrival)
+    const r=range*pairGap/lightYear
+    const f=casDeparture.advance*Math.exp(casDeparture.rate*dt)
+    const along=(r*r+f*(2*casLegLY-f))/(2*casLegLY)
+    const eye=axis.clone().applyQuaternion(local).applyQuaternion(frame)
+    const turn=eye.clone().projectOnPlane(axes.outbound).setLength(Math.sqrt(Math.max(0,r*r-along*along)))
+      .addScaledVector(axes.outbound,along).normalize()
+    frame.premultiply(new Quaternion().slerp(new Quaternion().setFromUnitVectors(eye,turn),smooth(292,315,t)**2))
+  }
   const aim=screen(x/zoom,y/zoom,1,ar).normalize()
   const camera=local.multiply(orbitRotation(-roll*rad)).multiply(new Quaternion().setFromUnitVectors(aim,forward))
   const q=frame.clone().multiply(camera)

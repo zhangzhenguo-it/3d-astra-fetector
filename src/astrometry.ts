@@ -58,6 +58,14 @@ export const cygnusPosition=direction(cygRA-16*3.19/(3.6e6*Math.cos(cygDec*rad))
   cygDec-16*6.35/3.6e6).multiplyScalar(cygnusLY)
 export const cygnusLegLY=skyPositions.arcturus.distanceTo(cygnusPosition)
 
+// CXOU J232327.9+584842. Its motion over the reference epoch is much
+// smaller than the precision of the adopted position and distance.
+// Keep the target at the compact object, slightly off the explosion centre.
+export const casLY=11000
+const casRA=15*(23+23/60+27.9/3600),casDec=58+48/60+42/3600
+export const casPosition=direction(casRA,casDec).multiplyScalar(casLY)
+export const casLegLY=cygnusPosition.distanceTo(casPosition)
+
 export function eccentricAnomaly(mean:number,e:number){
   let E=mean
   for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E))

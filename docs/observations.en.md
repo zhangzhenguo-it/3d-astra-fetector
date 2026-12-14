@@ -124,3 +124,27 @@ The pass over HDE 226868 starts at 29:51. Its volume-equivalent radius is about 
 At 31:46 the inner disk rotates faster and the approaching gas brightens through Doppler beaming. False color reveals high-energy emission from the flow and corona. The photon ring sequence at 32:29 uses the Schwarzschild approximation, omitting spin and frame dragging. For the adopted mass, GM/c² is about 31.3 km. In these units the model horizon lies at 2, the photon sphere at 3, the critical impact parameter is 3√3 and the innermost stable circular orbit is at 6. These are calculated scales. No direct image of this black hole’s shadow exists. See [NASA’s guide to black hole anatomy](https://science.nasa.gov/universe/black-holes/anatomy/) and [Bruneton on real-time ray tracing](https://ebruneton.github.io/black_hole_shader/paper.pdf).
 
 At 33:19 the camera pulls back along the jets. A [2026 Nature Astronomy study](https://www.nature.com/articles/s41550-026-02828-3) analyzed 18 years of radio observations. We adopt its tilted model fit of 0.68c, about 204,000 km/s, and a tilt of 5.2°. The stellar wind bends the jets. The helix at large distances illustrates one possible consequence of orbital motion and travel time. The film enhances the curvature, brightness and motion of knots.
+
+## Cassiopeia A
+
+### Two scales from a single explosion
+
+At 35:47 the survey opens on a supernova remnant. Its apparent age of about 350 years measures the time since light from the explosion reached Earth, after a journey of roughly 11,000 years. The model puts the bright ejecta about 13 light-years across. Different bands trace different boundaries. The main shell, outer shock and entire field of view have different spans. [Webb’s infrared close-ups](https://science.nasa.gov/asset/webb/cassiopeia-a-close-ups-nircam-image/) show fragments about 100 AU across or smaller and a dust cloud called Baby Cas A some 170 light-years behind the remnant.
+
+At 36:27 a light echo sweeps across that dust. For a grain at distance r from the explosion and coordinate z toward Earth, the extra path compared with direct light is approximately r − z. The flash heats successive folds in the cloud. The bright pattern can move rapidly even as the grains barely move. The film speeds up the sweep and enhances its contrast. See [NASA’s account of Webb’s thermal light echoes](https://science.nasa.gov/missions/webb/nasas-webb-reveals-intricate-layers-of-interstellar-dust-gas/).
+
+At 36:57 blue arcs trace X-ray synchrotron emission at the leading shock. Orange marks heated dust behind it. We use a forward shock radius of about 8.4 light-years and a speed of about 5,000 km/s. Both vary with direction. See [Chandra’s multiwavelength guide](https://chandra.si.edu/deadstar/deadstar.html) and [Vink et al. on the forward and reverse shocks](https://doi.org/10.3847/1538-4357/ac590f).
+
+At 37:37 knots carry oxygen, sulfur, silicon, argon and iron. [Optical and near-infrared observations](https://arxiv.org/abs/2501.07708) give transverse speeds of about 3,500 to 6,000 km/s for optical ejecta in the main shell. As the reverse shock strips material from the knots, wakes extend 0.2 to 0.5 arcseconds. Some material slows by as much as 1,000 km/s.
+
+The web at 38:22 consists of oxygen-rich material that the reverse shock has yet to heat. Webb resolves details down to about 0.01 parsec. The earlier dust sheet, known as the Green Monster, has holes around one arcsecond across, about 0.053 light-years at the adopted distance. The holes belong to the sheet. They are separate from the web. See [Milisavljevic et al. on Webb’s observations](https://doi.org/10.3847/2041-8213/ad324b).
+
+### CXOU J232327.9+584842
+
+At 39:43 Astra reaches the Cassiopeia A Neutron Star. This central compact object (CCO) appeared in Chandra’s first-light image in 1999. [Chandra’s account of the carbon atmosphere](https://www.chandra.harvard.edu/photo/2009/cassio/index.html) describes a surface at about two million kelvin under roughly ten centimeters of carbon. The estimated diameter is 20 to 30 km. The spin period remains unknown. The simulation assigns no periodic beams. No planets have been confirmed, which leaves open the possibility of undetected companions.
+
+The camera circles the star. The film exaggerates an illustrative temperature pattern. The model places the star about 0.38 light-years from the explosion center in projection, setting the unknown line-of-sight offset to zero. See [measurements of the neutron star’s motion](https://arxiv.org/abs/2310.19879).
+
+At 40:22 the mass of 1.65 solar masses and radius of 12.9 km come from [one carbon-atmosphere fit by Wijngaarden et al.](https://academic.oup.com/mnras/article/484/1/974/5280049). The local bolometric luminosity follows from 4πR²σT⁴ with an effective surface temperature of two million kelvin. For scale, light in vacuum traverses one model diameter in about 86 microseconds.
+
+At 41:04 a Schwarzschild model neglects rotation. With u = 2GM/(Rc²), the surface redshift is 1/√(1−u) − 1, local gravity is GM/(R²√(1−u)) and local escape speed is c√u. The apparent radius at large distances is about 16.4 km. Numerical integration of a ray tangent to the surface gives a visible fraction of about 79% for a distant observer. Close views correct the ray paths for the camera’s distance. See [Beloborodov on light bending near neutron stars](https://arxiv.org/abs/astro-ph/0201117). These values depend on the chosen mass and radius.

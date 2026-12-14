@@ -2,6 +2,23 @@
 
 Press L to open the flight plan. Choose Flight legs to start at any departure. Press D to toggle the readings and chart or C to toggle chapter captions independently.
 
+## Skip long crossings
+
+The switch in the upper right starts off. When it is off, the player pauses once at departure for Alpha Centauri. Choose **Yes, turn on** to jump to 50 AU from Proxima or **No, play in full** to continue the whole crossing. Esc also continues in full. The browser remembers the setting across visits to the same page when local storage is available.
+
+With the switch on, the player seeks to the approach as soon as the departure chapter begins. Turning it on mid-flight makes the same jump if the approach is still ahead. A paused player stays paused. Chapters and the progress bar keep their original timestamps.
+
+| Destination | Departure | Resume at | Range |
+| --- | ---: | ---: | ---: |
+| Alpha Centauri · Proxima | 13:05 | 13:20.69 | 50 AU |
+| Barnard’s Star | 17:40 | 17:59.53 | 50 AU |
+| Sirius A | 22:14 | 22:39.33 | 50 AU |
+| Arcturus | 25:44 | 26:26.19 | 50 AU |
+| Cygnus X-1 | 27:47.5 | 29:04.90 | 50 AU |
+| Cassiopeia A | 34:15 | 35:43.26 | 120 ly |
+
+The [entry times](../src/approach.ts) come from the same range curve as the chart and readout. The **Cassiopeia A Neutron Star** classic flight also starts 120 light-years out, preserving the panorama, light echo and passage through the shell. **Cygnus X-1 Black Hole** shares the 50 AU starting point with the automatic jump. All legs of one light-year or less play in full, including the final 0.82 light-years from the inner web to the neutron star.
+
 ## From the Moon to the Sun
 
 In the ephemeris snapshot at **00:00 TDB on December 13, 2026**, Earth and the Moon are about 405,199 km apart, measured center to center. The Moon and the Sun are about 146,992,652 km apart. That is about 363 times as far. Light takes about 1.35 seconds and 8 minutes 10 seconds respectively to cover those distances. Both distances vary with the date.
@@ -144,3 +161,17 @@ This itinerary places Cygnus X-1 **6,432 light-years from the Sun**. The model p
 ## From HDE 226868 to the black hole
 
 Kepler’s third law gives a center-to-center separation of about 36.5 million km and a light time of 122 seconds for the modeled circular orbit. At 31:07 Astra leaves the focused stellar wind for the last 39 seconds of the approach. The chart rotates around the line joining the two centers to keep Astra and both centers in the same plane. The gold marker follows the curved path. Range is measured to the black hole’s center. The inner disk survey begins at 31:46.
+
+## From Cygnus X-1 to Cassiopeia A
+
+Astra leaves Cygnus X-1 at 34:15. The chart leg starts at 34:30 and the survey at 35:47. The 92 seconds include the turn, the approach and a distant view lasting 26 seconds from 34:50 to 35:16. The chart has marks every 1,000 light-years. At first the probe retains a component of velocity across the new course. The marker shows progress toward the destination. Range is the three-dimensional distance to it.
+
+The [neutron star’s identifier](https://www.chandra.harvard.edu/photo/2009/cassio/index.html) gives an approximate right ascension of 23h 23m 27.9s and declination of +58°48′42″. We adopt 11,000 light-years from Earth and keep Cygnus X-1 at 6,432 light-years from the Sun. The length of the difference between their position vectors is about **7,425 light-years**, rounded to 7,400 in the captions. Earth’s displacement from the Sun and small proper motions are negligible at this precision. The route uses present-day directions and distances without predicting the sky thousands of years from now.
+
+The sight line from Cygnus X-1 differs from Earth’s by about 34°. The camera rounds the shell toward its Earth-facing side. At 36:27 a long lens picks out a [light echo](https://science.nasa.gov/asset/webb/cassiopeia-a-close-ups-nircam-image/) about 170 light-years behind the remnant. The probe stays outside the shell. It approaches the shock at 36:57, the ejecta at 37:37 and the interior web at 38:22.
+
+## From the inner web to the neutron star
+
+The final 45-second approach begins at 38:58 at an illustrative point in the web 0.82 light-years from the star. The chart scale bar spans 10,000 AU. The marker’s distance from the star matches the range readout. Logarithmic interpolation carries the camera continuously across ten orders of magnitude. At 39:43 the survey begins. At 40:22 the camera skims the limb, then pulls back for a full view of the disk at 41:04.
+
+The departure at 41:52 follows the probe back out through the same structures, seen from the other side. Astra continues into interstellar space at 42:47. The journey ends at 43:11. Time is compressed. The fictional probe and its path ignore tidal forces, intense radiation and the requirements of a real orbit.

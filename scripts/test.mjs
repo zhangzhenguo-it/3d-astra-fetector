@@ -1,5 +1,6 @@
 // Exercise the single file offline or an isolated Pages build on loopback.
 import {chromium,webkit,firefox} from 'playwright'
+import {testApproachPlayer} from './test-approach.mjs'
 import {testBarnard} from './test-barnard.mjs'
 import {testSirius,testSiriusLayout} from './test-sirius.mjs'
 import {testCentauri} from './test-centauri.mjs'
@@ -9,6 +10,7 @@ import {testOrientation} from './test-orientation.mjs'
 import {testRouteScroll} from './test-route-scroll.mjs'
 import {testGiant,testGiantLayout} from './test-arcturus.mjs'
 import {testCygnus,testCygnusLayout} from './test-cygnus.mjs'
+import {testCassiopeia,testCassiopeiaLayout} from './test-cassiopeia.mjs'
 import {testFPS} from './test-fps.mjs'
 import {testLookback} from './test-lookback.mjs'
 import {mkdtemp,rm,copyFile} from 'node:fs/promises'
@@ -125,6 +127,7 @@ try{
       let visible='',x,y
       const panel=document.getElementById('observation')
       function scan(now){
+        if(document.getElementById('crossing-prompt').open)document.getElementById('crossing-no').click()
         const s=window.astra.state
         if(s.active==='flight'&&s.playing){
           first??=now
@@ -201,6 +204,14 @@ try{
   }else{
     await click('#begin')
     await p.waitForFunction(()=>astra.state.time>.25&&astra.state.audio&&astra.state.audioTime>.1)
+    if(wk&&!site){
+      const join=await p.evaluate(()=>window.__astraScoreCue.start+1)
+      await p.evaluate(t=>astra.seek(t,true),join-1.5)
+      await p.waitForFunction(t=>astra.state.audioTime>t+.7&&astra.state.audio&&
+        Math.abs(astra.state.time-astra.state.audioTime)<.3,join)
+      await p.evaluate(()=>astra.seek(0,true))
+      await p.waitForFunction(()=>astra.state.time>.25&&astra.state.audioTime>.1&&astra.state.audioTime<5)
+    }
     await testFPS(p,click)
     const subtitles=p.locator('#subtitles')
     const captionIcon=async enabled=>{
@@ -262,7 +273,7 @@ try{
     }
     await p.waitForFunction(()=>!astra.state.waiting)
     const tappedTime=(await read()).time
-    // Compare with the coordinate actually sent. At 34:39 a single
+    // Compare with the coordinate actually sent. At 43:11 a single
     // CSS pixel can span nearly six seconds on a portrait phone.
     const targetTime=mobile?(Math.round(x)-box.x)/box.width*duration:fraction*duration
     assert.ok(Math.abs(tappedTime-targetTime)<(mobile?.051:2.25),'Scrubber missed its target '+JSON.stringify({tappedTime,targetTime,x,y,box}))
@@ -274,6 +285,9 @@ try{
     await click('#home')
     await p.waitForFunction(()=>astra.state.active==='title')
     await click('.stop.centauri')
+    await p.locator('#crossing-prompt').waitFor({state:'visible'})
+    assert.ok(!(await read()).playing&&!(await read()).audio)
+    await click('#crossing-no')
     await p.waitForFunction(()=>astra.state.playing&&!astra.state.waiting&&document.querySelector('#name').textContent==='飞向南门二')
     await click('#playlist')
     await click('#by-leg')
@@ -330,8 +344,8 @@ try{
     await p.waitForFunction(()=>window.classicStart&&astra.state.playing&&astra.state.audio&&!astra.state.waiting&&
       astra.state.audioTime>window.classicStart.time+.5&&Math.abs(astra.state.time-astra.state.audioTime)<.3)
     const first=await p.evaluate(()=>window.classicStart)
-    assert.deepEqual(first.range,['20.00','AU'])
-    assert.ok(Math.abs(stellarTransit(first.time).toKm/AU-20)<1e-8)
+    assert.deepEqual(first.range,['50.00','AU'])
+    assert.ok(Math.abs(stellarTransit(first.time).toKm/AU-50)<1e-8)
     assert.ok((await read()).time<stops.cygnus)
     await click('#home')
     await p.waitForFunction(()=>astra.state.active==='title')
@@ -353,6 +367,25 @@ try{
       astra.state.audioTime>t&&Math.abs(astra.state.audioTime-astra.state.time)<.3,stops.x1)
     await click('#home')
     await p.waitForFunction(()=>astra.state.active==='title')
+    await click('.stop.toCassiopeia')
+    await p.waitForFunction(t=>astra.state.playing&&!astra.state.waiting&&astra.state.audioTime>t&&
+      document.querySelector('#name').textContent==='飞向仙后座 A',stops.toCassiopeia)
+    assert.ok((await read()).time<stops.casFlight,'Skipped the departure from Cygnus X-1')
+    await click('#playlist')
+    await click('#by-leg')
+    for(const [i,time] of [[35,stops.casFlight],[36,stops.neutronFlight]]){
+      await click('[data-leg="'+i+'"]')
+      await p.waitForFunction(t=>astra.state.navDrawn&&astra.state.time>t&&astra.state.audioTime>t,time)
+      await click('#playlist')
+      assert.equal(await p.locator('[data-leg="'+i+'"]').getAttribute('aria-current'),'true')
+    }
+    await click('#by-chapter')
+    await click('.entry[data-to="'+chapterAt(stops.neutron)+'"]')
+    await p.waitForFunction(t=>document.querySelector('#observation').dataset.body==='neutron'&&
+      astra.state.audioTime>t&&Math.abs(astra.state.audioTime-astra.state.time)<.3,stops.neutron)
+    await click('#home')
+    await p.waitForFunction(()=>astra.state.active==='title')
+    await testApproachPlayer(p,click,mobile)
     if(mobile&&browser.browserType()===chromium)await testRouteScroll(p,click)
     if(mobile)await testOrientation(p,click)
     else assert.ok(await p.locator('#landscape').isHidden())
@@ -436,6 +469,8 @@ try{
     await testGiantLayout(p)
     await testCygnus(p)
     await testCygnusLayout(p)
+    await testCassiopeia(p)
+    await testCassiopeiaLayout(p)
     const approach=await p.evaluate(async times=>{
       const samples=[]
       for(const t of times){
@@ -569,7 +604,8 @@ try{
     await visit('proximaB')
     await visit('triad')
     const extension=['barnard','barnardD','barnardB','barnardC','barnardE','quartet','siriusA','siriusB','siriusPair','arcturus',
-      'cygnus','hde','cygnusWind','x1','cygnusLens','cygnusJets']
+      'cygnus','hde','cygnusWind','x1','cygnusLens','cygnusJets',
+      'cassiopeia','casEcho','casShock','casEjecta','casWeb','neutron','neutronCarbon','neutronLens']
     for(const id of extension)await visit(id)
     assert.deepEqual(await cues(),['earth','jupiter','proxima','proximaB','triad',...extension],'Pause, mute, hidden data or a seek replayed the cue')
     await p.evaluate(value=>astra.seek(value,true),duration-.55)
@@ -580,7 +616,7 @@ try{
     await key('k')
     await click('#home')
     assert.deepEqual(errors,[])
-    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length)+' observation windows, including the triple, quartet, binaries and black hole, Voyager, record, sound, controls, end and replay.')
+    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length)+' observation windows, including the triple, quartet, binaries, black hole, Cas A and neutron star, Voyager, record, sound, controls, end and replay.')
   }
   site?.check(flight)
 }finally{

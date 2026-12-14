@@ -1,12 +1,23 @@
 # Astra 号 · 星际远航
 
-双击本地构建的 **`Astra.html`**，选择「开始旅程」进入中英双语实时三维版。跟随探测器穿越太阳系，飞向南门二、巴纳德星、天狼星和大角星，再前往天鹅座 X-1，探访蓝超巨星与黑洞。全程 34 分 39 秒，含 55 个章节和 35 段飞行。点火、分离与飞行画面跟随原创立体声配乐《Earthlight》展开。
+双击本地构建的 **`Astra.html`**，选择「开始旅程」进入中英双语实时三维版。跟随探测器穿越太阳系，飞向南门二、巴纳德星、天狼星和大角星，经过天鹅座 X-1 的蓝超巨星与黑洞，再深入仙后座 A 超新星遗迹，近看一颗年轻中子星。全程 43 分 11 秒，含 65 个章节和 37 段飞行。点火、分离与飞行画面跟随原创立体声配乐《Earthlight》展开。
 
-在首页「经典航程」下点 **天鹅座 X-1 黑洞航程**，从距双星系统 20 AU 处开始播放（约 29:06.65），到片尾约 5 分 32 秒。想看从大角星出发的完整航段，可点底部的「天鹅座 X-1」。
+右上角的 **跨越光年级航行** 初次打开时默认关闭。准备飞往南门二时，如果开关仍关闭，播放器会暂停并询问是否开启。选「是，开启」立即跳播，选「否，完整播放」继续原航程。浏览器允许本地存储时，刷新或下次打开同一页面会恢复上一次的选择。
 
-**Interstellar Odyssey**　Travel from Earth to Alpha Centauri, Barnard’s Star, Sirius, Arcturus and the black hole binary Cygnus X-1 in 34 minutes and 39 seconds. After `npm ci` and `npm run build`, open `Astra.html` and select **Start journey**. Choose **α Centauri** (13:05), **Barnard’s Star** (17:40), **Sirius** (22:14), **Arcturus** (25:44) or **Cygnus X-1** (27:47.5) on the opening screen to start at an interstellar crossing. Use the gear in the upper right to choose **中文** or **English**. During playback, select the padlock to hide the controls and prevent accidental taps. Select the same button or press Esc to unlock. See [images and sound](./docs/assets.en.md), [flight data](./docs/navigation.en.md) and [observations](./docs/observations.en.md).
+开启后，超过 1 光年的航段会直接跳到距目标 50 AU 的位置。仙后座 A 是例外，从相距 **120 光年** 处开始，能看到遗迹全景和光回声。1 光年及以内的飞行完整保留。跳播时，画面、进度条和配乐一起跳转，播放速度不变。
 
-Under **Classic flights**, select **Cygnus X-1 Black Hole** to start 20 AU from the binary system (about 29:06.65). About 5 minutes and 32 seconds remain. For the full crossing from Arcturus, choose **Cygnus X-1** in the destination list at the bottom.
+片头的「经典航程」可直接进入两个近距离航段。
+
+- **仙后座 A 中子星航程** 从 35:43.26 开始，距仙后座 A 约 120 光年，到片尾约 7 分 28 秒。按 L 选「仙后座 A 中子星」（39:43）或「星缘之外」（41:04）可直接看中子星或引力透镜。
+- **天鹅座 X-1 黑洞航程** 从 29:04.90 开始，距双星系统 50 AU。含后续仙后座 A 航程，完整播放到片尾约 14 分 06 秒，开启跳播后约 12 分 38 秒。
+
+想看完整的离场、转向和巡航，关闭开关后点底部的「天鹅座 X-1」（27:47.5）或「仙后座 A」（34:15）。
+
+**Interstellar Odyssey**　Travel from Earth to Alpha Centauri, Barnard’s Star, Sirius, Arcturus, Cygnus X-1 and the neutron star inside Cassiopeia A in 43 minutes and 11 seconds. After `npm ci` and `npm run build`, open `Astra.html` and select **Start journey**. Use the gear in the upper right to choose **中文** or **English**. During playback, select the padlock to hide the controls and prevent accidental taps. Select the same button or press Esc to unlock. See [images and sound](./docs/assets.en.md), [flight data](./docs/navigation.en.md) and [observations](./docs/observations.en.md).
+
+**Skip long crossings** starts off. If it is still off at departure for Alpha Centauri, playback pauses so you can choose whether to turn it on. The browser remembers your choice for the same page when local storage is available. Use the switch in the upper right to jump to 50 AU from the target on legs longer than one light-year. The Cassiopeia A approach starts 120 light-years out so you can see the whole remnant and the light echo. The picture, timeline and score jump together at the current playback speed.
+
+Under **Classic flights**, choose **Cassiopeia A Neutron Star** to start at 35:43.26 with about 7 minutes and 28 seconds left, or **Cygnus X-1 Black Hole** to start 50 AU from the binary at 29:04.90. The latter runs for about 14 minutes and 6 seconds with skipping off or 12 minutes and 38 seconds with it on. To watch either full crossing, turn skipping off and choose **Cygnus X-1** (27:47.5) or **Cassiopeia A** (34:15) on the bottom rail.
 
 Press **P** or select **Playback settings → Frame rate (FPS)** to see the average rendering rate over each half-second of animation. The counter stays visible when the controls fade.
 
@@ -27,7 +38,7 @@ npm run dev
 
 ## 电影版
 
-- 南门二、巴纳德星、天狼星、大角星和天鹅座 X-1 航程已加入实时三维版。此前导出的 13 分 30 秒电影只包含太阳系航程。当前版本如需另行导出，见[导出和检查电影](#导出和检查电影)。
+- 南门二、巴纳德星、天狼星、大角星、天鹅座 X-1 和仙后座 A 航程已加入实时三维版。此前导出的 13 分 30 秒电影只包含太阳系航程。当前版本如需另行导出，见[导出和检查电影](#导出和检查电影)。
 - 章节标题、中文字幕、航程星图和天体数据已绘入画面。视频没有网页播放控件。支持章节的播放器可直接选章。另附的内嵌中文文本轨默认关闭，若播放器自动叠加第二行字幕，可关闭其字幕选项。
 - 想在观看时隐藏文字或数据，可打开实时三维版。下文的快捷键和交互操作适用于网页版。
 
@@ -56,6 +67,8 @@ npm run dev
 **大角星**　片头点「大角星」从 25:44 飞离天狼星，经过 47.5 秒抵达大角星。也可以按 L 选「大角星」（26:31.5）直接看红巨星。27:07.5 左右镜头掠过星缘，留意暗沟边翻涌的气体和向外加速的风。27:29.5 起字幕与数据淡出，能看到整颗星缓慢的明暗变化。[观测说明](./docs/observations.md)列出了延时比例与数据来源。
 
 **天鹅座 X-1**　片头点「天鹅座 X-1」从 27:47.5 离开大角星。29:15 看双星完整绕行一周，29:51 掠过蓝超巨星。按 L 选「黑洞与吸积盘」（31:46）可直接看内盘，选「光子环」（32:29）可看伴星的弧形像。33:19 开始沿双极喷流拉远。按 C 和 D 可分别隐藏字幕和读数。航线采用的距离、观测数据以及模型的适用范围见[航程说明](./docs/navigation.md)和[观测说明](./docs/observations.md)。
+
+**仙后座 A**　探测器从双星出发，35:47 抵达超新星遗迹。先看远处尘埃中的光回声，再穿过冲击波、破碎气团和富氧丝网。38:58 从内腔向中子星飞去。40:22 掠过星缘，41:04 回望时可看到背景星光弯成弧。星面热纹属于模拟。韦布影像和钱德拉模型的用法见[素材说明](./docs/assets.md)。
 
 **回望太阳系**　按 L 选「回望太阳系」（12:43）。12:51 至 12:54，留意左侧的木星云带和大红斑、右下方的土星环影，以及海卫一落在海王星上的影子。13:00 左右，八条行星轨道完整入画。建议横屏以 1× 播放，按 C 可隐藏字幕。
 
@@ -86,7 +99,7 @@ npm run dev
 
 ## 离线观看
 
-- **实时三维版**只需要 `Astra.html` 这一个文件，约 163 MiB。可以单独复制到另一台电脑，断网后从本地磁盘打开。模型、地形、纹理、字体、配乐及许可说明都已内嵌。无需安装 Node.js、开启服务或下载其他素材。
+- **实时三维版**只需要 `Astra.html` 这一个文件，约 190 MiB。可以单独复制到另一台电脑，断网后从本地磁盘打开。模型、地形、纹理、字体、配乐及许可说明都已内嵌。无需安装 Node.js、开启服务或下载其他素材。
 - 推荐在支持 WebGL 2 且已开启硬件加速的桌面浏览器里横屏观看。首次打开需要解码纹理。若系统把文件当作文字或预览打开，请在浏览器中用 `⌘O` 或 `Ctrl+O` 选择该文件。源码目录的 `index.html` 是开发入口。
 - 原版 `original/Astra.html` 只在本机保留，方便对照。`docs/` 下的旧图仍对应 8 分 44 秒的原版。
 
@@ -163,7 +176,17 @@ npm run dev
 | 31:46 – 32:29 | 黑洞与吸积盘 | 掠过内盘的热斑与日冕，俯瞰差速旋转的气体 |
 | 32:29 – 33:19 | 光子环 | 背景星的多重像、弯到阴影上方和下方的盘面与伴星弧光 |
 | 33:19 – 34:15 | 双极喷流 | 从黑洞近旁拉远到双星全景，再退到喷流远端 |
-| 34:15 – 34:39 | 星际空间 | 双星缩成一个光点，Astra 号继续飞行 |
+| 34:15 – 35:47 | 飞向仙后座 A | 离开天鹅座 X-1，飞越约 7,425 光年，远景停留 26 秒 |
+| 35:47 – 36:27 | 仙后座 A | 环绕明亮的破碎壳层，辨认两侧的气团 |
+| 36:27 – 36:57 | 尘埃中的光回声 | 长焦跟随闪光扫过远处的尘埃 |
+| 36:57 – 37:37 | 冲击波前沿 | 沿外缘蓝色细弧掠过受热尘埃 |
+| 37:37 – 38:22 | 破碎的抛射物 | 穿过拖着尾迹的气团和带孔的尘埃薄层 |
+| 38:22 – 39:43 | 内腔丝网 | 在富氧亮丝中寻找偏离爆心的光点，38:58 开始最后一段接近 |
+| 39:43 – 40:22 | 仙后座 A 中子星 | 从远处的 X 射线点源接近完整星盘 |
+| 40:22 – 41:04 | 十厘米的碳大气 | 掠过蓝白色星缘，观察放大的温度差异 |
+| 41:04 – 41:52 | 星缘之外 | 看遗迹和远处星光怎样绕过中子星 |
+| 41:52 – 42:47 | 回望爆心 | 从公里尺度退到光年尺度，从另一侧回望同一片遗迹 |
+| 42:47 – 43:11 | 星际空间 | 亮丝汇成一个光点，Astra 号继续飞行 |
 
 太阳系星图基于 2026 年 12 月 13 日 00:00 TDB 的星历快照。航段间距按三维位置计算，探测器的位置由模拟航线给出。影片压缩飞行时间，保留近景构图与艺术光照。回望镜头保留天体方位，分别调整轨道间距、卫星距离和天体大小，行星自转也经过加速。阴影按画面中的相对位置计算。日球层顶取约 120 AU 并采用伪彩色表现。天体影像与测高数据的出处、海岸远景的生成提示词和声音制作方法见[素材说明](./docs/assets.md)。离线时也可在网页的「设置 → 关于任务与影像来源」中保存完整来源及许可文本。
 
@@ -183,7 +206,7 @@ npm run dev
 
 ### 线上配乐
 
-`npm run deploy` 直接使用已有的 `public/media/score.mp3`，不会重新合成或转码。打开首页就开始分片下载配乐，无需点击「开始旅程」。停留在首页、播放、暂停、静音或返回片头时，下载都会继续到完成。下载不会触发自动播放。首次访问即使没有开始旅程，也可能下载约 34 MB 的配乐，共 130 个分片。
+`npm run deploy` 直接使用已有的 `public/media/score.mp3`，不会重新合成或转码。打开首页就开始分片下载配乐，无需点击「开始旅程」。停留在首页、播放、暂停、静音或返回片头时，下载都会继续到完成。下载不会触发自动播放。首次访问即使没有开始旅程，也可能下载约 52 MB 的配乐，共 199 个分片。
 
 首页无需等配乐下载完。先连续加载开头的 128 KiB 和下一块，再并行下载其余分块。慢速连接会集中带宽依次下载，应用不设速率上限，分块之间也不插入等待。播放和跳章可以优先请求当前位置所需的分块。已下载的部分会在本页保留，重播时直接复用。分块按内容命名，刷新或再次访问时可以复用浏览器缓存。
 
@@ -210,12 +233,12 @@ npm run dev
 | `npm run test:pages` | 用本机 HTTP 服务检查刚构建的 `dist-pages/`，逐字节校验分段音轨，测试跨段选章和声音同步，无需压缩包 |
 | `npm run test:score` | 检查首页、播放、暂停、静音和返回片头时能否下载整首配乐并复用分块，模拟首包延迟、播放中断、数据损坏和跳章，核对浏览器读取的整轨 SHA-256，并检查禁用 Service Worker 时的播放 |
 | `npm run test:cloudflare` | 在临时目录解压并用本机 HTTP 服务测试全部章节，模拟 Pages 返回各个完整静态文件的行为。可用 `RATE=8 npm run test:cloudflare -- --flight` 连播全片 |
-| `npm run test:navigation` | 核对 35 段飞行的距离、投影、转场、交会构图、木星风场与全片时钟。用 12 种画幅检查太阳系回望、星际远景、三星全景和巴纳德星四行星全景，用 14 种窗口尺寸检查天狼星双星的取景与遮挡，用 11 种画幅检查前往大角星的转向、远景和星缘近掠，用 12 种画幅核对天鹅座 X-1 航段、洛希等势面和黑洞光线积分 |
+| `npm run test:navigation` | 核对 37 段飞行的距离、投影、转场、交会构图、木星风场与全片时钟。用 12 种画幅检查太阳系回望、星际远景、三星全景和巴纳德星四行星全景，用 14 种窗口尺寸检查天狼星双星的取景与遮挡，用 11 种画幅检查前往大角星的转向、远景和星缘近掠，用 12 种画幅核对天鹅座 X-1 航段、洛希等势面和黑洞光线积分，用 10 种画幅核对仙后座 A 的两段接近、交接位置和中子星星缘，另用独立积分校验光路 |
 | `npm run test:language` | 从离线版检查首选语言、手动切换、偏好保存、存储受限、锁定与解锁、双语下载和英文字幕、星图、读数及问候提示。加 `-- --cloudflare` 检查上传包，也可指定 `MOBILE=1 BROWSER=webkit` |
 | `npm run test:greetings` | 使用 FFmpeg 解码混音和十段原声，核对每一句的时间、波形相关性和远近电平 |
-| `npm test` | 复制单文件到独立临时目录，断网检查各章及航段中的关键时刻、太阳系、南门二、巴纳德星、天狼星、大角星和天鹅座 X-1 读数、恒星光晕亮度过渡、黑洞阴影、星风和双极喷流、双星长焦成像、固定镜头下的云纹运动、旅行者 1 号和唱片的特写、回望时的海卫一投影和土星环，以及字幕、透明面板、声音、选章、拖动与重播 |
+| `npm test` | 复制单文件到独立临时目录，断网检查各章及航段中的关键时刻、太阳系、南门二、巴纳德星、天狼星、大角星、天鹅座 X-1 和仙后座 A 读数、恒星光晕亮度过渡、黑洞阴影、星风和双极喷流、光回声、激波、丝网、中子星热辐射和透镜成像、双星长焦成像、固定镜头下的云纹运动、旅行者 1 号和唱片的特写、回望时的海卫一投影和土星环，以及字幕、透明面板、声音、选章、拖动与重播 |
 | `MOBILE=1 BROWSER=webkit npm test` | 在 WebKit 中检查触控竖屏、锁定横屏、翻转、选章、拖动和恢复自动方向。另可选 `BROWSER=firefox` 或默认 Chrome |
-| `npm run test:flight` | 从开场播到片尾，逐帧检查 55 个标题的出现次数和位置、162 句说明、观测提示音和问候语顺序，记录帧率。可加 `RATE=8` 加快测试，`LANGUAGE=en` 测试英文版 |
+| `npm run test:flight` | 从开场播到片尾，逐帧检查 65 个标题的出现次数和位置、201 条字幕、观测提示音和问候语顺序，记录帧率。可加 `RATE=8` 加快测试，`LANGUAGE=en` 测试英文版 |
 
 浏览器测试使用 Playwright，优先调用已安装的 Chrome。其他引擎需要对应的 Playwright 浏览器。以上命令不导出视频和预览图。需要重制网页配乐时，可使用 C++17 编译器和带有 libmp3lame 的 FFmpeg 执行 `sh scripts/assets/score.sh`，再重新构建。
 
@@ -232,7 +255,7 @@ npm run test:video -- --current --layers --decode
 
 导出器逐帧驱动三维场景，每帧在 1/120 秒内取样四次，再合成文字和图表。配乐从未压缩的合成音轨生成，混入问候语和观测提示音。封装完成后替换同名 MP4，保留网页版。渲染中断后，保持网页、源码和参数不变，可用 `RESUME=1 npm run render` 从最近的完整片段继续。
 
-视频测试核对画面与声音的时间戳、章节和字幕、十段问候语的波形。`--layers` 根据字幕、航段、观测和问候语的时间表抽取画面，逐项对照原始字形。当前版本共检查 203 个时刻。`--decode` 解码整条音轨和每一帧画面，检查黑帧与相邻重复帧。
+视频测试核对画面与声音的时间戳、章节和字幕、十段问候语的波形。`--layers` 根据字幕、航段、观测和问候语的时间表抽取画面，逐项对照原始字形。检查时刻由当前航程的时间表决定。`--decode` 解码整条音轨和每一帧画面，检查黑帧与相邻重复帧。
 
 ### 源码索引
 
@@ -240,9 +263,11 @@ npm run test:video -- --current --layers --decode
 
 巴纳德星的参数和时刻见 [barnard.ts](./src/barnard.ts)，星际航段的间距见 [astrometry.ts](./src/astrometry.ts)。[barnardView.ts](./src/barnardView.ts) 计算观测方向与取景，[barnardWorld.ts](./src/barnardWorld.ts) 负责地形和大气，[quartet.ts](./src/quartet.ts) 控制四行星全景。
 
-[stellarClock.ts](./src/stellarClock.ts) 将播放时间映射到五段星际飞行的原始镜头时间。从离场转向到开始观测，飞向南门二用时 20 秒，巴纳德星 24 秒，天狼星 30 秒，大角星 47.5 秒，天鹅座 X-1 87.5 秒。相机、探测器、星图和光照共用这条时间线。各段在离场和抵达时都与观测镜头等速衔接。
+[stellarClock.ts](./src/stellarClock.ts) 将播放时间映射到六段星际飞行的原始镜头时间。从离场转向到开始观测，飞向南门二用时 20 秒，巴纳德星 24 秒，天狼星 30 秒，大角星 47.5 秒，天鹅座 X-1 87.5 秒，仙后座 A 92 秒。相机、探测器、星图和光照共用这条时间线。各段在离场和抵达时都与观测镜头等速衔接。
 
 [cygnus.ts](./src/cygnus.ts) 求解蓝超巨星的等势面，[cygnusView.ts](./src/cygnusView.ts) 在双星坐标系里安排视线、轨道和镜头。[cygnusGravity.ts](./src/cygnusGravity.ts) 数值积分史瓦西时空中的光线，[黑洞着色器](./src/shaders/blackHole.frag.glsl) 计算盘面多重像、日冕与背景光。配乐第六乐章见 [cygnus-score.hpp](./scripts/assets/cygnus-score.hpp)。
+
+[cassiopeia.mjs](./scripts/assets/cassiopeia.mjs) 根据韦布红外影像和钱德拉三维模型采样发光气团。[cassiopeiaView.ts](./src/cassiopeiaView.ts) 把跨越光年的飞行衔接到公里尺度。[neutronGravity.ts](./src/neutronGravity.ts) 积分星面光线和掠过星缘的光线，[中子星着色器](./src/shaders/neutron.frag.glsl) 计算近处观察者所见的星面和周围遗迹。配乐第七乐章见 [cassiopeia-score.hpp](./scripts/assets/cassiopeia-score.hpp)。
 
 大角星的观测参数和延时倍率见 [arcturus.ts](./src/arcturus.ts)，[arcturusView.ts](./src/arcturusView.ts) 计算离开天狼星、转向、接近与掠过星缘的镜头。[giantGas.ts](./src/giantGas.ts) 构造三维对流场和星风几何，[arcturusScene.ts](./src/arcturusScene.ts) 协调光球、延伸大气、星风和探测器照明。片尾的 24 秒镜头跟随探测器飞离大角星。
 

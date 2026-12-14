@@ -1,6 +1,8 @@
 // Numeric tests. No image capture, network or external ephemeris files.
+import {testApproachTimes} from './test-approach.mjs'
 import {testBarnardGeometry} from './test-barnard.mjs'
 import {testGiantGeometry} from './test-arcturus.mjs'
+import {testCassiopeiaGeometry} from './test-cassiopeia.mjs'
 import {testCygnusGeometry} from './test-cygnus.mjs'
 import {testSiriusGeometry} from './test-sirius.mjs'
 import assert from 'node:assert/strict'
@@ -26,10 +28,10 @@ function close(a,b,absolute=1e-5){
   assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<absolute,a+' vs '+b)
 }
 assert.equal(legs.length,20)
-assert.equal(flightPlan.length,35)
-assert.equal(chapters.length,55)
+assert.equal(flightPlan.length,37)
+assert.equal(chapters.length,65)
 assert.equal(solarDuration,810)
-assert.equal(duration,2079)
+assert.equal(duration,2591)
 const startOf=id=>chapters.find(c=>c.id===id).start
 assert.equal(startOf('toBarnard')-startOf('proxima'),255)
 assert.equal(startOf('toSirius')-startOf('barnard'),250)
@@ -41,7 +43,7 @@ assert.equal(startOf('toCygnus')-startOf('arcturus'),76)
 const crossings=[
   ['crossing','proxima',20,785,850],['toBarnard','barnard',24,1105,1200],
   ['toSirius','siriusA',30,1450,1575],['toArcturus','arcturus',47.5,1755,1850],
-  ['toCygnus','cygnus',87.5,1926,2113]
+  ['toCygnus','cygnus',87.5,1926,2113],['toCassiopeia','cassiopeia',92,2413,2607]
 ]
 for(const [from,to,seconds,first,last] of crossings){
   const lo=startOf(from),hi=startOf(to)
@@ -85,7 +87,8 @@ assert.ok(crossing.end<outer.start&&outer.start<voyagerStart)
 assert.deepEqual(chapters.slice(23).map(c=>c.id),['heliosphere','voyager','lookback','crossing',
   'proxima','proximaD','proximaB','rigil','toliman','triad','toBarnard',
   'barnard','barnardD','barnardB','barnardC','barnardE','quartet','toSirius','siriusA','siriusB','siriusPair','siriusLookback','toArcturus','arcturus',
-  'toCygnus','cygnus','hde','cygnusWind','x1','cygnusLens','cygnusJets','interstellar'])
+  'toCygnus','cygnus','hde','cygnusWind','x1','cygnusLens','cygnusJets',
+  'toCassiopeia','cassiopeia','casEcho','casShock','casEjecta','casWeb','neutron','neutronCarbon','neutronLens','casReturn','interstellar'])
 for(const l of [crossing,outer]){
   const chart=charts[l.i]
   assert.ok(chart.outer)
@@ -371,3 +374,5 @@ testBarnardGeometry()
 testSiriusGeometry()
 testGiantGeometry()
 testCygnusGeometry()
+testCassiopeiaGeometry()
+testApproachTimes()

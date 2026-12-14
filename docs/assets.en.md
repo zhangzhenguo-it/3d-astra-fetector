@@ -82,3 +82,18 @@ A procedural three-dimensional convection field drives the relief, bright cells 
 ## Cygnus X-1
 
 The supergiant, its wind and the jets are procedural. The same ray integral produces multiple images of the disk, companion and background stars. Close views use false color for high-energy emission. Radio observations inform the wide shot of the jets. See the [observations](observations.en.md). In the sixth movement of *Earthlight*, two voices exchange places in stereo during the orbit. Cross-rhythms in the inner flow give way to harmonics at the photon ring.
+
+## Reconstructing Cassiopeia A
+
+The [2023 model published by Chandra](https://chandra.si.edu/photo/2025/3dmodels/more.html#model23) supplies the shape of the broken shell. A. Jubett and N. Wolk (NASA/CXC/SAO) prepared the printable model from work by Salvatore Orlando (INAF, Palermo Astronomical Observatory). Astra uses the GLB version.
+
+Two Webb infrared mosaics guide the distribution and orientation of the bright filaments.
+
+- [MIRI image](https://science.nasa.gov/asset/webb/cassiopeia-a-miri-image/) from NASA, ESA, CSA, Danny Milisavljevic, Tea Temim and Ilse De Looze. Joseph DePasquale (STScI) processed the image.
+- [NIRCam image](https://science.nasa.gov/asset/webb/cassiopeia-a-nircam-image/) from NASA, ESA, CSA, STScI, Danny Milisavljevic, Ilse De Looze and Tea Temim. Alyssa Pagan (STScI) processed the image.
+
+We registered the mosaics, sampled the emission and estimated depths from the near and far sides of the 3D model. The offline file contains 178,100 samples with position, orientation, size and color. Individual depths, velocities and colors are illustrative. The colors cannot be used to measure elemental abundances. Shock fronts, wakes, the perforated sheet and the inner web evolve separately in space. Travel time determines which folds of distant dust glow in the light echo.
+
+Near the neutron star, the renderer follows rays back from the camera. Rays that hit the star reveal a simulated pattern of thermal emission. Other rays trace back to the surrounding remnant and sky. Two background stars and their alignments are staged to reveal light bending. The actual star remains unresolved. See the [observation notes](observations.en.md).
+
+In the seventh movement of Earthlight, Echoes, the same five notes return in the dust, the inner web and the view of the stellar limb. The final answer to that phrase shifts down in pitch by the gravitational frequency ratio of the model. The rhythm is a musical choice. No pulse period has been assigned to the star.

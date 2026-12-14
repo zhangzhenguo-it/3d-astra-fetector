@@ -32,11 +32,15 @@ const cygnus:Track=[
   [18,1951],[22,1960],[26,1971],[30,1983],[34,1994],[58,2054],
   [62,2063],[68,2077],[74,2090],[78,2098],[82,2106],[85.5,2111],[87.5,2113]
 ]
+const cassiopeia:Track=[
+  [0,2413],[15,2428],[16,2429],[20,2435],[26,2447],[30,2459],
+  [35,2475],[61,2541],[65,2552],[72,2571],[78,2584],[84,2596],[89,2604],[92,2607]
+]
 // Resolve absolute player times once. Shortening an earlier crossing
 // shifts later chapters without editing their curves or their durations.
 const crossings:Track[]=[]
 let saved=0
-for(const leg of [centauri,barnard,sirius,arcturus,cygnus]){
+for(const leg of [centauri,barnard,sirius,arcturus,cygnus,cassiopeia]){
   const start=leg[0][1]-saved
   const [duration,last]=leg.at(-1)!
   crossings.push(leg.map(([elapsed,cue])=>[start+elapsed,cue]))

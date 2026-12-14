@@ -199,7 +199,9 @@ function drawStellarChart(g:Ink,f:StellarTransit,language:Language){
     line(g,[-4,0],[4,0],fog);line(g,[0,-4],[0,4],fog)
   }
   if(transfer){
-    dot(g,a,hdeRadius*scale,'#558ef329','#9cd3ff9b',1.1)
+    if(kind==='web'){
+      for(const r of [9,18,27])dot(g,b,r,'','#7bdfe85c',.84)
+    }else dot(g,a,hdeRadius*scale,'#558ef329','#9cd3ff9b',1.1)
     const path=(end:number)=>{
       g.beginPath();g.moveTo(...transfer[0])
       for(let i=1;i<transfer.length&&i/(transfer.length-1)<=end;i++)g.lineTo(...transfer[i])
@@ -223,7 +225,7 @@ function drawStellarChart(g:Ink,f:StellarTransit,language:Language){
   g.shadowBlur=9;g.shadowColor=gold
   dot(g,p,7,'#ffbc6555');dot(g,p,3,gold,'#fff8db',1.2)
   g.shadowBlur=4;g.shadowColor='#02060d'
-  const label=kind==='wind'?(en?'Flight plane':'航线平面'):en?(kind==='local'?'Orbit model':kind==='binary'?'Binary orbit':'Flight path'):
+  const label=kind==='web'?(en?'Inner web':'内腔航线'):kind==='wind'?(en?'Flight plane':'航线平面'):en?(kind==='local'?'Orbit model':kind==='binary'?'Binary orbit':'Flight path'):
     (kind==='local'?'轨道示意':kind==='binary'?'双星轨道':'星际航线')
   const barText=bar>=lightYear?digits.format(bar/lightYear)+(en?' ly':' 光年'):bar<AU?lengthText(bar,language):digits.format(bar/AU)+' AU'
   const len=bar*scale
@@ -258,6 +260,8 @@ function stellarReadout(g:Ink,f:StellarTransit,language:Language){
     l.to==='siriusA'?(en?'Sirius is 8.61 ly from the Sun':'天狼星距太阳约 8.61 光年'):
     l.to==='arcturus'?(en?'Arcturus is 36.72 ly from the Sun':'大角星距太阳约 36.72 光年'):
     l.to==='cygnus'?(en?'Adopted range from the Sun · 6,432 ly':'距太阳约 6,432 光年 · 航线采用值'):
+    l.to==='cassiopeia'?(en?'About 11,000 ly from Earth':'距地球约 11,000 光年'):
+    l.to==='neutron'?(en?'Range to the neutron star’s center':'剩余距离量至中子星中心'):
     l.to==='x1'?(en?'Range to the black hole’s center':'剩余距离量至黑洞中心'):
     l.to==='barnardD'?(en?'Circular orbit model':'按圆轨道估算'):
     l.simulation?(en?'Planet positions are illustrative':'行星方位为示意'):
@@ -275,7 +279,7 @@ function layout(w:number,h:number,f:Passage){
   const s=portrait?Math.min(w/410,h/696,Math.max(.9,w/693,h/918)):Math.min(w/935,h/534,Math.max(w/1610,h/956,.946))
   // Keep the scale and range visible throughout both transfers. A rises
   // on the right, and Astra crosses to that side after rounding the limb.
-  const binary=portrait&&(f.leg.to==='siriusA'||f.leg.to==='siriusB'||f.leg.to==='arcturus'||f.leg.to==='cygnus'||f.leg.to==='x1')
+  const binary=portrait&&(f.leg.to==='siriusA'||f.leg.to==='siriusB'||f.leg.to==='arcturus'||f.leg.to==='cygnus'||f.leg.to==='x1'||f.leg.to==='cassiopeia'||f.leg.to==='neutron')
   const q=s*(binary?.707:portrait?.772:.95)
   const upper=portrait||f.leg.from==='jupiter'||f.leg.from==='mercury'
   const bottom=h-Math.max(36,h*(portrait?.094:.085))

@@ -32,6 +32,8 @@ export async function testFPS(page,click){
   const box=await meter.boundingBox()
   const home=await page.locator('#home').boundingBox()
   const buttons=await page.locator('.header-buttons').boundingBox()
+  assert.equal(await page.locator('#skip-light-years [data-copy]:visible').count(),1)
+  assert.ok(buttons.x+buttons.width<=page.viewportSize().width)
   assert.ok(box.x>=0&&box.x<=12&&box.y>=0&&box.y<=10)
   assert.ok(box.x+box.width<home.x&&home.x+home.width<buttons.x)
   await page.keyboard.press('k')

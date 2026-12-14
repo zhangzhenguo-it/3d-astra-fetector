@@ -103,9 +103,9 @@ export function jetGeometry(){
 // Modest differential parallax at great distances, very fast nearby.
 // Populate a long cylinder around this flight path, with no periodic
 // wrap and no screen-space recycling of stars.
-export function crossingField(heading:T.Vector3,length:number){
+export function crossingField(heading:T.Vector3,length:number,seed=6432){
   const g=new T.BufferGeometry(),points=[],spectrum=[]
-  const random=rng(6432)
+  const random=rng(seed)
   const x=V().crossVectors(heading,V(0,0,1)).normalize()
   const y=V().crossVectors(heading,x)
   const n=compact?26000:49000

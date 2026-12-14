@@ -82,3 +82,18 @@ Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依�
 ## 天鹅座 X-1
 
 蓝超巨星的几何、星风和喷流均由程序生成。盘面、伴星和背景星的多重像来自同一套光线积分。近景用伪彩色呈现高能辐射，喷流远景依据射电观测模型创作。详见[观测说明](observations.md)。《Earthlight》第六乐章中，两个声部随双星绕行在左右声道交错，内盘的复节奏在光子环前逐渐让位给泛音。
+
+## 仙后座 A 的三维遗迹
+
+[钱德拉团队发布的 2023 年三维模型](https://chandra.si.edu/photo/2025/3dmodels/more.html#model23)提供破碎壳层的整体形状。原模型由 Salvatore Orlando（INAF 巴勒莫天文台）制作，NASA/CXC/SAO 的 A. Jubett 和 N. Wolk 将它制成可供三维打印的版本。片中使用该版本的 GLB 文件。
+
+两幅韦布红外合成图提供亮丝的分布和走向。
+
+- [MIRI 中红外影像](https://science.nasa.gov/asset/webb/cassiopeia-a-miri-image/)由 NASA、ESA、CSA、Danny Milisavljevic、Tea Temim 和 Ilse De Looze 提供，Joseph DePasquale（STScI）处理。
+- [NIRCam 近红外影像](https://science.nasa.gov/asset/webb/cassiopeia-a-nircam-image/)由 NASA、ESA、CSA、STScI、Danny Milisavljevic、Ilse De Looze 和 Tea Temim 提供，Alyssa Pagan（STScI）处理。
+
+制作时将两幅影像对齐，按发光强度分布采样，再用三维模型前后两侧的起伏估计深度。离线文件保存 178,100 个带方向、颜色和尺度的样本。每个气团的深度、速度和色彩都有模拟成分，不能用这些颜色直接测元素丰度。激波、气团尾迹、带孔薄层和内腔的丝网在三维空间中分别演化。远处尘埃的光回声按闪光走过的路程绘制。
+
+中子星附近的镜头从探测器一侧追踪光线。落在星面上的光线显示模拟的热辐射，掠过星缘的光线则追溯到周围的遗迹和星空。两颗用于演示光线弯曲的背景星及其对齐时机由镜头设计决定。真实的中子星在观测中仍是一个光点。详见[观测说明](observations.md)。
+
+《Earthlight》第七乐章《回声》在尘埃、内腔和星缘三次引入同一组五个音。最后一次，第二声部按模型中引力红移的频率比降调。旋律与节奏由作曲设定，不代表中子星发出的脉冲。

@@ -8,6 +8,9 @@ import { greetingAt,greetingEnd } from './greetings.ts'
 import { legs, siteNames, parentBody, screenTime, voyagerStart, lookbackStart, voyagerSpeed, voyagerAU } from './voyage.ts'
 import {binary,binaryLY,planets,proximaLY,radii,separationAB,separationC,stars,stellarWindows,stops,targetNames} from './centauri.ts'
 import {AU,C,barnardLY,barnardProperMotion,siriusLY,arcturusLY,cygnusLY} from './astrometry.ts'
+import {casLegLY,casLY} from './astrometry.ts'
+import {cco,remnant} from './cassiopeia.ts'
+import {capAtInfinity} from './neutronGravity.ts'
 import {cygnus,gravityRadius,hde,hdeRadius,jetSpeed,pairGap,shadowImpact} from './cygnus.ts'
 import {periodDays} from './arcturus.ts'
 import {dwarfDensity,dwarfRedshift,siriusOrbit,siriusGap,siriusStars} from './sirius.ts'
@@ -108,7 +111,7 @@ export function earthMasses(id:Body){
 function comparison(n:number,reference:'earth'|'sun',language:Language){
   let value=String(n)
   if(n>=10000)value=language==='en'?n.toLocaleString('en-US'):String(n/10000)
-  else if(n<.00001){
+  else if(n<.00001||reference==='sun'&&n<.0001){
     const [base,exponent]=n.toExponential().split('e-')
     value=base+'×10<sup>−'+exponent+'</sup>'
   }
@@ -187,6 +190,87 @@ function stellarContents(id:typeof stellarWindows[number]['id'],language:Languag
   }
   const km=(n:number)=>Number(n.toPrecision(3)).toLocaleString('en-US')
   const days=tr('天','days')
+  const ly=tr('光年','ly'),years=tr('年','yr'),model=tr('模型估算','Model')
+  if(id==='cassiopeia'){
+    return panel(targetNames[language].cassiopeia,tr('超新星遗迹','Supernova remnant'),
+      pair(tr('距地球','From Earth'),km(casLY),ly)+pair(tr('观测年龄','Apparent age'),'≈ '+remnant.age,years),
+      pair(tr('明亮壳层直径','Bright shell span'),'≈ '+2*remnant.shell,ly)+
+      pair(tr('距天鹅座 X-1','From Cygnus X-1'),'≈ '+(Math.round(casLegLY/100)*100).toLocaleString('en-US'),ly),[
+        [tr('星座','Constellation'),tr('仙后座','Cassiopeia')],
+        [tr('起源','Origin'),tr('大质量恒星核心坍缩','Core collapse')],
+        [tr('色彩','Colors'),tr('多波段伪彩色','Multi-band composite')]
+      ])
+  }
+  if(id==='casEcho'){
+    return panel(tr('光回声','Light echo'),'Baby Cas A',
+      pair(tr('遗迹后方','Behind Cas A'),'≈ '+remnant.echo,ly)+pair(tr('光速','Speed of light'),km(C),'km/s'),
+      pair(tr('观测年龄','Apparent age'),'≈ '+remnant.age,years)+pair(tr('地球至遗迹','Cas A distance'),km(casLY),ly),[
+        [tr('光源','Source'),tr('超新星闪光','Supernova flash')],
+        [tr('受热物质','Heated matter'),tr('星际尘埃','Interstellar dust')],
+        [tr('观测仪器','Instrument'),'Webb · NIRCam']
+      ])
+  }
+  if(id==='casShock'){
+    return panel(tr('冲击波','Blast wave'),tr('激波前沿','Forward shock'),
+      pair(tr('膨胀速度','Expansion speed'),'≈ '+km(remnant.shockSpeed),'km/s')+
+      pair(tr('相对光速','Fraction of c'),(remnant.shockSpeed/C*100).toFixed(2),'%'),
+      pair(tr('模型半径','Model radius'),remnant.shock,ly)+pair(tr('模型直径','Model span'),2*remnant.shock,ly),[
+        [tr('冲击介质','Surroundings'),tr('星周物质','Circumstellar gas')],
+        [tr('尘埃辐射','Dust emission'),tr('中红外','Mid-infrared')],
+        [tr('外缘细弧','Outer arcs'),tr('X 射线同步辐射','Synchrotron X-rays')]
+      ])
+  }
+  if(id==='casEjecta'){
+    return panel(tr('高速抛射物','Fast ejecta'),tr('碎裂的壳层','Broken shell'),
+      pair(tr('明亮壳层直径','Bright shell span'),'≈ '+2*remnant.shell,ly)+
+      pair(tr('细丝尺度','Fine filaments'),'≤ 100','AU'),
+      pair(tr('最大观测减速','Peak speed loss'),'≈ 1,000','km/s')+
+      pair(tr('拖尾角长度','Wake length'),'0.2–0.5','″'),[
+        [tr('重元素','Elements'),'O · S · Si · Ar · Fe'],
+        [tr('横向速度','Sky-plane speed'),'3,500–6,000 <small>km/s</small>'],
+        [tr('尘埃薄层','Dust sheet'),tr('绿色怪物','Green Monster')]
+      ])
+  }
+  if(id==='casWeb'){
+    return panel(targetNames[language].casWeb,tr('未受激波加热','Unshocked ejecta'),
+      pair(tr('丝网尺度','Web structure'),'≈ 0.01','pc')+pair(tr('薄层孔洞张角','Sheet hole span'),'≈ 1','″'),
+      pair(tr('薄层孔洞直径','Hole diameter'),'≈ 0.053',ly)+pair(tr('观测年龄','Apparent age'),'≈ '+remnant.age,years),[
+        [tr('内腔成分','Interior'),tr('富氧抛射物','Oxygen-rich ejecta')],
+        [tr('薄层来源','Sheet origin'),tr('星周物质','Circumstellar gas')],
+        [tr('观测仪器','Instrument'),'Webb · MIRI']
+      ])
+  }
+  if(id==='neutron'){
+    return panel(targetNames[language].neutron,tr('中央致密天体 · CCO','CCO · Cassiopeia A'),
+      pair(tr('估算直径','Est. diameter'),'20–30','km')+
+      pair(tr('估算表面温度','Est. temperature'),'≈ '+powerOfTen(cco.temperature),'K'),
+      pair(tr('观测年龄','Apparent age'),'≈ '+remnant.age,years)+pair(tr('距地球','From Earth'),km(casLY),ly),[
+        [tr('编号','ID'),cco.id],
+        [tr('自转周期','Spin period'),tr('尚未确定','Unknown')],
+        [tr('已确认行星','Confirmed planets'),'0']
+      ])
+  }
+  if(id==='neutronCarbon'){
+    return panel(tr('碳大气','Carbon atmosphere'),model,
+      pair(tr('质量','Mass'),powerOfTen(rounded(cco.mass*solarMassKg)),'kg',comparison(cco.mass,'sun',language))+
+      pair(tr('半径','Radius'),cco.radius,'km',comparison(Number((cco.radius/695700).toPrecision(2)),'sun',language)),
+      pair(tr('光度','Luminosity'),powerOfTen(rounded(cco.luminosity)),'W')+pair(tr('大气厚度','Layer thickness'),'≈ 10','cm'),[
+        [tr('星体','Object'),targetNames[language].neutron],
+        [tr('大气成分','Atmosphere'),tr('碳','Carbon')],
+        [tr('表面纹理','Surface detail'),tr('艺术模拟','Illustration')]
+      ])
+  }
+  if(id==='neutronLens'){
+    return panel(tr('强引力','Strong gravity'),model,
+      pair(tr('表面重力','Surface gravity'),powerOfTen(rounded(cco.gravity)),'m/s²')+
+      pair(tr('逃逸速度','Escape speed'),km(cco.escape),'km/s'),
+      pair(tr('引力红移','Redshift'),cco.redshift.toFixed(3))+
+      pair(tr('远观可见星面','Surface seen from afar'),Math.round(50*(1-Math.cos(capAtInfinity))),'%'),[
+        [tr('时空模型','Spacetime'),tr('史瓦西','Schwarzschild')],
+        [tr('自转效应','Spin effects'),tr('未计入','Omitted')],
+        [tr('远观表观半径','Apparent radius'),cco.impact.toFixed(1)+' <small>km</small>']
+      ])
+  }
   if(id==='cygnus'){
     return panel(targetNames[language].cygnus,tr('X 射线双星','X-ray binary'),
       pair(tr('中心间距','Separation'),km(pairGap),'km')+

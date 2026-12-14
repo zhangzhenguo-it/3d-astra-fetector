@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {cygnusLegLY,cygnusLY,cygnusPosition,lightYear} from '../src/astrometry.ts'
 import {giantFraming,giantViews} from '../src/arcturusView.ts'
-import {AU,flightEnd,stellarLegs,stellarTimeAtRange,stellarTransit,stops} from '../src/centauri.ts'
+import {AU,stellarLegs,stellarTimeAtRange,stellarTransit,stops} from '../src/centauri.ts'
 import {cygnus,donorSurface,gravityNormal,gravityRadius,hdeRadius,innerLagrange,jetPitch,
   jetSpeed,massFraction,pairGap,pairRadii,phaseAt,rochePotential} from '../src/cygnus.ts'
 import {buildRayTable,captureSamples,criticalImpact,impactAt,impactColumn,rayWidth,stepsPerRadian} from '../src/cygnusGravity.ts'
@@ -65,21 +65,21 @@ export function testCygnusGeometry(){
     assert.ok(gravityNormal(p.x,p.y,p.z).dot(p)>0)
   }
   close(Math.cbrt(volume/4096),hdeRadius/pairGap,.00002)
-  const [voyage,local]=stellarLegs.slice(-2)
-  const [sky,map]=stellarCharts.slice(-2)
+  const [voyage,local]=stellarLegs.slice(13,15)
+  const [sky,map]=stellarCharts.slice(13,15)
   close(voyage.length/lightYear,cygnusLegLY)
   close(sky.bar/lightYear,1000)
   close(local.length,pairGap)
   assert.deepEqual([voyage.from,voyage.to,local.from,local.to],['arcturus','cygnus','hde','x1'])
   const start=stops.cygnusFlight,arrival=stops.cygnus
-  const classic=stellarTimeAtRange('cygnus',20*AU)
-  close(stellarTransit(classic).toKm/AU,20,1e-8)
-  assert.ok(stellarTransit(classic-.01).toKm>20*AU&&stellarTransit(classic+.01).toKm<20*AU)
+  const classic=stellarTimeAtRange('cygnus',50*AU)
+  close(stellarTransit(classic).toKm/AU,50,1e-8)
+  assert.ok(stellarTransit(classic-.01).toKm>50*AU&&stellarTransit(classic+.01).toKm<50*AU)
   assert.ok(classic>voyage.navigation[1]&&classic<voyage.navigation[2])
   assert.throws(()=>stellarTimeAtRange('cygnus',0),RangeError)
   for(const [w,h] of sizes){
     const ar=w/h,axes=cygnusAxes(ar)
-    close(cygnusViews(classic,ar,axes,h).range*pairGap/AU,20,1e-8)
+    close(cygnusViews(classic,ar,axes,h).range*pairGap/AU,50,1e-8)
     const old=giantViews(start,ar,axes.previous,h)
     const earlier=giantFraming(start,ar,h),next=cygnusFraming(start,ar,h)
     for(const key in earlier)close(earlier[key],next[key])
@@ -88,7 +88,7 @@ export function testCygnusGeometry(){
     close(prev.q.angleTo(old.q),0)
     close(prev.orange.x,old.star.x)
     close(prev.orange.y,old.star.y)
-    for(let i=start*60+1;i<=flightEnd*60;i++){
+    for(let i=start*60+1;i<stops.casFlight*60;i++){
       const sec=i/60,t=sec-arrival,f=cygnusViews(sec,ar,axes,h)
       const {q,range,donor,hole,observer,star,black,pole}=f
       const speed=q.angleTo(prev.q)/rad*60
@@ -143,7 +143,7 @@ export function testCygnusGeometry(){
       spin=speed
     }
     close(near,22.8)
-    assert.ok(held===24*60&&prev.range*pairGap>18*lightYear)
+    assert.ok(held===24*60&&prev.range*pairGap>1.6*lightYear)
   }
   console.log('Cygnus X-1. Roche volume, orbit, 1,535 rays, two approaches, 24 s hold and complete shadow on',sizes.length,'viewports.')
 }
@@ -275,10 +275,12 @@ export async function testCygnus(page){
     const radio=hidden(g.jets),bend=replace(u.pitch,1e8)
     await sample(175)
     const replay=change(locked,base)
-    await sample(323)
+    await sample(s.casFlight-start-1/60)
     if(!craft.root.visible||!craft.plume.visible)throw Error('Missing departure')
+    await astra.frame(s.casFlight)
+    if(g.root.visible||!j.cassiopeia?.root.visible||!craft.plume.visible)throw Error('Invalid Cas A handover')
     await astra.frame(s.arcturus+25)
-    if(g.root.visible||!j.arcturus.root.visible)throw Error('Leaking view on seek')
+    if(g.root.visible||j.cassiopeia.root.visible||!j.arcturus.root.visible)throw Error('Leaking view on seek')
     return {beacons,step,disc,point,maxFlare,blue,inflow,jet,detail,images,counterimage,arcs,launch,funnel,radio,bend,replay}
   },{s:stops,shadow,zoom:v.zoom,bx:v.black.x,by:v.black.y,halfH,side:dividingLine.toArray(),split})
   console.log('Cygnus X-1. Glints, flow, shadow, lens, plasma, radio, replay',JSON.stringify(report))

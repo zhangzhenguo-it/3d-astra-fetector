@@ -47,7 +47,6 @@ h1,h2,h3,p{margin:0}
 #fps-value{display:inline-block;min-width:3ch;text-align:right;color:white;font:16px/1 Plex,monospace;letter-spacing:0}
 #fps:not([hidden]) + .mast{left:max(var(--edge),calc(var(--safe-left) + 80px))}
 @container player (max-width:460px){
-  #fps:not([hidden]) + .mast #home span{display:none}
   #fps{font-size:10px}
   #fps-value{font-size:14px}
 }
@@ -62,11 +61,37 @@ h1,h2,h3,p{margin:0}
 #fullscreen svg{width:21px;height:21px}
 #landscape[aria-pressed=true]{color:var(--amber);border-color:#ffce958c;background:#402e22c9}
 #orientation-options .level button{flex:auto;padding-inline:5px;white-space:nowrap}
-@container player (max-width:414px){
-  [data-mode=flight] .mast:has(#landscape:not([hidden])) #home span{display:none}
+#skip-light-years{width:auto;gap:10px;padding-inline:15px 12px;border-radius:30px;white-space:nowrap;font-size:13px;font-weight:600;letter-spacing:.025em;line-height:1.1}
+#skip-light-years[aria-checked=true]{color:var(--amber);border-color:#ffce958c;background:#30251cce}
+.skip-short{display:none;font-size:11px}
+@container player (max-width:740px){
+  #skip-light-years{gap:6px;padding-inline:10px;font-size:12px}
+  .mast .header-buttons{gap:6px}
+}
+@container player (max-width:650px){
+  .mast #home span{display:none}
+  .mast .header-buttons{gap:4px}
+}
+@container player (max-width:500px){
+  #skip-light-years{flex-direction:column;gap:3px;padding-inline:6px;font-size:11px;border-radius:12px;letter-spacing:0}
+  #skip-light-years .switch{width:28px;height:14px}
+  #skip-light-years .switch:before{width:10px;height:10px;top:2px;left:2px}
+}
+@container player (max-width:460px){
+  /* Leave space for the optional frame meter alongside all five controls. */
+  #fps:not([hidden]) + .mast #skip-light-years [data-copy=skipLong]{display:none}
+  #fps:not([hidden]) + .mast .skip-short{display:inline}
+}
+@container player (max-width:405px){
+  #overlay .mast{--round:34px}
+  #fps:not([hidden]) + .mast #home svg{width:28px}
 }
 @container player (max-width:360px){
-  .mast:has(#landscape:not([hidden])) .header-buttons{gap:4px}
+  #overlay .mast{--round:32px}
+  #fps:not([hidden]) + .mast{left:calc(var(--safe-left) + 70px)}
+  .mast #home svg{width:24px}
+  .mast .header-buttons{gap:2px}
+  #skip-light-years{font-size:10px;gap:2px;padding-inline:4px}
   #orientation-options .level button{padding-inline:3px}
 }
 .intro,.player,.ending{inset:0;transition:opacity .36s var(--fade),visibility .36s}
@@ -95,18 +120,20 @@ h1,h2,h3,p{margin:0}
 .classics{contain:inline-size;min-width:0;margin-top:clamp(21px,3.7cqh,48px)}
 .classics h2{display:flex;gap:12px;align-items:center;margin-bottom:9px;color:var(--amber);font-size:clamp(12px,.9cqw,17px);font-weight:600;letter-spacing:.16em;text-shadow:0 1px 5px #000}
 .classics h2:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,#f2c79366,#f2c79312)}
-.classic-list{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;pointer-events:auto}
+.classic-list{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(6px,1cqh,12px);pointer-events:auto}
 .classic-flight{
   display:flex;align-items:center;gap:.8em;height:clamp(54px,4.3cqw,76px);padding:0 .95em;
   font-size:clamp(14px,1.06cqw,20px);font-weight:560;letter-spacing:.035em;white-space:nowrap;
-  border:1px solid #f3c48b54;border-radius:14px;scroll-snap-align:start;
+  border:1px solid #f3c48b54;border-radius:14px;
   background:radial-gradient(ellipse 32% 160% at 8% 60%,#ba5e252b,transparent),linear-gradient(110deg,#101520eb,#0e1625b8);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
 }
+.classic-flight[data-classic=cassiopeia]{background:radial-gradient(ellipse 34% 155% at 8% 55%,#397a9f4d,transparent),linear-gradient(110deg,#101520eb,#0e1625b8);border-color:#94d4fc5e}
 .classic-flight:focus-visible{outline-offset:-3px}
 .classic-mark{width:2.5em;flex:none;transition:transform .3s var(--fade)}
 .classic-mark svg,.classic-mark img{width:100%;height:auto}
-.classic-length{margin-left:auto;font:400 .86em/1 Plex,monospace;color:#c7cfdb;letter-spacing:0}
+.classic-flight [data-copy]{text-align:left;white-space:normal;line-height:1.18}
+.classic-length{flex:none;margin-left:auto;font:400 .86em/1 Plex,monospace;color:#c7cfdb;letter-spacing:0}
 .classic-play{display:grid;place-items:center;width:2em;aspect-ratio:1;flex:none;border-radius:50%;color:var(--amber);border:1px solid #f2c79388;background:#f2c79312;transition:color .25s,background .25s}
 .classic-play svg{width:52%;height:auto}
 .rail{position:absolute;left:calc(var(--edge) + .72cqw);right:calc(var(--edge) + .72cqw);bottom:max(var(--bottom),var(--safe-bottom));justify-content:center}
@@ -141,6 +168,7 @@ h1,h2,h3,p{margin:0}
 .triple i:nth-child(3){--halo:#ff5e3d;width:14%;height:14%;left:5%;top:74%}
 .giant-icon{display:grid;place-items:center;width:98%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#ffd57a,#ff6521 58%,#d8350d70 69%,transparent 72%);box-shadow:0 0 .77em #f9691d80}
 .giant-icon img{width:100%;filter:saturate(1.35) hue-rotate(-13deg) contrast(1.16)}
+.casa-icon{width:100%;aspect-ratio:1;filter:drop-shadow(0 0 .22em #6fcfff77)}
 .cygnus-icon{width:100%;aspect-ratio:1;filter:drop-shadow(0 0 .24em #ff915e85)}
 .hde-icon{display:grid;place-items:center;width:94%;aspect-ratio:1;border-radius:50%;background:#d0eeff;box-shadow:0 0 .75em #458fff}
 .hde-icon img{width:100%;filter:grayscale(1) brightness(1.64);mix-blend-mode:luminosity}
@@ -230,6 +258,18 @@ dialog{
 }
 dialog[open]{display:flex;flex-direction:column;animation:slide .33s var(--fade)}
 dialog::backdrop{background:#00040d77}
+#crossing-prompt{
+  width:min(450px,calc(var(--view-width) - 32px));height:auto;max-height:calc(var(--view-height) - 24px);
+  transform:var(--view-turn,rotate(0deg)) translate(calc(var(--view-width)*.5),calc(var(--view-height)*.5)) translate(-50%,-50%);
+  padding:clamp(18px,4cqh,32px) clamp(18px,5cqw,32px);border-width:1px;border-radius:22px;
+  overflow:auto;animation:none;background:radial-gradient(ellipse at top left,#44332260,transparent 68%),#080e19f2
+}
+.crossing-target{display:flex;align-items:center;gap:12px;color:var(--amber);font-size:13px;letter-spacing:.08em}
+.crossing-target .triple{width:31px;height:31px;position:relative}
+#crossing-title{margin:12px 0 10px;font-size:clamp(19px,5.7cqw,25px);font-weight:600;line-height:1.3}
+#crossing-detail{font-size:clamp(13px,3.6cqw,15px);line-height:1.7;color:#c9d2df;text-wrap:pretty}
+.crossing-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:clamp(16px,3.6cqh,28px)}
+.crossing-actions .pill{padding:0 7px;height:44px;letter-spacing:0;font-size:clamp(12px,3.4cqw,15px)}
 .drawer-head{padding:max(37px,var(--safe-top)) 30px 0 34px;justify-content:space-between}
 .drawer-head .eyebrow{font-size:10px;gap:12px}
 .drawer-head .eyebrow:before{width:22px}
@@ -240,7 +280,7 @@ dialog::backdrop{background:#00040d77}
 .summary button[aria-pressed=true]{color:var(--amber);border-color:currentColor}
 .summary>span{margin-left:auto;font:12px Plex,"PingFang SC",Noto,monospace}
 .epoch{font-size:12px;letter-spacing:.04em;padding:0 14px 14px;color:#abb8ca;margin:0}
-.stellar-epoch,.barnard-epoch,.sirius-epoch,.arcturus-epoch,.cygnus-epoch{color:var(--amber);padding-top:24px}
+.stellar-epoch,.barnard-epoch,.sirius-epoch,.arcturus-epoch,.cygnus-epoch,.cas-epoch{color:var(--amber);padding-top:24px}
 .crossing{display:flex;align-items:center}
 .crossing .course{color:var(--amber);margin:0 4px}
 .crossing .dest small{font-size:12px;letter-spacing:.015em;color:#bac6d5}
@@ -291,10 +331,10 @@ dialog::backdrop{background:#00040d77}
 #level{font:13px Plex;color:#bdc3cb}
 #volume{width:100%;accent-color:#f8d5a0;margin:12px 0 16px}
 .popup-item{width:100%;padding:14px 0 12px;border-top:1px solid #fff2;justify-content:space-between}
-.popup-item .switch{width:32px;border-radius:20px;height:18px;background:#ffffff26;position:relative}
-.popup-item .switch:before{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#f5f6f9;transition:transform .24s}
-.popup-item[aria-pressed=true] .switch{background:var(--amber)}
-.popup-item[aria-pressed=true] .switch:before{transform:translateX(14px);background:#0e1622}
+.switch{width:32px;border-radius:20px;height:18px;background:#ffffff26;position:relative}
+.switch:before{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#f5f6f9;transition:transform .24s}
+:is(.popup-item[aria-pressed=true],[role=switch][aria-checked=true]) .switch{background:var(--amber)}
+:is(.popup-item[aria-pressed=true],[role=switch][aria-checked=true]) .switch:before{transform:translateX(14px);background:#0e1622}
 .popup-item svg{width:16px;height:16px}
 #speed-panel{position:absolute;right:calc(var(--edge) + clamp(110px,12.7cqw,211px));bottom:max(110px,12cqh);width:115px;padding:7px 8px;max-height:61cqh;overflow:auto}
 #speed-panel button{width:100%;padding:10px}
@@ -342,6 +382,8 @@ dialog::backdrop{background:#00040d77}
   .brand{font-size:17px;gap:8px}
   .brand svg{width:42px;height:34px}
   .round svg,#fullscreen svg{height:18px;width:18px}
+}
+@container player (max-width:960px) or (max-aspect-ratio:24/25){
   .rail{left:0;right:0;justify-content:flex-start;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 93%,transparent)}
   .rail::-webkit-scrollbar{display:none}
   .stations{width:max-content;padding:6px max(4.14cqw,var(--edge))}
@@ -388,7 +430,7 @@ dialog::backdrop{background:#00040d77}
   :is(.entry,.crossing){gap:10px;padding:10px}
   :is(.entry,.crossing) .dest b{font-size:15px}
 }
-@container player (max-height:550px) and (orientation:landscape){
+@container player (max-height:550px) and (aspect-ratio>24/25){
   #overlay{--top:14px;--bottom:7px;--gutter:4cqw}
   .brand{font-size:15px}
   .brand svg{height:30px;width:38px}
@@ -414,24 +456,33 @@ dialog::backdrop{background:#00040d77}
 @container player (max-height:550px) and (orientation:landscape) and (max-width:910px){
   .stop{min-width:max(6.65cqw,56px)}
 }
-@container player (min-aspect-ratio:5/2) and (min-height:551px) and (max-height:720px){
-  .copy{top:43%}
-  .copy p{font-size:16px}
-  .copy h1,.copy p{margin-top:12px}
-  .actions,.classics{margin-top:16px}
-  .copy .pill,.classic-flight{height:52px}
-}
-@container player (max-height:420px) and (orientation:landscape){
+/* Fit both classic flights between the mast and the destination rail. */
+@container player (aspect-ratio>24/25) and (min-height:551px) and ((max-height:660px) or ((min-aspect-ratio:2/1) and (max-height:920px))){
   .copy{top:44%}
-  .copy p{margin-top:6px}
-  .actions{margin-top:13px}
+  .copy .eyebrow{font-size:clamp(10px,1.6cqh,14px)}
+  .copy p{font-size:clamp(14px,2.4cqh,18px)}
+  .copy h1,.copy p{margin-top:1.7cqh}
+  .actions,.classics{margin-top:2.5cqh}
+  .copy .pill,.classic-flight{height:clamp(46px,7.8cqh,64px);font-size:clamp(14px,2.25cqh,18px)}
+  .classics h2{font-size:clamp(12px,2cqh,16px);margin-bottom:1cqh}
+  .stop{--size:clamp(32px,min(2.85cqw,6.5cqh),60px)}
 }
-@container player (orientation:landscape) and ((max-height:379px) or ((max-height:420px) and (max-width:640px))){
-  .copy p{display:none}
+@container player (max-height:480px){
+  .copy{top:46%}
+  .copy p{margin-top:5px}
+  .actions{margin-top:10px}
+  .classics{margin-top:8px}
+  .classics h2{margin-bottom:3px}
+  .classic-flight{height:40px}
+  .classic-list{gap:4px}
 }
-@container player (max-height:400px) and (orientation:landscape){
+@container player (max-height:440px){
   .copy .eyebrow{display:none}
   .copy h1{margin-top:0}
+  .intro .stations{padding-block:0}
+}
+@container player (max-height:400px){
+  .copy p{display:none}
 }
 @container player (max-height:720px) and (max-aspect-ratio:24/25){
   .copy h1,.copy p{margin-top:10px}
@@ -462,6 +513,18 @@ dialog::backdrop{background:#00040d77}
 @container player (max-height:540px) and (orientation:portrait){
   .copy p{display:none}
   .stop{--size:28px;gap:7px}
+}
+@container player (max-height:410px){
+  .intro{gap:6px}
+  .actions,.classics{margin-top:7px}
+  .actions .pill,.classic-flight{height:40px}
+  .classics h2{margin-bottom:3px}
+  .stop{--size:25px;gap:4px}
+}
+@container player (max-height:360px){
+  .copy{top:46%}
+  .copy h1,:root:lang(en) .intro .copy h1{font-size:clamp(19px,4.5cqw,25px)}
+  .stop{padding-block:3px}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition-duration:0s!important}}
 
@@ -523,6 +586,10 @@ dialog::backdrop{background:#00040d77}
   grid-template-columns:55% 45%;font-size:min(1em,calc(var(--reading-width)*.047))
 }
 #observation[data-object=exoplanet] .reading-numbers>div+div dd small{font:450 .71em/1 Manrope,"PingFang SC","Microsoft YaHei",Noto,sans-serif}
+#observation:is([data-body^=cas],[data-body^=neutron]) .reading-numbers{grid-template-columns:1fr 1fr;font-size:min(1em,calc(var(--reading-width)*.047))}
+#observation:is([data-body^=cas],[data-body^=neutron]) dt{letter-spacing:0}
+#observation[data-body=neutronCarbon] .solar-ratio{margin-left:.4em;font-size:.88em}
+#observation[data-body=neutronCarbon] .solar-ratio sup{font-size:.78em}
 #observation[data-body=cygnus] .reading-numbers{grid-template-columns:1fr 1fr}
 #observation[data-body=cygnus] .reading-periods dt{letter-spacing:0}
 #observation[data-body=cygnus] .reading-periods dt small{margin-left:.36em;font-size:.89em}
@@ -616,9 +683,9 @@ dialog::backdrop{background:#00040d77}
 :root:lang(en) .entry{min-height:67px}
 @container player (max-width:1210px){
   :root:lang(en) .rail{left:0;right:0;justify-content:flex-start;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
-  :root:lang(en) .stations{width:max-content;padding:6px max(4.14cqw,var(--edge))}
+  :root:lang(en) .stations{width:max-content;padding-inline:max(4.14cqw,var(--edge))}
   :root:lang(en) .stop{min-width:72px}
-  :root:lang(en) .stop:is(.belt,.kuiper,.heliosphere,.centauri,.toBarnard,.toCygnus,.interstellar){min-width:90px}
+  :root:lang(en) .stop:is(.belt,.kuiper,.heliosphere,.centauri,.toBarnard,.toCygnus,.toCassiopeia,.interstellar){min-width:90px}
 }
 @container player (max-aspect-ratio:24/25){
   :root:lang(en) .copy h1,:root:lang(en) .ending h2{font-size:min(8.3cqw,6.6cqh);letter-spacing:-.04em}
@@ -653,18 +720,18 @@ dialog::backdrop{background:#00040d77}
 /* Leave a clear sightline to the close passes above the stacked
    caption and observation rows on short portrait displays. */
 @container player (orientation:portrait) and (max-width:690px) and (min-height:445px) and (max-height:789px){
-  #observation:is([data-body^=barnard],[data-body=quartet],[data-body^=sirius],[data-body=arcturus],[data-body^=cygnus],[data-body=hde],[data-body=x1]){
+  #observation:is([data-body^=barnard],[data-body=quartet],[data-body^=sirius],[data-body=arcturus],[data-body^=cygnus],[data-body=hde],[data-body=x1],[data-body^=cas],[data-body^=neutron]){
     font-size:clamp(10.7px,3.02cqw,12px);line-height:1.27
   }
-  #observation:is([data-body^=barnard],[data-body=quartet],[data-body^=sirius],[data-body=arcturus],[data-body^=cygnus],[data-body=hde],[data-body=x1]) .reading-numbers dd{line-height:1.34}
-  :root .player .titles.with-observation:is([data-chapter^=barnard],[data-chapter=quartet],[data-chapter^=sirius],[data-chapter=arcturus],[data-chapter^=cygnus],[data-chapter=hde],[data-chapter=x1]){
+  #observation:is([data-body^=barnard],[data-body=quartet],[data-body^=sirius],[data-body=arcturus],[data-body^=cygnus],[data-body=hde],[data-body=x1],[data-body^=cas],[data-body^=neutron]) .reading-numbers dd{line-height:1.34}
+  :root .player .titles.with-observation:is([data-chapter^=barnard],[data-chapter=quartet],[data-chapter^=sirius],[data-chapter=arcturus],[data-chapter^=cygnus],[data-chapter=hde],[data-chapter=x1],[data-chapter^=cas],[data-chapter^=neutron]){
     bottom:calc(var(--reading-bottom) + clamp(157px,44cqw,180px))
   }
-  .titles.with-observation:is([data-chapter^=barnard],[data-chapter=quartet],[data-chapter^=sirius],[data-chapter=arcturus],[data-chapter^=cygnus],[data-chapter=hde],[data-chapter=x1]) h2{font-size:21px}
-  .titles.with-observation:is([data-chapter^=barnard],[data-chapter=quartet],[data-chapter^=sirius],[data-chapter=arcturus],[data-chapter^=cygnus],[data-chapter=hde],[data-chapter=x1]) .caption-lines{font-size:12px}
+  .titles.with-observation:is([data-chapter^=barnard],[data-chapter=quartet],[data-chapter^=sirius],[data-chapter=arcturus],[data-chapter^=cygnus],[data-chapter=hde],[data-chapter=x1],[data-chapter^=cas],[data-chapter^=neutron]) h2{font-size:21px}
+  .titles.with-observation:is([data-chapter^=barnard],[data-chapter=quartet],[data-chapter^=sirius],[data-chapter=arcturus],[data-chapter^=cygnus],[data-chapter=hde],[data-chapter=x1],[data-chapter^=cas],[data-chapter^=neutron]) .caption-lines{font-size:12px}
 }
 
-#observation:is([data-body^=sirius],[data-body=arcturus],[data-body^=cygnus],[data-body=hde],[data-body=x1]),.titles:is([data-chapter^=sirius],[data-chapter=arcturus],[data-chapter^=cygnus],[data-chapter=hde],[data-chapter=x1]){
+#observation:is([data-body^=sirius],[data-body=arcturus],[data-body^=cygnus],[data-body=hde],[data-body=x1],[data-body^=cas],[data-body^=neutron]),.titles:is([data-chapter^=sirius],[data-chapter=arcturus],[data-chapter^=cygnus],[data-chapter=hde],[data-chapter=x1],[data-chapter^=cas],[data-chapter^=neutron]){
   text-shadow:0 0 2px #02061b,0 1px 3px #030719,0 0 6px #02091b,0 0 11px #0009
 }
 @container player (orientation:landscape){
@@ -672,9 +739,9 @@ dialog::backdrop{background:#00040d77}
   .titles[data-chapter=siriusLookback] h2{font-size:clamp(20px,2.68cqw,58px)}
 }
 @container player (orientation:landscape) and (max-height:550px){
-  #observation:is([data-body^=sirius],[data-body=arcturus],[data-body^=cygnus],[data-body=hde],[data-body=x1]){--reading-width:clamp(202px,32cqw,262px);font-size:clamp(10px,2.8cqh,12px);line-height:1.3}
-  .titles:is([data-chapter^=sirius],[data-chapter=arcturus],[data-chapter^=cygnus],[data-chapter=hde],[data-chapter=x1]) h2{font-size:clamp(18px,2.64cqw,24px);margin:3px 0}
-  .titles:is([data-chapter^=sirius],[data-chapter=arcturus],[data-chapter^=cygnus],[data-chapter=hde],[data-chapter=x1]) .caption-lines{font-size:clamp(11px,1.48cqw,13px)}
+  #observation:is([data-body^=sirius],[data-body=arcturus],[data-body^=cygnus],[data-body=hde],[data-body=x1],[data-body^=cas],[data-body^=neutron]){--reading-width:clamp(202px,32cqw,262px);font-size:clamp(10px,2.8cqh,12px);line-height:1.3}
+  .titles:is([data-chapter^=sirius],[data-chapter=arcturus],[data-chapter^=cygnus],[data-chapter=hde],[data-chapter=x1],[data-chapter^=cas],[data-chapter^=neutron]) h2{font-size:clamp(18px,2.64cqw,24px);margin:3px 0}
+  .titles:is([data-chapter^=sirius],[data-chapter=arcturus],[data-chapter^=cygnus],[data-chapter=hde],[data-chapter=x1],[data-chapter^=cas],[data-chapter^=neutron]) .caption-lines{font-size:clamp(11px,1.48cqw,13px)}
 }
 @container player (orientation:portrait) and (max-width:690px){
   .titles[data-chapter=siriusLookback] h2{font-size:22px;margin:4px 0}

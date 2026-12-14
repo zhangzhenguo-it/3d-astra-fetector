@@ -15,6 +15,7 @@ import {testLock} from './test-lock.mjs'
 import {testCentauriUnits} from './test-centauri.mjs'
 import {testGiantLayout} from './test-arcturus.mjs'
 import {testCygnusLayout} from './test-cygnus.mjs'
+import {testCassiopeiaLayout} from './test-cassiopeia.mjs'
 import {testSiriusLayout} from './test-sirius.mjs'
 import {servePagesArchive,servePagesDirectory} from './test-cloudflare.mjs'
 
@@ -71,7 +72,13 @@ try{
     const cygnus=p.locator('[data-classic="cygnus"]')
     assert.equal(await cygnus.locator('[data-copy]').textContent(),key==='en'?'Cygnus X-1 Black Hole':'天鹅座 X-1 黑洞航程')
     assert.equal(await cygnus.getAttribute('aria-label'),key==='en'?'Play the Cygnus X-1 black hole flight':'播放天鹅座 X-1 黑洞航程')
-    assert.equal(await cygnus.locator('.classic-length').textContent(),'05:32')
+    assert.equal(await cygnus.locator('.classic-length').textContent(),'14:06')
+    const cas=p.locator('[data-classic="cassiopeia"]')
+    assert.equal(await cas.locator('[data-copy]').textContent(),key==='en'?'Cassiopeia A Neutron Star':'仙后座 A 中子星航程')
+    assert.equal(await cas.getAttribute('aria-label'),key==='en'?'Play the Cassiopeia A neutron star flight':'播放仙后座 A 中子星航程')
+    assert.equal(await cas.locator('.classic-length').textContent(),'07:28')
+    const skip=p.getByRole('switch',{name:key==='en'?'Skip long crossings':'跨越光年级航行'})
+    assert.match(await skip.getAttribute('title'),key==='en'?/1 light-year.*50 AU.*120 light-years/:/1 光年.*50 AU.*120 光年/)
     assert.equal(await p.locator('#settings').getAttribute('title'),key==='en'?'Playback settings':'播放设置')
     assert.equal(await p.locator('#show-fps').textContent(),key==='en'?'Frame rate (FPS)':'实时帧率 (FPS)')
     assert.equal(await p.locator('#lock').getAttribute('aria-label'),key==='en'?'Lock controls':'锁定')
@@ -84,19 +91,27 @@ try{
   async function checkStations(p){
     const initial=p.viewportSize()
     try{
-      const sizes=mobile?[[320,568],[568,320],[375,667],[844,390],[390,844]]:
-        [[920,580],[960,540],[1024,768],[1211,690],[1280,720],[1366,768],[1920,560],[1920,1080]]
+      const sizes=mobile?[[320,568],[568,320],[375,667],[844,390],[390,844],[430,932]]:
+        [[920,580],[960,540],[961,600],[1024,660],[1024,768],[1101,660],[1211,690],[1280,720],[1366,768],[1440,600],[1920,560],[1920,1080]]
       for(const [width,height] of sizes){
         await p.setViewportSize({width,height})
         const issues=await p.evaluate(async()=>{
           await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
           const rail=document.querySelector('.rail'),issues=[]
           const box=selector=>document.querySelector(selector).getBoundingClientRect()
-          const card=box('.classic-flight'),heading=box('#classic-heading')
-          if(box('.copy').top<box('.mast').bottom||heading.top<box('.actions').bottom||
-             card.top<heading.bottom||card.bottom>rail.getBoundingClientRect().top)issues.push('classic flight overlaps controls')
-          if(card.left<0||card.right>innerWidth||card.height<40||box('.classic-play').right>card.right||
-             box('.classic-flight [data-copy]').right>box('.classic-length').left)issues.push('clipped classic flight')
+          const heading=box('#classic-heading'),skip=box('#skip-light-years')
+          if(skip.left<box('#home').right||skip.right>box('#sound').left||box('.header-buttons').right>innerWidth||
+             !box('#skip-light-years [data-copy]').width)issues.push('missing or clipped crossing switch')
+          if(box('.copy').top<box('.mast').bottom||heading.top<box('.actions').bottom)issues.push('opening controls overlap')
+          let rowEnd=heading.bottom
+          for(const button of document.querySelectorAll('.classic-flight')){
+            const card=button.getBoundingClientRect(),part=s=>button.querySelector(s).getBoundingClientRect()
+            const label=part('[data-copy]')
+            if(card.top<rowEnd||card.bottom>rail.getBoundingClientRect().top)issues.push('classic flight overlaps controls')
+            if(card.left<0||card.right>innerWidth||card.height<40||part('.classic-play').right>card.right||
+               label.right>part('.classic-length').left||label.height>card.height)issues.push('clipped '+button.dataset.classic)
+            rowEnd=card.bottom
+          }
           const stops=[...rail.querySelectorAll('.stop-name')]
           const icons=[...rail.querySelectorAll('.node')].map(el=>el.getBoundingClientRect().top)
           if(Math.max(...icons)-Math.min(...icons)>1)issues.push('uneven icons')
@@ -199,11 +214,12 @@ try{
   },[...observationWindows,...stellarWindows])
   assert.deepEqual(readings,[...observationWindows.map(w=>siteNames.en[w.id]),
     ...stellarWindows.map(w=>w.id==='triad'||w.id==='quartet'?'Orbital scales':w.id==='siriusPair'?'Binary orbit':
-      ({cygnusWind:'Focused wind',cygnusLens:'Gravitational lens',cygnusJets:'Bipolar jets',x1:'Cygnus X-1'})[w.id]??targetNames.en[w.id])])
+      ({casEcho:'Light echo',casShock:'Blast wave',casEjecta:'Fast ejecta',neutronCarbon:'Carbon atmosphere',neutronLens:'Strong gravity',cygnusWind:'Focused wind',cygnusLens:'Gravitational lens',cygnusJets:'Bipolar jets',x1:'Cygnus X-1'})[w.id]??targetNames.en[w.id])])
   await testCentauriUnits(page,'en')
   await testSiriusLayout(page)
   await testGiantLayout(page)
   await testCygnusLayout(page)
+  await testCassiopeiaLayout(page)
   const chart=await page.evaluate(async times=>{
     let data=[],map=[]
     for(const [id,words] of [['navigation',data],['star-chart',map]]){
@@ -290,8 +306,22 @@ try{
   }
   if(storage!==undefined){
     assert.equal(await stored(),'zh')
+    await click('#home')
+    await page.waitForFunction(()=>astra.state.active==='title')
+    await click('.stop.centauri')
+    await click('#crossing-yes')
+    await page.waitForFunction(()=>astra.state.skipLong&&astra.state.playing)
     await page.reload({timeout:45000})
     await ready(page)
+    assert.equal(await page.locator('#skip-light-years').getAttribute('aria-checked'),'true')
+    assert.equal(await page.locator('[data-classic=cygnus] .classic-length').textContent(),'12:38')
+    await click('.stop.centauri')
+    await page.waitForFunction(()=>astra.state.time>800&&astra.state.audio)
+    assert.ok(await page.locator('#crossing-prompt').isHidden())
+    await click('#skip-light-years')
+    await page.reload({timeout:45000})
+    await ready(page)
+    assert.equal((await state()).skipLong,false)
     await language('zh')
     await choose('en')
     assert.equal(await stored(),'en')
@@ -310,6 +340,9 @@ try{
   // First playback can be a deep seek into the embedded score. Verify
   // that the decoder keeps playing past the cue in a fresh document.
   await limited.keyboard.press('Escape')
+  await limited.click('#skip-light-years')
+  assert.ok(await limited.evaluate(()=>astra.state.skipLong))
+  await limited.click('#skip-light-years')
   const classic=limited.locator('[data-classic="cygnus"]')
   const start=Number(await classic.getAttribute('data-start'))
   if(mobile)await classic.tap()

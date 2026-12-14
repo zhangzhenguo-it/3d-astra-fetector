@@ -1,6 +1,6 @@
 import './style.css'
 import { Stage } from './stage'
-import { layout,translateInterface,updateEncounterEntry } from './interface'
+import { layout,showSkipping,translateInterface,updateEncounterEntry } from './interface'
 import { frameRateDisplay } from './frameRate'
 import { playerPoint,resizeViewport,viewport,type Orientation } from './viewport'
 import { setupRouteScroll } from './routeScroll'
@@ -14,6 +14,7 @@ import { chapters, chapterAt, chapterLabel, chapterTitle, cueText, duration, sta
 import { Soundtrack } from './sound'
 import { navigationDisplay,paintNavigation } from './navigation'
 import { flightPlan, orbitStart } from './voyage'
+import { centauriDeparture,initialSkipping,rememberSkipping,skipCrossing } from './approach'
 import { clamp, mix } from './math'
 
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id)! as E
@@ -28,6 +29,7 @@ const controls=timeline.parentElement!
 const volume=el<HTMLInputElement>('volume')
 const drawer=el<HTMLDialogElement>('chapters')
 const info=el<HTMLDialogElement>('credits')
+const crossingPrompt=el<HTMLDialogElement>('crossing-prompt')
 const canvas=el<HTMLCanvasElement>('scene')
 const titleSpace={top:.08,bottom:.45}
 const fps=el('fps')
@@ -57,7 +59,7 @@ function toggleNavigation(){
 const busy=el('busy')
 const busyText=busy.querySelector<HTMLElement>('[data-copy]')!
 let bufferingSince=0,retryScore=false
-const modalOpen=()=>drawer.open||info.open
+const modalOpen=()=>drawer.open||info.open||crossingPrompt.open
 const query=new URLSearchParams(location.search)
 const still=query.has('still')
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -70,6 +72,8 @@ let drawing=false,scrubbing=false,resumeAfterDrag=false,ready=false
 let serial=0,token=0,buttonGesture=0
 let keyboardNav=false,dragPointer=-1,previewTimer=0
 let locked=false
+let skipLong=initialSkipping(),offeredSkipping=false,resumeCrossing=false
+const playbackTime=(t:number)=>skipLong&&!scrubbing?skipCrossing(t):t
 let popup:HTMLElement|null=null
 let menuResume=false,visibleResume=false
 const labels=ui.querySelector<HTMLElement>('.titles')!
@@ -252,11 +256,31 @@ async function loadAt(t:number){
   if(playing&&!scrubbing&&!document.hidden)soundtrack.play(time,rate)
   if(still)draw()
 }
+function setSkipping(enabled:boolean){
+  skipLong=enabled
+  rememberSkipping(enabled)
+  showSkipping(ui,enabled)
+}
+function offerSkipping(t:number){
+  return !skipLong&&!offeredSkipping&&!scrubbing&&!still&&t>=centauriDeparture.start&&t<=centauriDeparture.chartStart
+}
+function answerCrossing(enabled:boolean){
+  crossingPrompt.close()
+  setSkipping(enabled)
+  seek(time,resumeCrossing)
+}
 function seek(t:number,start=playing){
   displayFPS()
   soundtrack.stopSignal()
   if(active!=='flight')mode('flight')
-  time=clamp(t,0,duration)
+  time=playbackTime(clamp(t,0,duration))
+  if(offerSkipping(time)){
+    offeredSkipping=true
+    resumeCrossing=start
+    start=false
+    dismiss()
+    crossingPrompt.showModal()
+  }
   if(start!==playing){
     setPlayback(start)
     if(!start)soundtrack.pause()
@@ -292,14 +316,15 @@ function transition(swap:()=>void){
   else window.setTimeout(cut,280)
 }
 function begin(t:number){
-  if(!ready)return
+  if(!ready||crossingPrompt.open)return
+  if(active!=='flight'||t===0)offeredSkipping=false
   if(modalOpen()){
     menuResume=false
     drawer.close()
     info.close()
   }
   dismiss()
-  soundtrack.unlock(t)
+  soundtrack.unlock(playbackTime(t))
   if(active==='flight'){
     seek(t,true)
     return
@@ -468,6 +493,17 @@ function setup(){
   link('play',toggle)
   link('prev',()=>jump(-1));link('next',()=>jump(1))
   link('sound',mute)
+  showSkipping(ui,skipLong)
+  link('crossing-yes',()=>answerCrossing(true))
+  link('crossing-no',()=>answerCrossing(false))
+  crossingPrompt.addEventListener('cancel',event=>{
+    event.preventDefault()
+    answerCrossing(false)
+  })
+  link('skip-light-years',()=>{
+    setSkipping(!skipLong)
+    if(active==='flight'&&playbackTime(time)!==time)seek(time)
+  })
   el('lock').setAttribute('aria-pressed','false')
   el('lock').addEventListener('click',event=>{
     lockControls(!locked)
@@ -608,6 +644,7 @@ function setup(){
     if(e.metaKey||e.altKey||e.ctrlKey||!ready||retryScore)return
     const key=e.key.toLowerCase()
     if(key==='tab'){keyboardNav=true;wake()}
+    if(crossingPrompt.open)return
     if(locked){
       // Only the unlock button remains in the tab order. Keep its native
       // Space and Enter behaviour, but ignore playback shortcuts.
@@ -686,7 +723,15 @@ function tick(now:number){
     // If a delayed frame crosses an asset boundary, resume from the new
     // media position after loading, not the last frame drawn before it.
     time=Math.min(duration,time+soundtrack.step(time,elapsed,rate))
-    if(time>=orbitStart&&!stage.journey.ready(time)){
+    const destination=playbackTime(time)
+    if(offerSkipping(time)){
+      // Hold the exact departure frame, including at high playback rates.
+      seek(centauriDeparture.start)
+    }else if(destination!==time){
+      // Route through the same seek as releasing the progress bar,
+      // even when the destination scene is already resident.
+      seek(destination)
+    }else if(time>=orbitStart&&!stage.journey.ready(time)){
       void loadAt(time)
     }else{
       if(time>=duration){
@@ -728,7 +773,7 @@ async function init(){
   if(still)draw()
   if(import.meta.env.DEV||query.has('qa')){
     Object.assign(window,{stage,loaded:true,astra:{
-      get state(){return {active,time,playing,waiting:waiting||soundtrack.buffering,rate,cc,ready,showNavigation,navDrawn,language,locked,audio:!soundtrack.audio.paused,audioTime:soundtrack.currentTime}},
+      get state(){return {active,time,playing,waiting:waiting||soundtrack.buffering,rate,cc,ready,showNavigation,navDrawn,language,locked,skipLong,audio:!soundtrack.audio.paused,audioTime:soundtrack.currentTime}},
       seek,begin,toggle,home,play,paintNavigation,
       async frame(t:number){
         play(false);mode('flight');time=t;await loadAt(t);progress();draw()

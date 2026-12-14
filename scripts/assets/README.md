@@ -93,3 +93,19 @@ npm run build
 第五乐章在 `arcturus-score.hpp` 中。大角星的抵达时刻、飞离时刻及调制周期由 `score-clock.mjs` 读取，周期与光球共用 `src/arcturus.ts` 的时间倍率。用 `sh scripts/assets/score.sh` 重制后运行 `npm run test:greetings`。大角星体积场和风束由浏览器按固定种子生成，无额外贴图。
 
 第六乐章在 `cygnus-score.hpp` 中。以双星、蓝超巨星、星风、吸积盘、光子环、喷流和离场的章节时刻为同步点。天鹅座 X-1 的等势面和光线积分表由浏览器离线生成，无需下载额外贴图。
+
+## 仙后座 A
+
+运行时只读取仓库内的 `public/media/cassiopeia.bin`。如要重制，准备 Node.js 22.19、FFmpeg 和约 120 MB 的临时空间。在项目根目录的 fnm 环境中，按下面的文件名保存[钱德拉 2023 年版模型](https://chandra.si.edu/photo/2025/3dmodels/more.html#model23)和韦布的两幅 2000 像素高的 PNG。原作者和影像处理署名见[素材说明](../../docs/assets.md)。
+
+```sh
+mkdir -p .work/raw
+curl -fL 'https://chandra.si.edu/photo/2025/3dmodels/3dmodels_testprint_casa_2023.glb' -o .work/raw/cxc-2023.glb
+curl -fL 'https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2023/04/STScI-01GWQC2N0MCSM6PX1Z6A8FBYQM.png/jcr:content/renditions/2000x2000.png' -o .work/raw/miri.png
+curl -fL 'https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2023/12/STScI-01HGGZBZ1WK06H9NMB5WZTZPXD.png/jcr:content/renditions/1746x2000.png' -o .work/raw/nir.png
+node scripts/assets/cassiopeia.mjs
+```
+
+脚本使用固定随机种子。每条记录 16 字节，共 178,100 条。可指定 `RAW_DIR` 和 `OUTPUT_DIR` 读写其他已有目录。此版文件的 SHA-256 为 `135865e0ba0eafca784931d458d4d9e03fae86f1ca1fdb976cfc7a90b58fdb58`。光回声、激波、丝网和中子星由浏览器实时绘制。三维场景与时间表见 `src/cassiopeiaScene.ts`、`src/cassiopeiaView.ts` 和 `src/cassiopeia.ts`。
+
+第七乐章见 `cassiopeia-score.hpp`。星缘段的频率比从 `src/cassiopeia.ts` 读取。重制配乐后执行 `npm run test:greetings`、`npm run build` 和 `BROWSER=webkit npm test`，核对离线长音轨跨段播放和后段跳转。

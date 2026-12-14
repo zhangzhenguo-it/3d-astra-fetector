@@ -57,7 +57,7 @@ try{
   collect('planets',/^[\w-]+\.(webp|png)$/)
   collect('fonts',/^[\w-]+\.woff2$/)
   collect('credits',/^Astra(?:-en)?\.txt$/) // includes the complete license texts
-  for(const key of ['media/score.mp3','media/vesta.bin','media/arrokoth.bin',
+  for(const key of ['media/score.mp3','media/vesta.bin','media/arrokoth.bin','media/cassiopeia.bin',
     ...['proxima-b','proxima-d','barnard-d','barnard-b','barnard-c','barnard-e'].flatMap(id=>['media/'+id+'.jpg','planets/'+id+'.png']),
     'credits/Astra.txt','credits/Astra-en.txt']){
     if(!manifest[key])throw Error('Missing release asset: '+key)

@@ -177,8 +177,38 @@ const nextSystem:Itinerary=[
   [stops.cygnusJets,'cygnusJets','双极喷流','Bipolar jets',
     ['沿着吸积盘的转轴，两束等离子体向相反方向喷出。','Two jets of plasma stream away from opposite sides of the disk.'],
     ['十八年的射电观测，记录了喷流方向的细微变化。','Radio observations spanning 18 years reveal small changes in the jets’ direction.']],
-  [stops.interstellar,'interstellar','星际空间','Interstellar space',
+  [stops.toCassiopeia,'toCassiopeia','飞向仙后座 A','To Cassiopeia A',
     ['蓝超巨星和吸积盘的光，渐渐汇成一点。','The supergiant and the glowing disk recede into a single point of light.'],
+    ['从天鹅座 X-1 出发，前方还有约 7,400 光年。','From Cygnus X-1, the crossing spans about 7,400 light-years.']],
+  [stops.cassiopeia,'cassiopeia','仙后座 A','Cassiopeia A',
+    ['约 350 年前，一颗大质量恒星爆炸的光抵达了地球。','About 350 years ago, light from an exploding star reached Earth.'],
+    ['恒星的核心向内坍缩，外层物质被抛向四面八方。','The star’s core collapsed. Its outer layers flew into space.']],
+  [stops.casEcho,'casEcho','尘埃中的光回声','A light echo',
+    ['把目光移向遗迹后方，那里还有一团尘埃在发光。','Far behind the remnant, another cloud of dust lights up.'],
+    ['当年的闪光刚刚抵达这里，加热了一层又一层尘埃。','The original flash has reached these folds of dust, heating each in turn.']],
+  [stops.casShock,'casShock','冲击波前沿','The blast wave',
+    ['外缘的蓝色细弧，勾勒出冲击波的前沿。','Thin blue arcs trace the leading edge of the blast wave.'],
+    ['它每秒向外推进约 5,000 公里。','The shock advances about 5,000 kilometers every second.']],
+  [stops.casEjecta,'casEjecta','破碎的抛射物','Shattered ejecta',
+    ['亮丝散开，成群的气团正以每秒数千公里的速度飞散。','The filaments resolve into knots racing outward at thousands of kilometers a second.'],
+    ['氧、硫、硅、氩和铁，随它们一起飞向星际空间。','They carry oxygen, sulfur, silicon, argon and iron into space.']],
+  [stops.casWeb,'casWeb','内腔丝网','The inner web',
+    ['穿过这层尘埃，另一张更纤细的网显露出来。','Beyond the dust, a finer web comes into view.'],
+    ['这里的富氧气体还没有被反向激波加热。','The reverse shock has yet to heat this oxygen-rich gas.']],
+  [stops.neutron,'neutron','仙后座 A 中子星','Cassiopeia A Neutron Star',
+    ['这颗年轻的中子星，就是爆炸后留下的恒星核心。','This young neutron star is the surviving core of the star that exploded.'],
+    ['从一端到另一端，只有二三十公里。','It measures just 20 to 30 kilometers across.']],
+  [stops.neutronCarbon,'neutronCarbon','十厘米的碳大气','A veil of carbon',
+    ['在这里，引力把碳大气压缩到约十厘米厚。','Gravity compresses the carbon atmosphere to roughly ten centimeters.'],
+    ['穿过这层碳的 X 射线，带着星面温度的信息。','X-rays escaping through the carbon reveal the temperature below.']],
+  [stops.neutronLens,'neutronLens','星缘之外','Beyond the limb',
+    ['看星缘旁的亮丝。它们来自我们刚刚穿过的遗迹。','The filaments near the limb belong to the same remnant we just crossed.'],
+    ['中子星的引力弯曲光路，把远方的星光拉成弧。','Gravity bends the light, stretching distant stars into arcs.']],
+  [stops.casReturn,'casReturn','回望爆心','Looking back',
+    ['在真空中，光走过这颗星的直径只需约 86 微秒。','In a vacuum, light travels the width of this star in about 86 microseconds.'],
+    ['从明亮壳层的一端到另一端，却要十多年。','Crossing the bright shell takes more than a decade.']],
+  [stops.interstellar,'interstellar','星际空间','Interstellar space',
+    ['仙后座 A 的万千缕亮丝，再次汇成一点。','The filaments of Cassiopeia A merge into a single point.'],
     ['Astra 号继续飞向银河系深处。','Astra flies deeper into the Milky Way.']]
 ]
 function chapter([at,id,title,english,[brief,briefEn],[observation,observationEn]]:Itinerary[number],start=at):Chapter{
@@ -199,6 +229,7 @@ export const observationEnd=(i:number)=>{
   const id=chapters[i].id
   const leg=id==='crossing'?stellarLegs[0]:id==='toBarnard'?stellarLegs.find(l=>l.to==='barnard'):
     id==='toSirius'?stellarLegs.find(l=>l.to==='siriusA'):id==='toArcturus'?stellarLegs.find(l=>l.to==='arcturus'):
+    id==='toCassiopeia'?stellarLegs.find(l=>l.to==='cassiopeia'):
     id==='toCygnus'?stellarLegs.find(l=>l.to==='cygnus'):id==='cygnusWind'?stellarLegs.find(l=>l.to==='x1'):
       flightPlan.find(l=>l.from===(id==='kuiper'?'arrokoth':id))
   return leg?Math.min(endOf(i),leg.start+1):endOf(i)
@@ -225,7 +256,7 @@ export const route:[id:string,zh:string,en:string,thumbnail?:string][]=[
   ['kuiper','柯伊伯带','Kuiper belt'],['heliosphere','日球层','Heliosphere'],
   ['voyager',beyond.title,'Beyond',beyond.id],['crossing','南门二','α Centauri'],
   ['toBarnard','巴纳德星','Barnard’s Star'],['toSirius','天狼星','Sirius'],['toArcturus','大角星','Arcturus'],
-  ['toCygnus','天鹅座 X-1','Cygnus X-1'],['interstellar','星际空间','Interstellar']
+  ['toCygnus','天鹅座 X-1','Cygnus X-1'],['toCassiopeia','仙后座 A','Cassiopeia A'],['interstellar','星际空间','Interstellar']
 ]
 // Keep a single clock for both languages, including every timed launch cue.
 type Cue=[start:number,end:number,zh:string,en:string]
@@ -313,6 +344,35 @@ function surveyCues(ch:Chapter):Cue[]{
       at(35,41.6,'越过明亮的星缘，稀薄的大气仍向外延伸。','A thin atmosphere stretches far beyond the bright limb.'),
       at(42.6,49.6,'气体向外加速，星风最终能达到每秒约 '+windSpeed+' 公里。','The gas accelerates outwards. The wind reaches about '+windSpeed+' km/s.'),
       at(50.7,57.8,'星光微微起伏，其中一种振荡约每 3.3 天重复一次。','The light varies slightly. One oscillation repeats about every 3.3 days.')]
+    case 'toCassiopeia':return [intro,at(7.6,14.1)]
+    case 'cassiopeia':return [intro,at(7.8,14.8),at(16.5,23.2,
+      '膨胀的气体撕成无数亮丝，围出一道破碎的壳。','Expanding gas has torn into bright strands that form a broken shell.'),
+      at(25,32.6,'眼前的颜色把红外线和 X 射线变成了可见光。','Here, color reveals infrared and X-ray light invisible to our eyes.')]
+    case 'casEcho':return [intro,at(7.6,14.8),at(16.2,23.9,
+      '掠过褶皱的是光。尘埃还留在原地，慢慢冷却。','Light sweeps across the folds. The dust stays in place and cools.')]
+    case 'casShock':return [intro,at(7.9,14.4),at(16.3,23.2,
+      '激波追上了恒星生前吹出的气体。','The shock has caught up with gas the star shed before it exploded.'),
+      at(25.2,32.1,'受热的尘埃发出红外光，在这里呈现出橙色。','Heated dust radiates infrared light, shown here in orange.')]
+    case 'casEjecta':return [intro,at(7.9,14.7),at(16,22.8,
+      '反向激波迎上抛射物，从气团上剥离出细长的尾迹。','A reverse shock meets the ejecta and strips long tails from the knots.'),
+      at(24.1,30.6,'前方那层多孔的尘埃，被称为“绿色怪物”。','The perforated sheet ahead is known as the Green Monster.'),
+      at(32.1,39.1,'这些孔洞可能是高速碎片撞穿薄层后留下的。','Fast fragments may have punched these holes through the sheet.')]
+    case 'casWeb':return [intro,at(7.9,14.5),at(16,22.8,
+      '丝网深处，一点微光偏离了爆炸中心。','Deep in the web, a point of light lies just off the center of the explosion.'),
+      at(24.3,31.6,'1999 年，钱德拉望远镜在第一张科学图像里发现了它。','Chandra spotted it in its first-light image in 1999.')]
+    case 'neutron':return [intro,at(7.7,14.7),at(16.2,22.9,
+      '这么小的空间里，挤着比太阳还多的物质。','More than the mass of the Sun fits inside this tiny sphere.'),
+      at(24.4,31.6,'星面仍有约两百万开尔文，主要发出 X 射线。','At about two million kelvin, the surface radiates mostly in X-rays.')]
+    case 'neutronCarbon':return [intro,at(7.7,14.6),at(16.2,23.1,
+      '这里放大了细微的热差异。真实的星面至今无法分辨。','This view exaggerates subtle temperature differences. The real surface is unresolved.'),
+      at(24.8,32.2,'至今没有测到稳定的脉冲，它的自转周期仍是个谜。','No steady pulse has revealed how fast this star spins.')]
+    case 'neutronLens':return [intro,at(7.8,14.7),at(16.6,23.7,
+      '连星面背后发出的光，也能绕过星缘抵达镜头。','Light from the far side of the star can reach us over the limb.'),
+      at(25.2,32.6,'从远处看，这个模型能同时露出近八成的星面。','From afar, nearly four fifths of the surface are visible at once in this model.'),
+      at(34.3,41.5,'光逃离引力场时，波长也会变长。这就是引力红移。','Light escaping the star stretches to longer wavelengths. This is gravitational redshift.')]
+    case 'casReturn':return [intro,at(8.2,15.3),at(21.1,28.1,
+      '这点微光，曾是整颗恒星的中心。','That speck of light was once the heart of a star.'),
+      at(36.3,44.3,'从另一侧回望，爆炸的碎片仍在向外飞散。','From the other side, the debris is still rushing outward.')]
     case 'toCygnus':return [at(0,5.8,brief,briefEn),at(6.1,12.8)]
     case 'cygnus':return [intro,at(7.6,14.8),at(16.3,23.5,
       '这对双星每隔约 5.6 天就绕行一周。','The pair completes an orbit every 5.6 days.'),

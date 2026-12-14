@@ -41,7 +41,9 @@ for(const dir of ['media','media/lite','planets']){
   }
 }
 for(const file of ['credits/Astra.txt','credits/Astra-en.txt'])bundle[file]=embedded(file)
-if(!bundle['media/score.mp3'])throw Error('Missing public/media/score.mp3')
+for(const name of ['media/score.mp3','media/cassiopeia.bin']){
+  if(!bundle[name])throw Error('Missing public/'+name)
+}
 let html=readFileSync('dist/index.html','utf8')
 const main=html.match(/<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/)
 const styles=html.match(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/)

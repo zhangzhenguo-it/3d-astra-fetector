@@ -539,6 +539,7 @@ void voyager(){
 #include "sirius-score.hpp"
 #include "arcturus-score.hpp"
 #include "cygnus-score.hpp"
+#include "cassiopeia-score.hpp"
 
 // Eight delay lines coupled by a Householder reflection. Damping, slight
 // modulation and different prime-length paths give the score a long tail.
@@ -614,7 +615,7 @@ int main(){
   // Preserve the solo and Voyager noise streams when the solar coda changes.
   state=0x72687665;melody();
   state=0xcb9c56ec;voyager();centauri();
-  barnard();sirius();arcturus();cygnus();
+  barnard();sirius();arcturus();cygnus();cassiopeia();
   fprintf(stderr,"Rendering hall...\n");hall();
   fprintf(stderr,"Mastering...\n");master();
 }

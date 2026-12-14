@@ -3,6 +3,7 @@
 import {writeFileSync} from 'node:fs'
 import {duration, clockSegments, voyagerStart} from '../../src/voyage.ts'
 import {barnardPlanets,barnardStops,barnardWorlds} from '../../src/barnard.ts'
+import {cco} from '../../src/cassiopeia.ts'
 import {stops} from '../../src/centauri.ts'
 import {siriusStops} from '../../src/sirius.ts'
 import {giantStops,giantDayRate,periodDays} from '../../src/arcturus.ts'
@@ -18,7 +19,10 @@ writeFileSync('.work/voyage-clock.h', [
 'constexpr float giantStart='+siriusStops.toArcturus+',giantTurn='+siriusStops.arcturusFlight+';',
 'constexpr float giantTime='+giantStops.arcturus+',giantDeparture='+giantStops.toCygnus+',giantBeat='+periodDays/giantDayRate+'f;',
 'constexpr float binaryTime='+stops.cygnus+',blueTime='+stops.hde+',windTime='+stops.cygnusWind+',diskTurn='+stops.x1Flight+';',
-'constexpr float diskTime='+stops.x1+',lensTime='+stops.cygnusLens+',jetTime='+stops.cygnusJets+',outwardTime='+stops.interstellar+';',
+'constexpr float diskTime='+stops.x1+',lensTime='+stops.cygnusLens+',jetTime='+stops.cygnusJets+',outwardTime='+stops.toCassiopeia+';',
+'constexpr float shellTime='+stops.cassiopeia+',echoTime='+stops.casEcho+',shockTime='+stops.casShock+',ejectaTime='+stops.casEjecta+';',
+'constexpr float webTime='+stops.casWeb+',coreFlight='+stops.neutronFlight+',coreTime='+stops.neutron+',carbonTime='+stops.neutronCarbon+';',
+'constexpr float bendingTime='+stops.neutronLens+',returnTime='+stops.casReturn+',starTime='+stops.interstellar+',frequencyRatio='+cco.lapse+'f;',
 'constexpr float voyagerStart='+voyagerStart+';',
 'constexpr float beltPasses[]={'+passTimes.map(t=>t.toFixed(6)+'f').join(',')+'};',
 'constexpr double segments[][3]={'+clockSegments.map(l=>JSON.stringify([l.a,l.b,l.extra]).replace('[','{').replace(']','}')).join(',')+'};',

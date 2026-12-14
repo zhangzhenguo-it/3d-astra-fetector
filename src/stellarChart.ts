@@ -2,6 +2,8 @@
 // In the local views the same scale applies to both coordinates. Distances
 // along the dashed route therefore agree with the changing range.
 import {AU,binary,eccentricAnomaly,lightYear,orbitPoints,planets,stars,stellarLegs,stellarTransit,type Origin,type StellarLeg} from './centauri.ts'
+import {localEye} from './cassiopeiaView.ts'
+import {webKm} from './cassiopeia.ts'
 import {cygnusStops,orbitView,pairGap} from './cygnus.ts'
 import {barnardPosition,barnardWorlds,barnardIds,type BarnardTarget} from './barnard.ts'
 import {siriusOrbit} from './sirius.ts'
@@ -11,12 +13,28 @@ import {TAU} from './math.ts'
 
 type Point={p:XY,id:Origin,dy:number}
 type Chart={
-  kind:'local'|'binary'|'long'|'wind',a:XY,b:XY,scale:number,bar:number,
+  kind:'local'|'binary'|'long'|'wind'|'web',a:XY,b:XY,scale:number,bar:number,
   paths:XY[][],labels:Point[],center?:XY,transfer?:XY[],project?:(u:number,km:number)=>XY
 }
 const circle=(r:number):XY[]=>Array.from({length:144},(_,i)=>[r*Math.cos(TAU*i/144),r*Math.sin(TAU*i/144)])
 
 function project(leg:StellarLeg):Chart{
+  if(leg.to==='neutron'){
+    // Flatten the curved course about its starting radius. The distance
+    // to the star stays exact, including below one chart pixel.
+    const b:XY=[66,8],scale=132/webKm,axis=localEye(191)
+    const project=(u:number,km:number):XY=>{
+      const az=.26+axis.angleTo(localEye(191+u*leg.seconds))
+      return [b[0]-km*scale*Math.cos(az),b[1]-km*scale*Math.sin(az)]
+    }
+    const a=project(0,webKm)
+    const transfer=Array.from({length:145},(_,i)=>{
+      const f=stellarTransit(leg.start+leg.seconds*i/144)!
+      return project(f.u,f.toKm)
+    })
+    return {kind:'web',a,b,scale,bar:10000*AU,paths:[],transfer,project,
+      labels:[{p:a,id:'casWeb',dy:21},{p:b,id:'neutron',dy:21}]}
+  }
   if(leg.to==='x1'){
     // Rotate the inset about the line of centres so the probe always
     // lies in the plane of the chart. Both displayed ranges stay exact.
@@ -93,7 +111,7 @@ function project(leg:StellarLeg):Chart{
     labels.push({id:'sol',p:[a[0]+(156*along-72*normal)/span,a[1]-(72*along+156*normal)/span],dy:-17})
   }
   return {
-    kind:'long',a,b,scale,bar:leg.to==='cygnus'?1000*lightYear:leg.to==='arcturus'?5*lightYear:leg.length>=lightYear?lightYear:2000*AU,
+    kind:'long',a,b,scale,bar:leg.length>=1000*lightYear?1000*lightYear:leg.to==='arcturus'?5*lightYear:leg.length>=lightYear?lightYear:2000*AU,
     paths:[],labels
   }
 }

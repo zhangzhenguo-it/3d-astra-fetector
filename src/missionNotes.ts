@@ -1,7 +1,7 @@
 import {referenceDate} from './epoch'
 
 const zh=`
-      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二和巴纳德星。整个航程由浏览器实时渲染。</p>
+      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二、巴纳德星、天狼星和大角星。整个航程由浏览器实时渲染。</p>
       <h3>如何看观测数据</h3>
       <p>抵达天体时，短促的提示音响起，右下角逐项显示观测结果。暂停可阅读完整数据。按 D 切换观测数据、提示音、爬升高度和航程星图，按 C 单独切换左侧字幕。</p>
       <p>在太阳系内，「质量」旁的小字表示相当于多少个地球的质量。阿罗科斯的质量尚未直接测定，画面采用模型估算。</p>
@@ -21,6 +21,12 @@ const zh=`
       <p>巴纳德星是离太阳第二近的恒星系统，也是最近的单星，距太阳约 5.96 光年。从南门二双星质心飞往这里，距离约 6.47 光年。恒星的质量和半径来自光谱与其他观测的综合估算。</p>
       <p>从内向外依次是 d、b、c、e。读数来自 MAROON-X 与 ESPRESSO 的联合分析。最小质量是行星真实质量的下限。四颗行星都在估算的宜居带内缘以内。它们的半径、地貌和大气仍然未知。</p>
       <p>星图使用观测得到的轨道半长轴，假设轨道共面且为圆形。行星方位和彼此间距为示意。全景放大星体，按各自的公转周期加速演示四条轨道。盆地、火山、尘云和极光均为艺术想象。</p>
+      <h3>天狼星的两种星光</h3>
+      <p>天狼星距太阳约 8.61 光年。从巴纳德星启程，直线航程约 14.42 光年。按本片星历日期，天狼星 A 和 B 相距约 29.52 AU。航段星图从轨道面上方俯视，十字标出两颗星的共同质心。</p>
+      <p>蓝白色的 A 靠核心的氢聚变发光。B 已成为白矮星，表面比 A 更热，半径却只有 A 的约 1/212。表面流动、色彩和曝光经过艺术处理。回望镜头模拟从双星连线附近用长焦望远镜观测的情形，并计算白矮星引力对光路的影响。从地球看不到这种排列。</p>
+      <h3>大角星的光与风</h3>
+      <p>大角星距太阳约 36.72 光年，距天狼星约 41.25 光年。星图把三颗星绘在它们共同的平面上，每一格代表 5 光年。航程压缩了旅行时间。</p>
+      <p>亮区和暗沟表现气体的上涌与回落。测光观测发现了周期约 3.3 天的振荡。镜头采用延时模拟，增强了光球起伏和亮度变化。星缘以外的微光表现稀薄气体和向外流动的星风，颜色与可见度经过艺术处理。</p>
       <details id="encounter-notes"><summary>日球层外的镜头（含剧情）</summary>
       <p>旅行者 1 号于 2012 年 8 月 25 日进入星际空间。Astra 号与它的交会是虚构情节。飞行位置与速度取自同一时刻的 JPL 轨迹预报，临近时镜头从两艘探测器之间穿过。</p>
       <p>实物的磁强计伸展臂长约 13 米，两根等离子体波天线各长约 10 米。为让两艘探测器在同一画面里更容易辨认，模型将这三根长杆缩短了 40%，碟形天线保留 3.7 米的直径。</p>
@@ -28,6 +34,7 @@ const zh=`
       <p>特写中能听到 1977 年金色唱片里 10 种语言的问候。录音来自 NASA / JPL，远近变化为本片混音效果。</p>
       </details>
       <h3>播放操作</h3>
+      <p>手机上点齿轮旁的横屏按钮即可锁定横屏，手机的竖屏锁可以保持开启。换一边看时，在播放设置的「屏幕方向」里选「反向横屏」。再点横屏按钮可恢复自动方向。</p>
       <p>空格键播放或暂停，方向键 ← / → 快退或快进 5 秒，按 [ / ] 切换章节。M 切换声音，C 切换字幕，D 切换航程与观测数据，L 打开航程总览，F 切换全屏。播放时可在右上角锁定操作区以免误触，点同一位置解锁。</p>
       <h3>影像与数据</h3>
       <p>地球、太阳、部分行星和土星环采用 Solar System Scope 的纹理，依据 CC BY 4.0 授权进行转码、着色和光照处理。</p>
@@ -36,7 +43,7 @@ const zh=`
       <p>发射场的海岸远景使用 OpenAI 图像生成工具制作。配乐《Earthlight》与飞行音效为本片原创，太空段的声音用于叙事。三维渲染使用 Three.js，字体采用 Manrope、IBM Plex Mono 和 Noto Sans SC。</p>
 `
 const en=`
-      <p>Astra is a fictional deep space probe. Its journey from Earth through the Solar System to Alpha Centauri and Barnard’s Star unfolds in real time in your browser.</p>
+      <p>Astra is a fictional deep space probe. Its journey from Earth through the Solar System to Alpha Centauri, Barnard’s Star, Sirius and Arcturus unfolds in real time in your browser.</p>
       <h3>Observations</h3>
       <p>A short tone signals each new observation. Pause to see all the readings at once. Press D to toggle observations, tones, altitude and flight charts. Press C to toggle captions independently.</p>
       <p>In the Solar System, the small number beside Mass compares each object with Earth. Arrokoth’s mass comes from a model. No spacecraft has measured it directly.</p>
@@ -56,6 +63,12 @@ const en=`
       <p>The next stellar system after Alpha Centauri is the closest single star to the Sun. Barnard’s Star is about 5.96 light-years from the Sun and 6.47 light-years from the center of mass of Alpha Centauri A and B.</p>
       <p>The order from the star outward is d, b, c, e. The measurements come from the combined MAROON-X and ESPRESSO analysis. Each minimum mass is a lower bound. All four planets orbit inside the inner edge of the estimated habitable zone.</p>
       <p>The chart uses measured semimajor axes with circular orbits in one plane. Positions and interplanetary distances are illustrative. The wide shot enlarges the bodies and speeds up the orbits in proportion to their measured periods. Radii and atmospheres are unknown. The basins, volcanoes, dust clouds and aurora are artistic interpretations.</p>
+      <h3>The two stars of Sirius</h3>
+      <p>Sirius is about 8.61 light-years from the Sun. From Barnard’s Star the journey spans 14.42 light-years. The two stars are about 29.52 AU apart at the chart epoch. The inset looks down on their orbital plane, with a cross at their common center of mass.</p>
+      <p>Blue-white Sirius A still fuses hydrogen in its core. Sirius B is a white dwarf. Its surface is hotter, yet its radius is only about 1/212 that of A. Surface motion, color and exposure are artistic interpretations. For the telescopic view back, Astra follows a fictional path close to the line through both stars. The simulation traces light bent by the foreground star. This alignment cannot be seen from Earth.</p>
+      <h3>The light and wind of Arcturus</h3>
+      <p>Arcturus is about 36.72 light-years from the Sun and 41.25 from Sirius. The chart shows all three stars in their common plane with a mark every five light-years. The journey compresses travel time.</p>
+      <p>Bright cells and dark lanes trace rising and sinking gas. Photometry shows an oscillation with a period of about 3.3 days. The time-lapse model exaggerates the relief and changes in brightness. The faint glow outside the limb represents the extended atmosphere and wind, with color and visibility enhanced.</p>
       <details id="encounter-notes"><summary>Beyond the heliopause (spoilers)</summary>
       <p>Voyager 1 entered interstellar space on August 25, 2012. Its meeting with Astra is fictional. Voyager’s position and speed come from the JPL trajectory forecast for the same instant as the chart. As the probes approach, the camera passes between them.</p>
       <p>The real magnetometer boom is about 13 m long. Each plasma wave antenna is about 10 m long. We shortened these three components by 40% so both probes could fit in the frame. The dish retains its 3.7 m diameter.</p>
@@ -63,6 +76,7 @@ const en=`
       <p>The close-up features greetings in ten languages from the 1977 Golden Record. NASA and JPL supplied the recordings. The changing sense of distance comes from the sound mix.</p>
       </details>
       <h3>Playback controls</h3>
+      <p>On a phone, tap the landscape button next to the settings gear to keep the player wide, even with portrait lock on. Under Screen orientation, choose Reverse to flip the view. Tap the landscape button again for Auto.</p>
       <p>Space plays or pauses. The left and right arrows skip five seconds. Use [ and ] to change chapters, M for sound, C for captions, D for flight data, L for the flight plan and F for full screen. Lock the controls at the top right to prevent accidental taps. Select the same button to unlock.</p>
       <h3>Images and data</h3>
       <p>Solar System Scope supplied textures for Earth, the Sun, several planets and Saturn’s rings under CC BY 4.0. We converted, shaded and relit the textures.</p>

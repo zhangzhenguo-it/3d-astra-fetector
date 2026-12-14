@@ -24,3 +24,33 @@ const end=gj699.clone().multiplyScalar(barnardLY)
 export const barnardLegLY=start.distanceTo(end)
 export const barnardTurn=alpha.angleTo(end.clone().sub(start))
 export const barnardProperMotion=Math.hypot(-801.551,10362.394)/1000
+
+// Orient the new crossing in the very same frame as the first two.
+// All three coordinates are ICRS directions at the common J2016 epoch.
+// Apply the catalogue proper motion to the J2000 direction of Sirius A.
+const dec=-(16+42/60+58.0171/3600)
+const rightAscension=15*(6+45/60+8.91728/3600)
+const ra16=rightAscension-16*546.01/(3.6e6*Math.cos(dec*rad))
+const north16=dec-16*1223.07/3.6e6
+export const siriusParallax=.3789
+export const siriusLY=pc/siriusParallax/lightYear
+const sirius=direction(ra16,north16)
+// α Boötis, HIP 69673. Use the same J2016 directional epoch as
+// Sirius, including the cos(dec) factor in the reported eastward motion.
+const booDec=19+10/60+56.6730/3600
+const booRA=15*(14+15/60+39.67207/3600)
+export const arcturusLY=pc/.08883/lightYear
+const arcturus=direction(booRA-16*1093.39/(3.6e6*Math.cos(booDec*rad)),booDec-16*2000.06/3.6e6)
+export const skyPositions={
+  alpha:start,barnard:end,sirius:sirius.clone().multiplyScalar(siriusLY),
+  arcturus:arcturus.multiplyScalar(arcturusLY),
+  east:direction(ra16+90,0),north:direction(ra16,north16+90),away:sirius
+}
+export const siriusLegLY=end.distanceTo(skyPositions.sirius)
+export const arcturusLegLY=skyPositions.sirius.distanceTo(skyPositions.arcturus)
+
+export function eccentricAnomaly(mean:number,e:number){
+  let E=mean
+  for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E))
+  return E
+}

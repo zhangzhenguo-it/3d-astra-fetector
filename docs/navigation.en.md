@@ -99,6 +99,21 @@ Barnard’s Star lies about 5.96 light-years from the Sun. The crossing uses the
 
 The four semimajor axes come from [Basant et al., Table 3](https://arxiv.org/html/2503.08095v1). The chart and the flybys share a circular model in one plane. The illustrative starting angles are 22°, 84°, 151° and 223°. Each transfer follows the chord between two fixed positions. The camera turns from the receding body to the next target as its angular size grows. At 23:39 the camera pulls away from e, enlarges the bodies and starts the time lapse. By 24:10, e has completed one orbit and d about 2.88.
 
+## From Barnard’s Star to Sirius
+
+Astra leaves the four planets behind at 24:10. The charted crossing begins at 24:17. From 24:26 to 24:32.5 the camera lingers far behind the spacecraft. Dust races past while nearby stars shift slowly against the distant sky. As Sirius approaches, the camera catches up with the probe.
+
+| Film time | Leg | Center-to-center distance | Light time |
+| --- | --- | ---: | ---: |
+| 24:17 – 24:40 | Barnard’s Star → Sirius A | About 14.42 ly | 14.42 years |
+| 25:22 – 26:10 | Sirius A → Sirius B | About 29.52 AU or 4.415 billion km | 4 h 5 min |
+
+Sirius lies about 8.61 light-years from the Sun. It appears roughly 163° from Barnard’s Star in our sky, making the trip from Barnard’s Star much longer. The calculation keeps the coordinates of Barnard’s Star from the previous leg. It propagates the [J2000 direction of Sirius using its proper motion](https://www.star-facts.com/sirius/) to J2016 and uses the [parallax of 0.3789 arcseconds adopted by Bond et al.](https://arxiv.org/pdf/1703.10625) to estimate its distance. The length of the difference between the two position vectors gives the crossing distance. The model holds catalog distances fixed and makes no prediction of future stellar positions.
+
+The separation changes over the orbit. The [orbital solution of Bond et al., Tables 4–6](https://arxiv.org/pdf/1703.10625), gives a relative semimajor axis of about 19.78 AU, eccentricity of 0.59142 and period of 50.1284 years. The model solves Kepler’s equation for 13 December 2026 and orients the orbit using the inclination, position angle of the node and argument of periastron. The chart looks down on two ellipses scaled by the mass ratio about a common center of mass. The stellar discs, gold position marker and range all use the same three-dimensional solution. Between the stars the camera has to turn to face the companion.
+
+At 27:07 the telescope looks back from a fictional vantage point beyond the white dwarf, close to the line through both stars. The model uses a [thin gravitational lens](https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-gravitational-lenses/) and accounts for [the finite source and occultation by the white dwarf](https://arxiv.org/abs/2410.04550). It traces each ray back to the photosphere of A. At closest alignment the camera is about 0.19 AU from B. This path illustrates light bending from a viewpoint unavailable on Earth.
+
 ## Solar System data and reproducibility
 
 The SPICE files below come from NASA/JPL NAIF. The frame is heliocentric ECLIPJ2000, with barycentric dynamical time (TDB), positions in km and velocities in km/s. The states use geometric positions without light-time or stellar aberration corrections.
@@ -113,3 +128,9 @@ The SPICE files below come from NASA/JPL NAIF. The frame is heliocentric ECLIPJ2
 | [JPL astrodynamic parameters](https://ssd.jpl.nasa.gov/astro_par.html) | Speed of light, astronomical unit and approximate two-body gravitational parameters |
 
 A normal offline build uses [epoch.ts](../src/epoch.ts). To recompute the states, place the files in `.work/sources/` at the project root and run [epoch.py](../scripts/assets/epoch.py) with Python and spiceypy. See [voyage.ts](../src/voyage.ts) for the route and timing, [cruise.ts](../src/cruise.ts) for apparent angles and [charts.ts](../src/charts.ts) for chart projections.
+
+## From Sirius to Arcturus
+
+Astra continues on its outgoing arc after the telescopic view of Sirius. At 27:51.5, the probe is 6,000 AU beyond the white dwarf. The camera turns for 11.5 seconds, then holds a wide view for 11 seconds, from 28:03 to 28:14. Nearby stars show parallax against a nearly fixed distant field. The flyby begins at 28:27.5. The clock compresses travel time. The chart, remaining range and angular diameter use the same trajectory.
+
+[Hipparcos astrometry for Arcturus](https://simbad.cds.unistra.fr/simbad/sim-basic?Ident=HIP69673) gives a parallax of 88.83 ± 0.54 mas and a solar distance of about 36.72 light-years. Proper motions of −1,093.39 and −2,000.06 mas/yr carry the J2000 coordinates to the common J2016 epoch. The angle at the Sun is about 116.26°, giving a spatial separation of 41.25 light-years from Sirius. The chart shows the plane of the three stars with ticks every five light-years. Two decimal places keep the model consistent. The distance uncertainty is about 0.2 light-years.

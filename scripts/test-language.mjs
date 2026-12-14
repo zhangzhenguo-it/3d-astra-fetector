@@ -13,6 +13,8 @@ import {observationWindows} from '../src/observations.ts'
 import {greetings} from '../src/greetings.ts'
 import {testLock} from './test-lock.mjs'
 import {testCentauriUnits} from './test-centauri.mjs'
+import {testGiantLayout} from './test-arcturus.mjs'
+import {testSiriusLayout} from './test-sirius.mjs'
 import {servePagesArchive,servePagesDirectory} from './test-cloudflare.mjs'
 
 for(const locale of ['zh','zh-CN','zh-TW','zh-Hant-HK','ZH_hans','zh-SG'])assert.equal(systemLanguage(locale),'zh')
@@ -65,6 +67,7 @@ try{
     assert.equal(await p.locator('[data-language][aria-pressed="true"]').getAttribute('data-language'),key)
     assert.equal(await p.locator('#begin').textContent(),key==='en'?'Start journey':'开始旅程')
     assert.equal(await p.locator('#settings').getAttribute('title'),key==='en'?'Playback settings':'播放设置')
+    assert.equal(await p.locator('#show-fps').textContent(),key==='en'?'Frame rate (FPS)':'实时帧率 (FPS)')
     assert.equal(await p.locator('#lock').getAttribute('aria-label'),key==='en'?'Lock controls':'锁定')
   }
   const choose=async key=>{
@@ -83,6 +86,10 @@ try{
   assert.match(await value('.crossing[data-leg="23"]'),/12,200 AU/)
   assert.match(await value('.crossing[data-leg="25"]'),/6\.47 ly · Light time 6\.47 yr/)
   assert.match(await value('.crossing[data-leg="29"]'),/Model 5\.9 million km/)
+  assert.match(await value('.crossing[data-leg="30"]'),/14\.42 ly · Light time 14\.42 yr/)
+  assert.match(await value('.crossing[data-leg="32"]'),/41\.25 ly · Light time 41\.25 yr/)
+  assert.equal(await page.locator('.stop.toArcturus').getAttribute('title'),'Arcturus · 27:40')
+  assert.equal(await page.locator('.stop.toSirius').getAttribute('title'),'Sirius · 24:10')
   assert.equal(await page.locator('.stop.toBarnard').getAttribute('title'),'Barnard’s Star · 18:25')
   assert.match(await value('.crossing[data-leg="1"]'),/147 million km · Light time 8 min 10 s/)
   assert.equal(await page.locator('.stop.voyager').getAttribute('title'),'Beyond the heliopause · 11:56')
@@ -148,8 +155,10 @@ try{
     return seen
   },[...observationWindows,...stellarWindows])
   assert.deepEqual(readings,[...observationWindows.map(w=>siteNames.en[w.id]),
-    ...stellarWindows.map(w=>w.id==='triad'||w.id==='quartet'?'Orbital scales':targetNames.en[w.id])])
+    ...stellarWindows.map(w=>w.id==='triad'||w.id==='quartet'?'Orbital scales':w.id==='siriusPair'?'Binary orbit':targetNames.en[w.id])])
   await testCentauriUnits(page,'en')
+  await testSiriusLayout(page)
+  await testGiantLayout(page)
   const chart=await page.evaluate(async times=>{
     let data=[],map=[]
     for(const [id,words] of [['navigation',data],['star-chart',map]]){

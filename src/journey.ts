@@ -1,4 +1,8 @@
+import { viewport } from './viewport'
 import * as T from 'three'
+import { SiriusScene } from './siriusScene'
+import { ArcturusScene } from './arcturusScene'
+import { siriusStops } from './sirius'
 import { BarnardScene } from './barnardScene'
 import { barnardStops } from './barnard'
 import { CentauriScene,deepSpaceStart } from './centauriScene'
@@ -35,6 +39,8 @@ export class Journey {
   solar?:Solar
   centauri?:CentauriScene
   barnard?:BarnardScene
+  sirius?:SiriusScene
+  arcturus?:ArcturusScene
   frontier?:Frontier
   voyager?:Voyager
   eruption:Eruption
@@ -57,6 +63,8 @@ export class Journey {
     return (t+ahead>=171&&t<230)||(t+ahead>=299&&t<311)||(t+ahead>=426&&t<461)
   }
   ready(sec:number){
+    if(sec>=siriusStops.arcturusFlight)return !!this.arcturus?.loaded
+    if(sec>=siriusStops.siriusFlight)return !!this.sirius
     if(sec>=barnardStops.transfer)return !!this.barnard?.ready(sec)
     if(sec>=deepSpaceStart)return !!this.centauri?.loaded
     const t=sourceTime(sec)
@@ -109,9 +117,14 @@ export class Journey {
       this.centauri??=new CentauriScene(this.stage)
       promises.push(this.centauri.ready)
     }
-    if(sec+lookAhead>=barnardStops.transfer){
+    if(sec+lookAhead>=barnardStops.transfer&&sec<siriusStops.siriusFlight){
       this.barnard??=new BarnardScene(this.stage)
       promises.push(this.barnard.prepare(sec,lookAhead))
+    }
+    if(sec+lookAhead>=siriusStops.siriusFlight&&sec<siriusStops.arcturusFlight)this.sirius??=new SiriusScene(this.stage)
+    if(sec+lookAhead>=siriusStops.arcturusFlight){
+      this.arcturus??=new ArcturusScene(this.stage,sec<siriusStops.arcturusFlight)
+      promises.push(this.arcturus.ready)
     }
     await Promise.all(promises)
   }
@@ -130,6 +143,8 @@ export class Journey {
     }
   }
   hide(){
+    if(this.arcturus)this.arcturus.root.visible=false
+    if(this.sirius)this.sirius.root.visible=false
     if(this.centauri)this.centauri.root.visible=false
     if(this.barnard)this.barnard.root.visible=false
     this.glint.visible=false
@@ -146,6 +161,8 @@ export class Journey {
     return lightDir(az,el)
   }
   draw(sec:number){
+    if(sec>=siriusStops.arcturusFlight)return this.arcturus!.draw(sec)
+    if(sec>=siriusStops.siriusFlight)return this.sirius!.draw(sec)
     if(sec>=barnardStops.transfer)return this.barnard!.draw(sec)
     if(sec>=deepSpaceStart)return this.centauri!.draw(sec)
     const t=sourceTime(sec)
@@ -171,7 +188,7 @@ export class Journey {
       const base=viewFromShip(t,w.name as Body,trip)
       const moving=w.name==='earth'?smooth(49,54,t):1
       base.diameter*=1-.285*narrow*moving
-      const {x,y,diameter:d,spin,tilt,roll,light}=w.name==='jupiter'?stormPass(base,t,ar,innerHeight):
+      const {x,y,diameter:d,spin,tilt,roll,light}=w.name==='jupiter'?stormPass(base,t,ar,viewport.height):
         w.name==='io'?ioPass(base,t,ar):base
       // A destination with a subpixel disc first resolves as a point. Cross
       // fade the lens response into the same line of sight as the mesh.

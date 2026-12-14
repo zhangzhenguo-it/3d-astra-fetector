@@ -1,3 +1,4 @@
+import { viewport } from './viewport'
 import * as T from 'three'
 import type { Stage } from './stage'
 import { voyagerFinishes,bus,highGain,booms,generators,instruments } from './voyagerModel'
@@ -45,14 +46,14 @@ export class Voyager {
   update(stage:Stage,sec:number,global:T.Vector3){
     const age=sec-voyagerStart
     const {craft,cinema,sky,aspect:ar}=stage
-    const escort=escortPose(age,ar,innerHeight)
+    const escort=escortPose(age,ar,viewport.height)
     const ship=craft.root,rot=ship.rotation,a=escort.angles
     ship.visible=escort.visible
     if(ship.visible){
       ship.position.lerp(screen(escort.x,escort.y,escort.z,ar),escort.amount)
       rot.set(mix(rot.x,a.x,escort.amount),mix(rot.y,a.y,escort.amount),mix(rot.z,a.z,escort.amount),'ZXY')
     }
-    const lens=cameraPose(age,ar,innerHeight)
+    const lens=cameraPose(age,ar,viewport.height)
     const {x,y,z,tilt,yaw,bank,blend}=lens
     const wide=pulse(-9,.5,41.4,46.8,age)
     const close=pulse(10.5,15.2,36.9,40.7,age)

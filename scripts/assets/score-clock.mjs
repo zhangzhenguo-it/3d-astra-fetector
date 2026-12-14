@@ -3,11 +3,17 @@
 import {writeFileSync} from 'node:fs'
 import {duration, clockSegments, voyagerStart} from '../../src/voyage.ts'
 import {barnardPlanets,barnardStops,barnardWorlds} from '../../src/barnard.ts'
+import {siriusStops} from '../../src/sirius.ts'
+import {giantStops,giantDayRate,periodDays} from '../../src/arcturus.ts'
 import {passTimes} from '../../src/belt.ts'
 writeFileSync('.work/voyage-clock.h', [
 'constexpr float planetDays[]={'+barnardWorlds.map(id=>barnardPlanets[id].days+'f').join(',')+'};',
 'constexpr float planetArrivals[]={'+barnardWorlds.map(id=>barnardStops[id]).join(',')+'};',
-'constexpr int duration='+duration+';',
+'constexpr float primaryTime='+siriusStops.siriusA+',dwarfTime='+siriusStops.siriusB+',alignmentTime='+siriusStops.alignment+';',
+'constexpr double duration='+duration+';',
+'constexpr float siriusStart='+siriusStops.toSirius+',siriusTurn='+siriusStops.siriusFlight+',dwarfTransfer='+siriusStops.toDwarf+',binaryView='+siriusStops.siriusPair+';',
+'constexpr float giantStart='+siriusStops.toArcturus+',giantTurn='+siriusStops.arcturusFlight+';',
+'constexpr float giantTime='+giantStops.arcturus+',giantDeparture='+giantStops.interstellar+',giantBeat='+periodDays/giantDayRate+'f;',
 'constexpr float voyagerStart='+voyagerStart+';',
 'constexpr float beltPasses[]={'+passTimes.map(t=>t.toFixed(6)+'f').join(',')+'};',
 'constexpr double segments[][3]={'+clockSegments.map(l=>JSON.stringify([l.a,l.b,l.extra]).replace('[','{').replace(']','}')).join(',')+'};',

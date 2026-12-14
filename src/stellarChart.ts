@@ -3,6 +3,8 @@
 // along the dashed route therefore agree with the changing range.
 import {AU,binary,eccentricAnomaly,lightYear,orbitPoints,planets,stars,stellarLegs,type Origin,type StellarLeg} from './centauri.ts'
 import {barnardPosition,barnardWorlds,barnardIds,type BarnardTarget} from './barnard.ts'
+import {siriusOrbit} from './sirius.ts'
+import {siriusLY,arcturusLY} from './astrometry.ts'
 import type {XY} from './charts.ts'
 import {TAU} from './math.ts'
 
@@ -14,7 +16,7 @@ type Chart={
 const circle=(r:number):XY[]=>Array.from({length:144},(_,i)=>[r*Math.cos(TAU*i/144),r*Math.sin(TAU*i/144)])
 
 function project(leg:StellarLeg):Chart{
-  if(leg.from.startsWith('barnard')){
+  if(leg.to.startsWith('barnard')&&leg.to!=='barnard'){
     const scale=91/(planets.barnardE.axis*AU)
     const map=(id:BarnardTarget):XY=>{
       const p=barnardPosition(id)
@@ -38,14 +40,17 @@ function project(leg:StellarLeg):Chart{
       labels:[{p:c,id:'proxima',dy:18},{p:d,id:'proximaD',dy:18},{p:b,id:'proximaB',dy:-17}]
     }
   }
-  if(leg.to==='toliman'){
+  if(leg.to==='toliman'||leg.to==='siriusB'){
     // Barycentric, face-on ellipses, oriented with the line joining
     // today's endpoints just above the horizontal.
-    const e=binary.e,a=binary.a*AU,n=192
-    const E=eccentricAnomaly(binary.phase,e)
+    const sirius=leg.to==='siriusB'
+    const first=sirius?'siriusA':'rigil',second=sirius?'siriusB':'toliman'
+    const orbit=sirius?siriusOrbit:binary
+    const e=orbit.e,a=orbit.a*AU,n=192
+    const E=eccentricAnomaly(orbit.phase,e)
     const tilt=Math.atan2(Math.sqrt(1-e*e)*Math.sin(E),Math.cos(E)-e)-.357
-    const scale=95/(a*(1+e)*.55)
-    const fraction=stars.toliman.mass/(stars.toliman.mass+stars.rigil.mass)
+    const fraction=stars[second].mass/(stars[second].mass+stars[first].mass)
+    const scale=95/(a*(1+e)*Math.max(.55,1-fraction))
     const point=(angle:number,f:number):XY=>{
       const x=a*scale*f*(Math.cos(angle)-e),y=a*scale*f*Math.sqrt(1-e*e)*Math.sin(angle)
       return [x*Math.cos(tilt)+y*Math.sin(tilt),x*Math.sin(tilt)-y*Math.cos(tilt)]
@@ -54,16 +59,25 @@ function project(leg:StellarLeg):Chart{
     const A=point(E,-fraction),B=point(E,1-fraction)
     return {
       kind:'binary',a:A,b:B,center:[0,0],scale,bar:5*AU,paths:[path(-fraction),path(1-fraction)],
-      labels:[{p:A,id:'rigil',dy:20},{p:B,id:'toliman',dy:-19}]
+      labels:[{p:A,id:first,dy:20},{p:B,id:second,dy:-19}]
     }
   }
   // Across a light-year baseline the two members of AB are unresolved.
   // Show regular distance marks along the interstellar line of flight.
   const a:XY=[-78,36],b:XY=[78,-36]
   const scale=Math.hypot(156,72)/leg.length
+  const labels:Point[]=[{p:a,id:leg.from,dy:19},{p:b,id:leg.to,dy:-19}]
+  if(leg.to==='arcturus'){
+    // Show the Sun in the plane of all three stars. The two measured
+    // solar distances fix its position relative to the line of flight.
+    const span=leg.length/lightYear
+    const along=(span**2+siriusLY**2-arcturusLY**2)/(2*span)
+    const normal=Math.sqrt(siriusLY**2-along**2)
+    labels.push({id:'sol',p:[a[0]+(156*along-72*normal)/span,a[1]-(72*along+156*normal)/span],dy:-17})
+  }
   return {
-    kind:'long',a,b,scale,bar:leg.from==='sol'||leg.from==='centauri'?lightYear:2000*AU,paths:[],
-    labels:[{p:a,id:leg.from,dy:19},{p:b,id:leg.to,dy:-19}]
+    kind:'long',a,b,scale,bar:leg.to==='arcturus'?5*lightYear:leg.length>=lightYear?lightYear:2000*AU,
+    paths:[],labels
   }
 }
 export const stellarCharts=stellarLegs.map(project)

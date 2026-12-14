@@ -56,9 +56,9 @@ vector<LR> mix(count),send(count);
 inline void put(int i,LR val,float wet=.42f){
   mix[i]+=val;send[i]+=val*wet;
 }
-template<class F> void note(double start,double length,F fn){
+template<class F> void note(double start,double length,F fn,int limit=count){
   const int k=int(start*sr);
-  const int end=min(count,k+int(length*sr));
+  const int end=min(limit,k+int(length*sr));
   for(int i=max(0,k);i<end;i++)fn(i,float(i-k)/sr);
 }
 // A round, breathing low stop. Slightly stronger lower-mid overtones translate
@@ -77,7 +77,7 @@ void foundation(float start,float pitch,float len,float gain,float fade=.6f){
 }
 // Small ensemble. Separate intonation, bow noise, slow drift and vibrato for
 // each desk. The upper partials open a little later than the fundamental.
-void strings(float start,float pitch,float len,float gain,float pan,float attack,float air=1.f,int voices=4){
+void strings(float start,float pitch,float len,float gain,float pan,float attack,float air=1.f,int voices=4,int limit=count){
   for(int n=0;n<voices;n++){
     float offset=(2.f*n+1)/voices-1;
     float f=hz(pitch+.111f*offset+.031f*white());
@@ -103,7 +103,7 @@ void strings(float start,float pitch,float len,float gain,float pan,float attack
       float noise=bow.next(white(),.23f);
       x+=air*.041f*(noise-body.next(noise,.063f));
       put(i,v*(x*env*breath),.72f);
-    });
+    },limit);
   }
 }
 // Mellower solo line shared by orbit, the giants and the closing reprise.
@@ -538,6 +538,8 @@ void voyager(){
 }
 #include "centauri-score.hpp"
 #include "barnard-score.hpp"
+#include "sirius-score.hpp"
+#include "arcturus-score.hpp"
 
 // Eight delay lines coupled by a Householder reflection. Damping, slight
 // modulation and different prime-length paths give the score a long tail.
@@ -609,7 +611,8 @@ void master(){
 int main(){
   for(int i=0;i<=N;i++)sine[i]=std::sin(i*2.*pi/N);
   fprintf(stderr,"Rendering launch...\n");ascent();
-  fprintf(stderr,"Rendering Earthlight...\n");bed();melody();voyager();centauri();barnard();
+  fprintf(stderr,"Rendering Earthlight...\n");bed();melody();voyager();centauri();
+  barnard();sirius();arcturus();
   fprintf(stderr,"Rendering hall...\n");hall();
   fprintf(stderr,"Mastering...\n");master();
 }

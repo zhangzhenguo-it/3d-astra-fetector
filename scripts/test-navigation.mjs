@@ -1,7 +1,10 @@
 // Numeric tests. No image capture, network or external ephemeris files.
 import {testBarnardGeometry} from './test-barnard.mjs'
+import {testGiantGeometry} from './test-arcturus.mjs'
+import {testSiriusGeometry} from './test-sirius.mjs'
 import assert from 'node:assert/strict'
 import {stellarTransit} from '../src/centauri.ts'
+import {stellarKeyTime,stellarScreenTime} from '../src/stellarClock.ts'
 import {states} from '../src/epoch.ts'
 import {duration,chapters,chapterAt,chapterLabel,route,launchCues,caption,voyagerCues,titleTracks,titleAt,endOf} from '../src/mission.ts'
 import {greetings,greetingAt,greetingEnd} from '../src/greetings.ts'
@@ -22,10 +25,37 @@ function close(a,b,absolute=1e-5){
   assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<absolute,a+' vs '+b)
 }
 assert.equal(legs.length,20)
-assert.equal(flightPlan.length,30)
-assert.equal(chapters.length,41)
+assert.equal(flightPlan.length,33)
+assert.equal(chapters.length,48)
 assert.equal(solarDuration,810)
-assert.equal(duration,1475)
+assert.equal(duration,1807.5)
+const startOf=id=>chapters.find(c=>c.id===id).start
+assert.equal(startOf('siriusA')-startOf('toSirius'),30)
+assert.equal(startOf('arcturus')-startOf('toArcturus'),47.5)
+assert.equal(startOf('siriusB')-startOf('siriusA'),90)
+assert.equal(startOf('toArcturus')-startOf('siriusLookback'),33)
+assert.equal(startOf('interstellar')-startOf('arcturus'),76)
+// Retiming must traverse the entire original shot in order. The neighbouring
+// close passes keep their original speed right through the edit points.
+for(const [from,to,first,last] of [['toSirius','siriusA',1450,1575],['toArcturus','arcturus',1755,1850]]){
+  const lo=startOf(from),hi=startOf(to)
+  assert.equal(stellarKeyTime(lo),first)
+  assert.equal(stellarKeyTime(hi),last)
+  for(const t of [lo,hi]){
+    const h=.0001
+    close((stellarKeyTime(t+h)-stellarKeyTime(t-h))/(2*h),1,.001)
+  }
+  let previous=first
+  for(let frame=lo*60+1;frame<=hi*60;frame++){
+    const t=frame/60,key=stellarKeyTime(t)
+    assert.ok(key>previous&&key-previous<8/60,'Discontinuous stellar clock at '+t)
+    close(stellarScreenTime(key),t,1e-8)
+    previous=key
+  }
+}
+for(const t of [0,800,1125,1449,1481,1570,1642,1659,1710,1784,duration]){
+  close(stellarKeyTime(t)-stellarKeyTime(t-1),1)
+}
 assert.equal(Math.round(earthMoon),405199)
 assert.equal(Math.round(legs[1].length),146992652)
 assert.equal(Math.round(legs[1].length/earthMoon),363)
@@ -44,7 +74,7 @@ assert.equal(lookbackStart,763)
 assert.ok(crossing.end<outer.start&&outer.start<voyagerStart)
 assert.deepEqual(chapters.slice(23).map(c=>c.id),['heliosphere','voyager','lookback','crossing',
   'proxima','proximaD','proximaB','rigil','toliman','triad','toBarnard',
-  'barnard','barnardD','barnardB','barnardC','barnardE','quartet','interstellar'])
+  'barnard','barnardD','barnardB','barnardC','barnardE','quartet','toSirius','siriusA','siriusB','siriusPair','siriusLookback','toArcturus','arcturus','interstellar'])
 for(const l of [crossing,outer]){
   const chart=charts[l.i]
   assert.ok(chart.outer)
@@ -327,3 +357,5 @@ console.log('Jupiter flow and flyby framing passed.')
 testSystemGeometry()
 testCentauriGeometry()
 testBarnardGeometry()
+testSiriusGeometry()
+testGiantGeometry()

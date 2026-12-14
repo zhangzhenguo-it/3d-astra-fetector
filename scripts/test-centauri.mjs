@@ -152,7 +152,7 @@ export function testCentauriGeometry(){
 // missing exponent, a misplaced comparison or a full-size unit.
 export async function testCentauriUnits(page,language){
   const en=language==='en'
-  const cases=stellarWindows.filter(w=>w.id!=='triad'&&w.id!=='quartet').map(({id,start})=>{
+  const cases=stellarWindows.filter(w=>w.id in stars||w.id in planets).map(({id,start})=>{
     const star=stars[id],planet=planets[id]
     const solar=n=>en?'≈ '+n+' Suns':'约 '+n+' 个太阳'
     const earth=n=>en?'≈ '+n+' Earths':'约 '+n+' 个地球'

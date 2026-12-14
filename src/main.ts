@@ -1,6 +1,9 @@
 import './style.css'
 import { Stage } from './stage'
 import { layout,translateInterface,updateEncounterEntry } from './interface'
+import { frameRateDisplay } from './frameRate'
+import { playerPoint,resizeViewport,viewport,type Orientation } from './viewport'
+import { setupRouteScroll } from './routeScroll'
 import { initialLanguage,rememberLanguage,type Language } from './language'
 import { messages } from './messages'
 import { icon } from './icons'
@@ -26,6 +29,14 @@ const volume=el<HTMLInputElement>('volume')
 const drawer=el<HTMLDialogElement>('chapters')
 const info=el<HTMLDialogElement>('credits')
 const canvas=el<HTMLCanvasElement>('scene')
+const fps=el('fps')
+const displayFPS=frameRateDisplay(el('fps-value'))
+function toggleFPS(){
+  fps.hidden=!fps.hidden
+  el('show-fps').setAttribute('aria-pressed',String(!fps.hidden))
+  displayFPS()
+  wake()
+}
 const displayNavigation=navigationDisplay(el<HTMLCanvasElement>('navigation'),el<HTMLCanvasElement>('star-chart'))
 const observation=el('observation')
 const soundtrack=new Soundtrack(audioError)
@@ -191,6 +202,7 @@ function progress(){
   }
 }
 function setPlayback(on:boolean){
+  displayFPS()
   playing=on
   wake()
   button('play',playing?'pause':'play',playing?copy.pause:copy.resume)
@@ -239,6 +251,7 @@ async function loadAt(t:number){
   if(still)draw()
 }
 function seek(t:number,start=playing){
+  displayFPS()
   soundtrack.stopSignal()
   if(active!=='flight')mode('flight')
   time=clamp(t,0,duration)
@@ -362,6 +375,34 @@ function showFullscreenState(){
   const f=!!document.fullscreenElement
   button('fullscreen',f?'shrink':'full',f?copy.exitFullscreen:copy.fullscreen)
 }
+function showOrientation(){
+  const on=viewport.mode!=='auto',control=el('landscape')
+  const label=on?copy.unlockLandscape:copy.lockLandscape
+  control.title=label
+  control.setAttribute('aria-label',label)
+  control.setAttribute('aria-pressed',String(on))
+  for(const b of all('[data-orientation]')){
+    b.setAttribute('aria-pressed',String(b.dataset.orientation===viewport.mode))
+  }
+}
+function resizePlayer(){
+  if(!stage)return
+  displayFPS()
+  stage.cinema.resize()
+  drawing=true
+  if(still)draw()
+}
+function resize(){
+  resizeViewport()
+  resizePlayer()
+}
+function chooseOrientation(mode:Orientation){
+  if(scrubbing)return
+  resizeViewport(mode)
+  showOrientation()
+  dismiss()
+  resizePlayer()
+}
 function chooseLanguage(value:Language){
   rememberLanguage(value)
   if(language===value)return
@@ -372,6 +413,7 @@ function chooseLanguage(value:Language){
   // audio graph or replay a notification when its label changes.
   showAudioState()
   showFullscreenState()
+  showOrientation()
   subtitles(cc)
   button('play',playing?'pause':'play',playing?copy.pause:copy.resume)
   el('hover-time').textContent=''
@@ -385,6 +427,14 @@ function link(id:string,fn:()=>void){
   el(id).addEventListener('click',fn)
 }
 function setup(){
+  resizeViewport()
+  const touch=navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches
+  el('landscape').hidden=el('orientation-options').hidden=!touch
+  showOrientation()
+  link('landscape',()=>chooseOrientation(viewport.mode==='auto'?'landscape':'auto'))
+  for(const b of all('[data-orientation]')){
+    b.onclick=()=>chooseOrientation(b.dataset.orientation as Orientation)
+  }
   // Size from the actual player, including the device safe area. Reading
   // offsets here avoids any layout measurement on the animation loop.
   const mast=ui.querySelector<HTMLElement>('.mast')!
@@ -422,6 +472,7 @@ function setup(){
   link('speed',()=>togglePopup('speed-panel'))
   link('routes',()=>showDialog(drawer))
   link('playlist',()=>showDialog(drawer))
+  setupRouteScroll(drawer)
   link('by-chapter',()=>showRouteList(false))
   link('by-leg',()=>showRouteList(true))
   link('dismiss',()=>drawer.close())
@@ -436,6 +487,7 @@ function setup(){
   link('subtitles',()=>subtitles(!cc))
   link('show-captions',()=>subtitles(!cc))
   link('show-navigation',toggleNavigation)
+  link('show-fps',toggleFPS)
   if(!document.fullscreenEnabled)el('fullscreen').hidden=true
   link('fullscreen',()=>void full())
   document.addEventListener('fullscreenchange',()=>{
@@ -448,6 +500,7 @@ function setup(){
   })
   all('[data-language]').forEach(b=>b.onclick=()=>chooseLanguage(b.dataset.language as Language))
   all('[data-quality]').forEach(b=>b.onclick=()=>{
+    displayFPS()
     stage.cinema.quality=Number(b.dataset.quality)
     all('[data-quality]').forEach(k=>k.setAttribute('aria-pressed',String(k===b)))
     stage.cinema.resize();drawing=true
@@ -467,7 +520,10 @@ function setup(){
       wake()
       if(menuResume){menuResume=false;play(true)}
     })
-    d.addEventListener('click',e=>{if(e.clientX<d.getBoundingClientRect().left)d.close()})
+    d.addEventListener('click',e=>{
+      const b=d.getBoundingClientRect()
+      if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()
+    })
   }
   document.addEventListener('pointerdown',e=>{
     keyboardNav=false
@@ -479,8 +535,9 @@ function setup(){
   document.addEventListener('pointermove',e=>{
     wake()
     if(!reduced&&active==='title'&&e.pointerType!=='touch'){
-      pointerX=e.clientX/innerWidth-.5
-      pointerY=.5-e.clientY/innerHeight
+      const point=playerPoint(e)
+      pointerX=point.x/viewport.width-.5
+      pointerY=.5-point.y/viewport.height
     }
   })
   canvas.addEventListener('pointerdown',e=>{
@@ -489,12 +546,14 @@ function setup(){
   canvas.addEventListener('click',()=>{
     if(!locked&&active==='flight'&&performance.now()-buttonGesture>360)toggle()
   })
-  const pointerTime=(x:number)=>{
-    const b=slider.getBoundingClientRect()
-    return clamp((x-b.left)/b.width,0,1)*duration
+  const position=(e:PointerEvent)=>{
+    const b=slider.getBoundingClientRect(),{turn}=viewport
+    const x=turn===1?e.clientY-b.top:turn===2?b.right-e.clientX:turn===3?b.bottom-e.clientY:e.clientX-b.left
+    const width=turn%2?b.height:b.width
+    return {x,width,t:clamp(x/width,0,1)*duration}
   }
-  const dragTo=(x:number)=>{
-    slider.value=String(pointerTime(x))
+  const dragTo=(t:number)=>{
+    slider.value=String(t)
     seek(+slider.value)
   }
   // Pointer positions are measured against the full painted track. WebKit's
@@ -509,13 +568,14 @@ function setup(){
     timeline.setPointerCapture(e.pointerId)
     soundtrack.pause()
     timeline.classList.add('drag')
-    hoverPreview(e.clientX)
-    dragTo(e.clientX)
+    const pos=position(e)
+    hoverPreview(pos)
+    dragTo(pos.t)
   })
   slider.addEventListener('input',()=>{if(!scrubbing)seek(+slider.value)})
   const finishDrag=(e:PointerEvent)=>{
     if(!scrubbing||dragPointer!==e.pointerId)return
-    if(e.type==='pointerup')slider.value=String(pointerTime(e.clientX))
+    if(e.type==='pointerup')slider.value=String(position(e).t)
     scrubbing=false
     dragPointer=-1
     timeline.classList.remove('drag')
@@ -524,18 +584,17 @@ function setup(){
   timeline.addEventListener('pointerup',finishDrag)
   timeline.addEventListener('pointercancel',finishDrag)
   timeline.addEventListener('lostpointercapture',finishDrag)
-  function hoverPreview(x:number){
-    const b=slider.getBoundingClientRect()
-    const t=pointerTime(x)
+  function hoverPreview({x,width,t}:ReturnType<typeof position>){
     const preview=el('hover-time')
     const name=chapterTitle(chapterLabel(chapters[chapterAt(t)],time),language)
     preview.textContent=name+'   '+stamp(t)
     const half=preview.offsetWidth/2
-    preview.style.left=clamp(x-b.left,half,b.width-half)+'px'
+    preview.style.left=clamp(x,half,width-half)+'px'
   }
   timeline.addEventListener('pointermove',e=>{
-    if(scrubbing&&e.pointerId===dragPointer)dragTo(e.clientX)
-    hoverPreview(e.clientX)
+    const pos=position(e)
+    if(scrubbing&&e.pointerId===dragPointer)dragTo(pos.t)
+    hoverPreview(pos)
   })
   document.addEventListener('keydown',e=>{
     if(e.metaKey||e.altKey||e.ctrlKey||!ready||retryScore)return
@@ -564,6 +623,7 @@ function setup(){
       case 'f':void full();break
       case 'c':subtitles(!cc);break
       case 'd':toggleNavigation();break
+      case 'p':if(!e.repeat)toggleFPS();break
       case 'l':showDialog(drawer);break
       case '[':jump(-1);break
       case ']':jump(1);break
@@ -576,12 +636,11 @@ function setup(){
     e.preventDefault()
     wake()
   })
-  window.addEventListener('resize',()=>{
-    if(!stage)return
-    stage.cinema.resize();drawing=true
-    if(still)draw()
-  })
+  window.addEventListener('resize',resize)
+  screen.orientation?.addEventListener?.('change',resize)
+  if('orientation' in window)window.addEventListener('orientationchange',resize)
   document.addEventListener('visibilitychange',()=>{
+    displayFPS()
     if(document.hidden){
       visibleResume=playing
       if(visibleResume)play(false)
@@ -595,7 +654,8 @@ function setup(){
 function tick(now:number){
   const elapsed=prevFrame?clamp((now-prevFrame)*.001,0,.25):0
   prevFrame=now
-  if(active==='title'&&!reduced&&!modalOpen()){
+  const animatedTitle=active==='title'&&!reduced&&!modalOpen()
+  if(animatedTitle){
     px=mix(px,pointerX,.052);py=mix(py,pointerY,.052)
     titleTime+=elapsed
     drawing=true
@@ -635,9 +695,14 @@ function tick(now:number){
       drawing=true
     }
   }
-  if(drawing&&!waiting){
+  const render=drawing&&!waiting
+  if(render){
     stage.cinema.tune(elapsed)
     draw()
+  }
+  if(!fps.hidden){
+    const moving=animatedTitle||playing&&!scrubbing&&!buffering
+    displayFPS(render&&moving&&!document.hidden?now:undefined)
   }
   requestAnimationFrame(tick)
 }

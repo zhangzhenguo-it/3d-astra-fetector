@@ -6,8 +6,10 @@ import { englishReadings } from './observations.en.ts'
 import { chapters } from './mission.ts'
 import { greetingAt,greetingEnd } from './greetings.ts'
 import { legs, siteNames, parentBody, screenTime, voyagerStart, lookbackStart, voyagerSpeed, voyagerAU } from './voyage.ts'
-import {binary,binaryLY,planets,proximaLY,radii,separationAB,separationC,stars,stellarWindows,stops,targetNames,type StellarTarget} from './centauri.ts'
-import {barnardLY,barnardProperMotion} from './astrometry.ts'
+import {binary,binaryLY,planets,proximaLY,radii,separationAB,separationC,stars,stellarWindows,stops,targetNames} from './centauri.ts'
+import {AU,barnardLY,barnardProperMotion,siriusLY,arcturusLY} from './astrometry.ts'
+import {periodDays} from './arcturus.ts'
+import {dwarfDensity,dwarfRedshift,siriusOrbit,siriusGap,siriusStars} from './sirius.ts'
 import { smooth } from './math.ts'
 
 export type Reading={
@@ -131,7 +133,7 @@ function scientific(r:Reading,language:Language){
 const row=([key,value]:[string,string])=>'<div class="reading-line"><dt>'+key+'</dt><dd>'+value+'</dd></div>'
 // Convert the published ratios before rounding. Planetary masses are
 // RV lower bounds, independent of the radii used to frame the flybys.
-function stellarContents(id:StellarTarget|'triad'|'quartet',language:Language){
+function stellarContents(id:typeof stellarWindows[number]['id'],language:Language){
   const en=language==='en'
   const tr=(zh:string,english:string)=>en?english:zh
   const rounded=(value:number)=>Number(value.toPrecision(4))
@@ -170,6 +172,18 @@ function stellarContents(id:StellarTarget|'triad'|'quartet',language:Language){
         [tr('星体尺寸','Body sizes'),tr('放大显示','Enlarged')]
       ])
   }
+  if(id==='siriusPair'){
+    const {a,e,years}=siriusOrbit
+    return panel(tr('双星轨道','Binary orbit'),tr('天狼星','Sirius'),
+      pair(tr('双星间距','Separation'),(siriusGap/AU).toFixed(2),'AU')+
+      pair(tr('公转周期','Orbital period'),years.toFixed(2),tr('年','yr')),
+      pair(tr('最近距离','Periastron'),(a*(1-e)).toFixed(2),'AU')+
+      pair(tr('最远距离','Apastron'),(a*(1+e)).toFixed(2),'AU'),[
+        [tr('轨道半长轴','Semimajor axis'),a.toFixed(2)+' AU'],
+        [tr('离心率','Eccentricity'),e.toFixed(4)],
+        [tr('距太阳','From the Sun'),siriusLY.toFixed(2)+tr(' 光年',' ly')]
+      ])
+  }
   const name=targetNames[language][id]
   if(id==='proximaD'||id==='proximaB'||id==='barnardD'||id==='barnardB'||id==='barnardC'||id==='barnardE'){
     const world=planets[id]
@@ -184,12 +198,25 @@ function stellarContents(id:StellarTarget|'triad'|'quartet',language:Language){
       ])
   }
   const star=stars[id],red=id==='proxima'
-  const kind=id==='barnard'?tr('红矮星 · GJ 699','Red dwarf · GJ 699'):red?tr('红矮星 · 南门二 C','Red dwarf · α Cen C'):tr('主序星','Main-sequence star')
+  const kind=id==='arcturus'?tr('红巨星 · 牧夫座 α','Red giant · α Boo'):
+    id==='siriusA'?tr('蓝白色主序星','Blue-white star'):
+    id==='siriusB'?tr('白矮星','White dwarf'):
+    id==='barnard'?tr('红矮星 · GJ 699','Red dwarf · GJ 699'):red?tr('红矮星 · 南门二 C','Red dwarf · α Cen C'):tr('主序星','Main-sequence star')
   return panel(name,kind,
     pair(tr('质量','Mass'),powerOfTen(rounded(star.mass*solarMassKg)),'kg',comparison(star.mass,'sun',language))+
     pair(tr('半径','Radius'),rounded(radii[id]).toLocaleString('en-US'),'km',comparison(star.radius,'sun',language)),
     pair(tr('光度','Luminosity'),powerOfTen(rounded(star.luminosity*solarLuminosityW)),'W')+
-    pair(tr('光谱型','Spectral type'),star.spectral),[
+    pair(tr('光谱型','Spectral type'),star.spectral),id==='arcturus'?[
+      [tr('有效温度','Effective temperature'),stars.arcturus.temperature.toLocaleString('en-US')+' <small>K</small>'],
+      [tr('距太阳','From the Sun'),arcturusLY.toFixed(2)+' <small>'+tr('光年','ly')+'</small>'],
+      [tr('振荡周期之一','Oscillation period'),tr('约 ','≈ ')+periodDays.toFixed(1)+' <small>'+tr('天','days')+'</small>']
+    ]:id==='siriusA'||id==='siriusB'?[
+      [tr('有效温度','Effective temperature'),siriusStars[id].temperature.toLocaleString('en-US')+' <small>K</small>'],
+      id==='siriusA'?[tr('距太阳','From the Sun'),siriusLY.toFixed(2)+tr(' 光年',' ly')]:
+        [tr('平均密度','Mean density'),powerOfTen(Number(dwarfDensity.toPrecision(3)))+' <small>kg/m³</small>'],
+      id==='siriusA'?[tr('视星等','Apparent magnitude'),'−1.46']:
+        [tr('引力红移（等效速度）','Gravitational redshift'),dwarfRedshift+' <small>km/s</small>']
+    ]:[
       id==='barnard'?[tr('有效温度','Effective temperature'),stars.barnard.temperature+' K']:
       [tr('直径','Diameter'),tr('约 ','≈ ')+Number((radii[id]*2).toPrecision(3)).toLocaleString('en-US')+' km'],
       [tr('距太阳','From the Sun'),(id==='barnard'?barnardLY:red?proximaLY:binaryLY).toFixed(2)+tr(' 光年',' ly')],

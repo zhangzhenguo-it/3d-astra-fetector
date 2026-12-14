@@ -1,3 +1,4 @@
+import { viewport } from './viewport'
 import * as T from 'three'
 import {compact} from './files'
 import { clamp, fov, V } from './math'
@@ -159,7 +160,7 @@ export class Cinema {
     this.resize()
   }
   resize(){
-    const w=innerWidth,h=innerHeight
+    const w=viewport.width,h=viewport.height
     this.camera.aspect=w/h
     this.camera.updateProjectionMatrix()
     this.maxScale=Math.min(devicePixelRatio||1,Math.sqrt((compact?2.3:7.4)*1e6/(w*h)))

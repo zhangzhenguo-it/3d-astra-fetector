@@ -90,7 +90,7 @@ export class Beacon{
     this.mesh.renderOrder=-25
     this.mesh.visible=false
   }
-  show(view:View<StellarTarget>,ar:number,px:number,planet=false){
+  show(view:Omit<View<StellarTarget>,'id'>,ar:number,px:number,planet=false){
     const {x,y,d,depth,flux}=view
     const magnification=smooth(0,4.3,Math.log2(1+d*1750))
     const halfWidth=planet?Math.max(.021,19/px):Math.max(.047,29/px)+magnification*.094

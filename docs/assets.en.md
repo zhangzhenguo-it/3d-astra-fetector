@@ -36,6 +36,12 @@ The photosphere, granules, spots, corona and magnetic loops are generated at run
 
 The third movement in `scripts/assets/barnard-score.hpp` gives each planet a short musical figure. Their repetitions follow the ratios of the orbital periods in the wide shot. The browser plays observation tones separately as the measurements appear.
 
+## Sirius
+
+Each star has a rotating three-dimensional surface shaded in real time. Bright patches and dark lanes drift across the blue-white photosphere of A. The hydrogen atmosphere of B is smoother with a sharper limb. Color, texture, flow and rotation speed are artistic interpretations. In the telescope view, deflected rays sample the same surface of A as the close pass. The flight and observation notes explain the viewing geometry and measurements.
+
+The fourth movement of *Earthlight* is in `scripts/assets/sirius-score.hpp`. Four notes from the crossing return on brass at A and in a higher register at B. As the camera looks back, two voices from opposite sides converge on the same pitch and trade places.
+
 ## Voyager 1 and the Golden Record
 
 - The spacecraft is a new model based on NASA’s [spacecraft description](https://science.nasa.gov/mission/voyager/spacecraft/), [dimensions](https://science.nasa.gov/mission/voyager/frequently-asked-questions/), [installation photograph PIA21740](https://science.nasa.gov/photojournal/voyager-installing-the-golden-record/) and [VTAD 3D model](https://science.nasa.gov/resource/voyager-3d-model/). The ten-sided equipment bus, 3.7 m dish, three thermoelectric generators and science platform are separate components. Fasteners, wiring, insulation, color and lighting reflect artistic choices.
@@ -68,3 +74,7 @@ Web Audio synthesizes each observation tone in `src/sound.ts`. Two countdown not
 ## Software and fonts
 
 Three.js uses the MIT license. Manrope, IBM Plex Mono and Noto Sans SC use the SIL Open Font License. The Chinese font is a subset containing the characters used by this player. The complete license texts are in `public/credits` and in the download under Mission notes and credits.
+
+## The photosphere and wind of Arcturus
+
+A procedural three-dimensional convection field drives the relief, bright cells and cool lanes. The renderer integrates the light from atmospheric gas along the line of sight and draws individual bundles of outflow. The fifth movement of Earthlight grows out of the Sirius cadence. Its low register follows the simulated oscillation. See [observations](observations.en.md) for the measurements.

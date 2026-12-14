@@ -1,3 +1,4 @@
+import { viewport } from './viewport'
 import {charts,type XY} from './charts'
 import {AU,C,legs,flightPlan,earthMoon,siteNames,locationOf,transitAt,beltTime,boundaryAU,type Site,type Transit} from './voyage'
 import type {Language} from './language'
@@ -199,8 +200,9 @@ function drawStellarChart(g:Ink,f:StellarTransit,language:Language){
   for(const label of labels){
     const {id,p,dy}=label
     const planet=kind==='local'&&id!=='proxima'&&id!=='barnard'
-    const name=planet?id.slice(-1).toLowerCase():names[id]
-    const color=id==='proxima'||id==='barnard'?'#ff8672':id==='toliman'?'#ffb96d':white
+    const name=id==='sol'&&f.leg.to==='arcturus'&&!en?'太阳':planet?id.slice(-1).toLowerCase():names[id]
+    const color=id==='proxima'||id==='barnard'?'#ff8672':id==='arcturus'?'#ff9447':
+      id==='toliman'||id==='sol'?'#ffcf8d':id==='siriusA'||id==='sirius'?'#9fceff':white
     dot(g,p,planet?2.8:3.6,color)
     type(g,name,p[0],p[1]+dy,en?14.4:15,white,'center')
   }
@@ -210,7 +212,7 @@ function drawStellarChart(g:Ink,f:StellarTransit,language:Language){
   g.shadowBlur=4;g.shadowColor='#02060d'
   const label=en?(kind==='local'?'Orbit model':kind==='binary'?'Binary orbit':'Flight path'):
     (kind==='local'?'轨道示意':kind==='binary'?'双星轨道':'星际航线')
-  const barText=bar===lightYear?(en?'1 ly':'1 光年'):bar<AU?(en?'2 million km':'200 万公里'):digits.format(bar/AU)+' AU'
+  const barText=bar>=lightYear?bar/lightYear+(en?' ly':' 光年'):bar<AU?(en?'2 million km':'200 万公里'):digits.format(bar/AU)+' AU'
   const len=bar*scale
   type(g,label,-10,129,12.5,fog,'right')
   line(g,[1,129],[1+len,129],fog)
@@ -240,6 +242,8 @@ function stellarReadout(g:Ink,f:StellarTransit,language:Language){
   type(g,note,0,-16,en?14.8:15.6,'#e2ebf4')
   const text=l.from==='sol'?(en?'Nearest star to the Sun':'离太阳最近的恒星'):
     l.from==='centauri'?(en?'From the center of mass of Alpha Cen AB':'从南门二双星质心算起'):
+    l.to==='siriusA'?(en?'Sirius is 8.61 ly from the Sun':'天狼星距太阳约 8.61 光年'):
+    l.to==='arcturus'?(en?'Arcturus is 36.72 ly from the Sun':'大角星距太阳约 36.72 光年'):
     l.to==='barnardD'?(en?'Circular orbit model':'按圆轨道估算'):
     l.simulation?(en?'Planet positions are illustrative':'行星方位为示意'):
     l.to==='proximaD'?(en?'Circular orbit model':'按圆轨道估算'):
@@ -254,12 +258,16 @@ function layout(w:number,h:number,f:Passage){
   const portrait=w/h<.94
   const pad=w*(portrait?.066:.048)
   const s=portrait?Math.min(w/410,h/696,Math.max(.9,w/693,h/918)):Math.min(w/935,h/534,Math.max(w/1610,h/956,.946))
-  const q=s*(portrait?.772:.95)
+  // Keep the scale and range visible throughout both transfers. A rises
+  // on the right, and Astra crosses to that side after rounding the limb.
+  const binary=portrait&&(f.leg.to==='siriusA'||f.leg.to==='siriusB'||f.leg.to==='arcturus')
+  const q=s*(binary?.707:portrait?.772:.95)
   const upper=portrait||f.leg.from==='jupiter'||f.leg.from==='mercury'
   const bottom=h-Math.max(36,h*(portrait?.094:.085))
-  const top=portrait?Math.max(.235*h,74+110*q):h*.064+111*q
+  const top=binary?Math.max(.182*h,70+110*q):portrait?Math.max(.235*h,74+110*q):h*.064+111*q
   const data:Panel={x:pad,y:bottom,s,upper:false}
-  const chart:Panel={x:w-pad-139*q,y:upper?top:bottom-130*q,s:q,upper}
+  const inset=pad+(binary?136:139)*q
+  const chart:Panel={x:binary&&f.leg.to==='siriusA'?inset:w-inset,y:upper?top:bottom-130*q,s:q,upper}
   return {data,chart}
 }
 function panels(w:number,h:number,sec:number){
@@ -297,7 +305,7 @@ function panelRenderer(canvas:HTMLCanvasElement,chart:boolean){
   return (panel:Panel,f:Passage,alpha:number,sec:number,language:Language)=>{
     const density=Math.min(2,devicePixelRatio)
     const {x,y,s,upper}=panel
-    const key=[x,Math.round(y),s,upper,density,innerHeight].join('/')
+    const key=[x,Math.round(y),s,upper,density,viewport.width,viewport.height].join('/')
     if(key!==last){
       const w=Math.ceil(width*s*density),h=Math.ceil(height*s*density)
       if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -305,16 +313,23 @@ function panelRenderer(canvas:HTMLCanvasElement,chart:boolean){
       canvas.style.height=h/density+'px'
       canvas.style.left=Math.round(x-left*s)+'px'
       canvas.style.top=Math.round(y-top*s)+'px'
+      // Only the ink inside the transparent canvas needs to clear a
+      // camera cutout. In reverse landscape the cutout changes sides.
+      const onLeft=x<viewport.width/2
+      const gap=(onLeft?x:viewport.width-x)-(chart?111*s:0)
+      const safe=onLeft?'--safe-left':'--safe-right'
+      const shift='max(0px, calc(var('+safe+') + 6px - '+Math.floor(gap)+'px))'
+      canvas.style.setProperty('--avoid',onLeft?shift:'calc(-1 * '+shift+')')
       const foot=chart?139:22
-      canvas.style.setProperty('--below',Math.round(innerHeight-y-foot*s-17)+'px')
+      canvas.style.setProperty('--below',Math.round(viewport.height-y-foot*s-17)+'px')
       canvas.style.setProperty('--above',Math.round(y-114*s-9)+'px')
       if(!chart){
         // The asteroid belt is crossed mid-leg. Leave space for its title
         // above the live range, even when playback controls are visible.
         const player=canvas.parentElement!
-        player.style.setProperty('--range-left',Math.round(x)+'px')
+        player.style.setProperty('--range-left','max('+Math.round(x)+'px, calc(var(--safe-left) + 6px))')
         player.style.setProperty('--range-top',
-          'max('+Math.ceil(innerHeight-y+134*s)+'px, calc(var(--controls-edge,100px) + '+Math.ceil((134+foot)*s+17)+'px))')
+          'max('+Math.ceil(viewport.height-y+134*s)+'px, calc(var(--controls-edge,100px) + '+Math.ceil((134+foot)*s+17)+'px))')
       }
       canvas.classList.toggle('upper',upper)
       last=key
@@ -327,7 +342,7 @@ function panelRenderer(canvas:HTMLCanvasElement,chart:boolean){
 export function navigationDisplay(data:HTMLCanvasElement,chart:HTMLCanvasElement){
   const values=panelRenderer(data,false),map=panelRenderer(chart,true)
   return (sec:number,enabled:boolean,language:Language)=>{
-    const p=enabled&&panels(innerWidth,innerHeight,sec)
+    const p=enabled&&panels(viewport.width,viewport.height,sec)
     if(!p){
       if(!data.hidden)chart.hidden=data.hidden=true
       return false

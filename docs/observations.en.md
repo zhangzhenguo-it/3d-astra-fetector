@@ -86,6 +86,19 @@ At 20:00 Astra reaches Barnard’s Star (GJ 699), an old M3.5 V to M4 V red dwar
 
 All four orbit closer to their star than the estimated inner edge of its habitable zone, about 0.049 AU. The planets’ radii, atmospheres and landscapes remain unknown. The basins, lava, dust storms and aurora are artistic interpretations.
 
+## Sirius A and B
+
+[Hubble observations of Sirius](https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/) reveal a companion about ten thousand times fainter in visible light than the brightest star in Earth’s night sky. A is a blue-white main-sequence star. B is a white dwarf with a hydrogen atmosphere. The luminosities below include all wavelengths, so their ratio differs from the visible brightness ratio.
+
+| Arrival | Star | Mass (kg) | Radius (km) | Luminosity (W) | Effective temperature (K) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 24:40 | Sirius A | 4.101 × 10³⁰ | 1,193,000 | 9.47 × 10²⁷ | 9,845 |
+| 26:10 | Sirius B | 2.024 × 10³⁰ | 5,634 | 9.371 × 10²⁴ | 25,369 |
+
+The masses come from [Bond et al. (2017), Table 6](https://arxiv.org/pdf/1703.10625). Sections 7 and 8 give the radii, luminosities and temperatures. The radius of A is about 212 times that of B. The mass and radius of B imply a mean density of about 2.70 × 10⁹ kg/m³. At that density one cubic centimeter would have a mass of about 2.7 metric tons. Local density varies with depth.
+
+[Joyce et al. (2018)](https://arxiv.org/abs/1809.01240) compared hydrogen lines from the two stars to measure the gravitational redshift of B. The equivalent velocity of 80.65 ± 0.77 km/s describes how much the wavelength increases as light escapes the white dwarf. The [apparent magnitude of A, about −1.46](https://www.star-facts.com/sirius/), describes brightness as seen from Earth. The camera adjusts exposure on each pass to preserve detail at the limb and across the disc.
+
 ## Composition and limits of observation
 
 - For Earth see the [USGS guide to the crust](https://pubs.usgs.gov/gip/dynamic/tectonic.html). For the Moon see NASA’s [lunar exosphere](https://science.nasa.gov/moon/lunar-atmosphere/) and [lunar rocks](https://science.nasa.gov/wp-content/uploads/2024/01/exploring-the-moon-teachers-guide.pdf) material.
@@ -93,3 +106,9 @@ All four orbit closer to their star than the estimated inner edge of its habitab
 - Asteroid belt sources include [pyroxene spectra for Vesta](https://ntrs.nasa.gov/citations/20240006843) and [Dawn’s observations of Ceres](https://science.nasa.gov/mission/dawn/science/ceres/).
 - The [Europa Clipper mission FAQ](https://science.nasa.gov/mission/europa-clipper/mission-faq/) covers oxygen around Europa. [Cassini plume research](https://science.nasa.gov/resource/hydrothermal-activity-in-enceladus-core-and-the-rise-of-organic-rich-bubbles/) covers Enceladus.
 - For Charon see the [New Horizons surface spectra](https://science.nasa.gov/blogs/new-horizons/2016/01/15/studying-pluto-from-3-billion-miles-away/) and [atmospheric upper limits](https://arxiv.org/abs/1608.06955). Evidence for methanol ice on Arrokoth comes from [New Horizons spectroscopy](https://pubmed.ncbi.nlm.nih.gov/32054693/).
+
+## Arcturus
+
+- [Ramírez and Allende Prieto (2011)](https://arxiv.org/abs/1109.4425) give a mass of 1.08 ± 0.06 solar masses, radius of 25.4 ± 0.2 solar radii and effective temperature of 4,286 ± 30 K. Assuming a sphere gives about 16,400 solar volumes. Applying the Stefan–Boltzmann law to the radius and temperature gives a bolometric luminosity of about 7.51 × 10²⁸ W.
+- [SMEI photometry](https://arxiv.org/abs/0706.3346) detected an oscillation at 3.51 ± 0.03 microhertz, a period of about 3.3 days. Each second of the flyby represents 0.38 days of stellar activity, giving a cycle of about 8.68 seconds. The relief, cell shapes and brightness changes are artistic interpretations.
+- A model of [VLTI carbon monoxide line observations](https://arxiv.org/abs/1809.01181) places cool molecular layers at about 1.04 and 2.6 stellar radii from the center. Those scales guide the atmospheric falloff. The thin gas is enhanced for visibility. The Mg II fits of [Harper et al. (2022)](https://doi.org/10.3847/1538-4357/ac69d6) give a terminal wind speed of about 42.5 km/s. The streamers illustrate outflow in accelerated time.

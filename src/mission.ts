@@ -1,6 +1,7 @@
 import type {Language} from './language.ts'
 import {chapterTime,duration,flightPlan,orbitStart,screenTime,voyagerStart,lookbackStart} from './voyage.ts'
 import {stops,stellarLegs} from './centauri.ts'
+import {windSpeed} from './arcturus.ts'
 import {smooth} from './math.ts'
 export {duration}
 
@@ -134,9 +135,30 @@ const nextSystem:Itinerary=[
   [stops.quartet,'quartet','巴纳德恒星系统','The Barnard system',
     ['四条轨道都挤在距母星不到 0.04 天文单位的范围内。','All four orbits fit inside 0.04 AU.'],
     ['最外侧的行星绕行一周，最内侧的已绕行近三周。','As the outer planet completes one orbit, the inner one makes nearly three.']],
+  [stops.toSirius,'toSirius','飞向天狼星','To Sirius',
+    ['四颗行星隐入暮色，巴纳德星缩成一点红光。','Four planets fade. Barnard’s Star shrinks to a red dot.'],
+    ['从这里到天狼星，光要走十四年多。','Light takes over 14 years to reach Sirius.']],
+  [stops.siriusA,'siriusA','天狼星 A','Sirius A',
+    ['从地球看，这是夜空中最亮的恒星。','From Earth, this is the brightest star in the night sky.'],
+    ['这颗蓝白色主序星每秒释放的能量约为太阳的 25 倍。','This blue-white main-sequence star radiates nearly 25 times the Sun’s power.']],
+  [stops.siriusB,'siriusB','天狼星 B','Sirius B',
+    ['这颗白矮星比地球还小，质量却略大于太阳。','This white dwarf is smaller than Earth yet slightly more massive than the Sun.'],
+    ['按平均密度算，一立方厘米的物质就有约 2.7 吨。','At its average density, a cubic centimeter has a mass of about 2.7 metric tons.']],
+  [stops.siriusPair,'siriusPair','天狼星双星系统','The Sirius binary',
+    ['Astra 号越过白矮星，回望这对相伴的恒星。','Beyond the white dwarf, Astra turns to look back at the pair.'],
+    ['两颗星沿椭圆轨道绕行，约五十年才转一圈。','The two stars take about fifty years to complete one orbit.']],
+  [stops.siriusLookback,'siriusLookback','回望天狼星','Looking back at Sirius',
+    ['在模拟的长焦视野里，白矮星移到了主星前方。','In this simulated telescope view, the white dwarf passes in front of Sirius A.'],
+    ['白矮星的引力把主星的光弯成了两道弧。','The white dwarf bends light from Sirius A into two arcs.']],
+  [stops.toArcturus,'toArcturus','飞向大角星','To Arcturus',
+    ['白矮星的微光渐渐隐入主星的光芒。','The white dwarf fades into the glare of its companion.'],
+    ['从天狼星到大角星，光也要走四十多年。','Light takes over forty years to travel from Sirius to Arcturus.']],
+  [stops.arcturus,'arcturus','大角星','Arcturus',
+    ['这颗红巨星的直径约为太阳的 25.4 倍。','This red giant spans about 25.4 times the diameter of the Sun.'],
+    ['它的体积约为太阳的 1.6 万倍，质量却与太阳相近。','It fills the volume of 16,000 Suns with little more than the mass of one.']],
   [stops.interstellar,'interstellar','星际空间','Interstellar space',
-    ['从巴纳德星发出的信号，近六年后才会抵达地球。','A signal from Barnard’s Star takes nearly six years to reach Earth.'],
-    ['四颗行星隐入星光，Astra 号继续远航。','The four planets fade into the starlight. Astra flies on.']]
+    ['恒星风把大角星的物质带入星际空间。','The wind carries matter from Arcturus into interstellar space.'],
+    ['从这里发回的信号，近 37 年后才能抵达地球。','A signal sent home from here takes nearly 37 years to reach Earth.']]
 ]
 function chapter([at,id,title,english,[brief,briefEn],[observation,observationEn]]:Itinerary[number],start=at):Chapter{
   return {start,id,title,english,brief,observation,briefEn,observationEn}
@@ -154,7 +176,9 @@ export const endOf=(i:number)=>chapters[i+1]?.start??duration
 // Leave the captions in the observation window, before the navigation view.
 export const observationEnd=(i:number)=>{
   const id=chapters[i].id
-  const leg=id==='crossing'?stellarLegs[0]:id==='toBarnard'?stellarLegs.find(l=>l.to==='barnard'):flightPlan.find(l=>l.from===(id==='kuiper'?'arrokoth':id))
+  const leg=id==='crossing'?stellarLegs[0]:id==='toBarnard'?stellarLegs.find(l=>l.to==='barnard'):
+    id==='toSirius'?stellarLegs.find(l=>l.to==='siriusA'):id==='toArcturus'?stellarLegs.find(l=>l.to==='arcturus'):
+      flightPlan.find(l=>l.from===(id==='kuiper'?'arrokoth':id))
   return leg?Math.min(endOf(i),leg.start+1):endOf(i)
 }
 export const two=(n:number)=>String(n).padStart(2,'0')
@@ -178,7 +202,8 @@ export const route:[id:string,zh:string,en:string,thumbnail?:string][]=[
   ['saturn','土星','Saturn'],['neptune','海王星','Neptune'],['uranus','天王星','Uranus'],['pluto','冥王星','Pluto'],
   ['kuiper','柯伊伯带','Kuiper belt'],['heliosphere','日球层','Heliosphere'],
   ['voyager',beyond.title,'Beyond',beyond.id],['crossing','南门二','α Centauri'],
-  ['toBarnard','巴纳德星','Barnard’s Star'],['interstellar','星际空间','Interstellar']
+  ['toBarnard','巴纳德星','Barnard’s Star'],['toSirius','天狼星','Sirius'],['toArcturus','大角星','Arcturus'],
+  ['interstellar','星际空间','Interstellar']
 ]
 // Keep a single clock for both languages, including every timed launch cue.
 type Cue=[start:number,end:number,zh:string,en:string]
@@ -248,6 +273,24 @@ function surveyCues(ch:Chapter):Cue[]{
       '它是否有大气仍是未知数。眼前的极光是一种设想。','An atmosphere is still an open question. The aurora here is imagined.')]
     case 'quartet':return [intro,at(7,13.6),at(14.3,19.8,
       '画面放大了星体，轨道运动经过加速。','The bodies are enlarged and their orbital motion is sped up.')]
+    case 'toSirius':return [at(0,3.65,brief,briefEn),at(3.8,7.35)]
+    case 'siriusA':return [intro,at(9,16.2),at(18.4,25.8,
+      '从星盘边缘望进去，看到的是温度较低的外层。','Near the limb we see cooler gas higher in the atmosphere.'),
+      at(31.2,38.6,'在可见光里，伴星的亮度只有它的万分之一左右。','In visible light its companion is about ten thousand times fainter.')]
+    case 'siriusB':return [intro,at(8,15.3),at(17.2,24.7,
+      '它的表面比主星更热，发光的面积却小得多。','Its surface is hotter than Sirius A’s, yet it covers a tiny fraction of the area.'),
+      at(27,35,'光逃离这颗星时，强引力使它的波长变长。','As light climbs away from the white dwarf, gravity stretches its wavelength.')]
+    case 'siriusPair':return [intro,at(8.2,14.5)]
+    case 'siriusLookback':return [intro,at(8.4,14.2),
+      at(14.5,22.5,'视线对准的一刻，两道弧合成了爱因斯坦环。','For a moment the two arcs meet in an Einstein ring.')]
+    case 'toArcturus':return [at(0,3.9,brief,briefEn),at(4,8.45),at(8.6,11.95,
+      '两颗恒星相距约 41.25 光年。','The two stars are about 41.25 light-years apart.')]
+    case 'arcturus':return [intro,at(7.8,15.1),
+      at(17.3,24.2,'炽热的气体从深处涌上来，铺成一片片亮区。','Hot gas rises from the depths and spreads into bright cells.'),
+      at(25.6,32.4,'气体在表面冷却，沿亮区之间的暗沟下沉。','As the gas cools, it sinks into dark lanes between the cells.'),
+      at(35,41.6,'越过明亮的星缘，稀薄的大气仍向外延伸。','A thin atmosphere stretches far beyond the bright limb.'),
+      at(42.6,49.6,'气体向外加速，星风最终能达到每秒约 '+windSpeed+' 公里。','The gas accelerates outwards. The wind reaches about '+windSpeed+' km/s.'),
+      at(50.7,57.8,'星光微微起伏，其中一种振荡约每 3.3 天重复一次。','The light varies slightly. One oscillation repeats about every 3.3 days.')]
     default:return [intro,at(9.5,16.6)]
   }
 }

@@ -36,8 +36,7 @@ void barnard(){
     {1390,Db,.74f},{1397,Bm,.73f},{1404,G9,.84f,2},{1411,Es,.71f},
     // The four orbits share a pedal point.
     {1419,D5,.74f},{1426,Dg,.83f},{1432,Db,.89f,1},{1438,D,.97f,1},
-    {1444,A4,.78f},{1450,G9,.58f},{1456,Em,.47f},{1462,A4,.38f},
-    {1468,D5,.26f},{1472,D,0}
+    {1444,A4,.78f},{siriusStart,G9,.58f},{siriusStart+3.5f,A4,.41f},{siriusTurn,D,0}
   };
   const int fingers[]={0,2,3,1,2,4,3,2};
   const float levels[]={.056f,.045f,.039f,.03f,.018f};
@@ -59,6 +58,9 @@ void barnard(){
       bowedGlass(t+.22f,h.p[3]+12,span+.26f,g*.03f,.49f*sincy(t*.05f));
     }
   }
+  // Seed the earlier solo voices at their original position in the noise
+  // stream so edits to the departure bars cannot change the planet flybys.
+  state=0x420a12c1;
   // An isolated exchange in the deep field, then the low register of the star.
   echoKey(1137,69,.039f,-.48f,1.34f,1.72f);
   echoKey(1142,76,.038f,.32f,1.67f,1.82f);
@@ -95,7 +97,7 @@ void barnard(){
   }
   wash(1424,1437,1449,.046f,.18f);
   const int home[]={62,69,76,78};
-  for(int j=0;j<4;j++)echoKey(1451+j*2.87f,home[j],.042f-.004f*j,-.3f+j*.2f,1.49f,1.82f);
-  bowedGlass(1463,69,8,.019f,-.14f);
-  echoKey(1467.65f,62,.027f,.13f,1.17f,2.23f);
+  for(int j=0;j<4;j++)echoKey(siriusStart+.65f+j*1.45f,home[j],.042f-.004f*j,-.3f+j*.2f,1.49f,1.82f);
+  bowedGlass(siriusStart+3,69,5,.019f,-.14f);
+  echoKey(siriusTurn-.4f,62,.027f,.13f,1.17f,2.23f);
 }

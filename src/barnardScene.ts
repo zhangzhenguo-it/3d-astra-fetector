@@ -1,3 +1,4 @@
+import {stellarKeyTime} from './stellarClock.ts'
 import * as T from 'three'
 import {barnardPlanets,barnardStops as stops,barnardWorlds,type BarnardWorld} from './barnard'
 import {barnardAxes,barnardDistance,barnardFraming,barnardSky,barnardViews,deepHold,localLegs} from './barnardView'
@@ -81,7 +82,8 @@ export class BarnardScene{
   prune(t:number){
     for(const w of this.windows)if(t<w.start-32||t>w.end+10)this.planets[w.id].release(this.stage.cinema)
   }
-  draw(t:number){
+  draw(sec:number){
+    const t=stellarKeyTime(sec)
     const {stage}=this
     const {craft,sky,journey,aspect:ar,cinema}=stage
     const {root:ship}=craft,height=cinema.resolution.y
@@ -91,10 +93,10 @@ export class BarnardScene{
       this.axes=barnardAxes(ar)
       this.aspect=ar
     }
-    const f=stellarTransit(t),distance=barnardDistance(t,f)
+    const f=stellarTransit(sec),distance=barnardDistance(t,f)
     const nominal=Math.min(528,499+t-stops.outbound)
     const base=dolly(nominal,ar)
-    const next=barnardFraming(t,ar)
+    const next=barnardFraming(sec,ar)
     // Continue the same deployed spacecraft, attitude, motion and pitch
     // of the starfield from the previous frame, including after a seek.
     const handover=smooth(stops.transfer,1134,t)
@@ -110,14 +112,14 @@ export class BarnardScene{
     craft.deploy(1)
     craft.thrust(impulse,t,cruise*2*z*halfH*Math.max(.01,6.5/height))
     if(nominal<528)journey.frontier?.drift(nominal)
-    const view=barnardSky(t,ar,this.axes.axis)
+    const view=barnardSky(sec,ar,this.axes.axis)
     const slew=smooth(stops.transfer,1142,t)
     for(let i=0;i<4;i++)view[i]=mix(base.sky[i]+(i===0?TAU:0),view[i],slew)
     sky.aim(ar,height,t,view[0],view[1],view[2])
     sky.u.baseline.value.copy(this.axes.start).addScaledVector(this.axes.axis,distance)
     sky.u.skyLight.value=view[3]
     sky.u.colorDrift.value=mix(.52,.735+.193*Math.sin((t-1151)*.037),slew)
-    const {list,system}=barnardViews(t,ar,f,this.axes,view)
+    const {list,system}=barnardViews(sec,ar,f,this.axes,view)
     dust.update(nominal,impulse,height,t+distance*10.5,(f?.surge??0)*.823)
     dust.u.level.value*=1-.843*cruise
     if(f){

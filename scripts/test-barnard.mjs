@@ -5,7 +5,7 @@ import {Euler} from 'three'
 import {barnardLegLY,barnardLY,barnardTurn,binaryLY,lightYear,AU} from '../src/astrometry.ts'
 import {barnardIds,barnardPlanets,barnardPosition,barnardWorlds,barnardStops as stops} from '../src/barnard.ts'
 import {barnardAxes,barnardDistance,barnardFraming,barnardSky,barnardViews,closeView,features,portraitLift,surfacePose} from '../src/barnardView.ts'
-import {discAtRange,stellarLegs,stellarTransit,stellarWindows} from '../src/centauri.ts'
+import {discAtRange,stellarLegs,stellarTransit,stellarWindows,stops as schedule} from '../src/centauri.ts'
 import {activePole,centauriAxis,orientArc,starMotion,stellarSpin} from '../src/centauriView.ts'
 import {stellarCharts} from '../src/stellarChart.ts'
 import {halfH,rad,screen,TAU} from '../src/math.ts'
@@ -215,7 +215,7 @@ export function testBarnardGeometry(){
 
 export async function testBarnard(page){
   const samples=[['barnard',1214.6],...barnardWorlds.map(id=>[id,features[id].time,features[id].centre.toArray()])]
-  const report=await page.evaluate(async ({samples,ly})=>{
+  const report=await page.evaluate(async ({samples,ly,siriusFlight})=>{
     const j=stage.journey,c=stage.cinema,gl=c.renderer.getContext()
     const {x:w,y:h}=c.resolution
     const draw=t=>{
@@ -270,7 +270,7 @@ export async function testBarnard(page){
     }
     const beacons=[glint(dot),glint(probe)]
     let peak=0,step=0,slew=0
-    for(const [lo,hi] of [[1184,1202],[1227,1240],[1419,1475]]){
+    for(const [lo,hi] of [[1184,1202],[1227,1240],[1419,siriusFlight]]){
       let previous
       for(let i=lo*60;i<=hi*60;i++){
         stage.start()
@@ -351,7 +351,7 @@ export async function testBarnard(page){
     probe.visible=false
     const replay=area(first,draw(1312),.5,.5,2).max
     return {seam,beacons,step,slew,peak,surfaces,planets,replay}
-  },{samples,ly:barnardLegLY})
+  },{samples,ly:barnardLegLY,siriusFlight:schedule.siriusFlight})
   const {seam,beacons,step,slew,peak,surfaces,planets,replay}=report
   assert.ok(seam<.01&&Math.min(...beacons)>14&&step<.006&&slew<.025&&peak<.51&&peak>.3,JSON.stringify(report))
   assert.ok(surfaces.every(s=>s.change>.07&&s.spread>6&&(!s.layer||s.layer.max>30)),JSON.stringify(surfaces))

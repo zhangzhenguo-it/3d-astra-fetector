@@ -97,6 +97,7 @@ export class Sky {
       uniform vec3 baseline;
       uniform mat3 attitude;
       uniform float px;
+      uniform float field;
       uniform float air;
       uniform float clock;
       uniform float skyLight;
@@ -104,7 +105,8 @@ export class Sky {
       void main(){
         vec3 offset=baseline*inverseRange;
         vec3 view=(position-offset)*attitude;
-        gl_Position=projectionMatrix*vec4(view*140000.,1.);
+        gl_Position=projectionMatrix*vec4(normalize(view)*140000.,1.);
+        gl_Position.xy/=field*projectionMatrix[1][1];
         float radius=(1.36+size.x*2.82)*px;
         gl_PointSize=max(1.3,radius);
         float t=clock*size.z+size.y*45.;
@@ -127,6 +129,7 @@ export class Sky {
     this.ready=Promise.all([loadMap('galaxy').then(t=>this.u.galaxy.value=t),loadMap('dawn').then(t=>this.u.dawn.value=t)]).then(()=>{})
   }
   aim(aspect:number,height:number,t:number,yaw:number,pitch:number,roll:number){
+    this.u.field.value=halfH
     this.u.aspect.value=aspect
     this.u.clock.value=t
     this.u.px.value=Math.max(.62,Math.min(1.72,height/992))

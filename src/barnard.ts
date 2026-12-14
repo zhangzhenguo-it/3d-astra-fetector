@@ -41,5 +41,5 @@ export const barnardPace:Record<BarnardTarget,{enter:number,leave:number}>={
 }
 export const barnardStops={
   outbound:1105,transfer:1125,barnard:1200,barnardD:1250,barnardB:1295,barnardC:1342,barnardE:1390,
-  quartet:1419,interstellar:1450
+  quartet:1419
 }

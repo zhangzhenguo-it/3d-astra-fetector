@@ -36,6 +36,12 @@
 
 第三乐章见 `scripts/assets/barnard-score.hpp`。四颗行星各有一段短旋律，全景时按公转周期的比例重复出现。提示音仍由网页在读数出现时单独播放。
 
+## 天狼星
+
+两颗星分别在旋转的三维球面上实时着色。A 的光球有随时间移动的亮斑、暗纹和蓝白色的薄边。B 的氢大气更平滑，星缘更窄。色彩、表面纹理、流动和自转速度均为艺术表现。长焦回望时，弯曲的光线与近景共用同一个 A 星表面。观测值与视角假设见航程和观测说明。
+
+《Earthlight》第四乐章写在 `scripts/assets/sirius-score.hpp`。星际巡航中响起的四个音，抵达 A 时交给铜管，抵达 B 时转到更高的音区。回望时，左右两个声部逐渐靠拢到同一音高，再相互交错。
+
 ## 旅行者 1 号与金色唱片
 
 - 探测器依据 NASA 的[结构介绍](https://science.nasa.gov/mission/voyager/spacecraft/)、[外形尺寸](https://science.nasa.gov/mission/voyager/frequently-asked-questions/)、[安装照片 PIA21740](https://science.nasa.gov/photojournal/voyager-installing-the-golden-record/)和 [NASA VTAD 三维模型](https://science.nasa.gov/resource/voyager-3d-model/)作参考，在项目中重新构建。十面设备舱、直径约 3.7 米的碟形天线、三组热电发生器和科学仪器平台分别建模。紧固件、布线、隔热材料、色泽与照明经过艺术处理。
@@ -68,3 +74,7 @@ Use case: photorealistic-natural. Generate a very wide 2.3:1 cinematic backgroun
 ## 软件与字体
 
 Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依据 SIL Open Font License 使用，中文字体已按片内文字子集化。完整许可证见 public/credits 目录及离线播放器的“关于任务与影像来源”。
+
+## 大角星的光球和星风
+
+大角星使用程序生成的三维对流场。几何起伏、亮区和暗沟随时间共同演化。镜头沿视线累积外层气体的光，逐束绘制从星缘逸出的星风。配乐《Earthlight》第五乐章从天狼星尾声接入，持续的低音随模拟振荡周期起伏。数据依据见[观测说明](observations.md)。

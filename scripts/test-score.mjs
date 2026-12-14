@@ -2,12 +2,14 @@
 // withholds bytes. No bitrate or timing assumptions about the test machine.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {readFileSync} from 'node:fs'
+import {readFileSync,statSync} from 'node:fs'
 import {chromium,firefox,webkit} from 'playwright'
 import {servePagesDirectory} from './test-cloudflare.mjs'
 import {voyagerStart} from '../src/voyage.ts'
+import {flightEnd,stops} from '../src/centauri.ts'
 
 const engine=process.env.BROWSER||'chrome'
+const scoreBytes=statSync('public/media/score.mp3').size
 const browser=engine==='webkit'?await webkit.launch():engine==='firefox'?await firefox.launch():
   await chromium.launch({channel:'chrome',args:['--enable-gpu']}).catch(()=>chromium.launch({args:['--enable-gpu']}))
 let allow=0,tail=Infinity,truncate=true,damaged=false
@@ -88,12 +90,13 @@ const check=async (fallback=false)=>{
     await p.evaluate(()=>document.querySelector('[data-rate="1"]').click())
     // Interrupt a long seek, then replace it before the server responds.
     allow=0
-    await p.evaluate(t=>astra.seek(t,true),1330)
+    await p.evaluate(t=>astra.seek(t,true),stops.siriusB)
     await busy()
     await p.evaluate(t=>astra.seek(t,true),voyagerStart+23.9)
     await busy()
     assert.equal((await read()).time,voyagerStart+23.9)
-    assert.ok([...held].some(r=>r.start>26e6),'The late chapter must bypass the background queue')
+    const lateOffset=scoreBytes*stops.siriusB/flightEnd
+    assert.ok([...held].some(r=>Math.abs(r.start-lateOffset)<512*1024),'The late chapter must bypass the background queue')
     // Some decoders finish the previous read before issuing the new one.
     // Release both seeks while the sequential queue is still blocked.
     release(2e6,13e6)
@@ -157,8 +160,8 @@ async function completeInBackground(mode){
     else if(mode==='paused')await p.keyboard.press('k')
     else if(mode==='muted')await p.keyboard.press('m')
     await p.waitForFunction(t=>astra.state.audio&&astra.state.audioTime>t+.15,initial.time)
-    await p.evaluate(()=>astra.seek(1390,true))
-    await p.waitForFunction(()=>astra.state.audioTime>1390.2&&Math.abs(astra.state.audioTime-astra.state.time)<.3)
+    await p.evaluate(t=>astra.seek(t,true),flightEnd-5)
+    await p.waitForFunction(t=>astra.state.audioTime>t+.2&&Math.abs(astra.state.audioTime-astra.state.time)<.3,flightEnd-5)
     assert.equal(site.requests.length-before,site.blockCount,'A cached block was fetched twice')
     console.log(engine,mode,site.blockCount,'blocks completed. Playback state preserved, no repeat transfers.')
   }finally{release();await p.close()}

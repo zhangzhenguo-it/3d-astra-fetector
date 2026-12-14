@@ -1,5 +1,6 @@
 import {asset} from './files'
 import {PagesScore} from './pagesScore'
+import {duration} from './voyage'
 
 // A single, short two-tone return. G and D echo the launch countdown.
 // Synthesize once at the output sample rate so speed changes leave it intact.
@@ -29,6 +30,7 @@ export class Soundtrack {
   readonly audio=new Audio()
   private wantsPlay=false
   private touched=false
+  private retried=false
   private readonly pages?:PagesScore
   private signal?:{ctx:AudioContext,buffer:AudioBuffer}
   private ringing?:{source:AudioBufferSourceNode,level:GainNode}
@@ -37,6 +39,14 @@ export class Soundtrack {
     this.audio.volume=.72
     this.audio.preservesPitch=true
     if(import.meta.env.MODE==='cloudflare')this.pages=new PagesScore(this.audio,onError)
+    else this.audio.addEventListener('ended',()=>{
+      // Under memory pressure WebKit can mark the current position of
+      // the embedded track as its end. Retry only once per play gesture.
+      if(this.wantsPlay&&!this.retried&&this.audio.ended&&this.shortTrack()){
+        this.retried=true
+        this.startTrack(this.audio.currentTime,this.audio.playbackRate)
+      }
+    })
     this.audio.addEventListener('volumechange',()=>{
       if(this.audio.muted||!this.audio.volume)this.stopSignal()
       else if(this.ringing){
@@ -97,6 +107,16 @@ export class Soundtrack {
       if(!this.audio.muted)void this.pages.play(t)
       return
     }
+    this.retried=false
+    this.startTrack(t,rate)
+  }
+  private shortTrack(){
+    return this.audio.duration>0&&this.audio.duration<duration-1
+  }
+  private startTrack(t:number,rate:number){
+    // Reload before setting currentTime. Seeking on a truncated timeline
+    // would clamp to its false end and play() would restart at zero.
+    if(this.shortTrack())this.audio.load()
     this.audio.currentTime=t
     this.audio.playbackRate=rate
     if(!this.audio.muted)this.audio.play().catch(()=>{})

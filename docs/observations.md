@@ -86,6 +86,19 @@
 
 四条轨道都比估计的宜居带内缘（约 0.049 AU）更靠近母星。四颗行星的半径、大气和地貌尚未确定。镜头中的盆地、熔岩、风沙和极光均为艺术设想。
 
+## 天狼星 A 与 B
+
+[哈勃望远镜的双星观测](https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/)显示，地球夜空中最亮的恒星有一颗在可见光下暗约一万倍的伴星。A 是蓝白色主序星，B 是拥有氢大气的白矮星。光度统计所有波段的辐射功率，因而两个光度数值的比值与可见光亮度比不同。
+
+| 抵达 | 恒星 | 质量（kg） | 半径（km） | 光度（W） | 有效温度（K） |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 24:40 | 天狼星 A | 4.101 × 10³⁰ | 1,193,000 | 9.47 × 10²⁷ | 9,845 |
+| 26:10 | 天狼星 B | 2.024 × 10³⁰ | 5,634 | 9.371 × 10²⁴ | 25,369 |
+
+质量来自 [Bond 等人（2017）表 6](https://arxiv.org/pdf/1703.10625)，半径、光度和温度取自同文第 7、8 节。两星半径相差约 212 倍。由质量和半径推得 B 的平均密度约为 2.70 × 10⁹ kg/m³，按这个密度计算，一立方厘米的物质质量约为 2.7 吨。实际密度随深度变化。
+
+[Joyce 等人（2018）](https://arxiv.org/abs/1809.01240)通过比较两颗星的氢谱线测得 B 的引力红移，等效速度为 80.65 ± 0.77 km/s。这个数值表示光逃离白矮星时波长的变化。A 的[视星等约为 −1.46](https://www.star-facts.com/sirius/)，指从地球观测的亮度。飞掠时相机会调整曝光，以同时呈现星缘和表面细节。
+
 ## 成分与观测限制的补充资料
 
 - 地球岩石见 [USGS 的地壳介绍](https://pubs.usgs.gov/gip/dynamic/tectonic.html)。月球见 [NASA 月球外逸层](https://science.nasa.gov/moon/lunar-atmosphere/)与[月岩资料](https://science.nasa.gov/wp-content/uploads/2024/01/exploring-the-moon-teachers-guide.pdf)。
@@ -93,3 +106,9 @@
 - 小行星带见[灶神星的辉石光谱](https://ntrs.nasa.gov/citations/20240006843)和[黎明号对谷神星的探测](https://science.nasa.gov/mission/dawn/science/ceres/)。
 - 木卫二的氧气见[欧罗巴快船任务说明](https://science.nasa.gov/mission/europa-clipper/mission-faq/)。土卫二见[卡西尼号喷流研究](https://science.nasa.gov/resource/hydrothermal-activity-in-enceladus-core-and-the-rise-of-organic-rich-bubbles/)。
 - 卡戎见[新视野号表面光谱](https://science.nasa.gov/blogs/new-horizons/2016/01/15/studying-pluto-from-3-billion-miles-away/)和[大气探测上限](https://arxiv.org/abs/1608.06955)。阿罗科斯的甲醇冰见[新视野号光谱研究](https://pubmed.ncbi.nlm.nih.gov/32054693/)。
+
+## 大角星
+
+- [Ramírez 与 Allende Prieto（2011）](https://arxiv.org/abs/1109.4425)给出质量 1.08 ± 0.06 个太阳、半径 25.4 ± 0.2 个太阳、有效温度 4,286 ± 30 K。按球体计算，体积约为太阳的 16,400 倍。由半径与温度通过斯特藩–玻尔兹曼定律估算，总光度约 7.51 × 10²⁸ W。
+- [SMEI 测光](https://arxiv.org/abs/0706.3346)发现频率为 3.51 ± 0.03 微赫兹的一种振荡，对应约 3.3 天。模拟中每秒推进 0.38 天，约 8.68 秒一轮。起伏高度、单元形状和亮度变化经过艺术处理。
+- [VLTI 一氧化碳谱线干涉观测](https://arxiv.org/abs/1809.01181)的模型在距星心约 1.04 和 2.6 个恒星半径处给出两层较冷的分子气体。镜头借用这两个尺度描绘渐淡的外层气体，增强了稀薄气体的可见度。[Harper 等（2022）](https://doi.org/10.3847/1538-4357/ac69d6)对镁离子谱线的拟合给出约 42.5 km/s 的终端风速。画面中的流束用于指示流向，运动经过加速。

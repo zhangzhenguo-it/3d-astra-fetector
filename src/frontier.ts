@@ -1,3 +1,4 @@
+import { viewport } from './viewport'
 import * as T from 'three'
 import { noiseMap } from './workshop'
 import { pulse,smooth } from './math'
@@ -143,7 +144,7 @@ export class Frontier {
     this.boundary.update(receding,aspect)
     this.system.visible=this.loaded&&t>=startSystem&&t<endSystem
     if(!this.system.visible)return
-    const {x,y,origin,rotation,span,visibility,detail}=systemPose(t,aspect,innerHeight)
+    const {x,y,origin,rotation,span,visibility,detail}=systemPose(t,aspect,viewport.height)
     this.system.position.copy(origin)
     this.system.rotation.copy(rotation)
     this.bodies.update(t,this.system,cinema.resolution.y)

@@ -55,7 +55,7 @@ node scripts/assets/jupiter.mjs --weather-only
 
 ## 星历和配乐时钟
 
-[航程数据说明](../../docs/navigation.md)列出了 `epoch.py` 依赖的星历来源。配乐时钟从 `src/voyage.ts` 导出，`sh scripts/assets/score.sh` 会先通过 `score-clock.mjs` 生成本次合成使用的时间参数。改动飞行时长后再重制音乐，正常构建直接打包现有音轨。
+[航程数据说明](../../docs/navigation.md)列出了 `epoch.py` 依赖的星历来源。太阳系配乐时钟从 `src/voyage.ts` 导出。飞向天狼星和大角星的两段时间映射在 `src/stellarClock.ts` 中，`sh scripts/assets/score.sh` 会先通过 `score-clock.mjs` 生成本次合成使用的时间参数。改动飞行时长后再重制音乐，正常构建直接打包现有音轨。
 
 ## 金色唱片问候录音
 
@@ -83,3 +83,11 @@ npm run build
 运行 `sh scripts/assets/barnard.sh` 可重制 d、b、c、e 的四张 4096 × 2048 地形图与选章图标。需要 C++17 编译器和 FFmpeg。生成器和比邻星地形共用 `rocky.hpp` 中的球面噪声与撞击模型。红通道保存高度，绿通道划分地质区域，蓝通道分别标出撞击喷射物、火山裂隙、岩层和地表裂纹。保留 4:4:4 采样，避免窄裂隙受到色度抽样影响。所有地形均为艺术设想。
 
 `barnard-score.hpp` 编写《Earthlight》第三乐章。重制整条音轨仍用 `sh scripts/assets/score.sh`。调整飞行时刻时同步更新 `src/barnard.ts`、`src/centauri.ts`、`src/barnardView.ts`、`src/mission.ts` 和乐谱中的时间点。`npm run build:pages` 会将音轨分段写入发布目录，不改变离线文件中的音频。
+
+## 天狼星
+
+光球、星缘和长焦成像由 `src/shaders/` 下的 `sirius.glsl`、`sirius.frag.glsl`、`blueLimb.frag.glsl` 和 `deflection.frag.glsl` 实时计算。选章图标由 CSS 绘制。两颗星都无需制作贴图。
+
+第四乐章见 `sirius-score.hpp`。`score-clock.mjs` 从 `src/sirius.ts` 读取离场、转向、抵达、双星观测和对齐的播放时刻。重制时执行 `sh scripts/assets/score.sh` 和 `npm run test:greetings`。中文版增加汉字后，运行 `sh scripts/fonts.sh` 更新离线字形。普通构建使用现有的配乐与字体。
+
+第五乐章在 `arcturus-score.hpp` 中。大角星的抵达时刻、飞离时刻及调制周期由 `score-clock.mjs` 读取，周期与光球共用 `src/arcturus.ts` 的时间倍率。用 `sh scripts/assets/score.sh` 重制后运行 `npm run test:greetings`。大角星体积场和风束由浏览器按固定种子生成，无额外贴图。

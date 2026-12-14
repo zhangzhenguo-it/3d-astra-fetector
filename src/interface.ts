@@ -13,6 +13,8 @@ function planet(id:string):string{
   if(['launch','separation','deployment'].includes(id))id='earth'
   if(id==='kuiper')id='arrokoth'
   if(id==='lookback')id='sun'
+  if(id==='toArcturus'||id==='arcturus')return '<span class="giant-icon" aria-hidden="true">'+planet('sun')+'</span>'
+  if(id==='toSirius'||id.startsWith('sirius'))return '<span class="dog-star '+id+'" aria-hidden="true"><i></i><i></i></span>'
   if(id==='toBarnard'||id==='barnard'||id==='quartet')return '<span class="star-icon barnard">'+planet('sun')+'</span>'
   if(id.startsWith('barnard'))return '<img src="'+asset('planets/barnard-'+id.slice(-1).toLowerCase()+'.png')+'" alt="" draggable="false" />'
   if(id==='crossing'||id==='triad')return '<span class="triple" aria-hidden="true"><i></i><i></i><i></i></span>'
@@ -74,7 +76,7 @@ export function updateEncounterEntry(now:number,language:Language){
 
 const markers=chapters.slice(1).map(c=>'<i style="left:'+c.start*100/duration+'%"></i>').join('')
 const listing=chapters.map((_,i)=>`<button class="entry" type="button" data-to="${i}"></button>`).join('')
-const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
+const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
     <span class="seq">${two(i+1)}</span>
     <span class="dest"></span>
     <span class="chapter-time">${stamp(l.start)}</span>${icon('play')}
@@ -127,6 +129,8 @@ export function translateInterface(root:HTMLElement,language:Language,now:number
   root.querySelector('.epoch')!.textContent=en?`Solar System · ${date} · Distances between centers`:`太阳系 · ${date} 星历 · 航段两端间距`
   root.querySelector('.stellar-epoch')!.textContent=en?'Alpha Centauri · Orbital models and estimates':'南门二 · 轨道模型与估算间距'
   root.querySelector('.barnard-epoch')!.textContent=en?'Barnard’s Star · Four confirmed planets':'巴纳德星 · 四颗已确认行星'
+  root.querySelector('.sirius-epoch')!.textContent=en?'Sirius · Binary orbit at '+date:'天狼星 · '+date+' 双星轨道'
+  root.querySelector('.arcturus-epoch')!.textContent=en?'Arcturus · Red giant in Boötes':'大角星 · 牧夫座的红巨星'
   root.querySelector('.mission-notes')!.innerHTML=missionNotes[language]
 }
 
@@ -135,9 +139,11 @@ export function layout(){
   <div class="exposure"></div>
   <header class="mast">
     <button class="brand" ${tip('home')} id="home">${logo}</button>
+    <output id="fps" ${label('fps')} aria-live="off" hidden><span id="fps-value">—</span> FPS</output>
     <div class="header-buttons">
       ${control('sound','sound','mute','round')}
       ${control('settings','settings','settings','round')}
+      ${control('landscape','landscape','lockLandscape','round')}
       ${control('fullscreen','full','fullscreen','round')}
       ${control('lock','lock','lock','round')}
     </div>
@@ -195,6 +201,14 @@ export function layout(){
     </div>
   </section>
   <aside id="quality-panel" class="popup" ${label('settings')} hidden>
+    <div id="orientation-options">
+      <div class="setting-title" id="orientation-label">${text('orientation')}</div>
+      <div class="level" role="group" aria-labelledby="orientation-label">
+        <button type="button" data-orientation="auto" aria-pressed="true">${text('auto')}</button>
+        <button type="button" data-orientation="landscape" aria-pressed="false">${text('landscape')}</button>
+        <button type="button" data-orientation="reverse" aria-pressed="false">${text('reverse')}</button>
+      </div>
+    </div>
     <div class="setting-title" id="language-label">${text('language')}</div>
     <div class="level" role="group" aria-labelledby="language-label">
       <button type="button" data-language="zh" lang="zh-CN">中文</button>
@@ -210,6 +224,7 @@ export function layout(){
     <input id="volume" type="range" min="0" max="100" step="1" value="72" />
     <button class="popup-item" id="show-captions">${text('captions')}<span class="switch"></span></button>
     <button class="popup-item" id="show-navigation" aria-pressed="true" title="D">${text('navigation')}<span class="switch"></span></button>
+    <button class="popup-item" id="show-fps" aria-pressed="false" aria-controls="fps" aria-keyshortcuts="P" title="P">${text('fps')}<span class="switch"></span></button>
     <button class="popup-item" id="about">${text('about')}${icon('arrow')}</button>
   </aside>
   <aside class="popup" id="speed-panel" ${label('speed')} hidden>

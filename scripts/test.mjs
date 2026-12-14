@@ -1,9 +1,14 @@
 // Exercise the single file offline or an isolated Pages build on loopback.
 import {chromium,webkit,firefox} from 'playwright'
 import {testBarnard} from './test-barnard.mjs'
+import {testSirius,testSiriusLayout} from './test-sirius.mjs'
 import {testCentauri} from './test-centauri.mjs'
 import {testJupiter} from './test-jupiter.mjs'
 import {testEncounter} from './test-encounter.mjs'
+import {testOrientation} from './test-orientation.mjs'
+import {testRouteScroll} from './test-route-scroll.mjs'
+import {testGiant,testGiantLayout} from './test-arcturus.mjs'
+import {testFPS} from './test-fps.mjs'
 import {testLookback} from './test-lookback.mjs'
 import {mkdtemp,rm,copyFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
@@ -195,6 +200,7 @@ try{
   }else{
     await click('#begin')
     await p.waitForFunction(()=>astra.state.time>.25&&astra.state.audio&&astra.state.audioTime>.1)
+    await testFPS(p,click)
     const subtitles=p.locator('#subtitles')
     const captionIcon=async enabled=>{
       assert.equal(await subtitles.getAttribute('aria-pressed'),String(enabled))
@@ -245,7 +251,7 @@ try{
     const fraction=screenTime(168)/duration
     const x=box.x+box.width*fraction,y=box.y+box.height/2
     // Touch coordinates are integral CSS pixels on WebKit. Aim for the
-    // nearest reachable point now that a 390 px screen spans 24m35s.
+    // nearest reachable point on a narrow screen.
     if(mobile)await p.touchscreen.tap(Math.round(x),Math.round(y))
     else{
       await p.mouse.move(box.x+box.width*.8,y)
@@ -289,6 +295,24 @@ try{
     await p.waitForFunction(()=>document.querySelector('#observation').dataset.body==='barnardE'&&astra.state.audioTime>1390)
     await click('#home')
     await p.waitForFunction(()=>astra.state.active==='title')
+    await click('.stop.toSirius')
+    await p.waitForFunction(()=>astra.state.playing&&!astra.state.waiting&&document.querySelector('#name').textContent==='飞向天狼星')
+    await click('#playlist')
+    await click('#by-leg')
+    await click('[data-leg="30"]')
+    await p.waitForFunction(t=>astra.state.navDrawn&&astra.state.audioTime>t,stops.siriusFlight)
+    await click('#playlist')
+    await click('[data-leg="31"]')
+    await p.waitForFunction(t=>astra.state.navDrawn&&astra.state.audioTime>t,stops.toDwarf)
+    await click('#playlist')
+    await click('#by-chapter')
+    await click('.entry[data-to="'+chapterAt(stops.siriusB)+'"]')
+    await p.waitForFunction(t=>document.querySelector('#observation').dataset.body==='siriusB'&&astra.state.audioTime>t,stops.siriusB)
+    await click('#home')
+    await p.waitForFunction(()=>astra.state.active==='title')
+    if(mobile&&browser.browserType()===chromium)await testRouteScroll(p,click)
+    if(mobile)await testOrientation(p,click)
+    else assert.ok(await p.locator('#landscape').isHidden())
     await click('.stop.sun')
     await p.waitForFunction(()=>astra.state.active==='flight'&&document.querySelector('#name').textContent==='太阳'&&!astra.state.waiting)
     await key('k')
@@ -363,6 +387,10 @@ try{
     await testJupiter(p)
     await testCentauri(p)
     await testBarnard(p)
+    await testSirius(p)
+    await testSiriusLayout(p)
+    await testGiant(p)
+    await testGiantLayout(p)
     const approach=await p.evaluate(async times=>{
       const samples=[]
       for(const t of times){
@@ -495,7 +523,7 @@ try{
     await visit('proxima')
     await visit('proximaB')
     await visit('triad')
-    const extension=['barnard','barnardD','barnardB','barnardC','barnardE','quartet']
+    const extension=['barnard','barnardD','barnardB','barnardC','barnardE','quartet','siriusA','siriusB','siriusPair','arcturus']
     for(const id of extension)await visit(id)
     assert.deepEqual(await cues(),['earth','jupiter','proxima','proximaB','triad',...extension],'Pause, mute, hidden data or a seek replayed the cue')
     await p.evaluate(value=>astra.seek(value,true),duration-.55)
@@ -506,7 +534,7 @@ try{
     await key('k')
     await click('#home')
     assert.deepEqual(errors,[])
-    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length-2)+' bodies, triple and quartet, Voyager, record, sound, controls, end and replay.')
+    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length-3)+' bodies, triple, quartet and binary, Voyager, record, sound, controls, end and replay.')
   }
   site?.check(flight)
 }finally{

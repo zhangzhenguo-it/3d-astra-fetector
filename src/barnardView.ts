@@ -1,3 +1,4 @@
+import {stellarKeyTime} from './stellarClock.ts'
 import {Euler,Matrix4,Quaternion,type Vector3} from 'three'
 import {barnardIds,barnardPace,barnardPosition,barnardStops as stops,type BarnardTarget,type BarnardWorld} from './barnard.ts'
 import {barnardLegLY,barnardTurn,binaryLY} from './astrometry.ts'
@@ -51,6 +52,7 @@ const flight:Track=[
 ]
 export const deepHold=(t:number)=>pulse(1143,1153,1169,1178,t)
 export function barnardFraming(t:number,ar:number){
+  t=stellarKeyTime(t)
   const [x,y,z,rx,ry,rz]=track(t,flight)
   const narrow=smooth(1.39,.464,ar)
   const wide=pulse(1420,1426,1452,1458,t)
@@ -163,7 +165,7 @@ const after:Track=[
   [1450,-.67,.211,-.064,.74],[1460,-.164,.181,.063,.921],
   [1468,.142,.089,.318,1.19],[1475,.204,.037,.341,1.44]
 ]
-export const localLegs=stellarLegs.filter(l=>l.from.startsWith('barnard')).map(l=>({
+export const localLegs=stellarLegs.filter(l=>l.to.startsWith('barnard')&&l.to!=='barnard').map(l=>({
   ...l,from:l.from as BarnardTarget,to:l.to as BarnardWorld
 }))
 type LocalLeg=typeof localLegs[number]
@@ -178,7 +180,7 @@ function sightlines(l:LocalLeg,ar:number){
 }
 export function barnardSky(t:number,ar:number,axis:Vector3){
   if(t<=stops.barnard)return approach(t,ar,axis)
-  const [yaw,pitch,roll,light]=track(t,after,{start:arrivalRate})
+  const [yaw,pitch,roll,light]=track(stellarKeyTime(t),after,{start:arrivalRate})
   const [a,b,c]=approach(stops.barnard,ar,axis,roll*smooth(1207,stops.barnard,t))
   let turn=0
   for(const l of localLegs){

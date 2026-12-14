@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {casLegLY,casLY,casPosition,cygnusPosition,lightYear} from '../src/astrometry.ts'
 import {cco,echoCentre,kick,webKm} from '../src/cassiopeia.ts'
 import {casAxes,casFraming,casViews,casWide} from '../src/cassiopeiaView.ts'
-import {flightEnd,stellarLegs,stellarTransit,stops} from '../src/centauri.ts'
+import {stellarLegs,stellarTransit,stops} from '../src/centauri.ts'
 import {cygnusFraming,cygnusViews} from '../src/cygnusView.ts'
 import {halfH,rad,screen} from '../src/math.ts'
 import {apparentSine,capAtInfinity,rayAngles,raySamples,sweep,turningPoint} from '../src/neutronGravity.ts'
@@ -40,7 +40,8 @@ export function testCassiopeiaGeometry(){
   }
   close(table[0],capAtInfinity)
   close(table.at(-1),2*capAtInfinity-Math.PI)
-  const [outer,inner]=stellarLegs.slice(-2),[map,web]=stellarCharts.slice(-2)
+  const [outer,inner]=stellarLegs.filter(l=>l.to==='cassiopeia'||l.to==='neutron')
+  const [map,web]=[outer,inner].map(l=>stellarCharts[stellarLegs.indexOf(l)])
   assert.equal(outer.to,'cassiopeia')
   assert.equal(map.bar,1000*lightYear)
   assert.equal(inner.to,'neutron')
@@ -55,7 +56,7 @@ export function testCassiopeiaGeometry(){
     close(prev.zoom,old.zoom)
     const from=cygnusFraming(start,ar,h),to=casFraming(start,ar,h)
     for(const k in from)close(from[k],to[k])
-    for(let i=start*60+1;i<=flightEnd*60;i++){
+    for(let i=start*60+1;i<stops.crabFlight*60;i++){
       const sec=i/60,t=sec-stops.cassiopeia,v=casViews(sec,ar,axes,h),rig=casFraming(sec,ar,h)
       const pan=v.q.angleTo(prev.q)*60/rad
       assert.ok(pan<23&&(i===start*60+1||Math.abs(pan-speed)<.5),'Pan at '+sec+' on '+w)
@@ -87,7 +88,7 @@ export function testCassiopeiaGeometry(){
       prev=v
     }
     assert.equal(hold,26*60)
-    assert.ok(prev.ly>4500)
+    assert.ok(prev.ly>71&&prev.ly<72)
   }
   console.log('Cassiopeia A. Both transfers, 26 s hold, 3D geometry, neutron-star rays and framing on '+sizes.length+' viewports.')
 }

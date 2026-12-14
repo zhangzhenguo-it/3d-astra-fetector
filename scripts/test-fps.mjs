@@ -1,5 +1,39 @@
 import assert from 'node:assert/strict'
-import {frameRateDisplay} from '../src/frameRate.ts'
+import {AdaptiveResolution,frameRateDisplay} from '../src/frameRate.ts'
+
+// Long crossings can run into a brief GPU load spike. A 60 Hz display
+// must be able to recover its full resolution before the close-ups.
+for(const hz of [60,120]){
+  const quality=new AdaptiveResolution()
+  let now=0
+  function sample(seconds,duration){
+    const end=now+seconds*1000
+    let count=0,changes=0
+    while(now<end){
+      const dt=duration(count++)
+      now+=dt*1000
+      if(quality.sample(now,dt,1.48*quality.scale))changes++
+    }
+    return changes
+  }
+  quality.resized(now)
+  assert.equal(sample(12,()=>1/30),3)
+  assert.ok(Math.abs(quality.scale-.85**3)<1e-6)
+  assert.equal(sample(6,i=>i%4?1/60:1/30),0,'Jittering frames must not raise resolution')
+  assert.ok(sample(17,()=>1/hz)>0)
+  assert.equal(quality.scale,1)
+  // Start a separate run with no frames left in the sample buffer.
+  quality.resized(now)
+  assert.equal(sample(4.1,()=>1/30),1)
+  const stable=quality.scale
+  assert.equal(sample(3,()=>1/hz),1)
+  assert.ok(quality.scale>stable)
+  assert.equal(sample(4.1,()=>1/30),1)
+  assert.equal(quality.scale,stable)
+  assert.equal(sample(5,()=>1/hz),0,'A failed increase must not oscillate')
+  sample(10,()=>1/hz)
+  assert.equal(quality.scale,1)
+}
 
 // Synthetic timestamps cover high-refresh displays independently of the
 // refresh rate a headless browser makes available to the test runner.
@@ -27,6 +61,7 @@ export async function testFPS(page,click){
   await click('#settings')
   await click('#show-fps')
   assert.equal(await toggle.getAttribute('aria-pressed'),'true')
+  assert.equal(await page.evaluate(()=>localStorage.getItem('astra.showFPS')),'true')
   await page.keyboard.press('Escape')
   await page.waitForFunction(()=>Number(document.getElementById('fps-value').textContent)>0)
   const box=await meter.boundingBox()
@@ -41,5 +76,6 @@ export async function testFPS(page,click){
   await page.keyboard.press('p')
   assert.ok(await meter.isHidden())
   assert.equal(await toggle.getAttribute('aria-pressed'),'false')
+  assert.equal(await page.evaluate(()=>localStorage.getItem('astra.showFPS')),'false')
   await page.keyboard.press('k')
 }

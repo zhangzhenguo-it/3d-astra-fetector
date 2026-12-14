@@ -3,6 +3,10 @@ import { viewport } from './viewport'
 import * as T from 'three'
 import { SiriusScene } from './siriusScene'
 import { ArcturusScene } from './arcturusScene'
+import { CrabScene } from './crabScene'
+import { crabStops } from './crab'
+import { EagleScene } from './eagleScene'
+import { eagleStops } from './eagle'
 import { CassiopeiaScene } from './cassiopeiaScene'
 import { casStops } from './cassiopeia'
 import { CygnusScene } from './cygnusScene'
@@ -49,6 +53,8 @@ export class Journey {
   arcturus?:ArcturusScene
   cygnus?:CygnusScene
   cassiopeia?:CassiopeiaScene
+  crab?:CrabScene
+  eagle?:EagleScene
   frontier?:Frontier
   voyager?:Voyager
   eruption:Eruption
@@ -71,6 +77,8 @@ export class Journey {
     return (t+ahead>=171&&t<230)||(t+ahead>=299&&t<311)||(t+ahead>=426&&t<461)
   }
   ready(sec:number){
+    if(sec>=eagleStops.eagleFlight)return !!this.eagle?.loaded&&(sec>=eagleStops.eagleFlight+16||!!this.crab?.loaded)
+    if(sec>=crabStops.crabFlight)return !!this.crab?.loaded&&(sec>=crabStops.crabFlight+16||!!this.cassiopeia?.loaded)
     if(sec>=casStops.casFlight)return !!this.cassiopeia?.loaded
     if(sec>=cygnusStops.cygnusFlight)return !!this.cygnus?.loaded
     if(sec>=siriusStops.arcturusFlight)return !!this.arcturus?.loaded
@@ -140,14 +148,24 @@ export class Journey {
       this.cygnus??=new CygnusScene(this.stage,sec<cygnusStops.cygnusFlight)
       promises.push(this.cygnus.ready)
     }
-    if(sec+lookAhead>=casStops.casFlight){
+    if(sec+lookAhead>=casStops.casFlight&&sec<crabStops.crabFlight+16){
       this.cassiopeia??=new CassiopeiaScene(this.stage,sec<casStops.casFlight)
       promises.push(this.cassiopeia.ready)
+    }
+    if(sec+lookAhead>=crabStops.crabFlight&&sec<eagleStops.eagleFlight+16){
+      this.crab??=new CrabScene(this.stage,sec<crabStops.crabFlight)
+      promises.push(this.crab.ready)
+    }
+    if(sec+lookAhead>=eagleStops.eagleFlight){
+      this.eagle??=new EagleScene(this.stage,sec<eagleStops.eagleFlight)
+      promises.push(this.eagle.ready)
     }
     await Promise.all(promises)
   }
   prune(sec:number){
     this.barnard?.prune(sec)
+    if(sec<crabStops.crabFlight-25||sec>eagleStops.eagleFlight+20)this.crab?.layers.release()
+    if(sec<eagleStops.eagleFlight-25)this.eagle?.layers.release()
     const t=solarCameraTime(sec)
     // Keep meshes and compiled materials across seeks. Deleting programs while
     // the driver is linking them can invalidate an in-flight shader query.
@@ -161,6 +179,8 @@ export class Journey {
     }
   }
   hide(){
+    if(this.eagle)this.eagle.root.visible=false
+    if(this.crab)this.crab.root.visible=false
     if(this.cassiopeia)this.cassiopeia.root.visible=false
     if(this.cygnus)this.cygnus.root.visible=false
     if(this.arcturus)this.arcturus.root.visible=false
@@ -181,6 +201,8 @@ export class Journey {
     return lightDir(az,el)
   }
   draw(sec:number){
+    if(sec>=eagleStops.eagleFlight)return this.eagle!.draw(sec)
+    if(sec>=crabStops.crabFlight)return this.crab!.draw(sec)
     if(sec>=casStops.casFlight)return this.cassiopeia!.draw(sec)
     if(sec>=cygnusStops.cygnusFlight)return this.cygnus!.draw(sec)
     if(sec>=siriusStops.arcturusFlight)return this.arcturus!.draw(sec)

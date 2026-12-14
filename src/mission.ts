@@ -1,6 +1,7 @@
 import type {Language} from './language.ts'
 import {chapterTime,duration,flightPlan,orbitStart,screenTime,voyagerStart,lookbackStart} from './voyage.ts'
 import {stops,stellarLegs} from './centauri.ts'
+import {eagleChapters,eagleCues} from './eagleStory.ts'
 import {windSpeed} from './arcturus.ts'
 import {smooth} from './math.ts'
 export {duration}
@@ -207,16 +208,52 @@ const nextSystem:Itinerary=[
   [stops.casReturn,'casReturn','回望爆心','Looking back',
     ['在真空中，光走过这颗星的直径只需约 86 微秒。','In a vacuum, light travels the width of this star in about 86 microseconds.'],
     ['从明亮壳层的一端到另一端，却要十多年。','Crossing the bright shell takes more than a decade.']],
-  [stops.interstellar,'interstellar','星际空间','Interstellar space',
-    ['仙后座 A 的万千缕亮丝，再次汇成一点。','The filaments of Cassiopeia A merge into a single point.'],
-    ['Astra 号继续飞向银河系深处。','Astra flies deeper into the Milky Way.']]
+  [stops.toCrab,'toCrab','飞向蟹状星云脉冲星','To the Crab Pulsar',
+    ['Astra 号转向金牛座。','Astra turns toward Taurus.'],
+    ['下一束脉冲，来自近一万一千光年外。','The next pulse comes from nearly 11,000 light-years away.']],
+  [stops.crab,'crab','蟹状星云脉冲星','Crab Pulsar',
+    ['你听到的节拍，来自这颗中子星的射电脉冲。','That rhythm comes from the radio pulses of this neutron star.'],
+    ['一秒钟里，它已经转了近三十圈。','In one second, it completes almost thirty turns.']],
+  [stops.crabSpin,'crabSpin','掠过磁极','Over the magnetic pole',
+    ['假如把这颗星放进一座城市，直径只有约二十公里。','This star would fit inside a city. It may be just 20 km across.'],
+    ['赤道上的一点，每秒能跑过约一千九百公里。','A point on its equator would travel about 1,900 km every second.']],
+  [stops.crabBeam,'crabBeam','灯塔效应','The lighthouse effect',
+    ['磁轴倾斜着，绕自转轴画出一个圆锥。','The tilted magnetic axis traces a cone around the spin axis.'],
+    ['当辐射束扫过视线，我们就收到一次脉冲。','When a beam sweeps across our line of sight, we receive a pulse.']],
+  [stops.crabSignal,'crabSignal','听见脉冲','Listening to the pulses',
+    ['射电望远镜记录下一个强峰，紧跟着一个较弱的峰。','A radio telescope picks up a strong peak and a weaker one.'],
+    ['把一圈圈的信号叠起来，两个峰就清晰了。','Stacking many rotations brings both peaks into focus.']],
+  [stops.crabWind,'crabWind','光柱之外','Beyond the light cylinder',
+    ['离自转轴约一千六百公里，刚性共转就要达到光速。','About 1,600 km from the axis, rigid rotation would reach light speed.'],
+    ['越过这道界限，带电粒子向外奔流。','Beyond this boundary, charged particles stream outward.']],
+  [stops.crabRing,'crabRing','赤道激波','The termination shock',
+    ['高速粒子风撞上星云内部的物质，急剧减速。','The fast wind slows abruptly as it meets the surrounding nebula.'],
+    ['在赤道附近，激波勾出一圈断续的亮环。','Near the equator, the shock traces a broken ring of light.']],
+  [stops.crabWisps,'crabWisps','追逐亮纹','Chasing the wisps',
+    ['看内环的边缘，新生的亮纹正一层层向外推移。','Watch the inner ring. New wisps ripple outward from its edge.'],
+    ['最快的一些亮纹，能以约一半光速传播。','Some of the fastest wisps travel at about half the speed of light.']],
+  [stops.crabJets,'crabJets','两极喷流','Polar jets',
+    ['镜头转向自转轴。一列亮结正沿着喷流远去。','Along the spin axis, a train of bright knots moves down the jet.'],
+    ['它们穿过周围的粒子风，路径渐渐弯曲。','Their path bends as they travel through the surrounding wind.']],
+  [stops.crabSynchrotron,'crabSynchrotron','同步辐射','Synchrotron light',
+    ['电子和正电子以接近光速的速度运动。','Electrons and positrons race through the nebula at nearly light speed.'],
+    ['磁场使它们的轨迹弯曲，沿途放出同步辐射。','Magnetic fields bend their paths, producing synchrotron light.']],
+  [stops.crabFilaments,'crabFilaments','恒星的残骸','Stellar filaments',
+    ['这片缠绕的亮丝，曾经是恒星的一部分。','These tangled filaments were once part of a star.'],
+    ['爆炸把气体抛向四方，星云至今仍在膨胀。','The explosion flung gas outward. The nebula is still expanding.']],
+  [stops.crabGuest,'crabGuest','天关客星','The guest star of 1054',
+    ['公元 1054 年，北宋天文学家在天关星附近记下了一颗客星。','In 1054, astronomers in Song China recorded a guest star near Tianguan.'],
+    ['它一度亮到白天也能看见。','For a time, it was bright enough to see in daylight.']],
 ]
 function chapter([at,id,title,english,[brief,briefEn],[observation,observationEn]]:Itinerary[number],start=at):Chapter{
   return {start,id,title,english,brief,observation,briefEn,observationEn}
 }
 export const chapters=[
   ...itinerary.map(item=>chapter(item,Math.round(chapterTime(item[1],item[0])*1000)/1000)),
-  ...nextSystem.map(item=>chapter(item))
+  ...nextSystem.map(item=>chapter(item)),...eagleChapters,
+  chapter([stops.interstellar,'interstellar','星际空间','Interstellar space',
+    ['鹰状星云渐渐远去。那些刚刚诞生的星，还在照亮尘埃。','The Eagle Nebula recedes. Its youngest stars still light the dust.'],
+    ['Astra 号继续飞向银河系深处。','Astra flies deeper into the Milky Way.']])
 ]
 export const chapterAt=(time:number)=>{
   let i=0
@@ -229,6 +266,8 @@ export const observationEnd=(i:number)=>{
   const id=chapters[i].id
   const leg=id==='crossing'?stellarLegs[0]:id==='toBarnard'?stellarLegs.find(l=>l.to==='barnard'):
     id==='toSirius'?stellarLegs.find(l=>l.to==='siriusA'):id==='toArcturus'?stellarLegs.find(l=>l.to==='arcturus'):
+    id==='toEagle'?stellarLegs.find(l=>l.to==='eagle'):
+    id==='toCrab'?stellarLegs.find(l=>l.to==='crab'):
     id==='toCassiopeia'?stellarLegs.find(l=>l.to==='cassiopeia'):
     id==='toCygnus'?stellarLegs.find(l=>l.to==='cygnus'):id==='cygnusWind'?stellarLegs.find(l=>l.to==='x1'):
       flightPlan.find(l=>l.from===(id==='kuiper'?'arrokoth':id))
@@ -256,7 +295,8 @@ export const route:[id:string,zh:string,en:string,thumbnail?:string][]=[
   ['kuiper','柯伊伯带','Kuiper belt'],['heliosphere','日球层','Heliosphere'],
   ['voyager',beyond.title,'Beyond',beyond.id],['crossing','南门二','α Centauri'],
   ['toBarnard','巴纳德星','Barnard’s Star'],['toSirius','天狼星','Sirius'],['toArcturus','大角星','Arcturus'],
-  ['toCygnus','天鹅座 X-1','Cygnus X-1'],['toCassiopeia','仙后座 A','Cassiopeia A'],['interstellar','星际空间','Interstellar']
+  ['toCygnus','天鹅座 X-1','Cygnus X-1'],['toCassiopeia','仙后座 A','Cassiopeia A'],['toCrab','蟹状星云','Crab Pulsar'],
+  ['toEagle','鹰状星云','Eagle Nebula'],['interstellar','星际空间','Interstellar']
 ]
 // Keep a single clock for both languages, including every timed launch cue.
 type Cue=[start:number,end:number,zh:string,en:string]
@@ -299,6 +339,8 @@ export const voyagerCues:Cue[]=encounterCues.map(([lo,hi,zh,en])=>[voyagerStart+
 function surveyCues(ch:Chapter):Cue[]{
   const {start,id,brief,briefEn,observation,observationEn}=ch
   const at=(a:number,b:number,zh=observation,en=observationEn):Cue=>[start+a,start+b,zh,en]
+  const study=eagleCues.get(id)
+  if(study)return study
   const intro=at(0,6.5,brief,briefEn)
   switch(id){
     case 'crossing':return [at(0,3.05,brief,briefEn),at(3.2,6.25)]
@@ -344,6 +386,37 @@ function surveyCues(ch:Chapter):Cue[]{
       at(35,41.6,'越过明亮的星缘，稀薄的大气仍向外延伸。','A thin atmosphere stretches far beyond the bright limb.'),
       at(42.6,49.6,'气体向外加速，星风最终能达到每秒约 '+windSpeed+' 公里。','The gas accelerates outwards. The wind reaches about '+windSpeed+' km/s.'),
       at(50.7,57.8,'星光微微起伏，其中一种振荡约每 3.3 天重复一次。','The light varies slightly. One oscillation repeats about every 3.3 days.')]
+    case 'toCrab':return [intro,at(7.7,14.6)]
+    case 'crab':return [intro,at(10.6,19.8),at(24.1,29.5,
+      '画面放慢到原速的 1/120。现在，一圈需要约四秒。','At 1/120 speed, a single turn takes about four seconds.'),
+      at(30.1,35.5,'亮斑随磁极转过星缘，又从另一侧出现。','The bright caps turn past the limb and come back into view.')]
+    case 'crabSpin':return [intro,at(7.7,14.1),at(16.7,23.9,
+      '强引力弯曲光路，让星缘背后的亮斑也能进入视野。','Gravity bends light from a bright spot around the far limb.'),
+      at(25.5,32.5,'这段近景把一次自转放慢到了约十二秒。','In this close pass, one turn stretches to about twelve seconds.')]
+    case 'crabBeam':return [intro,at(8,14.9),at(17,23.6,
+      '现在，镜头正对着辐射束扫过的方向。','Now the camera is in the path of the beam.'),
+      at(27,34.6,'视线移开，脉冲就会减弱。星体仍在旋转。','As we move out of the beam, the pulse fades. The star keeps turning.')]
+    case 'crabSignal':return [intro,at(7.7,14.3),at(16.9,23.2,
+      '现在听到的是实测射电轮廓按原周期重复的声音。','The measured radio profile now repeats at the pulsar’s own rate.'),
+      at(24.5,31.8,'在高能伽马射线里，也能认出这对峰。','The two peaks also stand out in high-energy gamma rays.')]
+    case 'crabWind':return [intro,at(7.6,14.3),at(16.7,24.1,
+      '脉冲星不断损失自转能，维持着这股风。','The star feeds the wind as it gradually spins down.')]
+    case 'crabRing':return [intro,at(8.4,15.3),at(17.6,24.7,
+      '从脉冲星到这圈亮环，光也要走约五个月。','Light takes about five months to travel from the pulsar to the ring.'),
+      at(27.6,34.8,'朝我们运动的那一侧，显得更亮。','The side flowing toward us appears brighter.')]
+    case 'crabWisps':return [intro,at(8.2,15.3),at(17.1,24.8,
+      '哈勃和钱德拉连续观测，拍到了亮纹向外移动的过程。','Hubble and Chandra tracked this motion in a sequence of images.')]
+    case 'crabJets':return [intro,at(8.2,15.1),at(18.5,25.8,
+      '远处的亮结逐渐散开，新的亮结又从基部涌出。','Distant knots disperse as new ones emerge at the base.'),
+      at(29.9,37.4,'另一极也有一束喷流。两束都沿着自转轴延伸。','A second jet extends along the spin axis from the opposite pole.')]
+    case 'crabSynchrotron':return [intro,at(7.9,14.8),at(17.2,24.7,
+      '这片横跨数光年的辉光，由中心那颗小星供能。','The tiny star at the center powers a glow several light-years across.')]
+    case 'crabFilaments':return [intro,at(7.7,14.5),at(17,24.5,
+      '向外涌动的粒子风，从内部挤压着这些气体。','The pulsar wind pushes against the filaments from within.'),
+      at(26,33.5,'可见光和红外观测，让不同的气体和尘埃显现出来。','Visible and infrared light reveal different strands of gas and dust.')]
+    case 'crabGuest':return [intro,at(8.1,14.8),at(17.3,24.7,
+      '后来，客星从肉眼可见的天空中消失了。','Eventually the guest star faded from naked-eye view.'),
+      at(27.4,35.3,'那场超新星爆炸留下了今天的蟹状星云，以及中心的脉冲星。','That supernova left the Crab Nebula and the pulsar at its heart.')]
     case 'toCassiopeia':return [intro,at(7.6,14.1)]
     case 'cassiopeia':return [intro,at(7.8,14.8),at(16.5,23.2,
       '膨胀的气体撕成无数亮丝，围出一道破碎的壳。','Expanding gas has torn into bright strands that form a broken shell.'),

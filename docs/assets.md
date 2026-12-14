@@ -97,3 +97,46 @@ Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依�
 中子星附近的镜头从探测器一侧追踪光线。落在星面上的光线显示模拟的热辐射，掠过星缘的光线则追溯到周围的遗迹和星空。两颗用于演示光线弯曲的背景星及其对齐时机由镜头设计决定。真实的中子星在观测中仍是一个光点。详见[观测说明](observations.md)。
 
 《Earthlight》第七乐章《回声》在尘埃、内腔和星缘三次引入同一组五个音。最后一次，第二声部按模型中引力红移的频率比降调。旋律与节奏由作曲设定，不代表中子星发出的脉冲。
+
+## 蟹状星云与脉冲声
+
+[哈勃 2024 年可见光影像](https://science.nasa.gov/asset/hubble/crab-nebula-2024/)提供氧、硫等气体的亮丝和细节。影像来自 NASA、ESA、STScI 和 William Blair（JHU）。[韦布 NIRCam 与 MIRI 红外影像](https://science.nasa.gov/asset/webb/crab-nebula-nircam-and-miri-image/)补充尘埃脊和内部的同步辐射，来自 NASA、ESA、CSA、STScI 和 Tea Temim（普林斯顿大学）。两幅影像均由 STScI 的 Joseph DePasquale 处理。
+
+[钱德拉 X 射线三维模型](https://science.nasa.gov/3d-resources/crab-nebula/)由 NASA 的 Francis J. Summers 和 Robert L. Hurt 制作。程序沿环面法线切取两侧喷流的截面，估算弯曲轴线和宽度，再沿各自的轴线模拟向外传播的亮结和细丝。[多波段三维可视化说明](https://science.nasa.gov/missions/hubble/nasas-great-observatories-help-astronomers-build-a-3d-visualization-of-an-exploded-star/)介绍了各个波段呈现的结构。
+
+制作程序先对齐可见光和红外影像，再依据亮度梯度提取 119,000 个可见光样本和 101,000 个红外样本。每个样本保存三维位置、长轴、尺度、朝向和发光颜色。模拟的前后两层各有起伏，靠近脉冲星时还能看到后方气体经引力偏折形成的像。亮丝的深度、磁场、扰动及曝光均有艺术处理。投影和时序参考观测，不能据此测量单个气团的真实深度或速度。
+
+### 从望远镜到耳机
+
+[费米大面积望远镜第三版伽马射线脉冲星表](https://fermi.gsfc.nasa.gov/ssc/data/access/lat/3rd_PSR_catalog/)发布了 PSR J0534+2200 的相位轮廓。配套 FITS 文件的 RADIO_PROFILE 表标明 JBO（焦德雷尔班克天文台）和 1,400 MHz。播放器取一个周期的 256 个射电采样和 400 个高于 100 MeV 的伽马射线采样，分别扣除基线、按峰值归一化，保留两个波段的相对相位。曲线可比较峰形和位置，不能直接比较两个波段的能量。
+
+《Earthlight》第八乐章《天关》在 44:39 至 44:57、45:06 至 45:16 和 47:18 至 47:29 留出空间，让射电轮廓按约 33.65 毫秒的周期重复。听到的是多次自转叠加后的平均脉冲轮廓的声化。它保留了观测到的主峰和副峰，无法还原每一发脉冲的变化。慢镜中，合成音按镜头与磁轴对齐的时刻响起。选择 1× 速度可听到设计的节律。静音会同时关闭配乐和信号。
+
+### 重新生成这部分素材
+
+普通构建直接使用项目中的成品。重建时，在项目的 Node.js 环境下准备 FFmpeg，把以下原始资料放到 `.work/raw/`，或用 `RAW_DIR` 指定目录。
+
+- 上述哈勃的 3864 × 3864 像素 JPEG 保存为 `HST-full.jpg`，韦布的 10509 × 9151 像素 PNG 保存为 `JWST.png`。
+- 上述 NASA 模型的原始 `Crab Nebula.glb` 保存为 `NASA.glb`。
+- 从 3PC 的 `3PC_ProfileData_20250718.tgz` 中取 `3PC_ProfileData/J0534+2200_3PC_data.asc`，保存为 `Crab.asc`。
+
+运行 `node scripts/assets/crab.mjs` 生成 `public/media/crab.bin` 和 `src/crabData.ts`。随后运行 `sh scripts/assets/score.sh` 重新生成整轨配乐，需要 C++17 编译器。播放器使用内嵌资料，播放时无需访问上述网站。
+
+## 鹰状星云与创生之柱
+
+- [NASA / STScI · Pillars of Creation Model for 3D Printing](https://science.nasa.gov/asset/webb/pillars-of-creation-model-for-3d-printing/) — Leah Hustak and Ralf Crawford (STScI). [All Four Pillars (Positioning Reference)](https://assets.science.nasa.gov/content/dam/science/missions/webb/outreach/migrated/2024/STScI-01HZ7N38N8CXJGNQCCJMPSET2P.tif/jcr:content/renditions/All%20Four%20Pillars%20%28Positioning%20Reference%29.stl) → `pillars.stl`.
+- [ESO · Eagle Nebula, Wide Field Imager, eso0926a](https://www.eso.org/public/images/eso0926a/) — ESO, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [ESO terms](https://www.eso.org/public/outreach/copyright/). [4000 × 4000](https://cdn.eso.org/images/publicationjpg/eso0926a.jpg) → `wfi.jpg`.
+- [ESA/Hubble · heic1501a](https://esahubble.org/images/heic1501a/) — NASA, ESA/Hubble and the Hubble Heritage Team. [3835 × 4000](https://cdn.esahubble.org/archives/images/publicationjpg/heic1501a.jpg) → `hst.jpg`.
+- [ESA/Webb · weic2216a](https://esawebb.org/images/weic2216a/) — NASA, ESA, CSA, STScI. Image processing by Joseph DePasquale, Anton M. Koekemoer and Alyssa Pagan (STScI). [1200 × 1200](https://cdn.esawebb.org/archives/images/large/weic2216a.jpg) → `nir.jpg`.
+
+[重建脚本](../scripts/assets/eagle.mjs)先校验四份原始文件的 SHA-256。[体素化程序](../scripts/assets/pillars.cpp)读取 NASA / STScI 定位模型的 737,170 个三角面，把四片云的相对位置保存在 208 × 320 × 384 的三维网格中。两个通道分别记录带正负号的表面距离和来自 NGC 6611 方向的光照。
+
+[外围分子云模型](../scripts/assets/molecular-cloud.hpp)另用 176 × 160 × 192 的网格延伸柱脚，加入受遮蔽的气体、分支和尘幕。这一层的深度与形态由项目模拟。渲染时，光线依次穿过稀薄气体和致密云柱，沿途累积吸收、散射与发光。5,099 束光致蒸发流从受照的山脊伸出，向星团方向弯曲。
+
+[光学数据处理程序](../scripts/assets/eagle-fields.cpp)抑制恒星亮点，从 ESO 广角图和哈勃近景中各提取一组 2,048 × 2,048 的四通道数据。广角数据提供发光区与暗尘带的相对分布，哈勃数据约束正面山脊的明暗、色差和褶皱。侧面与背面的光影由三维密度和入射光计算。画面使用艺术配色，各通道仅表示相对强弱。
+
+光点取自 ESO 广角图的 11,940 个亮峰、韦布近红外图的 11,200 个亮峰和哈勃图的 1,019 个亮峰，另补入 10 个星团亮核。合计 24,169 个渲染光点，其中可能有重复源，不能用来统计恒星数量。沿视线的距离、色温、星风空腔和细部流动均含有模拟成分。
+
+手动重建时将上述四份文件按所列名称放在 `.work/m16/`，在项目根目录按项目的 fnm 设置选好 Node.js 版本后运行 `node scripts/assets/eagle.mjs`。可用 `RAW_DIR` 指定原始资料和中间文件目录，`OUTPUT_DIR` 指定已有输出目录。需要 C++17 编译器和 FFmpeg。`public/media/eagle.bin` 保存两组三维网格、湍流、气流和光点，`public/media/eagle-light.bin` 保存两组光学数据。普通构建直接读取这两个文件，离线播放无需原始资料或网络。
+
+《Earthlight》第九乐章[《初光》](../scripts/assets/eagle-score.hpp)从第八乐章的尾音接入。四个声部随柱群分开而展开声像，靠近吸积盘时加快节奏，激波处的重音与跟拍的亮结同步。气流与撞击的声音用于叙事。三处恒星诞生景观的布局参考 [NASA 的哈勃与韦布联合可视化说明](https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/)。运镜、气流、吸积盘和配乐由本项目制作。

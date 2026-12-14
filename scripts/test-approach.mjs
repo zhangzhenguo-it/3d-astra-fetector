@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {casClassicStart,longApproaches,skipCrossing} from '../src/approach.ts'
+import {casClassicStart,crabClassicStart,eagleClassicStart,longApproaches,skipCrossing} from '../src/approach.ts'
 import {casStops,remnant} from '../src/cassiopeia.ts'
 import {casViews} from '../src/cassiopeiaView.ts'
 import {AU,lightYear,stellarTransit} from '../src/centauri.ts'
@@ -9,16 +9,26 @@ import {flightPlan} from '../src/voyage.ts'
 const close=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b)
 export function testApproachTimes(){
   const long=flightPlan.filter(l=>l.length>lightYear)
-  assert.deepEqual(long.map(l=>l.to),['proxima','barnard','siriusA','arcturus','cygnus','cassiopeia'])
+  assert.deepEqual(long.map(l=>l.to),['proxima','barnard','siriusA','arcturus','cygnus','cassiopeia','crab','eagle'])
   assert.deepEqual(longApproaches.map(a=>a.to),long.map(l=>l.to))
   for(const [i,leg] of long.entries()){
     const {start,landing}=longApproaches[i]
     assert.equal(start,chapters[chapterAt(leg.start)].start)
     for(const t of [start,leg.start,(start+landing)/2,landing-.001])assert.equal(skipCrossing(t),landing)
     for(const t of [start-.001,landing,landing+.001,leg.end])assert.equal(skipCrossing(t),t)
-    const cas=leg.to==='cassiopeia',unit=cas?lightYear:AU,distance=cas?120:50
+    const cas=leg.to==='cassiopeia',crab=leg.to==='crab'
+    const unit=cas||crab?lightYear:AU,distance=cas?120:crab?100:50
     close(stellarTransit(landing).toKm/unit,distance)
     assert.ok(stellarTransit(landing-.01).toKm>distance*unit&&stellarTransit(landing+.01).toKm<distance*unit)
+    if(leg.to==='eagle'){
+      assert.equal(landing,eagleClassicStart)
+      close(landing,3291)
+      assert.equal(chapters[chapterAt(landing)].id,'toEagle')
+    }
+    if(crab){
+      assert.equal(landing,crabClassicStart)
+      assert.equal(chapters[chapterAt(landing)].id,'toCrab')
+    }
     if(cas){
       assert.equal(landing,casClassicStart)
       assert.equal(chapters[chapterAt(landing)].id,'toCassiopeia')
@@ -32,7 +42,7 @@ export function testApproachTimes(){
   for(const l of flightPlan.filter(l=>l.length<=lightYear)){
     for(const t of [l.start,(l.start+l.end)/2,l.end-.001])assert.equal(skipCrossing(t),t,l.to)
   }
-  console.log('Five 50 AU entries and the 120 ly Cas A entry verified. All shorter legs retained.')
+  console.log('Six 50 AU entries, Cas A at 120 ly and the Crab at 100 ly verified. All shorter legs retained.')
 }
 
 // Observe the very first rendered frame. At cruise speed a single
@@ -73,13 +83,22 @@ export async function testApproachPlayer(page,click,mobile){
     assert.equal(frame.chapter,chapters[chapterAt(landing)].id)
     const i=frame.text.indexOf('距目标')
     assert.ok(i>=0)
-    assert.deepEqual(frame.text.slice(i+1,i+3),landing===casClassicStart?['120','光年']:['50.00','AU'])
+    const range=landing===casClassicStart?['120','光年']:landing===crabClassicStart?['100','光年']:['50.00','AU']
+    assert.deepEqual(frame.text.slice(i+1,i+3),range)
   }
 
   assert.equal(await page.locator(toggle).getAttribute('aria-checked'),'false')
   await arm(0)
   await click('[data-classic="cassiopeia"]')
   await check(casClassicStart)
+  await home()
+  await arm(0)
+  await click('[data-classic="crab"]')
+  await check(crabClassicStart)
+  await home()
+  await arm(0)
+  await click('[data-classic="eagle"]')
+  await check(eagleClassicStart)
   await home()
   // Reach the first crossing from the final seconds of the look back.
   await click('#begin')
@@ -94,7 +113,15 @@ export async function testApproachPlayer(page,click,mobile){
   await check(first.landing)
   await home()
   assert.equal(await page.locator(toggle).getAttribute('aria-checked'),'true')
-  assert.deepEqual(await runtimes(),['12:38','07:28'])
+  assert.deepEqual(await runtimes(),['29:23','24:13','17:10','08:40'])
+  await arm(0)
+  await click('.stop.toEagle')
+  await check(eagleClassicStart)
+  await home()
+  await arm(0)
+  await click('.stop.toCrab')
+  await check(crabClassicStart)
+  await home()
   await arm(0)
   await click('.stop.toCassiopeia')
   await check(casClassicStart)
@@ -138,13 +165,15 @@ export async function testApproachPlayer(page,click,mobile){
     assert.ok(t>=last.start&&t<last.landing)
     await page.mouse.up()
   }
-  await page.waitForFunction(t=>!astra.state.waiting&&astra.state.time===t,casClassicStart)
+  await page.waitForFunction(t=>!astra.state.waiting&&astra.state.time===t,last.landing)
   assert.equal((await state()).playing,false)
+  await seek(last.landing+3)
+  assert.equal((await state()).time,last.landing+3)
   await seek(casStops.neutronFlight+1)
   assert.equal((await state()).time,casStops.neutronFlight+1)
   await click(toggle)
   await home()
   assert.equal((await state()).skipLong,false)
-  assert.deepEqual(await runtimes(),['14:06','07:28'])
-  console.log('Classic flight, six automatic seeks, audio, pause, scrub and short flight passed.')
+  assert.deepEqual(await runtimes(),['34:26','27:48','19:24','08:40'])
+  console.log('Classic flights, eight automatic seeks, audio, pause, scrub and short flight passed.')
 }

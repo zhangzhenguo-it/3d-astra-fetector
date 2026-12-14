@@ -6,7 +6,7 @@ import {missionNotes} from './missionNotes'
 import {chapters,chapterLabel,chapterTitle,route,duration,stamp,two,type Chapter} from './mission'
 import {boundaryAU,flightPlan,siteNames} from './voyage'
 import {targetNames} from './centauri'
-import {casClassicStart,cygnusClassicStart,longApproaches} from './approach'
+import {casClassicStart,crabClassicStart,cygnusClassicStart,eagleClassicStart,longApproaches} from './approach'
 import {referenceDate} from './epoch'
 import {lengthText,lightText} from './navigation'
 
@@ -15,6 +15,25 @@ function planet(id:string):string{
   if(id==='kuiper')id='arrokoth'
   if(id==='lookback')id='sun'
   if(id==='hde')return '<span class="hde-icon" aria-hidden="true">'+planet('sun')+'</span>'
+  if(id==='toEagle'||id.startsWith('eagle'))return `<svg class="eagle-icon" aria-hidden="true" viewBox="0 0 56 56">
+    <circle cx="28" cy="28" r="25" fill="#194d65" opacity=".72"/>
+    <path fill="#73d8ef" opacity=".38" d="M8 35 11 14 25 6 22 22 36 13 35 29 47 24 42 46 28 51 16 46Z"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#693820" stroke="#ffd694" stroke-width="1.7" d="M8 39 13 21 12 16 20 12 22 8 25 16 21 19 18 32 25 34 29 22 33 18 36 21 34 32 40 31 43 26 46 29 41 45"/>
+      <path fill="#361e26" stroke="#e28951" stroke-width="1.8" d="M11 43 13 31 16 28 22 30 21 33 26 37 30 34 32 26 34 41 39 35 41 45 32 50 23 51Z"/>
+      <path fill="none" stroke="#ffdd96" d="M13 34 18 30 22 34 M32 29 29 35 31 41"/>
+    </g>
+    <path d="M40 4 41.4 10 48 11 41.4 12 40 18 38.8 12 32 11 38.8 10Z" fill="#e9fcff"/>
+    <circle cx="29" cy="16" r="1.5" fill="#ffb762"/></svg>`
+  if(id==='toCrab'||id.startsWith('crab'))return `<svg class="crab-icon" aria-hidden="true" viewBox="0 0 56 56">
+    <g transform="rotate(-27 28 28)" fill="none">
+      <ellipse cx="28" cy="28" rx="25" ry="10.4" stroke="#8093f9" stroke-width="2.2" stroke-dasharray="43 5 15 4" opacity=".85"/>
+      <ellipse cx="28" cy="28" rx="19.1" ry="7" stroke="#83e4fa" stroke-width="1.8"/>
+      <path d="M28 28 Q31 16 28 4 M28 28 Q25 39 28 52" stroke="#a6cbff" stroke-width="2.7" stroke-linecap="round"/>
+      <path d="M27 28 10 8 16 7 29 28 46 48 40 49Z" fill="#99e7ff"/>
+    </g>
+    <circle cx="28" cy="28" r="9" fill="#5eb1ff" opacity=".46"/>
+    <circle cx="28" cy="28" r="5.3" fill="#e4faff"/></svg>`
   if(id==='toCassiopeia'||id.startsWith('cas')||id.startsWith('neutron'))return `<svg class="casa-icon" aria-hidden="true" viewBox="0 0 56 56">
     <g fill="none" stroke-linejoin="round" stroke-linecap="round">
       <path d="M6 32Q1 23 10 16L9 12 19 10Q21 4 32 5L43 10 48 23Q55 35 43 42L38 49 30 48Q15 54 11 42Z" stroke="#6399cf" stroke-width="2.1" opacity=".75" fill="#2d486e" fill-opacity=".58"/>
@@ -71,7 +90,9 @@ const tip=(key:Message)=>`data-tip="${key}"`
 // Classic flights enter mid-chapter and play to the end of the journey.
 const classics=[
   {id:'cygnus',start:cygnusClassicStart,name:'cygnusFlight',play:'playCygnus'},
-  {id:'cassiopeia',start:casClassicStart,name:'casFlight',play:'playCas'}
+  {id:'cassiopeia',start:casClassicStart,name:'casFlight',play:'playCas'},
+  {id:'crab',start:crabClassicStart,name:'crabFlight',play:'playCrab'},
+  {id:'eagle',start:eagleClassicStart,name:'eagleFlight',play:'playEagle'}
 ] as const
 function classicRuntime(start:number,skip:boolean){
   let remaining=duration-start
@@ -81,7 +102,7 @@ function classicRuntime(start:number,skip:boolean){
 const classicButtons=classics.map(({id,start,name,play})=>{
   return `<button type="button" class="classic-flight" data-classic="${id}" data-start="${start}" ${label(play)}>
     <span class="classic-mark" aria-hidden="true">${planet(id)}</span>
-    ${text(name)}<span class="classic-length">${classicRuntime(start,false)}</span>
+    ${text(name)}<span class="classic-length">${classicRuntime(start,true)}</span>
     <span class="classic-play" aria-hidden="true">${icon('play')}</span>
   </button>`
 }).join('')
@@ -120,7 +141,7 @@ export function updateEncounterEntry(now:number,language:Language){
 
 const markers=chapters.slice(1).map(c=>'<i style="left:'+c.start*100/duration+'%"></i>').join('')
 const listing=chapters.map((_,i)=>`<button class="entry" type="button" data-to="${i}"></button>`).join('')
-const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':l.to==='cygnus'?'<p class="cygnus-epoch epoch"></p>':l.to==='cassiopeia'?'<p class="cas-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
+const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':l.to==='cygnus'?'<p class="cygnus-epoch epoch"></p>':l.to==='cassiopeia'?'<p class="cas-epoch epoch"></p>':l.to==='crab'?'<p class="crab-epoch epoch"></p>':l.to==='eagle'?'<p class="eagle-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
     <span class="seq">${two(i+1)}</span>
     <span class="dest"></span>
     <span class="chapter-time">${stamp(l.start)}</span>${icon('play')}
@@ -177,6 +198,8 @@ export function translateInterface(root:HTMLElement,language:Language,now:number
   root.querySelector('.sirius-epoch')!.textContent=en?'Sirius · Binary orbit at '+date:'天狼星 · '+date+' 双星轨道'
   root.querySelector('.arcturus-epoch')!.textContent=en?'Arcturus · Red giant in Boötes':'大角星 · 牧夫座的红巨星'
   root.querySelector('.cygnus-epoch')!.textContent=en?'Cygnus X-1 · X-ray binary':'天鹅座 X-1 · X 射线双星'
+  root.querySelector('.crab-epoch')!.textContent=en?'Crab Nebula · Pulsar wind':'蟹状星云 · 脉冲星风'
+  root.querySelector('.eagle-epoch')!.textContent=en?'Eagle Nebula · Pillars of Creation':'鹰状星云 · 创生之柱'
   root.querySelector('.cas-epoch')!.textContent=en?'Cassiopeia A · Supernova remnant':'仙后座 A · 超新星遗迹'
   root.querySelector('.mission-notes')!.innerHTML=missionNotes[language]
 }
@@ -188,7 +211,7 @@ export function layout(){
   <header class="mast">
     <button class="brand" ${tip('home')} id="home">${logo}</button>
     <div class="header-buttons">
-      <button id="skip-light-years" class="control round" type="button" role="switch" aria-checked="false" ${label('skipLong')}>
+      <button id="skip-light-years" class="control round" type="button" role="switch" aria-checked="true" ${label('skipLong')}>
         ${text('skipLong')}<span class="skip-short" aria-hidden="true" data-copy="skipShort"></span><span class="switch" aria-hidden="true"></span>
       </button>
       ${control('sound','sound','mute','round')}

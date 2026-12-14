@@ -215,7 +215,7 @@ function drawStellarChart(g:Ink,f:StellarTransit,language:Language){
   for(const label of labels){
     const {id,p,dy}=label
     const planet=kind==='local'&&id!=='proxima'&&id!=='barnard'
-    const name=id==='sol'&&f.leg.to==='arcturus'&&!en?'太阳':planet?id.slice(-1).toLowerCase():names[id]
+    const name=id==='sol'&&f.leg.from!=='sol'&&!en?'太阳':planet?id.slice(-1).toLowerCase():names[id]
     const color=id==='proxima'||id==='barnard'?'#ff8672':id==='arcturus'?'#ff9447':
       id==='toliman'||id==='sol'?'#ffcf8d':id==='siriusA'||id==='sirius'||id==='hde'||id==='cygnus'?'#9fceff':id==='x1'?'#020308':white
     dot(g,p,planet?2.8:3.6,color)
@@ -261,6 +261,8 @@ function stellarReadout(g:Ink,f:StellarTransit,language:Language){
     l.to==='arcturus'?(en?'Arcturus is 36.72 ly from the Sun':'大角星距太阳约 36.72 光年'):
     l.to==='cygnus'?(en?'Adopted range from the Sun · 6,432 ly':'距太阳约 6,432 光年 · 航线采用值'):
     l.to==='cassiopeia'?(en?'About 11,000 ly from Earth':'距地球约 11,000 光年'):
+    l.to==='crab'?(en?'Crab Nebula · 6,500 ly from the Sun':'蟹状星云 · 距太阳系约 6,500 光年'):
+    l.to==='eagle'?(en?'Range to M16’s near edge · Pillars 35 ly beyond':'距星云近侧边缘 · 创生之柱还在深处约 35 光年'):
     l.to==='neutron'?(en?'Range to the neutron star’s center':'剩余距离量至中子星中心'):
     l.to==='x1'?(en?'Range to the black hole’s center':'剩余距离量至黑洞中心'):
     l.to==='barnardD'?(en?'Circular orbit model':'按圆轨道估算'):
@@ -279,7 +281,7 @@ function layout(w:number,h:number,f:Passage){
   const s=portrait?Math.min(w/410,h/696,Math.max(.9,w/693,h/918)):Math.min(w/935,h/534,Math.max(w/1610,h/956,.946))
   // Keep the scale and range visible throughout both transfers. A rises
   // on the right, and Astra crosses to that side after rounding the limb.
-  const binary=portrait&&(f.leg.to==='siriusA'||f.leg.to==='siriusB'||f.leg.to==='arcturus'||f.leg.to==='cygnus'||f.leg.to==='x1'||f.leg.to==='cassiopeia'||f.leg.to==='neutron')
+  const binary=portrait&&(f.leg.to==='siriusA'||f.leg.to==='siriusB'||f.leg.to==='arcturus'||f.leg.to==='cygnus'||f.leg.to==='x1'||f.leg.to==='cassiopeia'||f.leg.to==='neutron'||f.leg.to==='crab'||f.leg.to==='eagle')
   const q=s*(binary?.707:portrait?.772:.95)
   const upper=portrait||f.leg.from==='jupiter'||f.leg.from==='mercury'
   const bottom=h-Math.max(36,h*(portrait?.094:.085))

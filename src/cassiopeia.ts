@@ -22,7 +22,7 @@ export const echoCentre=V(10,-5.9,-remnant.echo)
 export const casKeys={
   casFlight:2428,cassiopeia:2607,casEcho:2647,casShock:2677,casEjecta:2717,
   casWeb:2762,neutronFlight:2798,neutron:2843,neutronCarbon:2882,
-  neutronLens:2924,casReturn:2972,interstellar:3027
+  neutronLens:2924,casReturn:2972,toCrab:3027
 }
 export const casStops=playbackStops(casKeys)
 // At the end of the turn, range has closed by 0.05 ly. Most of the

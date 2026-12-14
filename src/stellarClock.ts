@@ -36,11 +36,25 @@ const cassiopeia:Track=[
   [0,2413],[15,2428],[16,2429],[20,2435],[26,2447],[30,2459],
   [35,2475],[61,2541],[65,2552],[72,2571],[78,2584],[84,2596],[89,2604],[92,2607]
 ]
+// Keep the wide shot for 32 s. Slow again for the last few thousand
+// kilometres so the beam gradually resolves around the star.
+const crab:Track=[
+  [0,3027],[16,3043],[18,3045],[24,3058],[30,3076],[36,3092],[68,3180],
+  [74,3196],[80,3213],[87,3230],[93,3246],[98,3257],[102,3265],
+  [106,3272],[111,3279],[117,3288],[122,3299],[126,3305],[128,3307]
+]
+// The Eagle crossing has a 37 s distant hold. Release the throttle
+// before the 50 AU survey marker so its last approach plays in full.
+const eagle:Track=[
+  [0,3769],[16,3785],[18,3787],[24,3798],[31,3817],[39,3840],
+  [76,3943],[82,3960],[91,3984],[100,4007],[107,4025],[115,4043],
+  [122,4056],[128,4064],[134,4071],[140,4077],[144,4081]
+]
 // Resolve absolute player times once. Shortening an earlier crossing
 // shifts later chapters without editing their curves or their durations.
 const crossings:Track[]=[]
 let saved=0
-for(const leg of [centauri,barnard,sirius,arcturus,cygnus,cassiopeia]){
+for(const leg of [centauri,barnard,sirius,arcturus,cygnus,cassiopeia,crab,eagle]){
   const start=leg[0][1]-saved
   const [duration,last]=leg.at(-1)!
   crossings.push(leg.map(([elapsed,cue])=>[start+elapsed,cue]))

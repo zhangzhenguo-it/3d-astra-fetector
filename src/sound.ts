@@ -33,6 +33,7 @@ export class Soundtrack {
   private retried=false
   private offset=0
   private readonly cue=navigator.vendor.startsWith('Apple')?window.__astraScoreCue:undefined
+  private nextCue=this.cue
   private readonly pages?:PagesScore
   private signal?:{ctx:AudioContext,buffer:AudioBuffer}
   private ringing?:{source:AudioBufferSourceNode,level:GainNode}
@@ -61,16 +62,18 @@ export class Soundtrack {
   // only the later part of the embedded score. Allow MP3 preroll on seeks.
   get currentTime(){return this.offset+this.audio.currentTime}
   private selectTrack(t:number){
-    const cue=this.cue&&t>=this.cue.start+1?this.cue:undefined
+    let next=this.cue,cue
+    while(next&&t>=next.start+1){cue=next;next=next.next}
     const offset=cue?.start??0
     if(this.touched&&this.offset===offset)return
     const url=asset('media/score.mp3'),head=url.indexOf(',')+1
-    // The 43-minute score exceeds WebKit's data URL limit. Give its
+    // The full score exceeds WebKit's data URL limit. Give its
     // decoder overlapping windows on the same MP3; in offline mode
     // WebKit can refuse even a local blob URL. 1 MiB of base64 adds
     // 39 seconds of overlap for preroll and unusually slow frames.
-    this.audio.src=cue?url.slice(0,head)+url.slice(head+cue.base64):
-      this.cue?url.slice(0,head+this.cue.base64+1048576):url
+    this.audio.src=this.cue?url.slice(0,head)+url.slice(head+(cue?.base64??0),
+      next?head+next.base64+1048576:undefined):url
+    this.nextCue=next
     this.offset=offset
     this.audio.load()
   }
@@ -130,7 +133,7 @@ export class Soundtrack {
     this.startTrack(t,rate)
   }
   private shortTrack(){
-    return this.audio.duration>0&&this.offset+this.audio.duration<duration-1
+    return this.audio.duration>0&&this.offset+this.audio.duration<(this.nextCue?.start??duration)-1
   }
   private startTrack(t:number,rate:number){
     this.selectTrack(t)
@@ -154,7 +157,7 @@ export class Soundtrack {
     const a=this.audio
     const delta=dt*rate
     if(!this.wantsPlay||a.paused||a.muted||a.readyState<3||a.seeking)return delta
-    if(this.cue&&!this.offset&&this.currentTime>=this.cue.start+1){
+    if(this.nextCue&&this.currentTime>=this.nextCue.start+1){
       const now=Math.max(t,this.currentTime)
       this.startTrack(now,rate)
       return now-t

@@ -6,6 +6,7 @@ import {closeView} from './barnardView'
 import {activePole as pole,heatPulse,orientArc,orientStar,starMotion,stellarSpin,type View} from './centauriView'
 import body from './shaders/world.vert.glsl?raw'
 import plasma from './shaders/stellar.glsl?raw'
+import granulation from './shaders/granulation.glsl?raw'
 import disk from './shaders/photosphere.frag.glsl?raw'
 import halo from './shaders/corona.frag.glsl?raw'
 import arcs from './shaders/prominences.frag.glsl?raw'
@@ -126,7 +127,7 @@ export class Star{
     }
     const defines=id==='barnard'?{BARNARD:1}:{}
     const photosphere=new T.Mesh(new T.SphereGeometry(1,224,144),new T.ShaderMaterial({
-      defines,vertexShader:body,fragmentShader:plasma+disk,uniforms
+      defines,vertexShader:body,fragmentShader:plasma+granulation+disk,uniforms
     }))
     photosphere.name='convective photosphere'
     this.corona=new T.Mesh(new T.SphereGeometry(1.94,112,84),new T.ShaderMaterial({

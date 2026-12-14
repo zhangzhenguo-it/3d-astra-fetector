@@ -47,7 +47,7 @@ const stellar=logTrack([
   [318,5.97],[325,9.88],[333,11.6],[341,9.8],[350,7.07],[359,6.72],
   [365,8.94],[371,24],[375,811],[380,1.3e6],[386,2.5e9],[391,.53*R],
   [396,3.39*R],[400,6.14*R],[404,9.07*R],[410,18.3*R],[420,42*R],
-  [428,89*R],[436,620*R],[444,4580*R]
+  [428,56*R],[436,72*R],[444,94*R]
 ])
 const closeSlopes={start:[logRangeRate(neutronArrival,casPace.neutron.enter)]}
 function rangeKm(sec:number,t:number){
@@ -66,7 +66,7 @@ const orbit:Track=[
   [270,141,-33],[280,178,-13],[291,203,7],[302,223,19],[313,259,26],
   [320,290,18],[328,327,4],[338,355,-8],[347,371,-5],[357,393,9],
   [365,421,21],[377,477,27],[389,510,12],[399,535,-9],[412,580,-12],
-  [424,604,1],[444,622,21]
+  [420,622,1],[428,666,9],[436,720,12],[444,757,8]
 ]
 // Keep the direction of the aperture and the lens alignment independent
 // of display layout and of the adopted distance to the binary.
@@ -125,7 +125,7 @@ const gateTime=(t:number)=>pulse(start,-163,-10,0,t)+pulse(183,191,226,236,t)
 // Keep the two complete stellar discs in the clear part of the image.
 // On phones the captions stack above the data, while on small tablets
 // and short landscape displays the instruments occupy the right third.
-function roomForStar(ar:number,h:number){
+export function roomForStar(ar:number,h:number){
   const w=ar*h
   const stack=smooth(1.08,.96,ar)*smooth(740,690,w)
   const side=(1-stack)*Math.max(smooth(1230,844,w)*smooth(1150,780,h),smooth(1.87,1.28,ar)*smooth(1110,746,h)*.86)
@@ -140,9 +140,9 @@ function roomForStar(ar:number,h:number){
 }
 export function casWide(sec:number){
   const t=time(sec)
-  return pulse(-153,-132,-66,-43,t)+smooth(425,443,t)
+  return pulse(-153,-132,-66,-43,t)
 }
-function project(p:Vector3,ar:number,zoom:number){
+export function project(p:Vector3,ar:number,zoom:number){
   const f=zoom/(Math.max(1e-24,-p.z)*2*halfH)
   return {x:p.x*f/ar,y:p.y*f,visible:p.z<0}
 }
@@ -247,8 +247,8 @@ const chase:Track=[
   [365,.243,.092,71,8,4191,14],[376,.163,.01,34,18,4247,26],
   [389,.008,.128,103,1,4325,2],[401,-.193,.176,139,-14,4398,-22],
   [413,-.279,.067,83,-6,4467,-11],[421,-.23,.045,41,12,4517,18],
-  [427,-.139,.15,32,16,4551,24],[435,-.039,.097,216,1,4613,2],
-  [444,-.066,.029,1290,-13,4658,-19]
+  [427,-.139,.15,32,16,4551,24],[435,-.2,.079,43,1,4613,2],
+  [444,-.142,.045,63,-13,4658,-19]
 ]
 export function casFraming(sec:number,ar:number,height=860){
   const t=time(sec),[x,y,z,pitch,yaw,bank]=track(t,chase)

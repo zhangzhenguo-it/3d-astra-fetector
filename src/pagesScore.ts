@@ -200,6 +200,10 @@ export class PagesScore {
     try{
       if(!a.src)await this.ready
       if(id!==this.serial)return
+      // A scrub or automatic crossing can bypass the chapter button.
+      // Fetch the destination in parallel with any earlier block the
+      // decoder requests for preroll. In-flight blocks are shared.
+      this.prime(t)
       if(!this.streaming&&(!a.src||a.src===this.track||a.error)){
         this.fallback??=this.whole().then(blob=>URL.createObjectURL(blob)).catch(error=>{
           this.fallback=undefined

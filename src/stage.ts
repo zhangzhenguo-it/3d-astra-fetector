@@ -73,6 +73,7 @@ export class Stage {
     this.cinema.draw(t)
   }
   start(){
+    this.cinema.backdrop=undefined
     if(this.launch){
       this.launch.rocket.frame.visible=false
       this.launch.clouds.mesh.visible=false

@@ -3,12 +3,39 @@
 import {writeFileSync} from 'node:fs'
 import {duration, clockSegments, voyagerStart} from '../../src/voyage.ts'
 import {barnardPlanets,barnardStops,barnardWorlds} from '../../src/barnard.ts'
+import {radio,radioPeak} from '../../src/crabData.ts'
+import {pulsar,spinAt,crabStops,radioWindows} from '../../src/crab.ts'
+import {eagleStops} from '../../src/eagle.ts'
+import {crabAxes,crabViews} from '../../src/crabView.ts'
+import {V,TAU} from '../../src/math.ts'
 import {cco} from '../../src/cassiopeia.ts'
 import {stops} from '../../src/centauri.ts'
 import {siriusStops} from '../../src/sirius.ts'
 import {giantStops,giantDayRate,periodDays} from '../../src/arcturus.ts'
 import {passTimes} from '../../src/belt.ts'
+// Closest passes of the rotating beam, computed once from the exact
+// visual clock. The relative direction is independent of screen framing.
+const beamPasses=[],axes=crabAxes(16/9)
+function alignment(t){
+  const {eye,spin}=crabViews(stops.crab+t,16/9,axes)
+  const a=pulsar.obliquity,f=spin.phase*TAU
+  const m=V(Math.sin(a)*Math.sin(f),Math.cos(a),Math.sin(a)*Math.cos(f))
+  return (1-spin.fast)*Math.abs(eye.dot(m))
+}
+for(let i=1;i<166*180;i++){
+  const t=i/180,x=alignment(t)
+  if(x>.94&&x>alignment(t-1/180)&&x>=alignment(t+1/180)){
+    beamPasses.push('{'+t.toFixed(6)+'f,'+x.toFixed(7)+'f}')
+  }
+}
+const nebulaCues=Object.entries({...crabStops,...eagleStops}).map(([name,t])=>'constexpr float '+name+'Time='+t+';')
 writeFileSync('.work/voyage-clock.h', [
+...nebulaCues,
+'constexpr double crabPeriod='+pulsar.period+';',
+'constexpr double radioWindows[][3]={'+radioWindows.map(([a,b])=>'{'+[a,b,spinAt(a).phase].join(',')+'}').join(',')+'};',
+'constexpr int radioPeak='+radioPeak+',radioBins='+radio.length+';',
+'constexpr float foldedPulse[]={'+radio.map(v=>v.toFixed(5)+'f').join(',')+'};',
+'constexpr float beamPasses[][2]={'+beamPasses.join(',')+'};',
 'constexpr float planetDays[]={'+barnardWorlds.map(id=>barnardPlanets[id].days+'f').join(',')+'};',
 'constexpr float planetArrivals[]={'+barnardWorlds.map(id=>barnardStops[id]).join(',')+'};',
 'constexpr float proximaTurn='+stops.proximaFlight+',proximaTime='+stops.proxima+',tripleTime='+stops.triad+';',
@@ -22,7 +49,7 @@ writeFileSync('.work/voyage-clock.h', [
 'constexpr float diskTime='+stops.x1+',lensTime='+stops.cygnusLens+',jetTime='+stops.cygnusJets+',outwardTime='+stops.toCassiopeia+';',
 'constexpr float shellTime='+stops.cassiopeia+',echoTime='+stops.casEcho+',shockTime='+stops.casShock+',ejectaTime='+stops.casEjecta+';',
 'constexpr float webTime='+stops.casWeb+',coreFlight='+stops.neutronFlight+',coreTime='+stops.neutron+',carbonTime='+stops.neutronCarbon+';',
-'constexpr float bendingTime='+stops.neutronLens+',returnTime='+stops.casReturn+',starTime='+stops.interstellar+',frequencyRatio='+cco.lapse+'f;',
+'constexpr float bendingTime='+stops.neutronLens+',returnTime='+stops.casReturn+',starTime='+stops.toCrab+',frequencyRatio='+cco.lapse+'f;',
 'constexpr float voyagerStart='+voyagerStart+';',
 'constexpr float beltPasses[]={'+passTimes.map(t=>t.toFixed(6)+'f').join(',')+'};',
 'constexpr double segments[][3]={'+clockSegments.map(l=>JSON.stringify([l.a,l.b,l.extra]).replace('[','{').replace(']','}')).join(',')+'};',

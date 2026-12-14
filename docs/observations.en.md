@@ -148,3 +148,54 @@ The camera circles the star. The film exaggerates an illustrative temperature pa
 At 40:22 the mass of 1.65 solar masses and radius of 12.9 km come from [one carbon-atmosphere fit by Wijngaarden et al.](https://academic.oup.com/mnras/article/484/1/974/5280049). The local bolometric luminosity follows from 4πR²σT⁴ with an effective surface temperature of two million kelvin. For scale, light in vacuum traverses one model diameter in about 86 microseconds.
 
 At 41:04 a Schwarzschild model neglects rotation. With u = 2GM/(Rc²), the surface redshift is 1/√(1−u) − 1, local gravity is GM/(R²√(1−u)) and local escape speed is c√u. The apparent radius at large distances is about 16.4 km. Numerical integration of a ray tangent to the surface gives a visible fraction of about 79% for a distant observer. Close views correct the ray paths for the camera’s distance. See [Beloborodov on light bending near neutron stars](https://arxiv.org/abs/astro-ph/0201117). These values depend on the chosen mass and radius.
+
+## The Crab Pulsar · PSR B0531+21
+
+### One star, two clocks
+
+At 44:55 Astra reaches the heart of the Crab Nebula in Taurus. The [third Fermi LAT pulsar catalog](https://fermi.gsfc.nasa.gov/ssc/data/access/lat/3rd_PSR_catalog/3PC_HTML/J0534%2B2200.html) lists the same star as PSR J0534+2200, its J2000 name. The catalog period is about 33.65088 milliseconds, the frequency is 29.72 Hz and the spin-down power is about 4.35 × 10³¹ W. The real period changes. These reference values cannot predict the arrival of an individual pulse today. Zero confirmed planets leaves open the possibility of undetected companions.
+
+At 45:31 the camera passes a magnetic pole. [Hubble’s description](https://science.nasa.gov/asset/hubble/crab-nebula-3/) puts the diameter near 20 km. For a simple example the panel rounds the spin to 30 turns per second. That gives 1,800 per minute and 108,000 per hour. At a radius of 10 km the equatorial speed is 2π × 10 × 30 ≈ 1,885 km/s. The Schwarzschild light-bending model assumes a mass of 1.4 Suns and a radius of 10 km. It neglects the effect of rotation on spacetime. The actual surface pattern and hot spots remain unresolved.
+
+At 46:13 watch the lighthouse effect. A fit to the torus puts the spin axis about 61° from our sight line. We chose the magnetic tilt separately to let the camera pass through the beam. Real emission may originate in several parts of the magnetosphere. At 47:01 the panel compares radio and gamma-ray profiles. The main pulse and the interpulse lie about 0.40 of a rotation apart. Both belong to the same turn.
+
+At 1× playback the two close-ups at 45:06–45:16 and 47:18–47:29 use the catalog period, spanning about 297 and 327 turns respectively. The hot spots, magnetic axis and radio signal share a single rotation clock. At 60 FPS each turn spans only about two frames. Curved trails follow the paths of the hot spots and beams, with a simulated afterglow flowing in the same direction. The camera suppresses glare during rapid beam crossings. Slow motion stretches one turn to about 4.04 seconds or 12.11 seconds.
+
+### From magnetosphere to nebula
+
+At 47:40 the light cylinder has a radius cP/(2π) of about 1,606 km. At that distance from the spin axis, rigid rotation with the star would require the speed of light. The wavy current sheet outside it illustrates the alternating magnetic polarity of the wind. See [simulations of striped pulsar winds](https://arxiv.org/abs/2008.11462). The folds and their brightness are illustrative.
+
+At 48:14 the camera circles the inner ring. [Weisskopf and colleagues](https://doi.org/10.1088/0004-637X/746/1/41) measured an inner edge radius of about 13.25 arcseconds with Chandra. At 6,500 light-years that gives about 0.42 light-years, a light travel time of roughly 153 days. The inner ring is often associated with the termination shock and may sit slightly off the equatorial plane. The model adopts a position angle of 124° and a viewing angle of 61.3° from [Ng and Romani’s fit to the torus](https://arxiv.org/abs/astro-ph/0310155).
+
+At 48:59 follow the outward-moving wisps. [Hubble observations of M1](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/) show some traveling at about half the speed of light, roughly 150,000 km/s. The polar jet passage starts at 49:39. [Chandra’s time-lapse sequence](https://chandra.harvard.edu/photo/2024/timelapse/animations.html) shows changes in the rings, knots and jets. About 11.2 seconds of film represent one year of nebular motion. Individual knot trajectories are simulated.
+
+At 50:27 the interior glows with synchrotron light from electrons and positrons traveling at nearly light speed in magnetic fields. See [high-energy observations of the wind nebula](https://www.nature.com/articles/s41550-019-0910-0). At 51:06 the camera passes through filaments containing hydrogen, oxygen, sulfur and other elements. The visible boundary depends on the waveband. The approximate 10-light-year span reflects the scale of [Webb’s infrared field](https://science.nasa.gov/asset/webb/crab-nebula-nircam-and-miri-image/).
+
+### The guest star of 1054
+
+At 51:49 the camera looks back at the whole nebula. In 1054, astronomers in Song China recorded a guest star near Tianguan (Zeta Tauri). It shone in daylight for about 23 days. See [NASA’s historical sky note](https://science.nasa.gov/image-article/apod-2025-august-8-dawn-of-the-crab/) and [a review of the historical records](https://www.sciencedirect.com/science/article/pii/008366569596619S). The age of 972 years in 2026 counts from the first sight of the explosion on Earth. The characteristic age of about 1,269 years comes from the spin period and its rate of change, a different estimate.
+
+## Eagle Nebula and the Pillars of Creation
+
+**55:01 · Nebula and cluster.** M16 lies in Serpens. We adopt a [distance of about 6,500 light-years](https://science.nasa.gov/missions/hubble/embryonic-stars-emerge-from-interstellar-eggs/) and an [extent of roughly 70 by 55 light-years](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-16/). Published distance estimates vary. The [route](navigation.en.md#from-the-crab-pulsar-to-the-eagle-nebula) uses a consistent pair of distances and directions to derive the roughly 12,900 light-years from the Crab.
+
+The approach to NGC 6611 begins at 55:32. [Chandra](https://www.chandra.harvard.edu/photo/2018/m16/) found over 1,700 X-ray sources in the Eagle field. Combining X-ray measurements with Spitzer and ground-based infrared observations identified 219 young stars with disks and 964 with no disk detected. These groups total 1,183. The 18.5% disk fraction at 59:04 applies to this sample.
+
+**56:06 · Face and profile.** The [NASA and STScI model](https://science.nasa.gov/asset/webb/pillars-of-creation-model-for-3d-printing/) labels the upper and lower parts of the left column 1A and 1B. The side pass separates them in depth. Pillars 2 and 3 are the middle and right columns. The clouds contain cold molecular hydrogen and dust. Estimates from [NASA](https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/) and [ESO](https://www.eso.org/public/news/eso1518/) put the longest at roughly three to four light-years. We scale it to about four light-years, a four-year light travel time.
+
+**57:21 · Illuminated tips.** [McLeod et al. (2016), VLT/MUSE measurements](https://arxiv.org/pdf/1608.00005#page=14) describe the ionized gas. The display rounds densities and temperatures. Speeds refer to the photoevaporative flow relative to the surrounding gas.
+
+| Region | Speed (km/s) | Electron temperature (K) | Electron density (cm⁻³) | Tip radius (pc) |
+| --- | ---: | ---: | ---: | ---: |
+| P2, center | 5.3 ± 0.3 | 8,792 ± 601 | 2,306 ± 205 | 0.08 |
+| P1, left | 4.5 ± 0.3 | 8,777 ± 749 | 1,800 ± 230 | 0.14 |
+
+At 57:58 the camera follows fingerlike protrusions to evaporating gaseous globules (EGGs). [McCaughrean and Andersen (2002)](https://arxiv.org/pdf/astro-ph/0202025) studied 73 globules. About 15% were associated with candidate young stars or brown dwarfs. Dust and detection limits make this fraction a lower bound. Light crosses a typical diameter of 1,000 AU in roughly 5.8 days.
+
+[Hubble observations](https://science.nasa.gov/missions/hubble/embryonic-stars-emerge-from-interstellar-eggs/) show bumps barely emerging from the surface, fingers of gas shielded from ultraviolet light and teardrop-shaped globules that have broken free. The close pass above the central pillar uses seven smaller volumes to resolve these features. Their individual positions, outlines and flow patterns are illustrative.
+
+**58:30 · From a red glow to accretion hot spots.** The [Webb NIRCam composite](https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/) uses six filters from F090W to F470N, roughly 0.9 to 4.7 micrometers. The red glow marks an embedded protostar in the central pillar. Gravity draws the gas inward. Its angular momentum leads to a rotating disk. Differential rotation, inflow, magnetic channeling and surface heating are modeled at different scales.
+
+At 59:45 the reference source M16ES-2 comes from a [Chandra study](https://arxiv.org/pdf/astro-ph/0610279#page=18). Five raw counts and 4.7 net counts after background subtraction give a weak signal. The reported luminosities correspond to roughly 7.7 × 10²⁷ W bolometric and 1.3 × 10²³ W in X-rays. Neither constrains the detailed geometry of the illustrated surface or disk.
+
+**60:21 · An exposed star and a hidden jet source.** The star at the end of a finger on the left, the hidden source of a diagonal jet higher up, and the embedded object in the central pillar follow the [three locations described by NASA](https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/). [Hubble images from 1995 and 2014](https://science.nasa.gov/missions/hubble/hubble-goes-high-def-to-revisit-the-iconic-pillars-of-creation/) suggest an extension of about 60 billion miles over 19 years, roughly 9.7 × 10¹⁰ km, and a speed near 200 km/s. The displayed AU conversion uses the rounded kilometer figure. The 657 and 673 nm labels refer to the [Hubble filters for Hα and [S II]](https://esahubble.org/images/heic1501a/). From 61:07 the opposing jets, moving knots and bow shock illustrate how ejecta encounter slower gas. Lobe lengths, trajectories, shock geometry and the time compression are artistic choices.

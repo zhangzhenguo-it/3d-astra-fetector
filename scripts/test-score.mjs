@@ -7,6 +7,7 @@ import {chromium,firefox,webkit} from 'playwright'
 import {servePagesDirectory} from './test-cloudflare.mjs'
 import {voyagerStart} from '../src/voyage.ts'
 import {flightEnd,stops} from '../src/centauri.ts'
+import {crabClassicStart,eagleClassicStart} from '../src/approach.ts'
 
 const engine=process.env.BROWSER||'chrome'
 const scoreBytes=statSync('public/media/score.mp3').size
@@ -40,6 +41,9 @@ function release(limit=Infinity,from=Infinity){
 }
 const check=async (fallback=false)=>{
   const p=await browser.newPage({reducedMotion:'reduce',locale:'zh-CN',viewport:{width:960,height:540}})
+  // Include all music blocks plus the rest of the page in the timing log.
+  // The default buffer can fill up before the last part of a long score.
+  await p.addInitScript(n=>performance.setResourceTimingBufferSize(n+256),site.blockCount)
   p.setDefaultTimeout(15000)
   if(fallback)await p.addInitScript(()=>Object.defineProperty(navigator,'serviceWorker',{value:undefined}))
   const errors=[]
@@ -127,6 +131,7 @@ async function completeInBackground(mode){
   // Hold the continuation, then require the whole score without another
   // gesture. Disable the HTTP cache to catch duplicate downloads on replay.
   const p=await browser.newPage({reducedMotion:'reduce',viewport:{width:960,height:540}})
+  await p.addInitScript(n=>performance.setResourceTimingBufferSize(n+256),site.blockCount)
   await p.route('**/assets/score/*.bin',route=>route.continue())
   const before=site.requests.length
   const onTitle=mode==='title'||mode==='home'
@@ -160,8 +165,10 @@ async function completeInBackground(mode){
     else if(mode==='paused')await p.keyboard.press('k')
     else if(mode==='muted')await p.keyboard.press('m')
     await p.waitForFunction(t=>astra.state.audio&&astra.state.audioTime>t+.15,initial.time)
-    await p.evaluate(t=>astra.seek(t,true),flightEnd-5)
-    await p.waitForFunction(t=>astra.state.audioTime>t+.2&&Math.abs(astra.state.audioTime-astra.state.time)<.3,flightEnd-5)
+    for(const at of [crabClassicStart,eagleClassicStart,stops.eagleDisk,flightEnd-5]){
+      await p.evaluate(t=>astra.seek(t,true),at)
+      await p.waitForFunction(t=>astra.state.audioTime>t+.2&&Math.abs(astra.state.audioTime-astra.state.time)<.3,at)
+    }
     assert.equal(site.requests.length-before,site.blockCount,'A cached block was fetched twice')
     console.log(engine,mode,site.blockCount,'blocks completed. Playback state preserved, no repeat transfers.')
   }finally{release();await p.close()}

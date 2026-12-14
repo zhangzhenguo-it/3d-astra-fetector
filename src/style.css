@@ -129,6 +129,8 @@ h1,h2,h3,p{margin:0}
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
 }
 .classic-flight[data-classic=cassiopeia]{background:radial-gradient(ellipse 34% 155% at 8% 55%,#397a9f4d,transparent),linear-gradient(110deg,#101520eb,#0e1625b8);border-color:#94d4fc5e}
+.classic-flight[data-classic=crab]{background:radial-gradient(ellipse 38% 140% at 9% 48%,#4567bc57,transparent),linear-gradient(110deg,#12162beb,#111726bf);border-color:#8badff63}
+.classic-flight[data-classic=eagle]{background:radial-gradient(ellipse 36% 143% at 8% 51%,#40829252,transparent),linear-gradient(120deg,#132435eb,#1b1211d9);border-color:#edbf815e}
 .classic-flight:focus-visible{outline-offset:-3px}
 .classic-mark{width:2.5em;flex:none;transition:transform .3s var(--fade)}
 .classic-mark svg,.classic-mark img{width:100%;height:auto}
@@ -168,7 +170,7 @@ h1,h2,h3,p{margin:0}
 .triple i:nth-child(3){--halo:#ff5e3d;width:14%;height:14%;left:5%;top:74%}
 .giant-icon{display:grid;place-items:center;width:98%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#ffd57a,#ff6521 58%,#d8350d70 69%,transparent 72%);box-shadow:0 0 .77em #f9691d80}
 .giant-icon img{width:100%;filter:saturate(1.35) hue-rotate(-13deg) contrast(1.16)}
-.casa-icon{width:100%;aspect-ratio:1;filter:drop-shadow(0 0 .22em #6fcfff77)}
+.eagle-icon,.casa-icon,.crab-icon{width:100%;aspect-ratio:1;filter:drop-shadow(0 0 .22em #6fcfff77)}
 .cygnus-icon{width:100%;aspect-ratio:1;filter:drop-shadow(0 0 .24em #ff915e85)}
 .hde-icon{display:grid;place-items:center;width:94%;aspect-ratio:1;border-radius:50%;background:#d0eeff;box-shadow:0 0 .75em #458fff}
 .hde-icon img{width:100%;filter:grayscale(1) brightness(1.64);mix-blend-mode:luminosity}
@@ -383,7 +385,7 @@ dialog::backdrop{background:#00040d77}
   .brand svg{width:42px;height:34px}
   .round svg,#fullscreen svg{height:18px;width:18px}
 }
-@container player (max-width:960px) or (max-aspect-ratio:24/25){
+@container player (max-width:1140px) or (max-aspect-ratio:24/25){
   .rail{left:0;right:0;justify-content:flex-start;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 93%,transparent)}
   .rail::-webkit-scrollbar{display:none}
   .stations{width:max-content;padding:6px max(4.14cqw,var(--edge))}
@@ -456,7 +458,7 @@ dialog::backdrop{background:#00040d77}
 @container player (max-height:550px) and (orientation:landscape) and (max-width:910px){
   .stop{min-width:max(6.65cqw,56px)}
 }
-/* Fit both classic flights between the mast and the destination rail. */
+/* Fit the classic flights between the mast and the destination rail. */
 @container player (aspect-ratio>24/25) and (min-height:551px) and ((max-height:660px) or ((min-aspect-ratio:2/1) and (max-height:920px))){
   .copy{top:44%}
   .copy .eyebrow{font-size:clamp(10px,1.6cqh,14px)}
@@ -596,6 +598,8 @@ dialog::backdrop{background:#00040d77}
 .reading-periods dd{font-size:1.22em}
 .reading-periods dd small{font:450 .8em/1 Manrope,"PingFang SC","Microsoft YaHei",Noto,sans-serif}
 .reading-line{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:.7em;padding-top:.31em}
+.pulse-trace{width:100%;height:1.2em;display:block;overflow:visible}
+#observation[data-body=crabSignal] .reading-line{align-items:center}
 .reading-line dd{text-align:right;text-wrap:pretty}
 .titles.with-observation{max-width:calc(94cqw - var(--edge) * 2 - var(--reading-width))}
 #observation[data-body=voyager] .reading-numbers{grid-template-columns:1fr 1fr}
@@ -665,7 +669,7 @@ dialog::backdrop{background:#00040d77}
 :root:lang(en) .classics h2{letter-spacing:.07em}
 :root:lang(en) .classic-flight{letter-spacing:0}
 :root:lang(en) :is(.pill,.popup,#playlist,.dest b,.summary button,.reading,.reading h3,.drawer-head h2){letter-spacing:.01em}
-:root:lang(en) .stop-name{font-size:clamp(11px,.89cqw,17px);letter-spacing:0}
+:root:lang(en) .stop-name{font-size:clamp(11px,.81cqw,17px);letter-spacing:0}
 :root:lang(en) .level button{padding-inline:6px}
 :root:lang(en) .titles h2{letter-spacing:-.02em;line-height:1.22}
 :root:lang(en) .caption-lines{letter-spacing:.013em;text-wrap:pretty}
@@ -681,11 +685,11 @@ dialog::backdrop{background:#00040d77}
 :root:lang(en) .summary{gap:19px;white-space:nowrap}
 :root:lang(en) .epoch{letter-spacing:0}
 :root:lang(en) .entry{min-height:67px}
-@container player (max-width:1210px){
+@container player (max-width:1370px){
   :root:lang(en) .rail{left:0;right:0;justify-content:flex-start;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
   :root:lang(en) .stations{width:max-content;padding-inline:max(4.14cqw,var(--edge))}
   :root:lang(en) .stop{min-width:72px}
-  :root:lang(en) .stop:is(.belt,.kuiper,.heliosphere,.centauri,.toBarnard,.toCygnus,.toCassiopeia,.interstellar){min-width:90px}
+  :root:lang(en) .stop:is(.belt,.kuiper,.heliosphere,.centauri,.toBarnard,.toCygnus,.toCassiopeia,.toCrab,.toEagle,.interstellar){min-width:90px}
 }
 @container player (max-aspect-ratio:24/25){
   :root:lang(en) .copy h1,:root:lang(en) .ending h2{font-size:min(8.3cqw,6.6cqh);letter-spacing:-.04em}
@@ -752,4 +756,56 @@ dialog::backdrop{background:#00040d77}
   .titles.with-observation:is([data-chapter=cygnus],[data-chapter=cygnusLens]){
     --reading-width:clamp(240px,34cqw,272px)
   }
+}
+
+/* In short windows the fourth flight would cover the destination rail.
+   Keep each button intact, with its duration just below its name. */
+@container player (max-height:625px) or ((max-aspect-ratio:24/25) and (max-height:750px)){
+  .copy .launchpad{width:min(88cqw,clamp(330px,47cqw,426px))}
+  .classic-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .classic-flight{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr auto;
+    gap:1px .55em;padding:5px .65em;height:clamp(52px,11cqh,64px);
+    font-size:clamp(11px,1.45cqw,13px);letter-spacing:0
+  }
+  .classic-mark{grid-row:1/3;width:2.2em}
+  .classic-flight [data-copy]{grid-column:2/4;align-self:center;line-height:1.13;text-wrap:balance}
+  .classic-length{justify-self:start;margin:0}
+  .classic-play{width:1.15em;border:0;background:none}
+  .classic-play svg{width:76%}
+}
+@container player (min-height:551px) and (max-height:625px) and (aspect-ratio>24/25){
+  .copy{top:45.25%}
+  .copy h1,:root:lang(en) .intro .copy h1{font-size:min(4.45cqw,8.1cqh)}
+}
+@container player (max-width:359px) and (max-height:750px){
+  .classic-flight{font-size:11px;padding-inline:6px;column-gap:5px}
+  .classic-mark{width:1.86em}
+}
+@container player (aspect-ratio>24/25) and (min-height:626px) and (max-height:975px){
+  .copy{top:45.5%}
+  .copy .launchpad{min-width:min(82cqw,clamp(326px,28cqw,434px))}
+  .classics{margin-top:1.94cqh}
+  .classic-list{gap:clamp(5px,.78cqh,8px)}
+  .classic-flight{height:clamp(42px,6.98cqh,64px);font-size:clamp(14px,min(1.06cqw,2.08cqh),18px)}
+  .copy .actions{margin-top:2.12cqh}
+  .copy h1,.copy p{margin-top:1.33cqh}
+  .copy h1{font-size:min(5.48cqw,9.3cqh)}
+  :root:lang(en) .copy h1{font-size:min(4.08cqw,8.7cqh)}
+  .copy p{font-size:clamp(13px,min(1.12cqw,2.15cqh),18px)}
+  .copy .pill{height:clamp(44px,7.25cqh,64px);font-size:clamp(14px,2.18cqh,18px)}
+}
+@container player (orientation:landscape) and (max-height:441px){
+  .copy p{display:none}
+  .copy h1,:root:lang(en) .intro .copy h1{font-size:min(5.15cqw,8.4cqh)}
+}
+@container player (orientation:landscape) and (max-height:380px){
+  .copy{top:47%}
+  .copy h1,:root:lang(en) .intro .copy h1{font-size:min(4.5cqw,7cqh)}
+}
+@container player (orientation:landscape) and (max-height:357px){
+  .copy{top:47.7%}
+  .copy h1,:root:lang(en) .intro .copy h1{font-size:min(4.2cqw,5.75cqh)}
+  .actions,.classics{margin-top:4px}
+  .classics h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;transform:translateY(-2px)}
 }

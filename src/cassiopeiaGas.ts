@@ -1,75 +1,8 @@
 import * as T from 'three'
-import {asset,compact} from './files'
+import {strip,stratify} from './nebula'
+import {compact} from './files'
 import {kick,remnant} from './cassiopeia'
 import {mix,rng,TAU,V} from './math'
-
-function strip(segments:number){
-  const plane=new T.PlaneGeometry(2,2,1,segments)
-  const geo=new T.InstancedBufferGeometry()
-  geo.setAttribute('position',plane.getAttribute('position'))
-  geo.setIndex(plane.index)
-  plane.dispose()
-  return geo
-}
-
-// Any prefix should cover the whole remnant. The subpixel level of
-// detail only draws that prefix, instead of sending hundreds of thousands
-// of fragments through the same few screen pixels on a distant approach.
-function stratify(g:T.InstancedBufferGeometry){
-  const random=rng(2323),n=g.instanceCount
-  const arrays=Object.values(g.attributes).filter(a=>a instanceof T.InstancedBufferAttribute)
-  for(let i=n-1;i>0;i--){
-    const j=Math.floor(random()*(i+1))
-    for(const a of arrays){
-      for(let k=0;k<a.itemSize;k++){
-        const p=i*a.itemSize+k,q=j*a.itemSize+k,tmp=a.array[p]
-        a.array[p]=a.array[q]
-        a.array[q]=tmp
-      }
-    }
-  }
-  g.userData.samples=n
-  return g
-}
-
-// Packed ellipsoids derived from the Webb data and both sides of the
-// 3-D Chandra shell. A deterministic subset keeps identical large-scale
-// features on mobile. Keep the original linear radiance per solid angle.
-export async function ejectaCloud(){
-  const url=asset('media/cassiopeia.bin')
-  let bytes:Uint8Array
-  if(url.startsWith('data:')){
-    const raw=atob(url.slice(url.indexOf(',')+1))
-    bytes=new Uint8Array(raw.length)
-    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
-  }else{
-    const r=await fetch(url)
-    if(!r.ok)throw new Error('Cas A '+r.status)
-    bytes=new Uint8Array(await r.arrayBuffer())
-  }
-  if(!bytes.length||bytes.length%16)throw new Error('Invalid Cas A cloud')
-  const buffer=new DataView(bytes.buffer)
-  const count=bytes.length/16,step=compact?2:1
-  const n=Math.ceil(count/step)
-  const parcel=new Float32Array(n*4),axis=new Float32Array(n*4),emission=new Float32Array(n*4)
-  for(let i=0;i<n;i++){
-    const k=i*step*16
-    for(let a=0;a<3;a++){
-      parcel[i*4+a]=buffer.getInt16(k+a*2,true)/2048
-      axis[i*4+a]=buffer.getInt8(k+12+a)/127
-      emission[i*4+a]=2*step*(bytes[k+8+a]/255)**2
-    }
-    parcel[i*4+3]=2**(bytes[k+6]/24-10)
-    axis[i*4+3]=1+bytes[k+11]*.04
-    emission[i*4+3]=bytes[k+7]+.99*bytes[k+15]/255
-  }
-  const g=strip(1)
-  for(const [name,array] of Object.entries({parcel,axis,emission})){
-    g.setAttribute(name,new T.InstancedBufferAttribute(array,4))
-  }
-  g.instanceCount=n
-  return stratify(g)
-}
 
 // A branching, three-dimensional web at the boundaries of expanding
 // bubbles. Neighbouring cables share bent edges, including on the back

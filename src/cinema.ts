@@ -1,6 +1,7 @@
 import { viewport } from './viewport'
 import * as T from 'three'
 import {compact} from './files'
+import {AdaptiveResolution} from './frameRate'
 import { clamp, fov, V } from './math'
 import diffraction from './shaders/diffraction.glsl?raw'
 
@@ -130,9 +131,7 @@ export class Cinema {
   private blurPass:T.ShaderMaterial
   private finish:T.ShaderMaterial
   private maxScale=1
-  private auto=1
-  private frames:number[]=[]
-  private lastTune=0
+  private auto=new AdaptiveResolution()
   private effective=0
   private uploads:{object:T.Object3D, texture:T.Texture}[]=[]
   private uploadFrame=0
@@ -165,7 +164,7 @@ export class Cinema {
     this.camera.updateProjectionMatrix()
     this.maxScale=Math.min(devicePixelRatio||1,Math.sqrt((compact?2.3:7.4)*1e6/(w*h)))
     const scale=this.quality===2?Math.min(Math.max(devicePixelRatio,1.3),Math.sqrt(10e6/w/h)):
-      this.quality===1?Math.min(1,this.maxScale):this.maxScale*this.auto
+      this.quality===1?Math.min(1,this.maxScale):this.maxScale*this.auto.scale
     const W=Math.max(4,Math.round(w*scale)),H=Math.max(4,Math.round(h*scale))
     if(W===this.resolution.x && H===this.resolution.y)return
     this.resolution.set(W,H)
@@ -173,24 +172,10 @@ export class Cinema {
     this.renderer.setSize(W,H,false)
     this.target.setSize(W,H)
     this.layers.forEach((layer,i)=>layer.setSize(Math.ceil(W/2**(i+1)),Math.ceil(H/2**(i+1))))
-    this.frames=[]
-    this.lastTune=performance.now()
+    this.auto.resized(performance.now())
   }
   tune(delta:number){
-    const now=performance.now()
-    if(this.quality!==0||now-this.lastTune<1700||delta<=0||delta>.18)return
-    this.frames.push(delta)
-    if(this.frames.length<65)return
-    this.frames.sort((a,b)=>a-b)
-    const median=this.frames[32]
-    this.frames.length=0
-    if(median>.025&&this.effective>.69) {
-      this.auto=Math.max(.49,this.auto*.85)
-      this.resize()
-    } else if(median<.014&&this.auto<1) {
-      this.auto=Math.min(1,this.auto+.08)
-      this.resize()
-    }
+    if(this.quality===0&&this.auto.sample(performance.now(),delta,this.effective))this.resize()
   }
   // WebGL uploads the pixels lazily, even after image.decode() succeeds.
   // Move that work off the frame where a new planet becomes visible.
@@ -202,6 +187,23 @@ export class Cinema {
     r.compile(object,this.camera,this.scene)
     r.setRenderTarget(prev)
     for(const texture of textures)this.queueTexture(object,texture)
+  }
+  // The first draw also asks WebGL for diagnostics and active uniforms.
+  // Resolve those while loading, before a busy frame queue makes these
+  // synchronous queries stall the first glimpse of the star.
+  async primeShaders(...objects:T.Object3D[]){
+    const r=this.renderer,prev=r.getRenderTarget()
+    const first=r.info.programs?.length??0
+    let pending:Promise<T.Object3D>[]
+    try{
+      r.setRenderTarget(this.target)
+      pending=objects.map(o=>r.compileAsync(o,this.camera,o instanceof T.Scene?o:this.scene))
+    }finally{
+      r.setRenderTarget(prev)
+    }
+    const added=r.info.programs?.slice(first)??[]
+    await Promise.all(pending)
+    for(const program of added)program.getUniforms()
   }
   queueTexture(object:T.Object3D,texture:T.Texture){
     this.uploads.push({object,texture})
@@ -229,7 +231,9 @@ export class Cinema {
     this.target.scissorTest=false
     r.setRenderTarget(prev)
   }
+  backdrop?: (camera:T.PerspectiveCamera)=>void
   draw(t:number){
+    this.backdrop?.(this.camera)
     const r=this.renderer
     r.setRenderTarget(this.target)
     r.clear()

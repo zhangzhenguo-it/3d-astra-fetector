@@ -103,20 +103,32 @@ export function jetGeometry(){
 // Modest differential parallax at great distances, very fast nearby.
 // Populate a long cylinder around this flight path, with no periodic
 // wrap and no screen-space recycling of stars.
-export function crossingField(heading:T.Vector3,length:number,seed=6432){
-  const g=new T.BufferGeometry(),points=[],spectrum=[]
+export function crossingField(heading:T.Vector3,length:number,seed=6432,deferred?:(()=>void)[]){
+  const g=new T.BufferGeometry(),p=V()
   const random=rng(seed)
   const x=V().crossVectors(heading,V(0,0,1)).normalize()
   const y=V().crossVectors(heading,x)
   const n=compact?26000:49000
-  for(let i=0;i<n;i++){
-    const offset=(random()-.5)*6200+length*.5+length*(random()-.5)
-    const r=42+Math.sqrt(random())*2280,a=random()*TAU
-    const p=heading.clone().multiplyScalar(offset).addScaledVector(x,r*Math.cos(a)).addScaledVector(y,r*Math.sin(a))
-    points.push(p.x,p.y,p.z)
-    spectrum.push(random(),random()**8,random()*TAU,random()*.53+.47)
+  const points=new Float32Array(n*3),spectrum=new Float32Array(n*4)
+  function populate(start:number,end:number){
+    for(let i=start;i<end;i++){
+      const offset=(random()-.5)*6200+length*.5+length*(random()-.5)
+      const r=42+Math.sqrt(random())*2280,a=random()*TAU
+      p.copy(heading).multiplyScalar(offset).addScaledVector(x,r*Math.cos(a)).addScaledVector(y,r*Math.sin(a))
+      p.toArray(points,i*3)
+      spectrum[i*4]=random()
+      spectrum[i*4+1]=random()**8
+      spectrum[i*4+2]=random()*TAU
+      spectrum[i*4+3]=random()*.53+.47
+    }
   }
-  g.setAttribute('position',new T.Float32BufferAttribute(points,3))
-  g.setAttribute('spectrum',new T.Float32BufferAttribute(spectrum,4))
+  // Preloading spreads the star field over several frames. On a resize
+  // or direct seek we need every point immediately, in the same order.
+  if(deferred){
+    const batch=6144
+    for(let i=0;i<n;i+=batch)deferred.push(()=>populate(i,Math.min(i+batch,n)))
+  }else populate(0,n)
+  g.setAttribute('position',new T.BufferAttribute(points,3))
+  g.setAttribute('spectrum',new T.BufferAttribute(spectrum,4))
   return g
 }

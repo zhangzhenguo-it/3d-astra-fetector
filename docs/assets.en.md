@@ -97,3 +97,46 @@ We registered the mosaics, sampled the emission and estimated depths from the ne
 Near the neutron star, the renderer follows rays back from the camera. Rays that hit the star reveal a simulated pattern of thermal emission. Other rays trace back to the surrounding remnant and sky. Two background stars and their alignments are staged to reveal light bending. The actual star remains unresolved. See the [observation notes](observations.en.md).
 
 In the seventh movement of Earthlight, Echoes, the same five notes return in the dust, the inner web and the view of the stellar limb. The final answer to that phrase shifts down in pitch by the gravitational frequency ratio of the model. The rhythm is a musical choice. No pulse period has been assigned to the star.
+
+## The Crab Nebula and the sound of its pulsar
+
+[Hubble’s 2024 visible-light image](https://science.nasa.gov/asset/hubble/crab-nebula-2024/) traces fine filaments of oxygen and sulfur. Credit goes to NASA, ESA, STScI and William Blair (JHU). [Webb’s NIRCam and MIRI image](https://science.nasa.gov/asset/webb/crab-nebula-nircam-and-miri-image/) adds infrared dust ridges and synchrotron light from the interior. Credit goes to NASA, ESA, CSA, STScI and Tea Temim (Princeton University). Joseph DePasquale of STScI processed both images.
+
+NASA’s Francis J. Summers and Robert L. Hurt created the [three-dimensional model based on Chandra X-ray data](https://science.nasa.gov/3d-resources/crab-nebula/). The build script takes cross sections along the normal to the torus to estimate the path and width of each jet. The renderer moves knots and fine strands outward along these curves. [NASA’s account of the multiwavelength visualization](https://science.nasa.gov/missions/hubble/nasas-great-observatories-help-astronomers-build-a-3d-visualization-of-an-exploded-star/) explains what each band reveals.
+
+The script registers the two images, then samples 119,000 visible and 101,000 infrared features using brightness gradients. Each sample carries a 3D position, axis, scale, elongation and emission color. Two uneven layers give the filaments depth. Near the pulsar, gravity bends light from the surrounding gas. Depth, magnetic fields, turbulence and exposure include artistic choices. The model cannot recover the depth or velocity of an individual knot.
+
+### From telescope to headphones
+
+The [third Fermi LAT catalog of gamma-ray pulsars](https://fermi.gsfc.nasa.gov/ssc/data/access/lat/3rd_PSR_catalog/) provides phase-aligned profiles for PSR J0534+2200. The RADIO_PROFILE extension of the companion FITS file identifies JBO (Jodrell Bank Observatory) and 1,400 MHz. For one turn the player uses 256 radio samples and 400 gamma-ray samples above 100 MeV. It subtracts a baseline and normalizes each profile to its own peak while keeping the relative phase. Compare the positions and shapes of the peaks. The two heights do not measure the relative energies of the bands.
+
+Tianguan, the eighth movement of Earthlight, makes room for the radio signal at 44:39–44:57, 45:06–45:16 and 47:18–47:29. The sound repeats the measured average profile every 33.65 milliseconds. It preserves the main pulse and the interpulse. Averaging many rotations removes changes between individual pulses. In slow motion, a synthesized note marks close alignments between the camera and the magnetic axis. Listen at 1× for the original rhythm. Muting the player silences both music and pulses.
+
+### Rebuilding the Crab assets
+
+An ordinary build uses the shipped files. To regenerate the data, install FFmpeg and place these sources in `.work/raw/` or set `RAW_DIR` to their directory.
+
+- Save the Hubble 3864 × 3864 JPEG as `HST-full.jpg` and the Webb 10509 × 9151 PNG as `JWST.png`.
+- Save NASA’s original `Crab Nebula.glb` as `NASA.glb`.
+- Extract `3PC_ProfileData/J0534+2200_3PC_data.asc` from `3PC_ProfileData_20250718.tgz` in the catalog and save it as `Crab.asc`.
+
+In the project’s Node.js environment run `node scripts/assets/crab.mjs` to regenerate `public/media/crab.bin` and `src/crabData.ts`. Then run `sh scripts/assets/score.sh` with a C++17 compiler available to rebuild the soundtrack. Playback uses the embedded files offline.
+
+## Eagle Nebula and the Pillars of Creation
+
+- [NASA / STScI · Pillars of Creation Model for 3D Printing](https://science.nasa.gov/asset/webb/pillars-of-creation-model-for-3d-printing/) — Leah Hustak and Ralf Crawford (STScI). [All Four Pillars (Positioning Reference)](https://assets.science.nasa.gov/content/dam/science/missions/webb/outreach/migrated/2024/STScI-01HZ7N38N8CXJGNQCCJMPSET2P.tif/jcr:content/renditions/All%20Four%20Pillars%20%28Positioning%20Reference%29.stl) → `pillars.stl`.
+- [ESO · Eagle Nebula, Wide Field Imager, eso0926a](https://www.eso.org/public/images/eso0926a/) — ESO, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [ESO terms](https://www.eso.org/public/outreach/copyright/). [4000 × 4000](https://cdn.eso.org/images/publicationjpg/eso0926a.jpg) → `wfi.jpg`.
+- [ESA/Hubble · heic1501a](https://esahubble.org/images/heic1501a/) — NASA, ESA/Hubble and the Hubble Heritage Team. [3835 × 4000](https://cdn.esahubble.org/archives/images/publicationjpg/heic1501a.jpg) → `hst.jpg`.
+- [ESA/Webb · weic2216a](https://esawebb.org/images/weic2216a/) — NASA, ESA, CSA, STScI. Image processing by Joseph DePasquale, Anton M. Koekemoer and Alyssa Pagan (STScI). [1200 × 1200](https://cdn.esawebb.org/archives/images/large/weic2216a.jpg) → `nir.jpg`.
+
+The [asset builder](../scripts/assets/eagle.mjs) verifies SHA-256 hashes for all four inputs. The [voxelizer](../scripts/assets/pillars.cpp) reads the 737,170 triangles of the NASA and STScI positioning reference and preserves the relative placement of the four clouds in a 208 × 320 × 384 grid. Two channels store signed distance and illumination from the direction of NGC 6611.
+
+A [modeled molecular cloud](../scripts/assets/molecular-cloud.hpp) extends the bases of the pillars into a 176 × 160 × 192 grid of branches, sheltered gas and curtains of dust. Its shape and depth are artistic interpretations. Each ray accumulates absorption, scattering and emission through the diffuse and dense clouds in depth order. A further 5,099 strands trace photoevaporating gas from illuminated ridges toward the cluster.
+
+The [optical processing step](../scripts/assets/eagle-fields.cpp) suppresses point sources in the ESO wide field and the Hubble close view. It extracts a 2,048 × 2,048 field of four coefficients from each image. The ESO field guides the distribution of emission and dark lanes. Hubble constrains ridge brightness, color variation and folds on the front side. Three-dimensional density and incident light determine the side and rear views. Colors are interpretive and the coefficients describe relative intensity.
+
+The rendered field combines 11,940 peaks from the ESO image, 11,200 from the Webb near-infrared view and 1,019 from Hubble with 10 additional bright cluster cores. The 24,169 points may include repeat detections across bands and cannot be used to count stars. Line-of-sight distances, color temperatures, wind cavities and small-scale gas motions include modeled detail.
+
+To rebuild, place the four files under the names above in `.work/m16/`, select the project’s Node.js version with fnm and run `node scripts/assets/eagle.mjs` from the project root. Set `RAW_DIR` to change the input and scratch directory and `OUTPUT_DIR` to select an existing output directory. The builder requires a C++17 compiler and FFmpeg. The two grids, turbulence, streams and stars go into `public/media/eagle.bin`. Both optical fields go into `public/media/eagle-light.bin`. Normal builds use these two bundled files. Offline playback requires neither the source images nor a network connection.
+
+[First Light](../scripts/assets/eagle-score.hpp), movement IX of *Earthlight*, continues the final notes of movement VIII. Four parts spread across the stereo field as the clouds separate. The pace rises near the disk and a musical accent meets the tracked knot at the shock. Flow and impact sounds serve the story. The placement of three young objects follows [NASA’s description of the joint Hubble and Webb visualization](https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/). The camera paths, gas animation, accretion model and music were made for Astra.

@@ -1,7 +1,7 @@
 import {referenceDate} from './epoch'
 
 const zh=`
-      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二、巴纳德星、天狼星、大角星和天鹅座 X-1，最后深入仙后座 A 超新星遗迹。整个航程由浏览器实时渲染。</p>
+      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二、巴纳德星、天狼星、大角星和天鹅座 X-1，随后探访仙后座 A 和蟹状星云中的两颗中子星，最后深入鹰状星云的创生之柱。整个航程由浏览器实时渲染。</p>
       <h3>如何看观测数据</h3>
       <p>抵达天体时，短促的提示音响起，右下角逐项显示观测结果。暂停可阅读完整数据。按 D 切换观测数据、提示音、爬升高度和航程星图，按 C 单独切换左侧字幕。</p>
       <p>在太阳系内，「质量」旁的小字表示相当于多少个地球的质量。阿罗科斯的质量尚未直接测定，画面采用模型估算。</p>
@@ -9,7 +9,7 @@ const zh=`
       <p>读数取自 NASA、JPL 等机构公布的资料。回传过程为模拟演示，爬升高度为剧情设定。质量以千克表示，平均直径取平均半径的两倍。太阳使用标称直径，阿罗科斯标注长、宽和厚度。资料来源可在下方保存。</p>
       <h3>如何看航程数据</h3>
       <p>太阳系星图采用 NASA / JPL 的 ${referenceDate} 星历快照。金色光点是 Astra 号在模拟航线上的位置。远距离航段以太阳为中心，探访卫星时切换到行星附近。1 AU 约为 1.496 亿公里。</p>
-      <p>「相距」是两个天体中心之间的三维直线距离。「距目标」随飞行变化，抵达时仍留有飞掠距离。「光行时」是光走完这段直线所需的时间。</p>
+      <p>「相距」是两个航点之间的三维直线距离，通常从天体中心算起。「距目标」随飞行变化，抵达时仍留有飞掠距离。「光行时」是光走完这段直线所需的时间。</p>
       <p>飞行时间已压缩。镜头、光照、碎屑和行星近景经过艺术编排，航线没有模拟真实任务的引力和轨道转移。日球层顶用约 120 AU 处的彩色光带示意。</p>
       <p>「回望太阳系」沿用星图中的行星方位。为了让各个天体在同一画面中更容易辨认，镜头压缩了轨道距离，放大了行星和卫星。自转和云带运动为延时模拟。</p>
       <h3>南门二的三颗恒星</h3>
@@ -38,6 +38,17 @@ const zh=`
       <p>明亮的抛射物散布在约 13 光年宽的破碎壳层上，最外侧的冲击波还要更远。不同波段看到的边界并不一致。这里采用钱德拉团队的三维模型和韦伯望远镜的两组红外观测，模拟气团深度、运动、颜色和亮度。远处的光回声来自遗迹后方约 170 光年的尘埃。镜头用长焦放大它，再回到前方的冲击波。</p>
       <p>钱德拉在 1999 年发现了 X 射线点源 CXOU J232327.9+584842。这颗年轻的中子星称作中央致密天体（CCO），自转周期至今未确定。镜头围绕它运动，星面热纹是艺术模拟。最后一段星图从内腔一处假设的富氧丝网算起。</p>
       <p>碳大气光谱拟合的一组参数给出约 1.65 个太阳的质量和 12.9 公里的半径。按这组参数计算，远处的观测者能同时看见约 79% 的星面。光线追踪采用无自旋的史瓦西模型。光度为表面局部辐射功率，表观半径、引力红移和可见比例均按远处观测计算。星面近掠是虚构情节。</p>
+      <h3>蟹状星云里的脉冲</h3>
+      <p>公元 1054 年，北宋天文学家在天关星附近发现一颗客星，白天也能看到，持续约 23 天。到 2026 年，距离那次观测约 972 年。超新星留下的蟹状星云 M1 位于金牛座，距太阳系约 6,500 光年，距仙后座 A 约 11,000 光年。</p>
+      <p>中心的脉冲星 PSR B0531+21 约每 33.65 毫秒转一圈。原速近景中，亮斑和辐射束在身后留下弧形拖影。慢镜头里能看清倾斜的磁轴转过视线。模型采用 10 公里半径和约 1.4 个太阳的质量。星面纹理、磁轴倾角和辐射束形状均为示意。</p>
+      <p>用 1× 速度播放「听见脉冲」，可以听到实测射电轮廓按原周期重复的声音。这是焦德雷尔班克天文台 1,400 MHz 射电数据的声化。两条曲线分别来自射电观测和费米卫星的伽马射线观测，横向各代表一次自转，高度各自归一化。慢镜中配合光束响起的短音由乐器合成。</p>
+      <p>喷流沿自转轴伸展，赤道附近有一层层向外传播的亮纹。部分亮纹速度接近光速的一半。环与喷流参考钱德拉的 X 射线观测，外层亮丝取自哈勃和韦布影像。气团深度、运动和颜色含有模拟成分。</p>
+      <h3>创生之柱里的恒星诞生</h3>
+      <p>鹰状星云（M16）位于巨蛇座。航线采用约 6,500 光年的地球距离，从蟹状星云脉冲星到创生之柱约 12,900 光年。星云没有清晰的外边界。为保留由远及近的全景，星图把距柱群中心 35 光年的近侧观测点作为航段终点。剩余距离和 50 AU 跳播起点都以它为准。</p>
+      <p>正面看像三座山峰，侧面能看到四片独立的云。左柱较高的 1A 位于后方，1B 离我们更近。四片云的相对位置来自 NASA 与太空望远镜科学研究所（STScI）发布的三维模型。这里把最高的云柱定为约 4 光年长。</p>
+      <p>中央柱顶那些指状突起的尖端藏着致密气团。它们遮住紫外光，身后的气体得以留存。近景里的七个气团按哈勃观测到的形态和尺度模拟，位置和轮廓由动画设计。</p>
+      <p>蓝白色的年轻星团 NGC 6611 照亮了山脊。可见光下挡住星光的尘埃，在近红外里能透过更多光。留意中央柱顶的红光、左柱指尖的年轻恒星和更高处的斜向喷流。它们来自不同的天体。喷流源本身仍藏在云里。</p>
+      <p>气流经过加速。云核内部视角、吸积盘、落向星面的气流与弓形激波是依据物理机制所作的艺术推演。有盘比例来自鹰状星云的年轻星样本，M16ES-2 是柱顶附近的观测参考源。片中没有直接拍摄到这颗星的表面。</p>
       <details id="encounter-notes"><summary>日球层外的镜头（含剧情）</summary>
       <p>旅行者 1 号于 2012 年 8 月 25 日进入星际空间。Astra 号与它的交会是虚构情节。飞行位置与速度取自同一时刻的 JPL 轨迹预报，临近时镜头从两艘探测器之间穿过。</p>
       <p>实物的磁强计伸展臂长约 13 米，两根等离子体波天线各长约 10 米。为让两艘探测器在同一画面里更容易辨认，模型将这三根长杆缩短了 40%，碟形天线保留 3.7 米的直径。</p>
@@ -45,6 +56,7 @@ const zh=`
       <p>特写中能听到 1977 年金色唱片里 10 种语言的问候。录音来自 NASA / JPL，远近变化为本片混音效果。</p>
       </details>
       <h3>播放操作</h3>
+      <p>右上角的「跨越光年级航行」初次打开时默认开启，浏览器允许时会记住上次选择。开启后，超过 1 光年的航段从距目标 50 AU 处起播。仙后座 A 和蟹状星云脉冲星分别从 120 光年、100 光年处起播。片头的经典航程也使用这些起点。</p>
       <p>手机上点齿轮旁的横屏按钮即可锁定横屏，手机的竖屏锁可以保持开启。换一边看时，在播放设置的「屏幕方向」里选「反向横屏」。再点横屏按钮可恢复自动方向。</p>
       <p>空格键播放或暂停，方向键 ← / → 快退或快进 5 秒，按 [ / ] 切换章节。M 切换声音，C 切换字幕，D 切换航程与观测数据，L 打开航程总览，F 切换全屏。播放时可在右上角锁定操作区以免误触，点同一位置解锁。</p>
       <h3>影像与数据</h3>
@@ -54,7 +66,7 @@ const zh=`
       <p>发射场的海岸远景使用 OpenAI 图像生成工具制作。配乐《Earthlight》与飞行音效为本片原创，太空段的声音用于叙事。三维渲染使用 Three.js，字体采用 Manrope、IBM Plex Mono 和 Noto Sans SC。</p>
 `
 const en=`
-      <p>Astra is a fictional deep space probe. Its journey from Earth through the Solar System to Alpha Centauri, Barnard’s Star, Sirius, Arcturus, Cygnus X-1 and Cassiopeia A unfolds in real time in your browser.</p>
+      <p>Astra is a fictional deep space probe. Fly from Earth through the Solar System to Alpha Centauri, Barnard’s Star, Sirius, Arcturus and Cygnus X-1, then visit the neutron stars in Cassiopeia A and the Crab Nebula before entering the Pillars of Creation in the Eagle Nebula. Your browser renders the journey in real time.</p>
       <h3>Observations</h3>
       <p>A short tone signals each new observation. Pause to see all the readings at once. Press D to toggle observations, tones, altitude and flight charts. Press C to toggle captions independently.</p>
       <p>In the Solar System, the small number beside Mass compares each object with Earth. Arrokoth’s mass comes from a model. No spacecraft has measured it directly.</p>
@@ -62,7 +74,7 @@ const en=`
       <p>The readings come from NASA, JPL and other published sources. The data transmission and ascent altitude are simulated. Mass is in kilograms. Mean diameter is twice the mean radius. We use the nominal diameter for the Sun and three dimensions for Arrokoth. You can save the sources below.</p>
       <h3>Reading the flight chart</h3>
       <p>The Solar System chart uses NASA and JPL positions for ${referenceDate}. The gold dot tracks Astra along its simulated route. The view centers on the Sun for long journeys and on the planet for visits to its moons. One astronomical unit (AU) is about 149.6 million km.</p>
-      <p>Each leg lists the straight-line distance between the centers of the two bodies. Light time is how long light takes to cross that distance. Range measures the remaining distance to the target’s center, so it stays above zero during a flyby.</p>
+      <p>Each leg lists the straight-line distance between waypoints, usually the centers of the two bodies. Light time is how long light takes to cross that distance. Range measures the remaining distance to the target’s center, so it stays above zero during a flyby.</p>
       <p>Time is compressed. The camera, lighting, debris and close views are staged for the journey. The path omits the gravitational forces and orbital transfers of a real mission. The band of color at roughly 120 AU represents the heliopause.</p>
       <p>In the look back at the Solar System, the planets lie in the same directions as on the chart. We bring the orbits closer together and enlarge the planets and moons to help you see them. Rotation and cloud motion appear in time-lapse.</p>
       <h3>The three stars of Alpha Centauri</h3>
@@ -91,6 +103,17 @@ const en=`
       <p>The model spans about 13 light-years across the bright ejecta. The forward shock lies farther out. Different wavelengths trace different edges. The Chandra team’s 3D model and two Webb infrared mosaics guide the reconstruction. Depths, motions and false colors are illustrative. A long lens follows a thermal light echo in dust some 170 light-years behind the remnant.</p>
       <p>Chandra detected the X-ray point source CXOU J232327.9+584842 in 1999. This young neutron star is a central compact object (CCO). Its spin period remains unknown. The camera orbits the star. The surface pattern and the final route from the oxygen web are illustrative.</p>
       <p>One carbon-atmosphere fit gives a mass of 1.65 Suns and a radius of 12.9 km. A distant observer would see about 79% of the surface at once. The model traces rays in a nonrotating Schwarzschild spacetime. Luminosity is local to the surface. Apparent radius, redshift and visible fraction refer to a distant observer. The close pass is fictional.</p>
+      <h3>Hearing the Crab Pulsar</h3>
+      <p>In 1054 astronomers in Song China recorded a guest star near Tianguan. It shone in daylight for about 23 days. By 2026 about 972 years had passed since that sighting. The supernova left the Crab Nebula, M1, in Taurus. It lies about 6,500 light-years from the Sun and about 11,000 light-years from Cassiopeia A.</p>
+      <p>The central pulsar, PSR B0531+21, turns once in about 33.65 milliseconds. In real-time close-ups the hot spots and beams leave curved trails. Slow motion reveals the tilted magnetic axis sweeping past the camera. The model assumes a radius of 10 km and a mass of 1.4 Suns. Surface patterns, magnetic tilt and beam shapes are illustrative.</p>
+      <p>Play “Listening to the pulses” at 1× to hear the measured radio profile repeat at the pulsar’s own rate. The sound comes from 1,400 MHz observations at Jodrell Bank. The two curves show radio and Fermi gamma-ray measurements. Each spans one turn, with brightness scaled to its own peak. A musical accent marks each close beam passage in slow motion.</p>
+      <p>Jets extend along the spin axis. Wisps move outward near the equator, some at almost half the speed of light. Chandra X-ray data guide the rings and jets. Hubble and Webb images supply the outer filaments. Depth, motion and color are partly simulated.</p>
+      <h3>Stars forming in the Pillars of Creation</h3>
+      <p>We place the Eagle Nebula (M16) in Serpens about 6,500 light-years from Earth. The Pillars are roughly 12,900 light-years from the Crab Pulsar. The nebula has no sharp boundary. To take in the whole region, Astra first aims at a survey point 35 light-years short of the Pillars. Both the range and the 50 AU entry refer to that point.</p>
+      <p>Three peaks from Earth become four separate clouds in profile. The upper half of the left column, 1A, stands behind 1B. Their relative positions follow the 3D model released by NASA and the Space Telescope Science Institute (STScI). We scale the tallest cloud to about four light-years.</p>
+      <p>Dense globules at the tips of the fingers shield gas behind them from ultraviolet light. The seven globules in the close pass above the central pillar draw on shapes and sizes seen by Hubble. Their individual positions and outlines are illustrative.</p>
+      <p>Young stars in NGC 6611 light the ridges. Near-infrared light penetrates more of the dust. Look for the red glow in the central pillar, a star at the tip of a finger on the left, and a diagonal jet higher up. These are three different objects. The jet’s source remains hidden.</p>
+      <p>Gas motions are accelerated. The view inside the cloud, the disk, streams striking the star and the bow shock are artistic models. Disk statistics describe a sample of young stars across M16. M16ES-2 provides reference measurements near the tip. Its surface remains unresolved.</p>
       <details id="encounter-notes"><summary>Beyond the heliopause (spoilers)</summary>
       <p>Voyager 1 entered interstellar space on August 25, 2012. Its meeting with Astra is fictional. Voyager’s position and speed come from the JPL trajectory forecast for the same instant as the chart. As the probes approach, the camera passes between them.</p>
       <p>The real magnetometer boom is about 13 m long. Each plasma wave antenna is about 10 m long. We shortened these three components by 40% so both probes could fit in the frame. The dish retains its 3.7 m diameter.</p>
@@ -98,6 +121,7 @@ const en=`
       <p>The close-up features greetings in ten languages from the 1977 Golden Record. NASA and JPL supplied the recordings. The changing sense of distance comes from the sound mix.</p>
       </details>
       <h3>Playback controls</h3>
+      <p>Skip long crossings defaults to on. The browser remembers your choice when storage is available. With it on, legs longer than one light-year begin 50 AU from the target. The Cassiopeia A approach begins 120 light-years out and the Crab Pulsar approach begins 100 light-years out. Classic flights use the same starting points.</p>
       <p>On a phone, tap the landscape button next to the settings gear to keep the player wide, even with portrait lock on. Under Screen orientation, choose Reverse to flip the view. Tap the landscape button again for Auto.</p>
       <p>Space plays or pauses. The left and right arrows skip five seconds. Use [ and ] to change chapters, M for sound, C for captions, D for flight data, L for the flight plan and F for full screen. Lock the controls at the top right to prevent accidental taps. Select the same button to unlock.</p>
       <h3>Images and data</h3>

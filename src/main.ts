@@ -34,10 +34,17 @@ const canvas=el<HTMLCanvasElement>('scene')
 const titleSpace={top:.08,bottom:.45}
 const fps=el('fps')
 const displayFPS=frameRateDisplay(el('fps-value'))
-function toggleFPS(){
-  fps.hidden=!fps.hidden
-  el('show-fps').setAttribute('aria-pressed',String(!fps.hidden))
+const fpsKey='astra.showFPS'
+function showFPS(enabled:boolean){
+  fps.hidden=!enabled
+  el('show-fps').setAttribute('aria-pressed',String(enabled))
   displayFPS()
+}
+try{showFPS(localStorage.getItem(fpsKey)==='true')}catch{showFPS(false)}
+function toggleFPS(){
+  showFPS(fps.hidden)
+  // Private windows and local files may only allow an in-memory choice.
+  try{localStorage.setItem(fpsKey,String(!fps.hidden))}catch{}
   wake()
 }
 const displayNavigation=navigationDisplay(el<HTMLCanvasElement>('navigation'),el<HTMLCanvasElement>('star-chart'))
@@ -45,9 +52,9 @@ const observation=el('observation')
 const soundtrack=new Soundtrack(audioError)
 const displayObservation=observationDisplay(observation,()=>soundtrack.announce())
 let showNavigation=true,navDrawn=false
-function drawNavigation(){
+function drawNavigation(advancedFrom=time){
   navDrawn=displayNavigation(time,showNavigation&&active==='flight',language)
-  displayObservation(time,showNavigation&&active==='flight'&&!navDrawn,playing&&!scrubbing&&showNavigation,language)
+  displayObservation(time,showNavigation&&active==='flight'&&!navDrawn,playing&&!scrubbing&&showNavigation,language,advancedFrom)
 }
 function toggleNavigation(){
   showNavigation=!showNavigation
@@ -219,12 +226,12 @@ function play(on:boolean){
   else soundtrack.pause()
   prevFrame=performance.now()
 }
-function draw(){
+function draw(advancedFrom=time){
   if(!ready||waiting)return
   drawing=false
   if(active==='title')stage.title(titleTime,px,py,titleSpace)
   else stage.fly(time)
-  drawNavigation()
+  drawNavigation(advancedFrom)
 }
 function hintLoad(){
   if(Math.abs(time-lastPreload)<3)return
@@ -698,6 +705,7 @@ function setup(){
 }
 function tick(now:number){
   const elapsed=prevFrame?clamp((now-prevFrame)*.001,0,.25):0
+  const frameStart=time
   prevFrame=now
   const animatedTitle=active==='title'&&!reduced&&!modalOpen()
   if(animatedTitle){
@@ -751,7 +759,7 @@ function tick(now:number){
   const render=drawing&&!waiting
   if(render){
     stage.cinema.tune(elapsed)
-    draw()
+    draw(frameStart)
   }
   if(!fps.hidden){
     const moving=animatedTitle||playing&&!scrubbing&&!buffering

@@ -1,6 +1,7 @@
 // Exercise the single file offline or an isolated Pages build on loopback.
 import {chromium,webkit,firefox} from 'playwright'
 import {testApproachPlayer} from './test-approach.mjs'
+import {longApproaches} from '../src/approach.ts'
 import {testBarnard} from './test-barnard.mjs'
 import {testSirius,testSiriusLayout} from './test-sirius.mjs'
 import {testCentauri} from './test-centauri.mjs'
@@ -10,6 +11,8 @@ import {testOrientation} from './test-orientation.mjs'
 import {testRouteScroll} from './test-route-scroll.mjs'
 import {testGiant,testGiantLayout} from './test-arcturus.mjs'
 import {testCygnus,testCygnusLayout} from './test-cygnus.mjs'
+import {testEagle,testEagleLayout} from './test-eagle.mjs'
+import {testCrab,testCrabLayout} from './test-crab.mjs'
 import {testCassiopeia,testCassiopeiaLayout} from './test-cassiopeia.mjs'
 import {testFPS} from './test-fps.mjs'
 import {testLookback} from './test-lookback.mjs'
@@ -28,6 +31,7 @@ const engine=process.env.BROWSER||'chrome'
 const mobile=process.env.MOBILE==='1'
 const wk=engine==='webkit'
 const flight=process.argv.includes('--flight')
+const useDefaultCrossings=flight&&process.env.SKIP_LONG==='1'
 const rate=Number(process.env.RATE||1)
 const englishFlight=flight&&process.env.LANGUAGE==='en'
 const browser=wk?await webkit.launch():engine==='firefox'?await firefox.launch():
@@ -93,6 +97,9 @@ try{
   await p.waitForFunction(()=>window.loaded||!document.getElementById('error').hidden,null,{timeout:45000})
   assert.deepEqual(errors,[])
   assert.equal((await read()).active,'title')
+  assert.equal((await read()).skipLong,true)
+  if(!useDefaultCrossings)await click('#skip-light-years')
+  assert.equal((await read()).skipLong,useDefaultCrossings)
   assert.equal(await p.locator('.entry').count(),chapters.length)
   assert.equal(await p.locator('.stop.voyager').count(),1)
   assert.match(await p.locator('.stop.voyager').getAttribute('title'),englishFlight?/^Beyond the heliopause · 11:56$/:/^日球层外 · 11:56$/)
@@ -121,16 +128,23 @@ try{
   if(flight){
     assert.ok([.5,1,1.5,2,4,8].includes(rate),'Unsupported playback rate')
     await p.evaluate(()=>{
-      const a=window.audit={names:[],titles:[],captions:[],observations:[],complete:[],focus:[],languages:[],frames:0,elapsed:0,longestFrame:0,renderErrors:[]}
-      let first,last
+      const a=window.audit={names:[],titles:[],captions:[],observations:[],complete:[],focus:[],languages:[],frames:0,elapsed:0,longestFrame:0,renderErrors:[],landings:[],prompts:0}
+      let first,last,lastTime
       const titles=document.querySelector('.titles'),heading=document.getElementById('name')
       let visible='',x,y
       const panel=document.getElementById('observation')
       function scan(now){
-        if(document.getElementById('crossing-prompt').open)document.getElementById('crossing-no').click()
+        if(document.getElementById('crossing-prompt').open){
+          a.prompts++
+          document.getElementById('crossing-no').click()
+        }
         const s=window.astra.state
         if(s.active==='flight'&&s.playing){
           first??=now
+          // A normal frame advances at most 0.25 s × 8. Each automatic
+          // seek is much longer, even on the shortest stellar crossing.
+          if(s.time-lastTime>3)a.landings.push(s.time)
+          lastTime=s.time
           if(last)a.longestFrame=Math.max(a.longestFrame,now-last)
           last=now
           a.elapsed=now-first
@@ -186,8 +200,13 @@ try{
     assert.deepEqual(a.renderErrors,[])
     assert.deepEqual(errors,[])
     assert.deepEqual(a.names,chapters.map(ch=>englishFlight?ch.english:ch.title))
-    assert.deepEqual(a.titles,a.names,'A title was skipped or appeared twice')
-    assert.deepEqual(a.captions,titleTracks.flatMap(t=>t.cues.map(c=>c[englishFlight?3:2])))
+    const crossings=useDefaultCrossings?longApproaches:[]
+    assert.equal(a.prompts,useDefaultCrossings?0:1)
+    assert.deepEqual(a.landings,crossings.map(l=>l.landing))
+    const retained=(start,end)=>!crossings.some(l=>start>=l.start&&end<=l.landing)
+    assert.deepEqual(a.titles,a.names.filter((_,i)=>retained(titleTracks[i].start,titleTracks[i].end)),
+      'A title was skipped or appeared twice')
+    assert.deepEqual(a.captions,titleTracks.flatMap(t=>t.cues.filter(([a,b])=>retained(a,b)).map(c=>c[englishFlight?3:2])))
     const announcements=[...observationWindows,encounterWindows[0],...stellarWindows]
     assert.deepEqual(a.observations,announcements.map(w=>w.id))
     assert.deepEqual(a.focus,encounterWindows.map(w=>w.focus))
@@ -199,16 +218,23 @@ try{
       const age=time-announcements[i].start
       assert.ok(age>=.25&&age<1&&state==='running'&&peak>.015&&peak<.12&&Math.abs(seconds-.3)<.001)
     })
-    console.log(engine,englishFlight?'English':'Chinese',rate+'×',a.titles.length,'stable titles,',a.captions.length,'captions,',signals.length,'observation cues,',a.languages.length,'languages,',(1000*a.frames/a.elapsed).toFixed(1),
+    console.log(engine,englishFlight?'English':'Chinese',rate+'×',a.landings.length,'automatic seeks,',a.titles.length,'stable titles,',a.captions.length,'captions,',signals.length,'observation cues,',a.languages.length,'languages,',(1000*a.frames/a.elapsed).toFixed(1),
       'fps, longest frame',Math.round(a.longestFrame),'ms. No external requests or errors.')
   }else{
     await click('#begin')
     await p.waitForFunction(()=>astra.state.time>.25&&astra.state.audio&&astra.state.audioTime>.1)
     if(wk&&!site){
-      const join=await p.evaluate(()=>window.__astraScoreCue.start+1)
-      await p.evaluate(t=>astra.seek(t,true),join-1.5)
-      await p.waitForFunction(t=>astra.state.audioTime>t+.7&&astra.state.audio&&
-        Math.abs(astra.state.time-astra.state.audioTime)<.3,join)
+      const joins=await p.evaluate(()=>{
+        const list=[]
+        for(let cue=window.__astraScoreCue;cue;cue=cue.next)list.push(cue.start+1)
+        return list
+      })
+      assert.ok(joins.length>=2,'Offline score needs several seek windows')
+      for(const join of joins){
+        await p.evaluate(t=>astra.seek(t,true),join-1.5)
+        await p.waitForFunction(t=>astra.state.audioTime>t+.7&&astra.state.audio&&
+          Math.abs(astra.state.time-astra.state.audioTime)<.3,join)
+      }
       await p.evaluate(()=>astra.seek(0,true))
       await p.waitForFunction(()=>astra.state.time>.25&&astra.state.audioTime>.1&&astra.state.audioTime<5)
     }
@@ -261,10 +287,10 @@ try{
     await click('#play')
     const box=await p.locator('#scrub').boundingBox()
     const fraction=screenTime(168)/duration
-    const x=box.x+box.width*fraction,y=box.y+box.height/2
-    // Touch coordinates are integral CSS pixels on WebKit. Aim for the
-    // nearest reachable point on a narrow screen.
-    if(mobile)await p.touchscreen.tap(Math.round(x),Math.round(y))
+    // WebKit touch events and Firefox mouse events can quantize clientX
+    // to whole CSS pixels. Give all engines the same reachable target.
+    const x=Math.round(box.x+box.width*fraction),y=Math.round(box.y+box.height/2)
+    if(mobile)await p.touchscreen.tap(x,y)
     else{
       await p.mouse.move(box.x+box.width*.8,y)
       await p.mouse.down()
@@ -273,10 +299,10 @@ try{
     }
     await p.waitForFunction(()=>!astra.state.waiting)
     const tappedTime=(await read()).time
-    // Compare with the coordinate actually sent. At 43:11 a single
-    // CSS pixel can span nearly six seconds on a portrait phone.
-    const targetTime=mobile?(Math.round(x)-box.x)/box.width*duration:fraction*duration
-    assert.ok(Math.abs(tappedTime-targetTime)<(mobile?.051:2.25),'Scrubber missed its target '+JSON.stringify({tappedTime,targetTime,x,y,box}))
+    // Compare with the coordinate actually sent. At 63:31 a single
+    // CSS pixel can span several seconds on a portrait phone.
+    const targetTime=(x-box.x)/box.width*duration
+    assert.ok(Math.abs(tappedTime-targetTime)<.051,'Scrubber missed its target '+JSON.stringify({tappedTime,targetTime,x,y,box}))
     assert.equal((await read()).playing,false)
     await key(']')
     assert.equal((await read()).time,chapters[9].start)
@@ -471,6 +497,10 @@ try{
     await testCygnusLayout(p)
     await testCassiopeia(p)
     await testCassiopeiaLayout(p)
+    await testCrab(p)
+    await testCrabLayout(p)
+    await testEagle(p)
+    await testEagleLayout(p)
     const approach=await p.evaluate(async times=>{
       const samples=[]
       for(const t of times){
@@ -605,7 +635,10 @@ try{
     await visit('triad')
     const extension=['barnard','barnardD','barnardB','barnardC','barnardE','quartet','siriusA','siriusB','siriusPair','arcturus',
       'cygnus','hde','cygnusWind','x1','cygnusLens','cygnusJets',
-      'cassiopeia','casEcho','casShock','casEjecta','casWeb','neutron','neutronCarbon','neutronLens']
+      'cassiopeia','casEcho','casShock','casEjecta','casWeb','neutron','neutronCarbon','neutronLens',
+      'crab','crabSpin','crabBeam','crabSignal','crabWind','crabRing','crabWisps','crabJets','crabSynchrotron','crabFilaments','crabGuest',
+      'eagle','eagleCluster','eaglePillars','eagleDepth','eagleEdge','eagleEggs','eagleCore','eagleDisk','eagleIgnition',
+      'eagleYoung','eagleJets','eagleShock','eagleVista']
     for(const id of extension)await visit(id)
     assert.deepEqual(await cues(),['earth','jupiter','proxima','proximaB','triad',...extension],'Pause, mute, hidden data or a seek replayed the cue')
     await p.evaluate(value=>astra.seek(value,true),duration-.55)
@@ -616,7 +649,7 @@ try{
     await key('k')
     await click('#home')
     assert.deepEqual(errors,[])
-    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length)+' observation windows, including the triple, quartet, binaries, black hole, Cas A and neutron star, Voyager, record, sound, controls, end and replay.')
+    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length)+' observation windows, including the triple, quartet, binaries, black hole, Cas A, Crab Pulsar, Pillars of Creation, Voyager, record, sound, controls, end and replay.')
   }
   site?.check(flight)
 }finally{

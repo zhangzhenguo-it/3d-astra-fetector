@@ -1,9 +1,10 @@
 import * as T from 'three'
 
+export type ScoreCue={start:number,base64:number,next?:ScoreCue}
 declare global {
   interface Window {
     __astra?:Record<string,string>
-    __astraScoreCue?:{start:number,base64:number}
+    __astraScoreCue?:ScoreCue
   }
 }
 export const asset=(name:string)=>window.__astra?.[name] ?? './'+name
@@ -11,6 +12,12 @@ export const compact = Math.min(innerWidth,innerHeight)<620 && matchMedia('(poin
 
 const jpeg='data:image/jpeg;base64,'
 const codecs=Uint8Array as typeof Uint8Array & {fromBase64?:(data:string)=>Uint8Array<ArrayBuffer>}
+export function base64Bytes(data:string){
+  if(codecs.fromBase64)return codecs.fromBase64(data)
+  const raw=atob(data),bytes=new Uint8Array(raw.length)
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+  return bytes
+}
 const bitmapOptions:ImageBitmapOptions={
   imageOrientation:'flipY',colorSpaceConversion:'none',premultiplyAlpha:'none',resizeQuality:'high'
 }

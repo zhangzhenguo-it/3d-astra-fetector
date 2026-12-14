@@ -4,7 +4,7 @@ Press L to open the flight plan. Choose Flight legs to start at any departure. P
 
 ## Skip long crossings
 
-The switch in the upper right starts off. When it is off, the player pauses once at departure for Alpha Centauri. Choose **Yes, turn on** to jump to 50 AU from Proxima or **No, play in full** to continue the whole crossing. Esc also continues in full. The browser remembers the setting across visits to the same page when local storage is available.
+The switch in the upper right is on by default. When it is off, the player pauses once at departure for Alpha Centauri. Choose **Yes, turn on** to jump to 50 AU from Proxima or **No, play in full** to continue the whole crossing. Esc also continues in full. The browser remembers the setting across visits to the same page when local storage is available.
 
 With the switch on, the player seeks to the approach as soon as the departure chapter begins. Turning it on mid-flight makes the same jump if the approach is still ahead. A paused player stays paused. Chapters and the progress bar keep their original timestamps.
 
@@ -16,8 +16,10 @@ With the switch on, the player seeks to the approach as soon as the departure ch
 | Arcturus | 25:44 | 26:26.19 | 50 AU |
 | Cygnus X-1 | 27:47.5 | 29:04.90 | 50 AU |
 | Cassiopeia A | 34:15 | 35:43.26 | 120 ly |
+| Crab Pulsar | 42:47 | 44:07.44 | 100 ly |
+| Eagle Nebula | 52:37 | 54:51 | 50 AU from the near-side survey point |
 
-The [entry times](../src/approach.ts) come from the same range curve as the chart and readout. The **Cassiopeia A Neutron Star** classic flight also starts 120 light-years out, preserving the panorama, light echo and passage through the shell. **Cygnus X-1 Black Hole** shares the 50 AU starting point with the automatic jump. All legs of one light-year or less play in full, including the final 0.82 light-years from the inner web to the neutron star.
+The [entry times](../src/approach.ts) come from the same range curve as the chart and readout. Each classic flight starts at the corresponding point in the table. At 120 light-years from Cassiopeia A the whole remnant and the light echo still lie ahead. At 100 light-years from the Crab Pulsar the entire nebula comes into view before the probe enters the cage of filaments and the pulsar wind. All legs of one light-year or less play in full, including the last 0.82 light-years from the inner web of Cassiopeia A to its neutron star.
 
 ## From the Moon to the Sun
 
@@ -174,4 +176,24 @@ The sight line from Cygnus X-1 differs from Earth’s by about 34°. The camera 
 
 The final 45-second approach begins at 38:58 at an illustrative point in the web 0.82 light-years from the star. The chart scale bar spans 10,000 AU. The marker’s distance from the star matches the range readout. Logarithmic interpolation carries the camera continuously across ten orders of magnitude. At 39:43 the survey begins. At 40:22 the camera skims the limb, then pulls back for a full view of the disk at 41:04.
 
-The departure at 41:52 follows the probe back out through the same structures, seen from the other side. Astra continues into interstellar space at 42:47. The journey ends at 43:11. Time is compressed. The fictional probe and its path ignore tidal forces, intense radiation and the requirements of a real orbit.
+At 41:52 the probe flies back out through the same structures, now seen from the other side.
+
+## From Cassiopeia A to the Crab Pulsar
+
+Astra leaves Cassiopeia A at 42:47. The chart leg begins at 43:03. From 43:23 to 43:55 the camera hangs back as the probe dwindles to a speck, then catches up to follow it through the nebula. The stellar disc comes into focus last. The survey begins at 44:55, a total of 128 seconds after departure.
+
+The [third Fermi LAT pulsar catalog](https://fermi.gsfc.nasa.gov/ssc/data/access/lat/3rd_PSR_catalog/3PC_HTML/J0534%2B2200.html) gives a J2000 right ascension of 05h 34m 31.94s and a declination of +22°00′52.1″. We use the approximate distance of 6,500 light-years in [Hubble’s guide to M1](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/). The two neutron stars are 72.69° apart on our sky. At an adopted distance of 11,000 light-years for Cassiopeia A this puts them about **10,987 light-years** apart in space. The chart marks every 1,000 light-years. The captions round the separation to 11,000 light-years to reflect the uncertainty in both distances.
+
+At 44:07.44 the camera is 100 light-years from the center of the pulsar, with about 48 seconds left in the approach. The camera, chart and range display share a logarithmic distance curve. This preserves precision over the last few hundred kilometers by avoiding subtraction of two positions thousands of light-years from the Sun.
+
+The camera passes a magnetic pole, then follows the wind out from kilometer scales to the equatorial shock at 48:14 and the polar jets at 49:39. At 51:49 the view swings toward the side facing Earth. At 52:37 Astra turns toward the Eagle Nebula. Time is compressed. The fictional trajectory neglects tidal forces, intense radiation and the requirements of a real orbit.
+
+## From the Crab Pulsar to the Eagle Nebula
+
+With skipping off, the turn starts at 52:37. The chart opens at 52:53. A 37-second distant view from 53:16 to 53:53 leaves the probe visible as a glint against the moving foreground stars. The survey starts at 55:01, 144 seconds after departure. The [clock](../src/stellarClock.ts) compresses cruise and preserves the camera speed at both ends. Default playback and the **Pillars of Creation** shortcut enter at 54:51, keeping the wide view, local passes and departure.
+
+We use the center of the [Hubble WFC3 field](https://esahubble.org/images/heic1501a/) at RA 18ʰ18ᵐ52.72ˢ, Dec −13°50′21.97″ and an [adopted distance of 6,500 light-years](https://science.nasa.gov/missions/hubble/embryonic-stars-emerge-from-interstellar-eggs/). Scale each of the two unit sightlines by its adopted distance from the Solar System, then take the length of their difference. This gives 12,912 light-years to the Pillars, rounded to about 12,900 for the observation. The inset marks the Sun in the common plane of the two sightlines. Each tick represents 1,000 light-years. See [astrometry.ts](../src/astrometry.ts).
+
+Glowing gas has no sharp edge. Given the nebula’s [approximate 70 by 55 light-year span](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-16/), the survey point lies 35 light-years short of the Pillars along the line of approach. The chart uses the 12,877 light-years to this point for the leg length and light time. At the 50 AU entry the Pillars are still roughly 35 light-years away, leaving room to see the nebula before flying into it.
+
+The three peaks face the camera at 56:06. The side pass starts at 56:43. Astra follows the ionization front past the spires and turns to near-infrared at 58:30. Inside the central cloud the local origin moves to the protostar and distances switch to AU to retain fine detail. The outflow at 61:07 belongs to a different object high on the left. The camera follows one knot to the shock at about 62:03. The look back starts at 62:21, the departure at 63:07 and the journey ends at 63:31. See [camera paths](../src/eagleView.ts).

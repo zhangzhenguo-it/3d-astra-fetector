@@ -1,3 +1,4 @@
+import {eagleReading,isEagle} from './eagleReadings.ts'
 // Physical measurements are independent of the lens, art-direction scales
 // and the fictional spacecraft. Provenance and rounding: docs/observations.md.
 import type { Body } from './epoch.ts'
@@ -7,14 +8,15 @@ import { chapters } from './mission.ts'
 import { greetingAt,greetingEnd } from './greetings.ts'
 import { legs, siteNames, parentBody, screenTime, voyagerStart, lookbackStart, voyagerSpeed, voyagerAU } from './voyage.ts'
 import {binary,binaryLY,planets,proximaLY,radii,separationAB,separationC,stars,stellarWindows,stops,targetNames} from './centauri.ts'
-import {AU,C,barnardLY,barnardProperMotion,siriusLY,arcturusLY,cygnusLY} from './astrometry.ts'
-import {casLegLY,casLY} from './astrometry.ts'
+import {AU,C,barnardLY,barnardProperMotion,siriusLY,arcturusLY,cygnusLY,casLegLY,casLY,crabLegLY,crabLY} from './astrometry.ts'
+import {radio,radioPeak,gamma} from './crabData.ts'
+import {pulsar,crabNebula,spinAt} from './crab.ts'
 import {cco,remnant} from './cassiopeia.ts'
 import {capAtInfinity} from './neutronGravity.ts'
 import {cygnus,gravityRadius,hde,hdeRadius,jetSpeed,pairGap,shadowImpact} from './cygnus.ts'
 import {periodDays} from './arcturus.ts'
 import {dwarfDensity,dwarfRedshift,siriusOrbit,siriusGap,siriusStars} from './sirius.ts'
-import { smooth } from './math.ts'
+import {rad,smooth} from './math.ts'
 
 export type Reading={
   kind:string
@@ -135,6 +137,14 @@ function scientific(r:Reading,language:Language){
   return estimate+powerOfTen(mass)+' <small>kg</small>'
 }
 const row=([key,value]:[string,string])=>'<div class="reading-line"><dt>'+key+'</dt><dd>'+value+'</dd></div>'
+// A full measured cycle, starting slightly before the main radio peak.
+// Use separate vertical scales since the two detectors have different units.
+function profileTrace(data:number[],colour:string){
+  const points=data.map((v,i)=>(i*160/data.length).toFixed(2)+','+(19-17*v).toFixed(2)).join(' ')
+  return '<svg class="pulse-trace" aria-hidden="true" viewBox="0 0 160 21" preserveAspectRatio="none">'+
+    '<path d="M0 19H160" stroke="#b3cad74f"/><polyline fill="none" stroke="'+colour+'" stroke-width="1.3" points="'+points+'"/>'+
+    '<path class="pulse-head" stroke="#ffedc5" stroke-width="1.4" d="M0 0V21"/></svg>'
+}
 // Convert the published ratios before rounding. Planetary masses are
 // RV lower bounds, independent of the radii used to frame the flybys.
 function stellarContents(id:typeof stellarWindows[number]['id'],language:Language){
@@ -154,6 +164,10 @@ function stellarContents(id:typeof stellarWindows[number]['id'],language:Languag
     <dl class="reading-numbers">${values}</dl>
     <dl class="reading-numbers reading-periods">${more}</dl>
     <dl>${facts.map(row).join('')}</dl>`
+  if(isEagle(id)){
+    const [title,kind,a,b,c,d,...facts]=eagleReading(id,language,powerOfTen)
+    return panel(title,kind,pair(...a)+pair(...b),pair(...c)+pair(...d),facts)
+  }
   if(id==='triad'){
     return panel(tr('轨道尺度','Orbital scales'),tr('全景示意','Illustrated view'),
       pair(tr('双星间距','A to B'),separationAB.toFixed(1),'AU')+
@@ -191,6 +205,105 @@ function stellarContents(id:typeof stellarWindows[number]['id'],language:Languag
   const km=(n:number)=>Number(n.toPrecision(3)).toLocaleString('en-US')
   const days=tr('天','days')
   const ly=tr('光年','ly'),years=tr('年','yr'),model=tr('模型估算','Model')
+  const spinHz=pair(tr('自转频率','Spin rate'),pulsar.frequency.toFixed(2),'Hz')
+  const period=pair(tr('自转周期','Period'),(1000*pulsar.period).toFixed(2),'ms')
+  const size=pair(tr('估算直径','Est. diameter'),'≈ '+pulsar.radius*2,'km')
+  const fromSun=pair(tr('距太阳系','From Sun'),'≈ '+km(crabLY),ly)
+  const age=pair(tr('观测年龄 · 2026','Age in 2026'),'≈ '+crabNebula.age,years)
+  const power=pair(tr('自转能损耗率','Spin-down power'),powerOfTen(Number(pulsar.spinPower.toPrecision(3))),'W')
+  const shock=pair(tr('内环半径','Inner radius'),'≈ '+crabNebula.ring.toFixed(2),ly)
+  const speed=pair(tr('部分亮纹速度','Fast wisps'),'≈ '+km(crabNebula.wispSpeed),'km/s')
+  const torus=pair(tr('自转轴与视线夹角','Axis to sightline'),'≈ '+Math.round(crabNebula.inclination/rad),'°')
+  const date=pair(tr('客星初现','First seen'),crabNebula.year,tr('年','CE'))
+  const extent=pair(tr('星云跨度','Nebula span'),'≈ '+crabNebula.radius*2,ly)
+  if(id==='crab'){
+    return panel(targetNames[language].crab,tr('中子星','Neutron star'),period+spinHz,size+fromSun,[
+      [tr('编号','Designation'),'PSR B0531+21'],
+      [tr('星座','Constellation'),tr('金牛座','Taurus')],
+      [tr('已确认行星','Confirmed planets'),tr('0 颗','0')]
+    ])
+  }
+  if(id==='crabSpin'){
+    return panel(tr('极区近掠','Polar pass'),model,
+      size+pair(tr('每秒自转','Turns per second'),'≈ 30',tr('圈','rev')),
+      pair(tr('每分钟自转','Turns per minute'),'≈ 1,800',tr('圈','rev'))+
+      pair(tr('赤道线速度','Equatorial speed'),'≈ '+Math.round(pulsar.equator).toLocaleString('en-US'),'km/s'),[
+        [tr('每小时自转','Turns per hour'),tr('约 108,000 圈','≈ 108,000 rev')],
+        [tr('估算依据','Assumptions'),tr('半径 10 km · 每秒 30 圈','10 km radius · 30 Hz')],
+        [tr('星面时间','Surface time'),tr('慢动作','Slow motion')]
+      ])
+  }
+  if(id==='crabBeam'){
+    return panel(tr('辐射束','Radiation beams'),tr('慢动作','Slow motion'),period+spinHz,
+      torus+pair(tr('单圈放映时间','One turn on film'),(120*pulsar.period).toFixed(2),'s'),[
+        [tr('自转轴','Spin axis'),tr('沿喷流方向','Along the jets')],
+        [tr('磁轴','Magnetic axis'),tr('随星体转动','Turns with the star')],
+        [tr('束形','Beam shape'),tr('示意','Illustrative')]
+      ])
+  }
+  if(id==='crabSignal'){
+    return panel(tr('脉冲轮廓','Pulse profiles'),tr('实测','Observed'),period+spinHz,
+      pair(tr('射电观测频率','Radio frequency'),km(crabNebula.radioMHz),'MHz')+pair(tr('伽马光子能量','Gamma energy'),'&gt; 100','MeV'),[
+        [tr('射电','Radio'),profileTrace(radio,'#83e2fc')],
+        [tr('伽马射线','Gamma rays'),profileTrace(gamma,'#ffd59e')],
+        [tr('横轴','Horizontal axis'),tr('一次自转','One rotation')]
+      ])
+  }
+  if(id==='crabWind'){
+    return panel(tr('脉冲星风','Pulsar wind'),tr('磁层','Magnetosphere'),
+      pair(tr('光柱半径','Light cylinder'),Math.round(pulsar.lightCylinder).toLocaleString('en-US'),'km')+period,
+      power+pair(tr('真空光速','Speed of light'),Math.round(C).toLocaleString('en-US'),'km/s'),[
+        [tr('粒子','Particles'),tr('电子与正电子','Electrons and positrons')],
+        [tr('能量来源','Energy source'),tr('自转减慢','Loss of spin energy')],
+        [tr('电流片','Current sheet'),tr('波状结构示意','Illustrative folds')]
+      ])
+  }
+  if(id==='crabRing'){
+    return panel(tr('赤道激波','Equatorial shock'),tr('内环','Inner ring'),
+      shock+pair(tr('角半径','Angular radius'),'≈ 13.25','″'),torus+fromSun,[
+        [tr('所在平面','Plane'),tr('近自转赤道面','Near the spin equator')],
+        [tr('观测波段','Waveband'),tr('X 射线','X-rays')],
+        [tr('观测设备','Observatory'),tr('钱德拉','Chandra')]
+      ])
+  }
+  if(id==='crabWisps'){
+    return panel(tr('移动亮纹','Moving wisps'),tr('延时','Time-lapse'),speed+
+      pair(tr('占光速比例','Fraction of c'),'≈ 50','%'),shock+pair(tr('光走过内环半径','Light across radius'),'≈ '+Math.round(crabNebula.ring*365.25),tr('天','days')),[
+        [tr('传播方向','Motion'),tr('向外','Outward')],
+        [tr('观测波段','Bands'),tr('可见光与 X 射线','Visible and X-ray')],
+        [tr('观测设备','Telescopes'),tr('哈勃 · 钱德拉','Hubble · Chandra')]
+      ])
+  }
+  if(id==='crabJets'){
+    return panel(tr('两极喷流','Polar jets'),tr('延时','Time-lapse'),torus+
+      pair(tr('轴线位置角','Position angle'),'≈ '+Math.round(crabNebula.pa/rad),'°'),power+fromSun,[
+        [tr('方向','Direction'),tr('沿自转轴','Along the spin axis')],
+        [tr('喷流形态','Structure'),tr('弯曲的亮结与细丝','Curving knots and strands')],
+        [tr('形态依据','Geometry'),tr('钱德拉三维模型','Chandra 3D model')]
+      ])
+  }
+  if(id==='crabSynchrotron'){
+    return panel(tr('同步辐射','Synchrotron'),tr('粒子风星云','Wind nebula'),power+spinHz,extent+age,[
+        [tr('能量来源','Power source'),tr('中央脉冲星','Central pulsar')],
+        [tr('辐射粒子','Emitters'),tr('高速电子与正电子','Fast electrons and positrons')],
+        [tr('运动环境','Environment'),tr('星云磁场','Nebular magnetic field')]
+      ])
+  }
+  if(id==='crabFilaments'){
+    return panel(tr('发光丝网','Filaments'),tr('抛射物','Ejecta'),extent+age,fromSun+date,[
+        [tr('可见光','Visible light'),tr('哈勃空间望远镜','Hubble')],
+        [tr('红外','Infrared'),tr('韦布空间望远镜','Webb')],
+        [tr('亮丝成分','Elements'),tr('氢、氧、硫等','Hydrogen, oxygen, sulfur')]
+      ])
+  }
+  if(id==='crabGuest'){
+    return panel(tr('蟹状星云','Crab Nebula'),'M1',date+age,
+      fromSun+pair(tr('距仙后座 A','From Cas A'),'≈ '+km(crabLegLY),ly),[
+        [tr('宋代纪年','Chinese era'),tr('北宋 · 至和元年','Northern Song dynasty')],
+        [tr('白昼可见','Visible in daylight'),tr('约 23 天','About 23 days')],
+        [tr('中心天体','Central object'),'PSR B0531+21']
+      ])
+  }
   if(id==='cassiopeia'){
     return panel(targetNames[language].cassiopeia,tr('超新星遗迹','Supernova remnant'),
       pair(tr('距地球','From Earth'),km(casLY),ly)+pair(tr('观测年龄','Apparent age'),'≈ '+remnant.age,years),
@@ -442,8 +555,9 @@ function contents(id:Body,language:Language){
 export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
   const instant=matchMedia('(prefers-reduced-motion: reduce)')
   let previous:ReturnType<typeof observationAt>,announced:NonNullable<typeof previous>['id']|undefined,rows:HTMLElement[]=[]
+  let heads:SVGPathElement[]=[]
   let previousLanguage:Language|undefined,spoken:HTMLElement|null=null
-  return (t:number,visible:boolean,playing:boolean,language:Language='zh')=>{
+  return (t:number,visible:boolean,playing:boolean,language:Language='zh',advancedFrom=t)=>{
     const target=observationAt(t)
     // A paused or scrubbed-to reading is already visible. Resuming it
     // should not cue a second arrival. The chart may still be fading out.
@@ -467,8 +581,16 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
       }
       rows=Array.from(panel.querySelectorAll<HTMLElement>('.reading-numbers,.reading-line'))
       spoken=panel.querySelector('.record-language')
+      heads=Array.from(panel.querySelectorAll<SVGPathElement>('.pulse-head'))
       previous=target
       previousLanguage=language
+    }
+    if(heads.length){
+      const {phase,fast}=spinAt(t-stops.crab)
+      for(const head of heads){
+        head.style.opacity=String(1-fast)
+        head.setAttribute('transform','translate('+160*((phase+radioPeak/radio.length)%1)+' 0)')
+      }
     }
     if(spoken){
       const current=greetingAt(t-voyagerStart,language)
@@ -481,9 +603,12 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
     const age=t-start
     panel.style.opacity=String(animate?smooth(0,.58,age)*smooth(end,end-.64,t):1)
     panel.style.setProperty('--scan',String(animate?smooth(.21,1.92,age):1))
-    if(announced!==id&&(!animate||age>=.25)){
+    const reveal=animate?.25:0
+    if(announced!==id&&age>=reveal){
       announced=id
-      if(age<1)onReveal()
+      // At 8× a dropped frame can span the entire cue. Catch that edge on
+      // the first frame we can draw. Direct seeks start with advancedFrom=t.
+      if(age<1||advancedFrom<start+reveal)onReveal()
     }
     for(const [i,el] of rows.entries()){
       const f=animate?smooth(.27+.3*i,.72+.3*i,age):1

@@ -66,6 +66,30 @@ const casRA=15*(23+23/60+27.9/3600),casDec=58+48/60+42/3600
 export const casPosition=direction(casRA,casDec).multiplyScalar(casLY)
 export const casLegLY=cygnusPosition.distanceTo(casPosition)
 
+// PSR J0534+2200 (B0531+21). J2000 direction from the Fermi 3PC
+// timing solution. Adopt 6,500 ly independently of the fitted dispersion.
+export const crabLY=6500
+const crabRA=15*(5+34/60+31.94/3600),crabDec=22+52.1/3600
+export const crabPosition=direction(crabRA,crabDec).multiplyScalar(crabLY)
+export const crabLegLY=casPosition.distanceTo(crabPosition)
+export const crabNorth=direction(crabRA,crabDec+90),crabEast=direction(crabRA+90,0)
+
+// WFC3 field heic1501a, J2000. In this orientation north is 35° to
+// the left of vertical. The near boundary is a survey convention for
+// an extended object. Never assign the whole cloud a stellar radius.
+export const eagleLY=6500,eagleFront=35
+const eagleRA=15*(18+18/60+52.72/3600),eagleDec=-(13+50/60+21.97/3600)
+export const eaglePosition=direction(eagleRA,eagleDec).multiplyScalar(eagleLY)
+const earth=eaglePosition.clone().normalize().negate()
+const north=direction(eagleRA,eagleDec+90),west=direction(eagleRA+90,0).negate()
+export const eagleBasis={
+  x:west.applyAxisAngle(earth,-35*rad),
+  y:north.applyAxisAngle(earth,-35*rad),
+  z:earth
+}
+export const pillarsLegLY=crabPosition.distanceTo(eaglePosition)
+export const eagleLegLY=pillarsLegLY-eagleFront
+
 export function eccentricAnomaly(mean:number,e:number){
   let E=mean
   for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E))

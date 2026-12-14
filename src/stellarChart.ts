@@ -7,7 +7,7 @@ import {webKm} from './cassiopeia.ts'
 import {cygnusStops,orbitView,pairGap} from './cygnus.ts'
 import {barnardPosition,barnardWorlds,barnardIds,type BarnardTarget} from './barnard.ts'
 import {siriusOrbit} from './sirius.ts'
-import {siriusLY,arcturusLY} from './astrometry.ts'
+import {siriusLY,arcturusLY,crabLY,eagleLY,pillarsLegLY} from './astrometry.ts'
 import type {XY} from './charts.ts'
 import {TAU} from './math.ts'
 
@@ -102,12 +102,13 @@ function project(leg:StellarLeg):Chart{
   const a:XY=[-78,36],b:XY=[78,-36]
   const scale=Math.hypot(156,72)/leg.length
   const labels:Point[]=[{p:a,id:leg.from,dy:19},{p:b,id:leg.to,dy:-19}]
-  if(leg.to==='arcturus'){
-    // Show the Sun in the plane of all three stars. The two measured
-    // solar distances fix its position relative to the line of flight.
+  if(leg.to==='arcturus'||leg.to==='eagle'){
+    // The Sun lies in the plane of the two sightlines. For the Eagle
+    // use the full triangle, then scale to the near-side survey marker.
     const span=leg.length/lightYear
-    const along=(span**2+siriusLY**2-arcturusLY**2)/(2*span)
-    const normal=Math.sqrt(siriusLY**2-along**2)
+    const [r0,r1,separation]=leg.to==='eagle'?[crabLY,eagleLY,pillarsLegLY]:[siriusLY,arcturusLY,span]
+    const along=(separation**2+r0**2-r1**2)/(2*separation)
+    const normal=Math.sqrt(r0**2-along**2)
     labels.push({id:'sol',p:[a[0]+(156*along-72*normal)/span,a[1]-(72*along+156*normal)/span],dy:-17})
   }
   return {

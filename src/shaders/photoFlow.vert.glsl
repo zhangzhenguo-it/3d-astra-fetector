@@ -1,0 +1,31 @@
+attribute vec4 root;
+attribute vec4 flow;
+uniform float fade;
+varying vec3 energy,parcel;
+varying vec4 coordinates;
+void main(){
+  float s=position.y*.5+.5,seed=flow.w;
+  vec3 n=flow.xyz,wind=normalize(cluster-root.xyz);
+  vec3 side=normalize(cross(n,vec3(.27,.14,.897)));
+  float extent=.77+seed*seed*6.7;
+  float width=.036+.213*fract(seed*29.4);
+  float phase=seed*31.+age*(.19+.32*seed)-s*6.2;
+  vec3 bend=side*(.096*sin(phase)+.024*sin(phase*2.23+seed*6.));
+  vec3 dir=mix(n,wind,.36+.54*sqrt(s));
+  vec3 centre=root.xyz+extent*s*(dir+bend)+n*.025;
+  vec3 from=centre-eye;
+  vec3 crossSection=normalize(cross(dir,normalize(from))+vec3(.00001));
+  float size=width*(.52+2.08*s);
+  float pix=max(.0001,length(from)/focal);
+  float w=sqrt(size*size+pix*pix);
+  vec3 p=centre+crossSection*w*position.x;
+  gl_Position=projectEye(p);
+  vec3 front=mix(vec3(1.49,.739,.17),vec3(.93,.67,.432),infrared);
+  vec3 wake=mix(vec3(.081,.612,1.28),vec3(.139,.327,1.),infrared);
+  float power=root.w*(.47+.52*seed)*size/w;
+  float base=smoothstep(.06,12.,root.y);
+  energy=mix(front,wake,smoothstep(.017,.31,s))*.159*power*smoothstep(.0,.081,s)*sq(1.-s);
+  energy*=smoothstep(.15,1.79,length(from))*fade*(1.-smoothstep(525.,1020.,range))*base;
+  coordinates=vec4(position.x,s,seed,size/w);
+  parcel=p;
+}

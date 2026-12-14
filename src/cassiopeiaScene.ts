@@ -2,8 +2,9 @@ import * as T from 'three'
 import {arcturusLegLY,casLegLY,cygnusLegLY,lightYear} from './astrometry'
 import {giantFirst} from './arcturus'
 import {cco,echoCentre,kick,remnant} from './cassiopeia'
-import {curtain,echoLayers,ejectaCloud,fibres,opening,shockFront} from './cassiopeiaGas'
+import {curtain,echoLayers,fibres,opening,shockFront} from './cassiopeiaGas'
 import {casAxes,casFraming,casViews,casWide,localEye,type CasAxes,type CasView} from './cassiopeiaView'
+import {detail,ejectaCloud,stellarField,VolumeSky} from './nebula'
 import {fit} from './choreography'
 import {hdeRadius} from './cygnus'
 import {crossingField} from './cygnusGas'
@@ -25,9 +26,8 @@ import veil from './shaders/veil.vert.glsl?raw'
 import lace from './shaders/veil.frag.glsl?raw'
 import wake from './shaders/thermalEcho.vert.glsl?raw'
 import echo from './shaders/thermalEcho.frag.glsl?raw'
+import bending from './shaders/bending.glsl?raw'
 import neutron from './shaders/neutron.frag.glsl?raw'
-import stars from './shaders/crossing.vert.glsl?raw'
-import point from './shaders/crossing.frag.glsl?raw'
 
 const add={transparent:true,depthWrite:false,blending:T.AdditiveBlending}
 const blend={transparent:true,depthWrite:false,premultipliedAlpha:true}
@@ -49,17 +49,6 @@ function chart(){
 function outside(x:number,y:number){
   return smooth(.69,.417,Math.max(Math.abs(x),Math.abs(y)))
 }
-function field(){
-  const uniforms={
-    attitude:{value:new T.Matrix3()},cruise:{value:V()},height:{value:1},
-    zoom:{value:1},pulseTime:{value:0},starPower:{value:0}
-  }
-  const m=new T.Points(new T.BufferGeometry(),new T.ShaderMaterial({uniforms,
-    vertexShader:stars,fragmentShader:point,...add}))
-  m.frustumCulled=false
-  m.renderOrder=-1900
-  return m
-}
 export class CassiopeiaScene {
   readonly root=new T.Group()
   readonly gas=new T.Group()
@@ -79,10 +68,10 @@ export class CassiopeiaScene {
   readonly binary=new Beacon(far.toArray())
   readonly distant=new Beacon(shell.toArray())
   readonly xray=new Beacon(source.toArray())
-  readonly past=field()
-  readonly field=field()
+  readonly past=stellarField()
+  readonly field=stellarField()
   readonly core=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-    uniforms:this.u,vertexShader:plate,fragmentShader:neutron,...blend
+    uniforms:this.u,vertexShader:plate,fragmentShader:neutron.replace('#include <bending>',bending),...blend
   }))
   private mist(geometry:T.BufferGeometry,name:string,order:number,vertex:string,frag:string,absorb=false,layer?:number){
     const mat=new T.ShaderMaterial({uniforms:this.u,side:T.DoubleSide,
@@ -102,7 +91,7 @@ export class CassiopeiaScene {
   readonly layers=['Forward shock','Heated dust','Reverse shock'].map((name,i)=>
     this.mist(shockFront(i),name,-101+i,rim,shock,true,i))
   readonly ready:Promise<void>
-  private capture?:{scene:T.Scene,camera:T.CubeCamera,face:number}
+  private surrounding=new VolumeSky()
   private aspect=0
   private axes!:CasAxes
   private rotation=new T.Matrix4()
@@ -120,8 +109,8 @@ export class CassiopeiaScene {
     this.ready=this.build(preload)
   }
   private async build(preload:boolean){
-    const [parcels,texture]=await Promise.all([ejectaCloud(),convectionField(preload,232327)])
-    this.ejecta.geometry=parcels
+    const [parcels,texture]=await Promise.all([ejectaCloud('cassiopeia',preload),convectionField(preload,232327)])
+    this.ejecta.geometry=parcels[0]
     this.u.turbulence.value=texture
     if(preload)await new Promise(requestAnimationFrame)
     this.web.geometry=fibres()
@@ -190,17 +179,6 @@ export class CassiopeiaScene {
       cinema.glowColors[3].copy(source)
     }
   }
-  private detail(mesh:T.Mesh,uniform:T.Vector3,fraction:number){
-    const g=mesh.geometry as T.InstancedBufferGeometry,n=g.userData.samples
-    // Smoothly introduce each parcel and compensate for the energy of
-    // the omitted ones. Slightly broaden the remaining unresolved knots.
-    const count=n*fraction/.83
-    g.instanceCount=Math.min(n,Math.ceil(count))
-    const full=count*.66
-    const s=Math.max(0,Math.min(1,(n-full)/(count-full)))
-    const integral=Math.min(full,n)+(count-full)*(s-s*s*s+.5*s**4)
-    uniform.set(count,n/integral,Math.min(4.7,Math.sqrt(n/integral)))
-  }
   private shellState(t:number,scale:number,zoom:number,focal:number,level:number){
     const u=this.u
     // Accumulate about twenty years of differential expansion as the
@@ -208,8 +186,8 @@ export class CassiopeiaScene {
     u.years.value=(Math.min(210,Math.max(-9,t))-149)*.103+Math.max(0,t-384)*.16
     const size=2*remnant.shell*focal*scale/18000
     const lod=smooth(0,304,size)
-    this.detail(this.ejecta,u.gasSamples.value,.005+lod*1.32)
-    this.detail(this.web,u.fibreSamples.value,.004+lod*1.32)
+    detail(this.ejecta,u.gasSamples.value,.005+lod*1.32)
+    detail(this.web,u.fibreSamples.value,.004+lod*1.32)
     u.age.value=t
     u.scaleLy.value=scale
     u.focal.value=focal
@@ -229,45 +207,9 @@ export class CassiopeiaScene {
     // Spread the six directions across the approach. A seek directly
     // into the lens shot still builds every missing face before display.
     const end=Math.min(6,1+Math.floor((t-193)/2))
-    if(this.capture&&this.capture.face>=end)return
-    const r=this.stage.cinema.renderer
     const size=compact?512:1024
-    if(!this.capture){
-      const cube=new T.WebGLCubeRenderTarget(size,{
-        type:r.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,
-        generateMipmaps:false,minFilter:T.LinearMipmapLinearFilter,depthBuffer:false})
-      const scene=new T.Scene(),camera=new T.CubeCamera(1,150000,cube)
-      camera.coordinateSystem=r.coordinateSystem
-      camera.updateCoordinateSystem()
-      camera.updateMatrixWorld()
-      const volume=this.gas.clone()
-      volume.visible=true
-      volume.position.copy(kick).multiplyScalar(-1800)
-      volume.scale.setScalar(1800)
-      volume.quaternion.identity()
-      scene.add(volume)
-      this.capture={scene,camera,face:0}
-    }
-    const {camera,scene}=this.capture,cube=camera.renderTarget
     this.shellState(236,1800,1,size/2,1)
-    const clear=r.autoClear,target=r.getRenderTarget(),side=r.getActiveCubeFace(),level=r.getActiveMipmapLevel()
-    try{
-      r.autoClear=true
-      while(this.capture.face<end){
-        const face=this.capture.face
-        cube.texture.generateMipmaps=face===5
-        r.setRenderTarget(cube,face)
-        r.render(scene,camera.children[face] as T.PerspectiveCamera)
-        this.capture.face++
-      }
-    }finally{
-      r.setRenderTarget(target,side,level)
-      r.autoClear=clear
-    }
-    if(this.capture.face===6){
-      this.u.remnantSky.value=cube.texture
-      this.capture=undefined
-    }
+    this.u.remnantSky.value=this.surrounding.capture(this.stage.cinema.renderer,this.gas,kick,1800,size,end)
   }
   private survey(v:CasView,h:number){
     const {t,r,ly,observer,zoom,star}=v
@@ -304,6 +246,22 @@ export class CassiopeiaScene {
     u.lensPower.value=lens
     u.nebula.value=1-.67*pulse(220,247,307,325,t)-.44*pulse(307,325,365,383,t)
     u.starLight.value=.86*pulse(309,326,360,371,t)
+  }
+  // The old shell must continue to recede from the moving camera during
+  // the next turn. Reuse the actual gas until it has left the aperture.
+  depart(sec:number,sky:T.Vector3,q:T.Quaternion,zoom:number){
+    const {aspect,cinema}=this.stage
+    if(this.aspect!==aspect)this.setAxes(aspect)
+    const {target,frame}=this.axes
+    const relative=sky.clone().sub(target),distance=relative.length()
+    const scale=18000/Math.max(12,distance)
+    this.root.visible=this.gas.visible=true
+    for(const child of this.root.children)if(child!==this.gas)child.visible=false
+    const local=relative.applyQuaternion(frame.clone().invert()).add(kick)
+    this.gas.quaternion.copy(q).invert().multiply(frame)
+    this.gas.scale.setScalar(scale)
+    this.gas.position.copy(local).multiplyScalar(-scale).applyQuaternion(this.gas.quaternion)
+    this.shellState(sec,scale,zoom,zoom*cinema.resolution.y/(2*halfH),1)
   }
   draw(sec:number){
     const {stage}=this

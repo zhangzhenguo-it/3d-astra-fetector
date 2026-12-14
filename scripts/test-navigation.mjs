@@ -2,6 +2,8 @@
 import {testApproachTimes} from './test-approach.mjs'
 import {testBarnardGeometry} from './test-barnard.mjs'
 import {testGiantGeometry} from './test-arcturus.mjs'
+import {testEagleGeometry} from './test-eagle.mjs'
+import {testCrabGeometry} from './test-crab.mjs'
 import {testCassiopeiaGeometry} from './test-cassiopeia.mjs'
 import {testCygnusGeometry} from './test-cygnus.mjs'
 import {testSiriusGeometry} from './test-sirius.mjs'
@@ -18,7 +20,7 @@ import {charts,planets,orbit} from '../src/charts.ts'
 import {viewFromShip,apparentDiameter} from '../src/cruise.ts'
 import {positions} from '../src/orbits.ts'
 import {altitudeKm,horizonPose,liftoff,boosterTime,stageTime,upperTime,fairingTime,releaseTime} from '../src/ascent.ts'
-import {observationAt,observationWindows,readings,earthMasses} from '../src/observations.ts'
+import {observationAt,observationDisplay,observationWindows,readings,earthMasses} from '../src/observations.ts'
 import {beltApproach,passTimes} from '../src/belt.ts'
 import {insertionEarth,screen,halfH,smooth} from '../src/math.ts'
 import {testCentauriGeometry} from './test-centauri.mjs'
@@ -28,10 +30,10 @@ function close(a,b,absolute=1e-5){
   assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<absolute,a+' vs '+b)
 }
 assert.equal(legs.length,20)
-assert.equal(flightPlan.length,37)
-assert.equal(chapters.length,65)
+assert.equal(flightPlan.length,39)
+assert.equal(chapters.length,91)
 assert.equal(solarDuration,810)
-assert.equal(duration,2591)
+assert.equal(duration,3811)
 const startOf=id=>chapters.find(c=>c.id===id).start
 assert.equal(startOf('toBarnard')-startOf('proxima'),255)
 assert.equal(startOf('toSirius')-startOf('barnard'),250)
@@ -43,7 +45,8 @@ assert.equal(startOf('toCygnus')-startOf('arcturus'),76)
 const crossings=[
   ['crossing','proxima',20,785,850],['toBarnard','barnard',24,1105,1200],
   ['toSirius','siriusA',30,1450,1575],['toArcturus','arcturus',47.5,1755,1850],
-  ['toCygnus','cygnus',87.5,1926,2113],['toCassiopeia','cassiopeia',92,2413,2607]
+  ['toCygnus','cygnus',87.5,1926,2113],['toCassiopeia','cassiopeia',92,2413,2607],
+  ['toCrab','crab',128,3027,3307],['toEagle','eagle',144,3769,4081]
 ]
 for(const [from,to,seconds,first,last] of crossings){
   const lo=startOf(from),hi=startOf(to)
@@ -88,7 +91,10 @@ assert.deepEqual(chapters.slice(23).map(c=>c.id),['heliosphere','voyager','lookb
   'proxima','proximaD','proximaB','rigil','toliman','triad','toBarnard',
   'barnard','barnardD','barnardB','barnardC','barnardE','quartet','toSirius','siriusA','siriusB','siriusPair','siriusLookback','toArcturus','arcturus',
   'toCygnus','cygnus','hde','cygnusWind','x1','cygnusLens','cygnusJets',
-  'toCassiopeia','cassiopeia','casEcho','casShock','casEjecta','casWeb','neutron','neutronCarbon','neutronLens','casReturn','interstellar'])
+  'toCassiopeia','cassiopeia','casEcho','casShock','casEjecta','casWeb','neutron','neutronCarbon','neutronLens','casReturn',
+  'toCrab','crab','crabSpin','crabBeam','crabSignal','crabWind','crabRing','crabWisps','crabJets',
+  'crabSynchrotron','crabFilaments','crabGuest','toEagle','eagle','eagleCluster','eaglePillars','eagleDepth','eagleEdge',
+  'eagleEggs','eagleCore','eagleDisk','eagleIgnition','eagleYoung','eagleJets','eagleShock','eagleVista','interstellar'])
 for(const l of [crossing,outer]){
   const chart=charts[l.i]
   assert.ok(chart.outer)
@@ -105,6 +111,32 @@ assert.equal(observationAt(voyagerStart).focus,'craft')
 assert.equal(observationAt(voyagerStart+25).focus,'record')
 assert.equal(observationAt(voyagerStart+40).focus,'departure')
 assert.equal(observationAt(lookbackStart),undefined)
+
+// A 180 ms frame at 8× can miss both ends of a reading's sound window.
+// Replay the actual panel transitions without relying on the machine's FPS.
+{
+  const panel={dataset:{},style:{setProperty(){}},querySelector:()=>null,querySelectorAll:()=>[]}
+  const cues=[],media=globalThis.matchMedia
+  try{
+    globalThis.matchMedia=()=>({matches:false})
+    const show=observationDisplay(panel,()=>cues.push(panel.dataset.body))
+    for(const id of ['crabJets','crabSynchrotron']){
+      const t=startOf(id)
+      show(t-.05,true,true,'en')
+      show(t+1.39,true,true,'en',t-.05)
+      show(t+1.55,true,true,'en',t+1.39)
+      show(t+1.55,true,true,'zh')
+    }
+    const t=startOf('crabGuest')
+    show(t+1.39,true,true,'en') // seek to the same position
+    show(t+.05,true,false)
+    show(t+1.49,true,true,'zh',t+.05) // resume an already visible reading
+    assert.deepEqual(cues,['crabJets','crabSynchrotron'])
+  }finally{
+    if(media===undefined)delete globalThis.matchMedia
+    else globalThis.matchMedia=media
+  }
+}
 const encounter=chapters[chapterAt(voyagerStart)]
 assert.equal(route.find(([id])=>id==='voyager')[1],'日球层外')
 assert.equal(chapterLabel(encounter,voyagerStart-.001).title,'日球层外')
@@ -375,4 +407,6 @@ testSiriusGeometry()
 testGiantGeometry()
 testCygnusGeometry()
 testCassiopeiaGeometry()
+testCrabGeometry()
+testEagleGeometry()
 testApproachTimes()

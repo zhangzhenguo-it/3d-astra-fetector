@@ -102,7 +102,7 @@ function classicRuntime(start:number,skip:boolean){
 const classicButtons=classics.map(({id,start,name,play})=>{
   return `<button type="button" class="classic-flight" data-classic="${id}" data-start="${start}" ${label(play)}>
     <span class="classic-mark" aria-hidden="true">${planet(id)}</span>
-    ${text(name)}<span class="classic-length">${classicRuntime(start,true)}</span>
+    ${text(name)}<span class="classic-length">${classicRuntime(start,false)}</span>
     <span class="classic-play" aria-hidden="true">${icon('play')}</span>
   </button>`
 }).join('')
@@ -137,6 +137,27 @@ export function updateEncounterEntry(now:number,language:Language){
   const i=chapters.findIndex(c=>c.id==='voyager')
   const button=document.querySelector<HTMLElement>('.entry[data-to="'+i+'"]')!
   button.innerHTML=entry(chapters[i],i,now,language)
+}
+
+// The chart uses short labels. A standalone question needs the host of
+// each compact object, and only the region before the surprise encounter.
+type FlightLeg=typeof flightPlan[number]
+const promptNames:Record<Language,Partial<Record<FlightLeg['to'],string>>>={
+  zh:{voyager:'日球层外',x1:'天鹅座 X-1 黑洞',neutron:'仙后座 A 中子星'},
+  en:{
+    moon:'the Moon',sun:'the Sun',heliosphere:'the heliopause',voyager:'interstellar space',
+    proxima:'Proxima Centauri',rigil:'Alpha Centauri A',toliman:'Alpha Centauri B',
+    x1:'the Cygnus X-1 black hole',neutron:'the Cassiopeia A neutron star',
+    crab:'the Crab Pulsar',eagle:'the Eagle Nebula'
+  }
+}
+export function flightQuestion(leg:FlightLeg,language:Language){
+  const target=promptNames[language][leg.to]??('stellar' in leg?targetNames[language][leg.to]:siteNames[language][leg.to])
+  const [start,end]=messages[language].skipLeg.split('{target}')
+  const name=document.createElement('span')
+  name.textContent=target
+  const gap=language==='zh'&&/[a-z0-9]$/i.test(target)?' ':''
+  return [start,name,gap+end]
 }
 
 const markers=chapters.slice(1).map(c=>'<i style="left:'+c.start*100/duration+'%"></i>').join('')
@@ -211,7 +232,7 @@ export function layout(){
   <header class="mast">
     <button class="brand" ${tip('home')} id="home">${logo}</button>
     <div class="header-buttons">
-      <button id="skip-light-years" class="control round" type="button" role="switch" aria-checked="true" ${label('skipLong')}>
+      <button id="skip-light-years" class="control round" type="button" role="switch" aria-checked="false" ${label('skipLong')}>
         ${text('skipLong')}<span class="skip-short" aria-hidden="true" data-copy="skipShort"></span><span class="switch" aria-hidden="true"></span>
       </button>
       ${control('sound','sound','mute','round')}

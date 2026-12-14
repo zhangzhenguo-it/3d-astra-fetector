@@ -1,6 +1,6 @@
 import './style.css'
 import { Stage } from './stage'
-import { layout,showSkipping,translateInterface,updateEncounterEntry } from './interface'
+import { flightQuestion,layout,showSkipping,translateInterface,updateEncounterEntry } from './interface'
 import { frameRateDisplay } from './frameRate'
 import { playerPoint,resizeViewport,viewport,type Orientation } from './viewport'
 import { setupRouteScroll } from './routeScroll'
@@ -294,9 +294,9 @@ function updateFlightPrompt(){
   }
   if(offer!==visibleFlight){
     visibleFlight=offer
-    const launch=offer.to==='deployment'
-    el('flight-question').textContent=launch?copy.skipLaunch:copy.skipLeg
-    el('flight-event').textContent=launch?copy.untilRelease:copy.untilArrival
+    const question=offer.leg?flightQuestion(offer.leg,language):[copy.skipLaunch]
+    el('flight-question').replaceChildren(...question)
+    el('flight-event').textContent=offer.leg?copy.untilArrival:copy.untilRelease
     countdown=0
     flightPrompt.hidden=false
   }

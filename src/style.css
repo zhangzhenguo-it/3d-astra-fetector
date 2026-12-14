@@ -251,7 +251,7 @@ h1,h2,h3,p{margin:0}
 .titles.off{opacity:0!important}
 body.clean,body.clean canvas{cursor:none}
 /* Align to the toolbar even as the other controls fade out. */
-.player{--prompt-width:clamp(236px,17.8cqw,330px)}
+.player{--prompt-width:clamp(276px,21.2cqw,382px)}
 #flight-prompt{
   position:absolute;right:var(--edge);top:calc(var(--mast-edge,80px) + clamp(8px,1.7cqh,16px));z-index:3;
   width:var(--prompt-width);padding:1em 1.05em;border-radius:14px;
@@ -267,7 +267,8 @@ body.clean,body.clean canvas{cursor:none}
 #flight-remaining{font-size:1.12em;margin:.22em 0 .65em;font-variant-numeric:tabular-nums}
 #flight-countdown{color:var(--amber);font-size:1.22em;font-weight:650}
 .flight-actions{font-weight:550}
-#flight-question{margin-right:auto}
+#flight-question{margin-right:auto;min-width:0;white-space:normal;text-wrap:balance}
+:root:lang(zh) #flight-question span{white-space:nowrap}
 .flight-actions button{
   text-shadow:inherit;height:2.6em;min-width:3.32em;border-radius:2em;font-weight:650;
   background:#ffffff12;border:1px solid #ffffff3d;touch-action:manipulation
@@ -299,17 +300,18 @@ body.clean,body.clean canvas{cursor:none}
 @container player (min-aspect-ratio:47/50) and (height<660px){
   #flight-prompt{
     display:grid;grid-template-columns:1fr 3em 3em;gap:0 .36em;
-    width:18.6em;padding:.32em .48em;
+    width:18.6em;padding:.22em .48em;
     line-height:1.22;text-align:left;font-size:clamp(10.5px,2.3cqh,13px);border-radius:11px
   }
-  #flight-note{display:block}
+  :root:lang(en) #flight-prompt{width:24.5em}
+  #flight-note{display:block;grid-area:2/1}
   #flight-note svg,#flight-note span+span{display:none}
-  #flight-remaining{grid-area:2/1;margin:0;font-size:.97em}
+  #flight-remaining{grid-area:3/1;margin:0;font-size:.97em}
   #flight-countdown{display:inline;font-size:1em}
   :root:lang(zh) #flight-countdown{word-spacing:-.2em}
   .flight-actions{display:contents}
-  #flight-question{grid-area:3/1;margin:0}
-  #flight-prompt button{grid-row:1/4;align-self:center;min-width:0;height:3em}
+  #flight-question{grid-area:1/1/2/-1;margin:0}
+  #flight-prompt button{grid-row:2/4;align-self:center;min-width:0;height:2.8em}
 }
 /* In portrait, fit the visible dial alongside the prompt. Only the
    chart moves back when the question is dismissed, never the buttons. */

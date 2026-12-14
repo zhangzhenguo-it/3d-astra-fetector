@@ -15,7 +15,7 @@ function scoreCue(data){
   const delay=(data.readUInt16BE(info+141)>>4)+529 // encoder + decoder delay
   // A seek to 29:05 can hit a false EOF in a 32-minute window. Keep
   // windows near 21 minutes. Prefer the opening of a long crossing so
-  // the default skip already selects the new window, away from readings.
+  // an automatic skip selects the new window, away from readings.
   const seconds=frames*1152/44100
   const count=Math.ceil(seconds/1320),cuts=[]
   for(let i=1;i<count;i++){

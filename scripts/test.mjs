@@ -31,7 +31,7 @@ const engine=process.env.BROWSER||'chrome'
 const mobile=process.env.MOBILE==='1'
 const wk=engine==='webkit'
 const flight=process.argv.includes('--flight')
-const useDefaultCrossings=flight&&process.env.SKIP_LONG==='1'
+const skipLongEnabled=flight&&process.env.SKIP_LONG==='1'
 const rate=Number(process.env.RATE||1)
 const englishFlight=flight&&process.env.LANGUAGE==='en'
 const browser=wk?await webkit.launch():engine==='firefox'?await firefox.launch():
@@ -97,9 +97,9 @@ try{
   await p.waitForFunction(()=>window.loaded||!document.getElementById('error').hidden,null,{timeout:45000})
   assert.deepEqual(errors,[])
   assert.equal((await read()).active,'title')
-  assert.equal((await read()).skipLong,true)
-  if(!useDefaultCrossings)await click('#skip-light-years')
-  assert.equal((await read()).skipLong,useDefaultCrossings)
+  assert.equal((await read()).skipLong,false)
+  if(skipLongEnabled)await click('#skip-light-years')
+  assert.equal((await read()).skipLong,skipLongEnabled)
   assert.equal(await p.locator('.entry').count(),chapters.length)
   assert.equal(await p.locator('.stop.voyager').count(),1)
   assert.match(await p.locator('.stop.voyager').getAttribute('title'),englishFlight?/^Beyond the heliopause · 11:56$/:/^日球层外 · 11:56$/)
@@ -203,14 +203,14 @@ try{
     assert.deepEqual(a.renderErrors,[])
     assert.deepEqual(errors,[])
     assert.deepEqual(a.names,chapters.map(ch=>englishFlight?ch.english:ch.title))
-    const crossings=useDefaultCrossings?longApproaches:[]
-    assert.equal(a.prompts,useDefaultCrossings?0:1)
+    const crossings=skipLongEnabled?longApproaches:[]
+    assert.equal(a.prompts,skipLongEnabled?0:1)
     assert.deepEqual(a.landings,crossings.map(l=>l.landing))
     const prompted=flightPlan.filter(l=>{
       const crossing=longApproaches.find(a=>a.to===l.to)
-      return !(useDefaultCrossings&&crossing)&&l.end-(crossing?.start??l.start)>10
+      return !(skipLongEnabled&&crossing)&&l.end-(crossing?.start??l.start)>10
     })
-    assert.deepEqual(a.invitations.map(t=>skipInvitation(t,useDefaultCrossings)?.to),['deployment',...prompted.map(l=>l.to)])
+    assert.deepEqual(a.invitations.map(t=>skipInvitation(t,skipLongEnabled)?.to),['deployment',...prompted.map(l=>l.to)])
     const retained=(start,end)=>!crossings.some(l=>start>=l.start&&end<=l.landing)
     assert.deepEqual(a.titles,a.names.filter((_,i)=>retained(titleTracks[i].start,titleTracks[i].end)),
       'A title was skipped or appeared twice')

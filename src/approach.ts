@@ -57,8 +57,8 @@ export function skipInvitation(t:number,skipLong:boolean){
 
 const key='astra.skipLightYears'
 export function initialSkipping(){
-  // A saved opt-out survives refreshes, including choices from earlier editions.
-  try{return localStorage.getItem(key)!=='false'}catch{return true}
+  // Only an explicit saved choice enables automatic skips.
+  try{return localStorage.getItem(key)==='true'}catch{return false}
 }
 export function rememberSkipping(enabled:boolean){
   // Some private windows and file URLs only allow an in-memory choice.

@@ -4,7 +4,7 @@ Press L to open the flight plan. Choose Flight legs to start at any departure. P
 
 ## Skip long crossings
 
-The switch in the upper right is on by default. When it is off, the player pauses once at departure for Alpha Centauri. Choose **Yes, turn on** or press Enter to jump to 50 AU from Proxima. Choose **No, play in full** to continue the whole crossing. Esc also continues in full. The browser remembers the setting across visits to the same page when local storage is available.
+The switch in the upper right is off by default. When it is off, the player pauses once at departure for Alpha Centauri. Choose **Yes, turn on** or press Enter to jump to 50 AU from Proxima. Choose **No, play in full** to continue the whole crossing. Esc also continues in full. The browser remembers the setting across visits to the same page when local storage is available.
 
 With the switch on, the player seeks to the approach as soon as the departure chapter begins. Turning it on mid-flight makes the same jump if the approach is still ahead. A paused player stays paused. Chapters and the progress bar keep their original timestamps.
 
@@ -21,13 +21,13 @@ With the switch on, the player seeks to the approach as soon as the departure ch
 
 The [entry times](../src/approach.ts) come from the same range curve as the chart and readout. Each classic flight starts at the corresponding point in the table. At 120 light-years from Cassiopeia A the whole remnant and the light echo still lie ahead. At 100 light-years from the Crab Pulsar the entire nebula comes into view before the probe enters the cage of filaments and the pulsar wind. All legs of one light-year or less play in full, including the last 0.82 light-years from the inner web of Cassiopeia A to its neutron star.
 
-## Skip this leg
+## Skipping a single flight
 
-If a flight to a new target takes **more than 10 seconds** from departure to arrival, a countdown appears below the upper-right toolbar. It follows the video timeline, so it stops on pause and runs twice as fast at 2×. Camera moves within a nebula, close-ups and views back at the same object do not trigger another prompt.
+If a flight to a new target takes **more than 10 seconds** from departure to arrival, a prompt below the upper-right toolbar names the destination and counts down to arrival. The countdown follows the video timeline, so it stops on pause and runs twice as fast at 2×. Camera moves within a nebula, close-ups and views back at the same object do not trigger another prompt.
 
 Choose **Yes** to jump to the approach for this leg. The player keeps your speed, pause state and long-crossing setting. Choose **No** to dismiss the prompt for this leg. If you do nothing, the flight continues and the prompt disappears at the approach point. The eight automatic jumps above suppress the prompt. With the switch off, a single jump uses the same entry time listed in the table.
 
-On shorter trips, the player uses a range of 50, 3 or 1 AU when that marker skips at least a quarter of the initial distance. Otherwise it keeps the last tenth of the distance to the flyby point. On the flight from Earth to the Moon, for instance, the prompt appears at 01:50.10 and **Yes** takes you to 01:59.71. The player calculates the exact timestamp from the route, leaving every shot available on the full timeline.
+On shorter trips, the player uses a range of 50, 3 or 1 AU when that marker skips at least a quarter of the initial distance. Otherwise it keeps the last tenth of the distance to the flyby point. On the flight from Earth to the Moon, for instance, “Skip the flight to the Moon?” appears at 01:50.10 and **Yes** takes you to 01:59.71. The player calculates the exact timestamp from the route, leaving every shot available on the full timeline.
 
 The launch has its own prompt at **00:15**. Choose **Yes** to watch **Deployment** from the first release action at **01:16**.
 
@@ -202,7 +202,7 @@ The camera passes a magnetic pole, then follows the wind out from kilometer scal
 
 ## From the Crab Pulsar to the Eagle Nebula
 
-With skipping off, the turn starts at 52:37. The chart opens at 52:53. A 37-second distant view from 53:16 to 53:53 leaves the probe visible as a glint against the moving foreground stars. The survey starts at 55:01, 144 seconds after departure. The [clock](../src/stellarClock.ts) compresses cruise and preserves the camera speed at both ends. Default playback and the **Pillars of Creation** shortcut enter at 54:51, keeping the wide view, local passes and departure.
+With skipping off, the turn starts at 52:37. The chart opens at 52:53. A 37-second distant view from 53:16 to 53:53 leaves the probe visible as a glint against the moving foreground stars. The survey starts at 55:01, 144 seconds after departure. The [clock](../src/stellarClock.ts) compresses cruise and preserves the camera speed at both ends. Automatic skipping and the **Pillars of Creation** shortcut enter at 54:51, keeping the wide view, local passes and departure.
 
 We use the center of the [Hubble WFC3 field](https://esahubble.org/images/heic1501a/) at RA 18ʰ18ᵐ52.72ˢ, Dec −13°50′21.97″ and an [adopted distance of 6,500 light-years](https://science.nasa.gov/missions/hubble/embryonic-stars-emerge-from-interstellar-eggs/). Scale each of the two unit sightlines by its adopted distance from the Solar System, then take the length of their difference. This gives 12,912 light-years to the Pillars, rounded to about 12,900 for the observation. The inset marks the Sun in the common plane of the two sightlines. Each tick represents 1,000 light-years. See [astrometry.ts](../src/astrometry.ts).
 

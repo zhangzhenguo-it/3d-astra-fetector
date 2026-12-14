@@ -131,6 +131,7 @@ export async function testApproachPlayer(page,click,mobile){
   assert.equal(await page.locator(toggle).getAttribute('aria-checked'),'false')
   const prompt=page.locator('#flight-prompt')
   const countdown=()=>page.locator('#flight-countdown').textContent()
+  const question=()=>page.locator('#flight-question').textContent()
   const checkPrompt=async()=>{
     assert.ok(await prompt.isVisible())
     const issues=await prompt.evaluate(el=>{
@@ -141,11 +142,13 @@ export async function testApproachPlayer(page,click,mobile){
       const style=getComputedStyle(el)
       if(style.backgroundColor!=='rgba(0, 0, 0, 0.18)'||style.opacity!=='1')errors.push('background')
       if(b.bottom>box('.seek').top||el.scrollWidth>el.clientWidth+1)errors.push('overflow')
+      const label=box('#flight-question')
       const chart=box('#star-chart'),s=chart.width/450
       if(s&&b.top<chart.top+307*s&&b.bottom>chart.top+55*s&&
         b.left<chart.left+350*s&&b.right>chart.left+100*s)errors.push('chart')
       for(const btn of el.querySelectorAll('button')){
         const r=btn.getBoundingClientRect()
+        if(label.right>r.left+.5&&label.bottom>r.top+.5&&label.top<r.bottom-.5)errors.push('question overlaps '+btn.id)
         if(r.right>b.right||!btn.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))errors.push(btn.id)
       }
       return errors
@@ -205,6 +208,7 @@ export async function testApproachPlayer(page,click,mobile){
   const moon=flightPlan[0],sun=flightPlan[1]
   await seek(moon.start)
   await checkPrompt()
+  assert.equal(await question(),'跳过飞往月球的航程？')
   assert.equal(await countdown(),'12 秒')
   await click('#flight-no')
   assert.ok((await state()).locked)
@@ -224,6 +228,7 @@ export async function testApproachPlayer(page,click,mobile){
     assert.ok(await prompt.isHidden(),'Scrubbing past the next leg must not undo a decline')
   }
   await seek(sun.start)
+  assert.equal(await question(),'跳过飞往太阳的航程？')
   assert.equal(await countdown(),'25 秒')
   const unlocked=await prompt.boundingBox()
   await click('#lock')
@@ -237,7 +242,7 @@ export async function testApproachPlayer(page,click,mobile){
   assert.equal((await state()).time,sun.start)
   assert.equal((await state()).language,'en')
   await page.keyboard.press('Escape')
-  assert.match(await prompt.textContent(),/Skip this leg\?/)
+  assert.equal(await question(),'Skip the flight to the Sun?')
   assert.equal(await countdown(),'25 s')
   // The chart fades up after departure. Its arrival must not displace
   // the buttons or cover them with a transparent canvas.
@@ -251,13 +256,17 @@ export async function testApproachPlayer(page,click,mobile){
     await page.waitForFunction(()=>astra.state.navDrawn)
     assert.deepEqual(await prompt.boundingBox(),before)
     await checkPrompt()
-    // Two departures use the upper part of the frame for navigation.
-    for(const to of ['venus','io']){
+    // Exercise both upper dials and a long name on a narrow display.
+    for(const [to,target] of [['venus','Venus'],['io','Io'],['neutron','the Cassiopeia A neutron star']]){
       await seek(flightPlan.find(l=>l.to===to).start+3)
       await page.waitForFunction(()=>astra.state.navDrawn)
+      assert.equal(await question(),'Skip the flight to '+target+'?')
       await checkPrompt()
     }
   }
+  await seek(flightPlan.find(l=>l.to==='voyager').start)
+  assert.equal(await question(),'Skip the flight to interstellar space?')
+  assert.doesNotMatch(await prompt.textContent(),/voyager/i)
   await seek(sun.start+3)
   await click('#lock')
   await checkPrompt()
@@ -267,17 +276,24 @@ export async function testApproachPlayer(page,click,mobile){
   await click('[data-language="zh"]')
   await page.keyboard.press('Escape')
   await seek(flightPlan.find(l=>l.to==='voyager').start)
+  assert.equal(await question(),'跳过飞往日球层外的航程？')
   assert.doesNotMatch(await prompt.textContent(),/旅行者|voyager/i)
   const first=longApproaches[0]
   await seek(first.start)
   assert.ok(await prompt.isHidden())
   await click('#crossing-no')
+  assert.equal(await question(),'跳过飞往比邻星的航程？')
   assert.equal(await countdown(),'20 秒')
   await page.focus('#play')
   await jumpOnce(first.landing,enterYes)
-  for(const landing of [casClassicStart,crabClassicStart,eagleClassicStart]){
+  for(const [landing,expected] of [
+    [casClassicStart,'跳过飞往仙后座 A 的航程？'],
+    [crabClassicStart,'跳过飞往蟹状星云脉冲星的航程？'],
+    [eagleClassicStart,'跳过飞往鹰状星云的航程？']
+  ]){
     const leg=longApproaches.find(a=>a.landing===landing)
     await seek(leg.start)
+    assert.equal(await question(),expected)
     if(landing===eagleClassicStart)assert.equal(await countdown(),'2 分 24 秒')
     await jumpOnce(landing)
   }

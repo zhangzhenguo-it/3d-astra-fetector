@@ -3,12 +3,15 @@
 import {writeFileSync} from 'node:fs'
 import {duration, clockSegments, voyagerStart} from '../../src/voyage.ts'
 import {barnardPlanets,barnardStops,barnardWorlds} from '../../src/barnard.ts'
+import {stops} from '../../src/centauri.ts'
 import {siriusStops} from '../../src/sirius.ts'
 import {giantStops,giantDayRate,periodDays} from '../../src/arcturus.ts'
 import {passTimes} from '../../src/belt.ts'
 writeFileSync('.work/voyage-clock.h', [
 'constexpr float planetDays[]={'+barnardWorlds.map(id=>barnardPlanets[id].days+'f').join(',')+'};',
 'constexpr float planetArrivals[]={'+barnardWorlds.map(id=>barnardStops[id]).join(',')+'};',
+'constexpr float proximaTurn='+stops.proximaFlight+',proximaTime='+stops.proxima+',tripleTime='+stops.triad+';',
+'constexpr float barnardStart='+barnardStops.outbound+',barnardTurn='+barnardStops.transfer+',barnardTime='+barnardStops.barnard+',quartetTime='+barnardStops.quartet+';',
 'constexpr float primaryTime='+siriusStops.siriusA+',dwarfTime='+siriusStops.siriusB+',alignmentTime='+siriusStops.alignment+';',
 'constexpr double duration='+duration+';',
 'constexpr float siriusStart='+siriusStops.toSirius+',siriusTurn='+siriusStops.siriusFlight+',dwarfTransfer='+siriusStops.toDwarf+',binaryView='+siriusStops.siriusPair+';',

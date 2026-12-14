@@ -2,6 +2,7 @@
 // flight. Read the framebuffer only for numeric comparisons.
 import assert from 'node:assert/strict'
 import {Euler} from 'three'
+import {stellarKeyTime,stellarScreenTime as playback} from '../src/stellarClock.ts'
 import {AU,binaryBearing,binaryLY,discAtRange,lightYear,planets,proximaLY,
   radii,separationAB,separationC,starIds,stars,stellarLegs,stellarTransit,stellarWindows,stops} from '../src/centauri.ts'
 import {activePole,centauriAxis,crossingAxis,crossingDistance,orientStar,starMotion,stellarFraming,stellarSky,stellarSpin,targetViews} from '../src/centauriView.ts'
@@ -17,25 +18,28 @@ const probeRadius=6.05 // bound on the deployed mesh, verified in WebGL below
 
 function testCrossing(ar){
   const axis=crossingAxis(ar)
-  let previous=stellarFraming(806,ar).z
-  const near=stellarFraming(812.8,ar).z
-  assert.ok(stellarFraming(827,ar).z>14*near)
-  assert.ok(stellarFraming(839,ar).z<3*near)
-  for(let i=806*60;i<=841*60;i++){
+  const near=stellarFraming(playback(812.8),ar).z
+  assert.ok(stellarFraming(playback(827),ar).z>14*near)
+  assert.ok(stellarFraming(playback(839),ar).z<3*near)
+  let previous,held=0
+  const end=playback(841)
+  for(let i=Math.ceil(playback(806)*60);i<=end*60;i++){
     const t=i/60,{x,y,z}=stellarFraming(t,ar),ship=screen(x,y,z,ar)
     const wing=Math.asin(probeRadius/ship.length())
-    assert.ok(Math.abs(z/previous-1)<.01,'Abrupt change of scale at '+t)
+    if(previous)assert.ok(Math.abs(Math.log(z/previous))<.034,'Abrupt change of scale at '+t)
     previous=z
     for(const v of targetViews(t,ar).list){
       const ray=screen(v.x,v.y,1,ar)
       assert.ok(ray.angleTo(ship)>wing+Math.atan(v.d*halfH)+.012,'Wing over '+v.id+' at '+t+' ar '+ar)
-      if(v.id==='proxima'&&t>=821&&t<=831){
-        const [yaw,pitch,roll]=track(t,stellarSky)
+      if(v.id==='proxima'&&t>=stops.crossing+10.25&&t<=stops.crossing+14.25){
+        held++
+        const [yaw,pitch,roll]=track(stellarKeyTime(t),stellarSky)
         ray.applyEuler(new Euler(pitch,yaw,roll,'YXZ'))
         assert.ok(ray.angleTo(axis)<rad&&z>340&&v.d<.00001,'Lost the long shot at '+t)
       }
     }
   }
+  assert.ok(held>=4*60,'Insufficient wide shot of the flight to Proxima')
 }
 
 export function testCentauriGeometry(){
@@ -47,10 +51,10 @@ export function testCentauriGeometry(){
   close(separationAB,18.132,.002)
   close(separationC,12200,50)
   close(stellarLegs[0].length/lightYear,proximaLY)
-  close(crossingDistance(799,null),0)
-  close(crossingDistance(800,stellarTransit(800)),0)
-  close(crossingDistance(850,stellarTransit(850)),proximaLY)
-  close(crossingDistance(1088,null),proximaLY)
+  close(crossingDistance(stops.deepSpace,null),0)
+  close(crossingDistance(stops.proximaFlight,stellarTransit(stops.proximaFlight)),0)
+  close(crossingDistance(stops.proxima,stellarTransit(stops.proxima)),proximaLY)
+  close(crossingDistance(stops.triad,null),proximaLY)
   assert.equal(stellarLegs[2].simulation,true)
   assert.ok(separationC>separationAB*600)
   for(const w of stellarWindows){
@@ -93,13 +97,13 @@ export function testCentauriGeometry(){
   for(const ar of aspects){
     testCrossing(ar)
     // The bearing is calculated on the unit sphere, including in portrait.
-    for(const t of [801,810,816,822,824]){
+    for(const t of [801,810,816,822,824].map(playback)){
       const a=disc('rigil',t,ar),c=disc('proxima',t,ar)
       if(a)close(screen(a.x,a.y,1,ar).angleTo(screen(c.x,c.y,1,ar)),binaryBearing(stellarTransit(t).fromKm))
     }
     for(const id of starIds){
       const t=starMotion[id].apex
-      const {x,y,d}=disc(id,t,ar)
+      const {x,y,d}=disc(id,playback(t),ar)
       const ray=screen(x,y,1,ar).normalize()
       const r=d*halfH/Math.hypot(1,d*halfH)
       const normal=activePole.clone().applyEuler(stellarSpin(id,t)).applyQuaternion(orientStar(id,ar))
@@ -123,7 +127,7 @@ export function testCentauriGeometry(){
     }
     // Compare the actual sightlines, not just screen-space radii. Two
     // bright sources must never eclipse one another in the wide hold.
-    for(let frame=1084*60;frame<=1098*60;frame++){
+    for(let frame=(stops.triad+17)*60;frame<=(stops.triad+31)*60;frame++){
       const t=frame/60,{list,system}=targetViews(t,ar)
       const {x,y,z}=stellarFraming(t,ar),probe=screen(x,y,z,ar)
       const wing=Math.asin(probeRadius/probe.length())
@@ -187,10 +191,12 @@ export async function testCentauriUnits(page,language){
 
 // Check the camera uniforms at 60 Hz without submitting thousands of
 // draws, then sample the actual graded halo on either side of each old
-// switch point. The flare on the surface at 861 s is a separate event.
+// switch point. The subsequent flare on the surface is a separate event.
 async function testApproachLight(page){
-  const result=await page.evaluate(async pair=>{
-    await astra.frame(827)
+  const pair=centauriAxis(page.viewportSize().width/page.viewportSize().height).multiplyScalar(binaryLY).toArray()
+  const samples=[[3,843.8],[3,844.2],[3,845.8],[1,993.33],[2,1038.93]].map(([slot,t])=>[slot,playback(t)])
+  const result=await page.evaluate(async ({pair,samples,stops,wide})=>{
+    await astra.frame(wide)
     const c=stage.cinema,j=stage.journey,gl=c.renderer.getContext()
     const baseline=stage.sky.u.baseline.value
     const field=c.scene.children.find(o=>o.geometry?.attributes.inverseRange)
@@ -206,7 +212,7 @@ async function testApproachLight(page){
     const pixel=-2*dot.position.z/(h*c.camera.projectionMatrix.elements[5])
     const span=Math.ceil(dot.scale.x/pixel),strip=new Uint8Array(2*span*6*4)
     const rays=()=>{
-      c.draw(827)
+      c.draw(wide)
       gl.readPixels(Math.round(w*(1+pt.x)/2)-span,Math.round(h*(1+pt.y)/2)-3,
         2*span,6,gl.RGBA,gl.UNSIGNED_BYTE,strip)
       let sum=0
@@ -226,16 +232,22 @@ async function testApproachLight(page){
     dot.position.y=origin
     if(Math.min(...energy)<=0||Math.max(...energy)>1.06*Math.min(...energy))
       throw Error('Flickering diffraction streak '+energy)
-    let maxStep=0
-    for(const [a,b] of [[839,850],[988,999],[1031,1043],[1067,1113]]){
+    let maxStep=0,steer=0,previousKey
+    for(const [a,b] of [[stops.proximaFlight,stops.proxima+.1],[stops.rigil-11,stops.rigil],
+        [stops.toliman-12,stops.toliman],[stops.triad,stops.outbound+4]]){
       let last
       for(let frame=a*60;frame<=b*60;frame++){
         const t=frame/60
         stage.start()
         j.draw(t)
+        if(t>=stops.proxima-4&&t<=stops.proxima+.1){
+          const key=stage.sun.position.clone().sub(stage.craft.root.position)
+          if(previousKey)steer=Math.max(steer,key.angleTo(previousKey))
+          previousKey=key
+        }
         const values=c.flares.slice(1).map(light=>light.z)
         const sum=values.reduce((a,b)=>a+b,0)
-        if(!(sum>=0&&sum<.54)||t>=1084&&t<=1098&&values.some(v=>v<=0))
+        if(!(sum>=0&&sum<.54)||t>=stops.triad+17&&t<=stops.triad+31&&values.some(v=>v<=0))
           throw Error('Missing or overexposed light at '+t)
         values.push(sum,c.exposure)
         if(last)for(let i=0;i<values.length;i++)maxStep=Math.max(maxStep,Math.abs(values[i]-last[i]))
@@ -262,23 +274,24 @@ async function testApproachLight(page){
       return lum/n
     }
     let jump=0
-    for(const [slot,at] of [[3,843.8],[3,844.2],[3,845.8],[1,993.33],[2,1038.93]]){
+    for(const [slot,at] of samples){
       const frame=Math.round(at*60)
       jump=Math.max(jump,Math.abs(halo(slot,frame/60)-halo(slot,(frame-1)/60)))
     }
     await astra.frame(770)
     if(baseline.lengthSq()||c.flares.slice(1).some(v=>v.z))throw Error('Light leaked into the Solar System')
-    return {maxStep,jump}
-  },centauriAxis(page.viewportSize().width/page.viewportSize().height).multiplyScalar(binaryLY).toArray())
-  assert.ok(result.maxStep<.006&&result.jump<6,'Sudden light on approach '+JSON.stringify(result))
-  console.log('Stellar approaches. Peak lens step',result.maxStep.toFixed(4),'sampled halo change',result.jump.toFixed(2))
+    return {maxStep,jump,steer}
+  },{pair,samples,stops,wide:playback(827)})
+  assert.ok(result.maxStep<.006&&result.jump<6&&result.steer<.023,'Sudden light on approach '+JSON.stringify(result))
+  console.log('Stellar approaches. Peak lens step',result.maxStep.toFixed(4),'sampled halo change',result.jump.toFixed(2),'light turn',result.steer.toFixed(4))
 }
 
 export async function testCentauri(page){
   await testApproachLight(page)
   await testCentauriUnits(page,'zh')
-  const sample=[['proxima',855],['proximaD',902],['proximaB',939],['rigil',1004],['toliman',1048]]
-  const result=await page.evaluate(async ({visits,sample,probeRadius})=>{
+  const sample=[['proxima',5],['proximaD',7],['proximaB',6],['rigil',5],['toliman',5]]
+    .map(([id,age])=>[id,stops[id]+age])
+  const result=await page.evaluate(async ({visits,sample,probeRadius,stops,flare})=>{
     const c=stage.cinema,j=stage.journey,gl=c.renderer.getContext()
     const {x:w,y:h}=c.resolution
     const pixels=t=>{
@@ -336,15 +349,15 @@ export async function testCentauri(page){
       body.u.clock.value-=3
       live.push(disk(id,a,b))
     }
-    await astra.frame(861.4)
+    await astra.frame(flare)
     const burst=j.centauri.bodies.proxima
     const location=burst.activeRegion.project(c.camera)
     if(Math.abs(location.x)>.8||Math.abs(location.y)>.8||!burst.loops.visible||!burst.corona.visible)
       throw Error('Missed Proxima flare')
-    const flash=pixels(861.4)
+    const flash=pixels(flare)
     burst.u.burst.value=0;c.flare.z=0
-    const contrast=maximum(flash,pixels(861.4))
-    await astra.frame(1088)
+    const contrast=maximum(flash,pixels(flare))
+    await astra.frame(stops.triad+21)
     if(!j.centauri.paths.group.visible||!document.getElementById('observation').hidden||
       +document.querySelector('.titles').style.opacity>0)throw Error('Interrupted triple shot')
     const probe=stage.craft.root,point=probe.position.clone()
@@ -358,18 +371,18 @@ export async function testCentauri(page){
       }
     })
     if(radius<5.45||radius>probeRadius)throw Error('Unexpected deployed radius '+radius)
-    const a=pixels(1088)
+    const a=pixels(stops.triad+21)
     const colors=['rigil','toliman','proxima'].map(id=>disk(id,a))
-    await astra.frame(1105.6)
+    await astra.frame(stops.outbound+.6)
     if(j.frontier.system.visible)throw Error('Sun reappeared during the final dolly')
-    const ending=pixels(1105.6)
+    const ending=pixels(stops.outbound+.6)
     await astra.frame(770)
     if(j.centauri.root.visible||!j.frontier.system.visible)throw Error('System leaked across a seek')
-    await astra.frame(1105.6)
-    const again=maximum(ending,pixels(1105.6))
-    await astra.frame(1088)
-    const replay=maximum(a,pixels(1088))
-    await astra.frame(1129)
+    await astra.frame(stops.outbound+.6)
+    const again=maximum(ending,pixels(stops.outbound+.6))
+    await astra.frame(stops.triad+21)
+    const replay=maximum(a,pixels(stops.triad+21))
+    await astra.frame(stops.transfer+1)
     if(j.frontier.system.visible||j.centauri.root.visible||!j.barnard.root.visible)
       throw Error('The camera did not leave Alpha Centauri')
     for(const {id,start} of visits){
@@ -377,7 +390,7 @@ export async function testCentauri(page){
       if(document.querySelector('#observation').dataset.body!==id)throw Error('Seek missed '+id)
     }
     return {colors,replay,again,contrast,live}
-  },{visits:stellarWindows,sample,probeRadius})
+  },{visits:stellarWindows,sample,probeRadius,stops,flare:playback(starMotion.proxima.apex)})
   const {colors,replay,again,contrast,live}=result
   for(const {id,n,color,rms,change} of live){
     assert.ok(n>150&&color[0]>55&&rms>3,id+' has no surface detail '+JSON.stringify(live))

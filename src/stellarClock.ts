@@ -1,21 +1,42 @@
 import {track,type Track} from './math.ts'
 
-// Each pair is [seconds on the player, seconds on the original camera rig].
-// Keep every pose, sky bearing and depth key. Give the turns and the long
-// holds more time than a uniform speed-up, and meet the flybys at unit speed.
+// [Seconds since departure, original camera cue]. Keep the full motion
+// of each shot, easing the camera into the turn, wide hold and final
+// approach. The neighbouring surveys play at their original speed.
+const centauri:Track=[
+  [0,785],[.5,785.5],[1.4,787.6],[3.42,791.8],[4.3,794.5],[5,798],[5.75,800],
+  [6.85,806],[8.2,813],[9.5,818],[10.25,821],[14.25,830],
+  [15.9,839],[16.55,842.6],[17.45,845.4],[18.6,847.8],
+  [19.45,849.35],[19.85,849.85],[20,850]
+]
+const barnard:Track=[
+  [0,1105],[.6,1105.6],[1.5,1107.6],[3.65,1111.8],[4.7,1115],[6.5,1125],
+  [7.45,1130],[8.53,1134.5],[9.56,1139],[11.45,1147],[12.5,1153],[17.5,1169],
+  [18.17,1173.5],[18.95,1177.9],[19.73,1183.5],[20.4,1187],
+  [21,1190.5],[22.6,1196.5],[23.6,1199.6],[23.85,1199.85],[24,1200]
+]
 const sirius:Track=[
-  [1450,1450],[1450.5,1450.5],[1452.5,1458],[1455.5,1470],[1457,1475],
-  [1458.36,1478.85],[1459.5,1481.55],[1462.35,1487],[1463.5,1490],[1466,1506],
-  [1472.5,1534],[1475.61,1556.25],[1476.56,1561.55],[1477.93,1566.65],
-  [1479.73,1574.73],[1479.9,1574.9],[1480,1575]
+  [0,1450],[0.5,1450.5],[2.5,1458],[5.5,1470],[7,1475],
+  [8.36,1478.85],[9.5,1481.55],[12.35,1487],[13.5,1490],[16,1506],
+  [22.5,1534],[25.61,1556.25],[26.56,1561.55],[27.93,1566.65],
+  [29.73,1574.73],[29.9,1574.9],[30,1575]
 ]
 const arcturus:Track=[
-  [1660,1755],[1661,1756],[1665,1765],[1668.5,1772],[1671,1777.5],[1671.5,1778],[1672,1778.5],
-  [1674.25,1782.5],[1681.5,1792],[1683,1794],[1694,1816],
-  [1697.45,1826.5],[1701.1,1836.2],[1703,1839.65],[1705.05,1843.5],[1705.95,1845.63],
-  [1707.11,1849.61],[1707.35,1849.85],[1707.5,1850]
+  [0,1755],[1,1756],[5,1765],[8.5,1772],[11,1777.5],[11.5,1778],[12,1778.5],
+  [14.25,1782.5],[21.5,1792],[23,1794],[34,1816],
+  [37.45,1826.5],[41.1,1836.2],[43,1839.65],[45.05,1843.5],[45.95,1845.63],
+  [47.11,1849.61],[47.35,1849.85],[47.5,1850]
 ]
-const crossings=[sirius,arcturus]
+// Resolve absolute player times once. Shortening an earlier crossing
+// shifts later chapters without editing their curves or their durations.
+const crossings:Track[]=[]
+let saved=0
+for(const leg of [centauri,barnard,sirius,arcturus]){
+  const start=leg[0][1]-saved
+  const [duration,last]=leg.at(-1)!
+  crossings.push(leg.map(([elapsed,cue])=>[start+elapsed,cue]))
+  saved=last-(start+duration)
+}
 const rates={start:[1],end:[1]}
 export function stellarKeyTime(sec:number){
   let offset=0

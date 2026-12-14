@@ -1,6 +1,6 @@
 import {stellarKeyTime} from './stellarClock.ts'
 import * as T from 'three'
-import {barnardPlanets,barnardStops as stops,barnardWorlds,type BarnardWorld} from './barnard'
+import {barnardPlanets,barnardKeys,barnardStops,barnardWorlds,type BarnardWorld} from './barnard'
 import {barnardAxes,barnardDistance,barnardFraming,barnardSky,barnardViews,deepHold,localLegs} from './barnardView'
 import {BarnardPlanet} from './barnardWorld'
 import {stellarTransit} from './centauri'
@@ -51,7 +51,7 @@ export class BarnardScene{
   readonly planets={} as Record<BarnardWorld,BarnardPlanet>
   readonly paths=new PlanetTracks()
   private readonly windows=localLegs.map(({to,end},i)=>({
-    id:to,start:end-13,end:(localLegs[i+1]?.start??stops.quartet)+7
+    id:to,start:end-13,end:(localLegs[i+1]?.start??barnardStops.quartet)+7
   }))
   private readonly overview:Promise<void>
   private loaded=false
@@ -93,13 +93,13 @@ export class BarnardScene{
       this.axes=barnardAxes(ar)
       this.aspect=ar
     }
-    const f=stellarTransit(sec),distance=barnardDistance(t,f)
-    const nominal=Math.min(528,499+t-stops.outbound)
+    const f=stellarTransit(sec),distance=barnardDistance(sec,f)
+    const nominal=Math.min(528,499+t-barnardKeys.outbound)
     const base=dolly(nominal,ar)
     const next=barnardFraming(sec,ar)
     // Continue the same deployed spacecraft, attitude, motion and pitch
     // of the starfield from the previous frame, including after a seek.
-    const handover=smooth(stops.transfer,1134,t)
+    const handover=smooth(barnardKeys.transfer,1134,t)
     const x=mix(base.x,next.x,handover),y=mix(base.y,next.y,handover)
     const pitch=mix(base.rx,next.rx,handover),bank=mix(base.rz,next.rz,handover)
     const yaw=mix(base.ry+6*TAU,next.ry,handover)
@@ -113,7 +113,7 @@ export class BarnardScene{
     craft.thrust(impulse,t,cruise*2*z*halfH*Math.max(.01,6.5/height))
     if(nominal<528)journey.frontier?.drift(nominal)
     const view=barnardSky(sec,ar,this.axes.axis)
-    const slew=smooth(stops.transfer,1142,t)
+    const slew=smooth(barnardKeys.transfer,1142,t)
     for(let i=0;i<4;i++)view[i]=mix(base.sky[i]+(i===0?TAU:0),view[i],slew)
     sky.aim(ar,height,t,view[0],view[1],view[2])
     sky.u.baseline.value.copy(this.axes.start).addScaledVector(this.axes.axis,distance)
@@ -129,12 +129,12 @@ export class BarnardScene{
     }
     this.star.hide()
     this.paths.group.visible=false
-    if(system)this.paths.draw(system,t-stops.quartet)
+    if(system)this.paths.draw(system,t-barnardKeys.quartet)
     for(const body of Object.values(this.planets))body.hide()
     for(const v of list){
       if(v.id==='barnard')this.star.show(v,t,ar,height)
       else{
-        const near=this.windows.some(w=>w.id===v.id&&t>=w.start&&t<w.end)
+        const near=this.windows.some(w=>w.id===v.id&&sec>=w.start&&sec<w.end)
         this.planets[v.id].show(v,t,ar,height,near)
       }
     }

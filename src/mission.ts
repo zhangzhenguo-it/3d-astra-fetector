@@ -94,8 +94,8 @@ const itinerary:Itinerary=[
 // the turn away from the Sun, all chapters use the flight clock directly.
 const nextSystem:Itinerary=[
   [stops.crossing,'crossing','飞向南门二','To Alpha Centauri',
-    ['太阳渐渐隐入群星，Astra 号转向南门二。','The Sun fades into the star field as Astra turns toward Alpha Centauri.'],
-    ['即使是光，飞到最近的比邻星也要四年多。','Even light takes over four years to reach Proxima Centauri.']],
+    ['太阳渐渐隐入群星，Astra 号转向南门二。','The Sun fades. Astra turns toward Alpha Centauri.'],
+    ['即使是光，飞到最近的比邻星也要四年多。','Light takes over four years to reach Proxima.']],
   [stops.proxima,'proxima','比邻星','Proxima Centauri',
     ['南门二 C 是一颗红矮星，也是离太阳最近的恒星。','Alpha Centauri C is a red dwarf, the nearest star to the Sun.'],
     ['一道耀斑突然照亮了探测器的太阳翼。','A flare lights up Astra’s solar arrays.']],
@@ -115,8 +115,8 @@ const nextSystem:Itinerary=[
     ['镜头拉远，双星的轨道逐渐显现。','The two orbits emerge as the view widens.'],
     ['遥远的比邻星也与双星引力相连。','Gravity binds distant Proxima to the pair.']],
   [stops.outbound,'toBarnard','飞向巴纳德星','To Barnard’s Star',
-    ['南门二的三颗恒星在身后渐渐合成一点。','The three lights of Alpha Centauri recede behind Astra.'],
-    ['从南门二到巴纳德星，光也要走近六年半。','Light takes nearly six and a half years to cross this gap.']],
+    ['南门二的三颗恒星在身后渐渐合成一点。','Three stars fade into a single point.'],
+    ['从南门二到巴纳德星，光也要走近六年半。','Light takes nearly 6½ years to cross this gap.']],
   [stops.barnard,'barnard','巴纳德星','Barnard’s Star',
     ['这颗暗淡的红矮星，可能已有一百亿岁。','This faint red dwarf may be ten billion years old.'],
     ['它是离太阳最近的单星，约每 142 天自转一周。','The nearest single star to the Sun spins once in about 142 days.']],
@@ -248,7 +248,7 @@ function surveyCues(ch:Chapter):Cue[]{
   const at=(a:number,b:number,zh=observation,en=observationEn):Cue=>[start+a,start+b,zh,en]
   const intro=at(0,6.5,brief,briefEn)
   switch(id){
-    case 'crossing':return [intro,at(7.4,14.2)]
+    case 'crossing':return [at(0,3.05,brief,briefEn),at(3.2,6.25)]
     case 'proxima':return [intro,at(11.2,16.6),at(19,25.5,
       '炽热的等离子体沿着磁力线弯成巨大的拱。','Hot plasma traces huge arches along the star’s magnetic field.')]
     case 'proximaD':return [intro,at(8.5,15.4),at(16,21.4,
@@ -260,7 +260,7 @@ function surveyCues(ch:Chapter):Cue[]{
     case 'toliman':return [intro,at(10.1,17.5)]
     case 'triad':return [at(0,4.5,brief,briefEn),at(4.8,9.6,
       '全景压缩了星间距离，放大了恒星。','Distances are compressed and the stars enlarged.'),at(9.9,14.5)]
-    case 'toBarnard':return [intro,at(8.6,16.5)]
+    case 'toBarnard':return [at(0,3.3,brief,briefEn),at(3.5,6.95)]
     case 'barnard':return [intro,at(7.4,14.3),at(16.6,24.1,
       '从地球望去，它每年在星空中移动约 10.4 角秒。','Seen from Earth, it moves about 10.4 arcseconds across the sky each year.')]
     case 'barnardD':return [intro,at(7.5,13.3),at(15.4,22.2,

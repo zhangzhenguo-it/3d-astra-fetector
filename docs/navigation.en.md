@@ -65,54 +65,54 @@ Most legs interpolate along the straight line between endpoints. The line from T
 
 ## From the Solar System to Alpha Centauri
 
-Astra turns toward Alpha Centauri at 13:05. At 13:20 the chart switches to stellar distances and orbital solutions. A single position parameter drives the moving gold dot, the range and the apparent diameter on approach. The units change from light-years to AU to kilometers. One light-year covers the distance light travels in 365.25 days.
+Astra turns toward Alpha Centauri at 13:05 and reaches Proxima 20 seconds later. The interstellar leg begins at 13:10.75, when the chart switches to stellar distances and orbital solutions. A single position parameter drives the moving gold dot, the range and the apparent diameter on approach. The units change from light-years to AU to kilometers. One light-year covers the distance light travels in 365.25 days.
 
-On the way to Proxima, the camera passes the solar arrays and falls behind until Astra is a sliver of light against the Milky Way. As the probe covers distance, nearby stars shift more than distant ones against the Galactic background. The background stars have simulated positions and distances. The widening angle between Proxima and the binary comes from the distances between the Sun, Proxima and the binary’s center of mass.
+On the way to Proxima, the camera passes the solar arrays and falls behind until Astra is a sliver of light against the Milky Way. The camera holds this wide view from 13:15.25 to 13:19.25. As the probe covers distance, nearby stars shift more than distant ones against the Galactic background. The background stars have simulated positions and distances. The widening angle between Proxima and the binary comes from the distances between the Sun, Proxima and the binary’s center of mass.
 
 | Time | Leg | Reference separation | One-way light time |
 | --- | --- | ---: | ---: |
-| 13:20 – 14:10 | Sun → Proxima Centauri | About 4.24 ly | 4.24 years |
-| 14:39 – 14:55 | Proxima → Proxima d | About 4.31 million km | 14.4 s |
-| 15:17 – 15:33 | Proxima d → Proxima b | Model distance of 5.12 million km | 17.1 s |
-| 15:59 – 16:39 | Proxima b → Alpha Centauri A | About 12,200 AU | 70.5 days |
-| 17:03 – 17:23 | Alpha Centauri A → B | About 18.13 AU | 2 h 31 min |
+| 13:10.75 – 13:25 | Sun → Proxima Centauri | About 4.24 ly | 4.24 years |
+| 13:54 – 14:10 | Proxima → Proxima d | About 4.31 million km | 14.4 s |
+| 14:32 – 14:48 | Proxima d → Proxima b | Model distance of 5.12 million km | 17.1 s |
+| 15:14 – 15:54 | Proxima b → Alpha Centauri A | About 12,200 AU | 70.5 days |
+| 16:18 – 16:38 | Alpha Centauri A → B | About 18.13 AU | 2 h 31 min |
 
 - The [NIRPS study](https://arxiv.org/abs/2507.21751) places Proxima at about 1.3012 parsecs. Planets d and b have semimajor axes of about 0.02881 AU and 0.04848 AU. The chart illustrates two circular orbits in one plane, assuming the planets lie 44° apart as seen from their star. The distance between the planets applies only to this illustration.
 - [Akeson et al.](https://arxiv.org/abs/2104.10086) supply the orbital elements and parallax. Solving Kepler’s equation with the elements in Table 8 at the Solar System reference date gives about 18.13 AU between A and B. The outer orbit in Table 10 gives a distance of about 12,200 AU. The flight to A uses Proxima’s separation from the binary barycenter as an approximation, neglecting the small offsets at each end.
-- At 17:47, the camera reveals the ellipses around the binary’s common center of mass. A and B are about 670 times closer together than Proxima is to the pair. The wide shot scales the inner orbit, outer separation and stars independently and shows the orbital motion in time-lapse. Clouds, ice and rocks on the planets are artistic interpretations.
+- At 17:02, the camera reveals the ellipses around the binary’s common center of mass. A and B are about 670 times closer together than Proxima is to the pair. The wide shot scales the inner orbit, outer separation and stars independently and shows the orbital motion in time-lapse. Clouds, ice and rocks on the planets are artistic interpretations.
 
-See [centauri.ts](../src/centauri.ts) for the measurements and flight legs, [stellarChart.ts](../src/stellarChart.ts) for local charts and [trinity.ts](../src/trinity.ts) for the wide shot. At 18:25 Astra heads back into interstellar space.
+See [centauri.ts](../src/centauri.ts) for the measurements and flight legs, [stellarChart.ts](../src/stellarChart.ts) for local charts and [trinity.ts](../src/trinity.ts) for the wide shot. At 17:40 Astra heads back into interstellar space.
 
 ## From Alpha Centauri to Barnard’s Star
 
-Astra leaves the triple at 18:25. The interstellar chart begins at 18:45. The camera falls behind and watches the spacecraft dwindle to a point of light. Dust rushes past while nearby stars show more parallax than the distant Milky Way. Only late in the approach does the point ahead resolve into a red disk with starspots and prominences.
+Astra leaves the triple at 17:40 and reaches Barnard’s Star 24 seconds later. The charted crossing begins at 17:46.5. The camera falls behind as the spacecraft dwindles to a point of light and holds a wide view from 17:52.5 to 17:57.5. Dust rushes past while nearby stars show more parallax than the distant Milky Way. Only late in the approach does the point ahead resolve into a red disk with starspots and prominences.
 
 | Playback time | Leg | Center-to-center distance | Light time |
 | --- | --- | ---: | ---: |
-| 18:45 – 20:00 | Alpha Centauri AB barycenter → Barnard’s Star | About 6.47 ly | 6.47 years |
-| 20:31 – 20:50 | Barnard’s Star → d | About 2.81 million km | 9.38 s |
-| 21:17 – 21:35 | d → b | Model distance of 3.26 million km | 10.9 s |
-| 22:02 – 22:22 | b → c | Model distance of 4.19 million km | 14.0 s |
-| 22:50 – 23:10 | c → e | Model distance of 5.90 million km | 19.7 s |
+| 17:46.5 – 18:04 | Alpha Centauri AB barycenter → Barnard’s Star | About 6.47 ly | 6.47 years |
+| 18:35 – 18:54 | Barnard’s Star → d | About 2.81 million km | 9.38 s |
+| 19:21 – 19:39 | d → b | Model distance of 3.26 million km | 10.9 s |
+| 20:06 – 20:26 | b → c | Model distance of 4.19 million km | 14.0 s |
+| 20:54 – 21:14 | c → e | Model distance of 5.90 million km | 19.7 s |
 
 Barnard’s Star lies about 5.96 light-years from the Sun. The crossing uses the AB barycenter in [Akeson et al., Tables 8 and 9](https://arxiv.org/pdf/2104.10086#page=16) and GJ 699 in [González Hernández et al., Table 2](https://arxiv.org/pdf/2410.00569#page=5). The calculation propagates the AB direction to J2016 with its proper motion, converts both parallaxes to distances from the Sun and takes the separation of the two positions in three dimensions. It holds both distances fixed and neglects stellar motion during the trip. Light time provides a sense of scale. Playback compresses travel time.
 
-The four semimajor axes come from [Basant et al., Table 3](https://arxiv.org/html/2503.08095v1). The chart and the flybys share a circular model in one plane. The illustrative starting angles are 22°, 84°, 151° and 223°. Each transfer follows the chord between two fixed positions. The camera turns from the receding body to the next target as its angular size grows. At 23:39 the camera pulls away from e, enlarges the bodies and starts the time lapse. By 24:10, e has completed one orbit and d about 2.88.
+The four semimajor axes come from [Basant et al., Table 3](https://arxiv.org/html/2503.08095v1). The chart and the flybys share a circular model in one plane. The illustrative starting angles are 22°, 84°, 151° and 223°. Each transfer follows the chord between two fixed positions. The camera turns from the receding body to the next target as its angular size grows. At 21:43 the camera pulls away from e, enlarges the bodies and starts the time lapse. By 22:14, e has completed one orbit and d about 2.88.
 
 ## From Barnard’s Star to Sirius
 
-Astra leaves the four planets behind at 24:10. The charted crossing begins at 24:17. From 24:26 to 24:32.5 the camera lingers far behind the spacecraft. Dust races past while nearby stars shift slowly against the distant sky. As Sirius approaches, the camera catches up with the probe.
+Astra leaves the four planets behind at 22:14. The charted crossing begins at 22:21. From 22:30 to 22:36.5 the camera lingers far behind the spacecraft. Dust races past while nearby stars shift slowly against the distant sky. As Sirius approaches, the camera catches up with the probe.
 
 | Film time | Leg | Center-to-center distance | Light time |
 | --- | --- | ---: | ---: |
-| 24:17 – 24:40 | Barnard’s Star → Sirius A | About 14.42 ly | 14.42 years |
-| 25:22 – 26:10 | Sirius A → Sirius B | About 29.52 AU or 4.415 billion km | 4 h 5 min |
+| 22:21 – 22:44 | Barnard’s Star → Sirius A | About 14.42 ly | 14.42 years |
+| 23:26 – 24:14 | Sirius A → Sirius B | About 29.52 AU or 4.415 billion km | 4 h 5 min |
 
 Sirius lies about 8.61 light-years from the Sun. It appears roughly 163° from Barnard’s Star in our sky, making the trip from Barnard’s Star much longer. The calculation keeps the coordinates of Barnard’s Star from the previous leg. It propagates the [J2000 direction of Sirius using its proper motion](https://www.star-facts.com/sirius/) to J2016 and uses the [parallax of 0.3789 arcseconds adopted by Bond et al.](https://arxiv.org/pdf/1703.10625) to estimate its distance. The length of the difference between the two position vectors gives the crossing distance. The model holds catalog distances fixed and makes no prediction of future stellar positions.
 
 The separation changes over the orbit. The [orbital solution of Bond et al., Tables 4–6](https://arxiv.org/pdf/1703.10625), gives a relative semimajor axis of about 19.78 AU, eccentricity of 0.59142 and period of 50.1284 years. The model solves Kepler’s equation for 13 December 2026 and orients the orbit using the inclination, position angle of the node and argument of periastron. The chart looks down on two ellipses scaled by the mass ratio about a common center of mass. The stellar discs, gold position marker and range all use the same three-dimensional solution. Between the stars the camera has to turn to face the companion.
 
-At 27:07 the telescope looks back from a fictional vantage point beyond the white dwarf, close to the line through both stars. The model uses a [thin gravitational lens](https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-gravitational-lenses/) and accounts for [the finite source and occultation by the white dwarf](https://arxiv.org/abs/2410.04550). It traces each ray back to the photosphere of A. At closest alignment the camera is about 0.19 AU from B. This path illustrates light bending from a viewpoint unavailable on Earth.
+At 25:11 the telescope looks back from a fictional vantage point beyond the white dwarf, close to the line through both stars. The model uses a [thin gravitational lens](https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-gravitational-lenses/) and accounts for [the finite source and occultation by the white dwarf](https://arxiv.org/abs/2410.04550). It traces each ray back to the photosphere of A. At closest alignment the camera is about 0.19 AU from B. This path illustrates light bending from a viewpoint unavailable on Earth.
 
 ## Solar System data and reproducibility
 
@@ -131,6 +131,6 @@ A normal offline build uses [epoch.ts](../src/epoch.ts). To recompute the states
 
 ## From Sirius to Arcturus
 
-Astra continues on its outgoing arc after the telescopic view of Sirius. At 27:51.5, the probe is 6,000 AU beyond the white dwarf. The camera turns for 11.5 seconds, then holds a wide view for 11 seconds, from 28:03 to 28:14. Nearby stars show parallax against a nearly fixed distant field. The flyby begins at 28:27.5. The clock compresses travel time. The chart, remaining range and angular diameter use the same trajectory.
+Astra continues on its outgoing arc after the telescopic view of Sirius. At 25:55.5, the probe is 6,000 AU beyond the white dwarf. The camera turns for 11.5 seconds, then holds a wide view for 11 seconds, from 26:07 to 26:18. Nearby stars show parallax against a nearly fixed distant field. The flyby begins at 26:31.5. The clock compresses travel time. The chart, remaining range and angular diameter use the same trajectory.
 
 [Hipparcos astrometry for Arcturus](https://simbad.cds.unistra.fr/simbad/sim-basic?Ident=HIP69673) gives a parallax of 88.83 ± 0.54 mas and a solar distance of about 36.72 light-years. Proper motions of −1,093.39 and −2,000.06 mas/yr carry the J2000 coordinates to the common J2016 epoch. The angle at the Sun is about 116.26°, giving a spatial separation of 41.25 light-years from Sirius. The chart shows the plane of the three stars with ticks every five light-years. Two decimal places keep the model consistent. The distance uncertainty is about 0.2 light-years.

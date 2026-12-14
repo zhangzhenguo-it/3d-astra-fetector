@@ -1,7 +1,7 @@
 // Spatial pull-back for the end of the survey. Keep the eccentricity and
 // opposing barycentric motion. Radii, the AB scale and the outer scale are
 // deliberately independent to make a 12,200 AU hierarchy visible at once.
-import {binary,eccentricAnomaly,stars,stops,type StarId} from './centauri.ts'
+import {binary,eccentricAnomaly,stars,centauriKeys,type StarId} from './centauri.ts'
 import {clamp,halfH,mix,pulse,smooth,track,V,type Track} from './math.ts'
 
 const initial=eccentricAnomaly(binary.phase,binary.e)
@@ -23,7 +23,7 @@ const pull:Track=[
   [63,-.15,.057,.000035,.54,.111]
 ]
 export function trinity(t:number,aspect:number){
-  const age=t-stops.triad
+  const age=t-centauriKeys.triad
   const [cx,cy,zoom,roll,elapsed]=track(age,pull)
   const portrait=smooth(1.28,.69,aspect)
   const width=Math.min(aspect,1.95)

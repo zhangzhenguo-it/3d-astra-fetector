@@ -1,3 +1,4 @@
+import {stellarKeyTime} from './stellarClock.ts'
 import { viewport } from './viewport'
 import * as T from 'three'
 import { SiriusScene } from './siriusScene'
@@ -32,6 +33,7 @@ const illumination:Track=[
   [440,744,24],[452,772,16],[465,809,-7],[476,766,27],[486,610,14],[495,544,18],[502,673,31],[515,728,10],[524,737,11]
 ]
 
+const solarCameraTime=(sec:number)=>sourceTime(stellarKeyTime(sec))
 const windows=Object.entries(positions).map(([name,keys])=>({name,start:keys[0][0],end:keys.at(-1)![0]}))
 
 export class Journey {
@@ -67,14 +69,14 @@ export class Journey {
     if(sec>=siriusStops.siriusFlight)return !!this.sirius
     if(sec>=barnardStops.transfer)return !!this.barnard?.ready(sec)
     if(sec>=deepSpaceStart)return !!this.centauri?.loaded
-    const t=sourceTime(sec)
+    const t=solarCameraTime(sec)
     if(sec>=encounterIn&&sec<encounterOut&&!this.voyager?.loaded)return false
     if(this.inBelt(t)&&!this.debris?.u.surface.value)return false
     if(t>=447&&!this.frontier?.ready(t))return false
     return this.active(t).every(w=>w.name==='sun'?this.solar?.loaded:this.cache.get(w.name)?.loaded)
   }
   async prepare(sec:number,lookAhead=0){
-    const t=sourceTime(sec),extra=lookAhead?sourceTime(sec+lookAhead)-t:0
+    const t=solarCameraTime(sec),extra=lookAhead?solarCameraTime(sec+lookAhead)-t:0
     const promises:Promise<unknown>[]=[]
     for(const w of this.active(t,extra)){
       if(w.name==='sun'){
@@ -130,7 +132,7 @@ export class Journey {
   }
   prune(sec:number){
     this.barnard?.prune(sec)
-    const t=sourceTime(sec)
+    const t=solarCameraTime(sec)
     // Keep meshes and compiled materials across seeks. Deleting programs while
     // the driver is linking them can invalidate an in-flight shader query.
     // Evict only the large, immutable maps and any queued uploads.
@@ -165,6 +167,9 @@ export class Journey {
     if(sec>=siriusStops.siriusFlight)return this.sirius!.draw(sec)
     if(sec>=barnardStops.transfer)return this.barnard!.draw(sec)
     if(sec>=deepSpaceStart)return this.centauri!.draw(sec)
+    // The opening of the first interstellar crossing still uses the
+    // Solar System camera, including the receding Sun and local dust.
+    sec=stellarKeyTime(sec)
     const t=sourceTime(sec)
     const trip=transitAt(sec),surge=passage(trip)
     const {stage}=this

@@ -28,17 +28,22 @@ assert.equal(legs.length,20)
 assert.equal(flightPlan.length,33)
 assert.equal(chapters.length,48)
 assert.equal(solarDuration,810)
-assert.equal(duration,1807.5)
+assert.equal(duration,1691.5)
 const startOf=id=>chapters.find(c=>c.id===id).start
-assert.equal(startOf('siriusA')-startOf('toSirius'),30)
-assert.equal(startOf('arcturus')-startOf('toArcturus'),47.5)
+assert.equal(startOf('toBarnard')-startOf('proxima'),255)
+assert.equal(startOf('toSirius')-startOf('barnard'),250)
 assert.equal(startOf('siriusB')-startOf('siriusA'),90)
 assert.equal(startOf('toArcturus')-startOf('siriusLookback'),33)
 assert.equal(startOf('interstellar')-startOf('arcturus'),76)
 // Retiming must traverse the entire original shot in order. The neighbouring
 // close passes keep their original speed right through the edit points.
-for(const [from,to,first,last] of [['toSirius','siriusA',1450,1575],['toArcturus','arcturus',1755,1850]]){
+const crossings=[
+  ['crossing','proxima',20,785,850],['toBarnard','barnard',24,1105,1200],
+  ['toSirius','siriusA',30,1450,1575],['toArcturus','arcturus',47.5,1755,1850]
+]
+for(const [from,to,seconds,first,last] of crossings){
   const lo=startOf(from),hi=startOf(to)
+  assert.equal(hi-lo,seconds)
   assert.equal(stellarKeyTime(lo),first)
   assert.equal(stellarKeyTime(hi),last)
   for(const t of [lo,hi]){
@@ -53,8 +58,11 @@ for(const [from,to,first,last] of [['toSirius','siriusA',1450,1575],['toArcturus
     previous=key
   }
 }
-for(const t of [0,800,1125,1449,1481,1570,1642,1659,1710,1784,duration]){
-  close(stellarKeyTime(t)-stellarKeyTime(t-1),1)
+for(const [i,{id,start}] of chapters.entries()){
+  if(crossings.some(([from])=>from===id))continue
+  const end=endOf(i)
+  close(stellarKeyTime(end)-stellarKeyTime(start),end-start)
+  close(stellarKeyTime(start+1)-stellarKeyTime(start),1)
 }
 assert.equal(Math.round(earthMoon),405199)
 assert.equal(Math.round(legs[1].length),146992652)

@@ -58,31 +58,31 @@ The main readings show stellar mass in kg, radius in km and luminosity in W. Sma
 
 | Time | Star | Spectral type | Mass (kg) | Radius (km) | Luminosity (W) |
 | --- | --- | --- | ---: | ---: | ---: |
-| 14:10 | Proxima Centauri (Alpha Centauri C) | M5.5 V | 2.427 × 10²⁹ | 107,300 | 5.78 × 10²³ |
-| 16:39 | Alpha Centauri A | G2 V | 2.145 × 10³⁰ | 847,000 | 5.765 × 10²⁶ |
-| 17:23 | Alpha Centauri B | K1 V | 1.807 × 10³⁰ | 597,700 | 1.907 × 10²⁶ |
+| 13:25 | Proxima Centauri (Alpha Centauri C) | M5.5 V | 2.427 × 10²⁹ | 107,300 | 5.78 × 10²³ |
+| 15:54 | Alpha Centauri A | G2 V | 2.145 × 10³⁰ | 847,000 | 5.765 × 10²⁶ |
+| 16:38 | Alpha Centauri B | K1 V | 1.807 × 10³⁰ | 597,700 | 1.907 × 10²⁶ |
 
 The [combined radial velocity study](https://arxiv.org/abs/2507.21751) confirmed Proxima d and b. Each planet’s gravity changes the host star’s velocity along our line of sight. Unknown orbital inclinations limit the measurement to a minimum mass, m sin i. The figure beside Minimum mass compares the measurement with Earth’s mass. The reading below is in kilograms, using the same Earth mass of 5.972 × 10²⁴ kg. The table also gives the original measurements with their uncertainties.
 
 | Time | Planet | Minimum mass (kg) | Minimum mass (Earth masses) | Period (days) | Semimajor axis (AU) | RV semi-amplitude (cm/s) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 14:55 | Proxima d | 1.553 × 10²⁴ | 0.260 ± 0.038 | 5.12338 | 0.02881 | 39.2 |
-| 15:33 | Proxima b | 6.3 × 10²⁴ | 1.055 ± 0.055 | 11.18465 | 0.04848 | 122.6 |
+| 14:10 | Proxima d | 1.553 × 10²⁴ | 0.260 ± 0.038 | 5.12338 | 0.02881 | 39.2 |
+| 14:48 | Proxima b | 6.3 × 10²⁴ | 1.055 ± 0.055 | 11.18465 | 0.04848 | 122.6 |
 
 Proxima b orbits in the estimated habitable zone. The presence of an atmosphere or surface water remains unknown. The terrain on both planets is speculative. Model radii serve only to frame the flybys. [Proxima c](https://exoplanetarchive.ipac.caltech.edu/docs/removed_targets.html) and [source S1 near Alpha Centauri A](https://science.nasa.gov/asset/webb/alpha-centauri-a-planet-candidate-artists-concept/) remain candidates and do not appear on the route.
 
 ## Barnard’s Star and four planets
 
-At 20:00 Astra reaches Barnard’s Star (GJ 699), an old M3.5 V to M4 V red dwarf about 5.96 light-years from the Sun. It is our [nearest single star](https://science.nasa.gov/universe/exoplanets/discovery-alert-four-little-planets-one-big-step/). [Age estimates](https://doi.org/10.3847/1538-3881/abb465) span 7 to 12 billion years. [González Hernández et al. (2024), Table 2](https://arxiv.org/pdf/2410.00569#page=5) give 0.162 solar masses and 0.185 solar radii. With the constants used above, its mass, radius and luminosity are approximately 3.221 × 10²⁹ kg, 128,700 km and 1.362 × 10²⁴ W. Its effective temperature is about 3,195 K and its estimated rotation period is 142 ± 9 days. The proper motion of about 10.39 arcseconds per year describes its motion across our sky.
+At 18:04 Astra reaches Barnard’s Star (GJ 699), an old M3.5 V to M4 V red dwarf about 5.96 light-years from the Sun. It is our [nearest single star](https://science.nasa.gov/universe/exoplanets/discovery-alert-four-little-planets-one-big-step/). [Age estimates](https://doi.org/10.3847/1538-3881/abb465) span 7 to 12 billion years. [González Hernández et al. (2024), Table 2](https://arxiv.org/pdf/2410.00569#page=5) give 0.162 solar masses and 0.185 solar radii. With the constants used above, its mass, radius and luminosity are approximately 3.221 × 10²⁹ kg, 128,700 km and 1.362 × 10²⁴ W. Its effective temperature is about 3,195 K and its estimated rotation period is 142 ± 9 days. The proper motion of about 10.39 arcseconds per year describes its motion across our sky.
 
 [Basant et al. (2025), Table 3](https://arxiv.org/html/2503.08095v1) give the joint MAROON-X and ESPRESSO radial velocity solution. The table below follows the orbits from the inside out. The semi-amplitude refers to the motion of the star along our line of sight. Each minimum mass is m sin i. The orbital inclinations are unknown, so the actual masses may be higher.
 
 | Arrival | Planet | Minimum mass (kg) | Minimum mass (Earth masses) | Period (days) | Semimajor axis (AU) | Semi-amplitude (cm/s) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 20:50 | Barnard d | 1.571 × 10²⁴ | 0.263 ± 0.024 | 2.3402 | 0.0188 | 42.8 |
-| 21:35 | Barnard b | 1.786 × 10²⁴ | 0.299 ± 0.026 | 3.1542 | 0.0229 | 44.0 |
-| 22:22 | Barnard c | 2.001 × 10²⁴ | 0.335 ± 0.030 | 4.1244 | 0.0274 | 45.2 |
-| 23:10 | Barnard e | 1.153 × 10²⁴ | 0.193 ± 0.033 | 6.7392 | 0.0381 | 22.1 |
+| 18:54 | Barnard d | 1.571 × 10²⁴ | 0.263 ± 0.024 | 2.3402 | 0.0188 | 42.8 |
+| 19:39 | Barnard b | 1.786 × 10²⁴ | 0.299 ± 0.026 | 3.1542 | 0.0229 | 44.0 |
+| 20:26 | Barnard c | 2.001 × 10²⁴ | 0.335 ± 0.030 | 4.1244 | 0.0274 | 45.2 |
+| 21:14 | Barnard e | 1.153 × 10²⁴ | 0.193 ± 0.033 | 6.7392 | 0.0381 | 22.1 |
 
 All four orbit closer to their star than the estimated inner edge of its habitable zone, about 0.049 AU. The planets’ radii, atmospheres and landscapes remain unknown. The basins, lava, dust storms and aurora are artistic interpretations.
 
@@ -92,8 +92,8 @@ All four orbit closer to their star than the estimated inner edge of its habitab
 
 | Arrival | Star | Mass (kg) | Radius (km) | Luminosity (W) | Effective temperature (K) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 24:40 | Sirius A | 4.101 × 10³⁰ | 1,193,000 | 9.47 × 10²⁷ | 9,845 |
-| 26:10 | Sirius B | 2.024 × 10³⁰ | 5,634 | 9.371 × 10²⁴ | 25,369 |
+| 22:44 | Sirius A | 4.101 × 10³⁰ | 1,193,000 | 9.47 × 10²⁷ | 9,845 |
+| 24:14 | Sirius B | 2.024 × 10³⁰ | 5,634 | 9.371 × 10²⁴ | 25,369 |
 
 The masses come from [Bond et al. (2017), Table 6](https://arxiv.org/pdf/1703.10625). Sections 7 and 8 give the radii, luminosities and temperatures. The radius of A is about 212 times that of B. The mass and radius of B imply a mean density of about 2.70 × 10⁹ kg/m³. At that density one cubic centimeter would have a mass of about 2.7 metric tons. Local density varies with depth.
 

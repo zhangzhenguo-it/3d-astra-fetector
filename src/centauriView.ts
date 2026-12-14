@@ -1,5 +1,6 @@
+import {stellarKeyTime,stellarScreenTime} from './stellarClock.ts'
 import {Quaternion,Euler} from 'three'
-import {AU,binaryBearing,discAtRange,orbitPoints,proximaLY,separationAB,starIds,stellarLegs,stellarTransit,stops,type StarId,type StellarTransit,type StellarTarget,type Target} from './centauri.ts'
+import {AU,binaryBearing,centauriKeys,discAtRange,orbitPoints,proximaLY,separationAB,starIds,stellarLegs,stellarTransit,stops,type StarId,type StellarTransit,type StellarTarget,type Target} from './centauri.ts'
 import {halfH,mix,pulse,rad,screen,smooth,track,V,type Track} from './math.ts'
 import {trinity} from './trinity.ts'
 
@@ -39,7 +40,8 @@ export const centauriCamera:Track=[
   [1094,.211,.348,88,-13,-2051,-17],[1098,.279,.342,78,-6,-2084,-24],
   [1101,.203,.152,45,-15,-2093,-15],[1105,-.136,.072,25,-12,-2069,-14]
 ]
-export function stellarFraming(t:number,ar:number){
+export function stellarFraming(sec:number,ar:number){
+  const t=stellarKeyTime(sec)
   const [u,v,depth,tilt,bearing,bank]=track(t,centauriCamera)
   const narrow=smooth(1.34,.5,ar)
   // In the wide shot keep both solar wings in the open sky above the
@@ -71,11 +73,11 @@ export const stellarSky:Track=[
 // The background stars have finite model distances. Move along one fixed
 // world-space sightline for the crossing, even when the lens turns. Keep
 // the new vantage point on arrival, including after a direct chapter seek.
-const reference=824.5
+const reference=824.5,referenceTime=stellarScreenTime(reference)
 const [heading,pitch,roll]=track(reference,stellarSky)
 const attitude=new Euler(pitch,heading,roll,'YXZ')
 export function crossingAxis(ar:number){
-  const p=targetViews(reference,ar).list.find(v=>v.id==='proxima')!
+  const p=targetViews(referenceTime,ar).list.find(v=>v.id==='proxima')!
   return screen(p.x,p.y,1,ar).normalize().applyEuler(attitude)
 }
 // Retain the third side of the parallax triangle after the second hop.
@@ -151,10 +153,11 @@ const views:Record<Target,Track>={
   ]
 }
 export type View<T extends StellarTarget=Target>={id:T,x:number,y:number,d:number,depth:number,flux:number}
-export function targetViews(t:number,ar:number,f:StellarTransit|null=stellarTransit(t)){
+export function targetViews(sec:number,ar:number,f:StellarTransit|null=stellarTransit(sec)){
+  const t=stellarKeyTime(sec)
   const narrow=smooth(1.24,.48,ar)
   const w=Math.min(1,ar/1.12)
-  const system=t>=stops.triad?trinity(t,ar):null
+  const system=t>=centauriKeys.triad?trinity(t,ar):null
   const list:View[]=[]
   for(const id of [...starIds,'proximaD','proximaB'] as const){
     const planet=id==='proximaD'||id==='proximaB'
@@ -251,7 +254,7 @@ export const starMotion={
 // letting the flare disappear beyond the left edge. This is a single
 // orientation per lens, so no region slides relative to the star.
 export function orientStar(id:StarId,ar:number){
-  const view=targetViews(starMotion[id].apex,ar).list.find(v=>v.id===id)!
+  const view=targetViews(stellarScreenTime(starMotion[id].apex),ar).list.find(v=>v.id===id)!
   return orientArc(id,ar,view)
 }
 export function orientArc(id:keyof typeof starMotion,ar:number,{x,y,d}:View<StellarTarget>){

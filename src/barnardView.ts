@@ -1,6 +1,6 @@
 import {stellarKeyTime} from './stellarClock.ts'
 import {Euler,Matrix4,Quaternion,type Vector3} from 'three'
-import {barnardIds,barnardPace,barnardPosition,barnardStops as stops,type BarnardTarget,type BarnardWorld} from './barnard.ts'
+import {barnardIds,barnardPace,barnardPosition,barnardKeys,barnardStops,type BarnardTarget,type BarnardWorld} from './barnard.ts'
 import {barnardLegLY,barnardTurn,binaryLY} from './astrometry.ts'
 import {discAtRange,logRangeRate,radii,stellarLegs,stellarTransit,type StellarTransit} from './centauri.ts'
 import {centauriAxis,type View} from './centauriView.ts'
@@ -8,7 +8,7 @@ import {halfH,mix,pulse,rad,screen,smooth,TAU,track,V,type Track} from './math.t
 import {quartet} from './quartet.ts'
 
 // Camera relative to Astra. Yaw stays unwrapped through the hand-off from
-// the last Centauri dolly. The longest baseline has a 16 s distant hold.
+// the last Centauri dolly. All poses below use the original camera clock.
 const flight:Track=[
   [1125,.005,.039,247,7,-1978,10],[1130,.066,.115,144,-2,-1954,4],
   [1134,.015,.116,55,-16,-1909,-14],[1139,-.201,.069,22,4,-1882,-25],
@@ -51,8 +51,8 @@ const flight:Track=[
   [1468,-.041,.019,113,-7,-1976,13],[1475,.004,.056,508,1,-1984,8]
 ]
 export const deepHold=(t:number)=>pulse(1143,1153,1169,1178,t)
-export function barnardFraming(t:number,ar:number){
-  t=stellarKeyTime(t)
+export function barnardFraming(sec:number,ar:number){
+  const t=stellarKeyTime(sec)
   const [x,y,z,rx,ry,rz]=track(t,flight)
   const narrow=smooth(1.39,.464,ar)
   const wide=pulse(1420,1426,1452,1458,t)
@@ -73,7 +73,7 @@ export function barnardAxes(ar:number){
   return {start:from.multiplyScalar(binaryLY),axis}
 }
 export function barnardDistance(t:number,f:StellarTransit|null){
-  if(t>=stops.barnard)return barnardLegLY
+  if(t>=barnardStops.barnard)return barnardLegLY
   if(f?.leg.from!=='centauri')return 0
   return barnardLegLY*(f.f-f.leg.first)/(f.leg.last-f.leg.first)
 }
@@ -118,7 +118,7 @@ const windows:Record<BarnardTarget,Track>={
 // Zero at every boundary so the actual transfer rays remain unchanged.
 export const portraitLift=(ar:number)=>.152*smooth(.929,.568,ar)
 function overPass(id:BarnardTarget,t:number){
-  const start=stops[id],end=windows[id].at(-1)![0]
+  const start=barnardKeys[id],end=windows[id].at(-1)![0]
   return pulse(start,start+5,end-5,end,t)*(id==='barnard'?.175:1)
 }
 const lens=(d:number,ar:number)=>mix(Math.min(1,ar/1.14),1,.72*smooth(.61,1.49,d))
@@ -165,27 +165,30 @@ const after:Track=[
   [1450,-.67,.211,-.064,.74],[1460,-.164,.181,.063,.921],
   [1468,.142,.089,.318,1.19],[1475,.204,.037,.341,1.44]
 ]
+// Texture loading follows player time. Camera arcs and surface rotations
+// use the corresponding keyframe times on the same leg.
 export const localLegs=stellarLegs.filter(l=>l.to.startsWith('barnard')&&l.to!=='barnard').map(l=>({
-  ...l,from:l.from as BarnardTarget,to:l.to as BarnardWorld
+  ...l,keyEnd:l.keyStart+l.seconds,from:l.from as BarnardTarget,to:l.to as BarnardWorld
 }))
 type LocalLeg=typeof localLegs[number]
 // Keep a small part of the chord rotation for the final approach. The
 // independent sky bank above continues through both ends of every turn.
 const pan=(u:number)=>mix(smooth(.024,.724,u),smooth(0,1,u),.17)
 function sightlines(l:LocalLeg,ar:number){
-  const a=closeView(l.from,l.start,ar),b=closeView(l.to,l.end,ar)
+  const a=closeView(l.from,l.keyStart,ar),b=closeView(l.to,l.keyEnd,ar)
   const start=screen(a.x,a.y,1,ar).normalize().negate()
   const end=screen(b.x,b.y,1,ar).normalize()
   return {start,end,angle:start.angleTo(end)}
 }
-export function barnardSky(t:number,ar:number,axis:Vector3){
-  if(t<=stops.barnard)return approach(t,ar,axis)
-  const [yaw,pitch,roll,light]=track(stellarKeyTime(t),after,{start:arrivalRate})
-  const [a,b,c]=approach(stops.barnard,ar,axis,roll*smooth(1207,stops.barnard,t))
+export function barnardSky(sec:number,ar:number,axis:Vector3){
+  const t=stellarKeyTime(sec)
+  if(t<=barnardKeys.barnard)return approach(t,ar,axis)
+  const [yaw,pitch,roll,light]=track(t,after,{start:arrivalRate})
+  const [a,b,c]=approach(barnardKeys.barnard,ar,axis,roll*smooth(1207,barnardKeys.barnard,t))
   let turn=0
   for(const l of localLegs){
-    if(t<=l.start)break
-    turn+=pan((t-l.start)/(l.end-l.start))*sightlines(l,ar).angle
+    if(t<=l.keyStart)break
+    turn+=pan((t-l.keyStart)/l.seconds)*sightlines(l,ar).angle
   }
   return [a+yaw-turn,b+pitch,c+roll,light]
 }
@@ -236,7 +239,7 @@ export function surfacePose(id:BarnardWorld,t:number,ar:number){
   return fixed.premultiply(tilt).premultiply(new Quaternion().setFromEuler(drift))
 }
 function outward(ar:number){
-  const {X,Y}=quartet(stops.quartet,ar)
+  const {X,Y}=quartet(barnardKeys.quartet,ar)
   const q=basis(X,Y)
   const inward=barnardPosition('barnardE').negate().normalize().applyQuaternion(q)
   return q.premultiply(new Quaternion().setFromUnitVectors(inward,screen(.332,.261,1,ar).normalize()))
@@ -253,8 +256,8 @@ function flyby(id:BarnardTarget,t:number,ar:number){
   const light=arc.sun.clone().projectOnPlane(n).setLength(Math.sqrt(1-arc.grazing**2)).addScaledVector(n,arc.grazing)
   const tangent=V(.19,.94,-.283).projectOnPlane(light).normalize()
   const apex=rotation(barnardPosition(id).negate(),light,tangent)
-  return t<arc.time?from.slerp(apex,smooth(before.end,arc.time,t)):
-    apex.slerp(to,smooth(arc.time,after?.start??stops.quartet,t))
+  return t<arc.time?from.slerp(apex,smooth(before.keyEnd,arc.time,t)):
+    apex.slerp(to,smooth(arc.time,after?.keyStart??barnardKeys.quartet,t))
 }
 
 type BarnardView=View<BarnardTarget>&{light:Vector3}
@@ -274,7 +277,7 @@ function reveal(t:number,ar:number,system:Survey){
   // space so the illustrated planet radii can grow to diagram scale
   // without a momentary increase in their apparent diameters.
   const q=outward(ar)
-  const edge=closeView('barnardE',stops.quartet,ar)
+  const edge=closeView('barnardE',barnardKeys.quartet,ar)
   const end=system.body('barnardE')
   const offset=barnardPosition('barnardE')
   const scale=system.axis/offset.length()
@@ -288,7 +291,7 @@ function reveal(t:number,ar:number,system:Survey){
   const starRay=screen(mix(first.x/(projected(first)*ar),host.x,k*k),mix(first.y/projected(first),host.y,k),1,ar).normalize()
   // The orbit diagram eases in from rest, but the camera is already
   // receding from e. Fade that incoming log-range tangent into the pullback.
-  const age=t-stops.quartet
+  const age=t-barnardKeys.quartet
   const coast=logRangeRate(edge.diameter,barnardPace.barnardE.leave)*age*Math.max(0,1-age/4)**2
   const planet=screen(mix(edge.x,end.x,k),mix(edge.y,end.y,k),1,ar).setLength(zoom(initial,end.depth)*Math.exp(coast))
   const along=planet.dot(starRay)
@@ -311,27 +314,28 @@ function reveal(t:number,ar:number,system:Survey){
   }
   return list
 }
-export function barnardViews(t:number,ar:number,f:StellarTransit|null=stellarTransit(t),
-    axes=barnardAxes(ar),sky=barnardSky(t,ar,axes.axis)){
+export function barnardViews(sec:number,ar:number,f:StellarTransit|null=stellarTransit(sec),
+    axes=barnardAxes(ar),sky=barnardSky(sec,ar,axes.axis)){
+  const t=stellarKeyTime(sec)
   const list:BarnardView[]=[]
   let system:Survey|null=null
-  if(t>=stops.quartet){
+  if(t>=barnardKeys.quartet){
     system=quartet(t,ar)
     for(const v of reveal(t,ar,system))if(onscreen(v,ar))list.push(v)
   }else{
     let centre:Vector3,q:Quaternion
-    if(t<stops.barnard){
+    if(t<barnardKeys.barnard){
       // During the initial slew the target begins *behind* the camera.
       const [yaw,pitch,bank]=sky
       centre=axes.axis.clone().applyQuaternion(new Quaternion().setFromEuler(new Euler(pitch,yaw,bank,'YXZ')).invert())
         .multiplyScalar(f!.toKm)
-      q=flyby('barnard',stops.barnard,ar)
+      q=flyby('barnard',barnardKeys.barnard,ar)
     }else if(f&&f.leg.from!=='centauri'){
       const leg=localLegs.find(l=>l.to===f.leg.to)!
       q=turn(leg,f.u,ar)
       centre=barnardPosition(leg.from).lerp(barnardPosition(leg.to),f.f).negate().applyQuaternion(q)
     }else{
-      const id=localLegs.find(l=>t<l.start)?.from??'barnardE'
+      const id=localLegs.find(l=>t<l.keyStart)?.from??'barnardE'
       const {x,y,diameter}=closeView(id,t,ar)
       const range=radii[id]*Math.hypot(1,1/(diameter*halfH))
       q=flyby(id,t,ar)

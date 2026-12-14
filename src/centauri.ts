@@ -1,4 +1,4 @@
-import {stellarKeyTime} from './stellarClock.ts'
+import {playbackStops,stellarKeyTime,stellarScreenTime} from './stellarClock.ts'
 // Measurements and the shared flight clock for the nearest stellar systems.
 // Distances are in km. The orbit solution is independent of cinematic
 // magnification and of the shortened timescale of the flybys.
@@ -10,8 +10,11 @@ import {arcturus,giantDiameter,giantFirst,giantPace,giantRadius,giantStops} from
 import {siriusGap,siriusPace,siriusRadius,siriusStars,siriusStops,type SiriusId} from './sirius.ts'
 import {barnardGap,barnardPace,barnardPlanets,barnardStar,barnardStops,type BarnardTarget} from './barnard.ts'
 export {AU,C,lightYear,proximaLY,binaryLY,eccentricAnomaly} from './astrometry.ts'
-export const horizon=785
-export const stops={crossing:horizon,proxima:850,proximaD:895,proximaB:933,rigil:999,toliman:1043,triad:1067,...barnardStops,...siriusStops,...giantStops}
+export const centauriKeys={
+  crossing:785,deepSpace:798,proximaFlight:800,proxima:850,proximaD:895,proximaB:933,rigil:999,toliman:1043,triad:1067
+}
+export const stops={...playbackStops(centauriKeys),...barnardStops,...siriusStops,...giantStops}
+export const horizon=stops.crossing
 export const flightEnd=stops.interstellar+24
 export const starIds=['rigil','toliman','proxima'] as const
 export const worldIds=['proximaD','proximaB'] as const
@@ -115,16 +118,16 @@ function leg(from:Origin,to:StellarTarget,start:number,length:number,exit:number
   return {stellar:true as const,from,to,start,end,length,exit,enter,first,last,path,slopes,keyStart,seconds,navigation,simulation}
 }
 export const stellarLegs=[
-  leg('sol','proxima',800,sunC,0,.275),
-  leg('proxima','proximaD',879,planets.proximaD.axis*AU,.63,.25),
-  leg('proximaD','proximaB',917,localGap,.46,.255,true),
-  leg('proximaB','rigil',959,separationC*AU,.48,.292),
-  leg('rigil','toliman',1023,separationAB*AU,.56,.31),
+  leg('sol','proxima',stops.proximaFlight,sunC,0,.275),
+  leg('proxima','proximaD',stellarScreenTime(879),planets.proximaD.axis*AU,.63,.25),
+  leg('proximaD','proximaB',stellarScreenTime(917),localGap,.46,.255,true),
+  leg('proximaB','rigil',stellarScreenTime(959),separationC*AU,.48,.292),
+  leg('rigil','toliman',stellarScreenTime(1023),separationAB*AU,.56,.31),
   leg('centauri','barnard',stops.transfer,barnardLegLY*lightYear,0,.28),
-  leg('barnard','barnardD',1231,barnardGap('barnard','barnardD'),.57,.246),
-  leg('barnardD','barnardB',1277,barnardGap('barnardD','barnardB'),.48,.265,true),
-  leg('barnardB','barnardC',1322,barnardGap('barnardB','barnardC'),.51,.26,true),
-  leg('barnardC','barnardE',1370,barnardGap('barnardC','barnardE'),.52,.248,true),
+  leg('barnard','barnardD',stellarScreenTime(1231),barnardGap('barnard','barnardD'),.57,.246),
+  leg('barnardD','barnardB',stellarScreenTime(1277),barnardGap('barnardD','barnardB'),.48,.265,true),
+  leg('barnardB','barnardC',stellarScreenTime(1322),barnardGap('barnardB','barnardC'),.51,.26,true),
+  leg('barnardC','barnardE',stellarScreenTime(1370),barnardGap('barnardC','barnardE'),.52,.248,true),
   leg('barnard','siriusA',stops.siriusFlight,siriusLegLY*lightYear,0,.272),
   leg('siriusA','siriusB',stops.toDwarf,siriusGap,.56,.236),
   leg('sirius','arcturus',stops.arcturusFlight,arcturusLegLY*lightYear,0,giantDiameter)

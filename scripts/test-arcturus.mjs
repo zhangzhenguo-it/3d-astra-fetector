@@ -52,7 +52,7 @@ export function testGiantGeometry(){
         assert.ok(km<prev.km)
         close((transit.fromKm+km)/leg.length,1)
       }
-      if(t>=1683){
+      if(t>=stops.toArcturus+23){
         assert.ok(star,'Lost target at '+t)
         const ray=screen(star.x/v.zoom,star.y/v.zoom,1,ar).normalize()
         close(ray.angleTo(v.sight),0)
@@ -61,7 +61,7 @@ export function testGiantGeometry(){
           const clear=probe.angleTo(screen(star.x,star.y,1,ar))-Math.atan(halfH*star.d)-Math.asin(6.05/probe.length())
           assert.ok(clear>.001,'Probe over Arcturus at '+t+' on '+w+'×'+h+' clearance '+clear)
         }
-        if(t<=1694){
+        if(t<=stops.toArcturus+34){
           assert.ok(z>800&&speed<1.05&&star.d<.000001,'Hold interrupted at '+t)
           held++
         }
@@ -88,7 +88,7 @@ export function testGiantGeometry(){
 export async function testGiant(page){
   const report=await page.evaluate(async ({stops,flightEnd})=>{
     await astra.frame(stops.arcturusFlight-1)
-    await astra.frame(1688.5)
+    await astra.frame(stops.toArcturus+28.5)
     const {cinema:c,journey:j,craft}=stage
     const gas=j.arcturus,gl=c.renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight
     const pixels=t=>{
@@ -108,10 +108,10 @@ export async function testGiant(page){
       }
       return [peak,+(total/(w*h)).toFixed(3),n]
     }
-    const base=pixels(1688.5)
+    const base=pixels(stops.toArcturus+28.5)
     const points=[craft.root,gas.point.mesh].map(obj=>{
       obj.visible=false
-      const [peak]=change(base,pixels(1688.5))
+      const [peak]=change(base,pixels(stops.toArcturus+28.5))
       obj.visible=true
       return peak
     })
@@ -134,7 +134,7 @@ export async function testGiant(page){
         if(dir.angleTo(last.dir)>.01||dust<=last.dust)throw Error('Discontinuous light or dust at '+t)
         optics.step=Math.max(optics.step,...light.map((x,k)=>Math.abs(x-last.light[k])))
         optics.disc=Math.max(optics.disc,Math.abs(disc-last.disc))
-        if(t>=1683)optics.point=Math.max(optics.point,Math.abs(point-last.point))
+        if(t>=stops.toArcturus+23)optics.point=Math.max(optics.point,Math.abs(point-last.point))
       }
       last={light,disc,point,dir,dust}
     }
@@ -178,16 +178,17 @@ export async function testGiantLayout(page){
   try{
     for(const [width,height] of screens.slice(0,8)){
       await page.setViewportSize({width,height})
-      await page.evaluate(async ()=>{
+      await page.evaluate(async stops=>{
         await document.fonts.ready
         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
         const panel=document.getElementById('observation'),titles=document.querySelector('.titles')
-        for(const t of [1685,1691,1701,1705,1708,1714.5,1724.5,1743.5,1755.5,1762.5]){
+        for(const offset of [-22.5,-16.5,-6.5,-2.5,.5,7,17,36,48,55]){
+          const t=stops.arcturus+offset
           await astra.frame(t)
           const {craft,journey,cinema}=stage
           const ship=craft.root.position.clone().project(cinema.camera)
           const x=(ship.x+1)*innerWidth/2,y=(1-ship.y)*innerHeight/2
-          if(t<1707.5){
+          if(t<stops.arcturus){
             const dial=document.getElementById('star-chart').getBoundingClientRect()
             const nav=document.getElementById('navigation').getBoundingClientRect()
             const scale=dial.width/450,k=nav.width/655
@@ -205,7 +206,7 @@ export async function testGiantLayout(page){
               throw Error('Giant text collision at '+t+' '+innerWidth+'x'+innerHeight+' '+JSON.stringify([x,y,caption,info]))
           }
         }
-      })
+      },stops)
     }
   }finally{await page.setViewportSize(initial)}
 }

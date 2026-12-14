@@ -41,7 +41,7 @@ function checkFraming(width,height){
     const speed=q.angleTo(prior.q)*60/rad
     assert.ok(speed<(t<s.siriusA?45:20)&&Math.abs(speed-spin)<(t<s.siriusA?.8:.15),'Camera slew at '+t+' in '+ar)
     spin=speed
-    if(t>=1463.5)close(axes.end.clone().sub(v.sky).distanceTo(a.clone().applyQuaternion(q).divideScalar(lightYear)),0)
+    if(t>=s.toSirius+13.5)close(axes.end.clone().sub(v.sky).distanceTo(a.clone().applyQuaternion(q).divideScalar(lightYear)),0)
     for(const key of ['primary','dwarf']){
       const body=v[key]
       if(!body)continue
@@ -59,13 +59,13 @@ function checkFraming(width,height){
         assert.ok(!v.primary||!v.dwarf,'Both ends of the same chord are in front of the camera')
       }
       if(t>=f.leg.navigation[0]&&t<f.leg.navigation[3])assert.equal(observationAt(t),undefined)
-      if(t>=(first?1463.5:s.toDwarf+24)){
+      if(t>=(first?s.toSirius+13.5:s.toDwarf+24)){
         const p=screen(x,y,z,ar)
         assert.ok(body&&Math.abs(body.x)<.5&&Math.abs(body.y)<.5,'Target lost at '+t)
         const ray=screen(body.x,body.y,1,ar)
         const clearance=p.angleTo(ray)-Math.atan(halfH*body.d)-Math.asin(6.05/p.length())
         assert.ok(clearance>.002,'Wing over '+body.id+' at '+t+' in '+ar)
-        if(t>=1466&&t<=1472.5){
+        if(t>=s.toSirius+16&&t<=s.toSirius+22.5){
           assert.ok(z>600&&body.d<.000001&&speed<2.8)
           points++
         }
@@ -149,7 +149,7 @@ export async function testSiriusLayout(page){
         const caption=document.querySelector('.titles'),panel=document.querySelector('#observation')
         // Use canvas bounds after the player has applied its safe-area
         // offsets. Check the dial and the strip of scale labels below it.
-        for(const t of [1462.85,1469.65,1475.25,1478.4,s.toDwarf+2,s.toDwarf+26,s.siriusB-1.8]){
+        for(const t of [s.toSirius+12.85,s.toSirius+19.65,s.toSirius+25.25,s.toSirius+28.4,s.toDwarf+2,s.toDwarf+26,s.siriusB-1.8]){
           await astra.frame(t)
           const dial=document.getElementById('star-chart').getBoundingClientRect()
           const text=document.getElementById('navigation').getBoundingClientRect()
@@ -236,7 +236,7 @@ export async function testSirius(page){
     await astra.frame(s.siriusFlight+.00001)
     const seam=Math.max(...snapshot().map((x,i)=>Math.abs(x-old[i])))
     const world=j.sirius,{primary,dwarf}=world
-    await astra.frame(1469.3)
+    await astra.frame(s.toSirius+19.3)
     if(!world.root.visible||j.barnard.root.visible||!primary.beacon.mesh.visible||primary.group.visible||
        dwarf.beacon.mesh.visible||!j.dust.u.focus.value.length()||!j.dust.u.level.value||
        j.dust.u.level.value>.25||ship.position.length()<850)throw Error('Incorrect deep crossing')
@@ -244,11 +244,11 @@ export async function testSirius(page){
       const v=obj.position.clone().project(c.camera)
       return [(1+v.x)*w/2,(1+v.y)*h/2]
     }
-    const frame=pixels(1469.3)
+    const frame=pixels(s.toSirius+19.3)
     const points=[ship,primary.beacon.mesh].map(obj=>{
       const [x,y]=point(obj)
       obj.visible=false
-      const off=pixels(1469.3)
+      const off=pixels(s.toSirius+19.3)
       obj.visible=true
       let peak=0
       for(let j=-10;j<=10;j++)for(let i=-10;i<=10;i++){
@@ -351,7 +351,7 @@ export async function testSirius(page){
       const {x,y}=c.flares[1]
       if(peak(w*(.5+x),h*(.5+y))<200)throw Error('Loss of Sirius A during zoom at '+t)
     }
-    await astra.frame(1441)
+    await astra.frame(s.toSirius-9)
     if(world.root.visible||!ship.visible||!j.barnard.root.visible||stage.sky.u.field.value<.39)
       throw Error('Stale telephoto projection after rewinding')
     await astra.frame(s.alignment)

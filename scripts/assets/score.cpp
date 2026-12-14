@@ -357,8 +357,7 @@ const Cue cues[]={
   {453,Dm,.56f,1},{459,Bb,.68f,1},{464,C9,.86f,6,1.19f},
   {469,D5,.79f,2,1.04f},{474,Db,.27f},{477,G9,.43f},
   {482.5,D,.76f,2},{488,Bm,.61f,3},{493.5,A4,.59f},
-  {499,G9,.69f,2},{504.5,Em,.73f,2},{510,A4,.65f,3},{514,D,.57f},
-  {520,D,0}
+  {499,G9,.65f,3},{502.5,A4,.56f,3},{505.5,D,0}
 };
 void bed(){
   float pans[]={.11f,-.29f,.37f,-.44f,.28f};
@@ -463,7 +462,7 @@ void melody(){
     {453,50,5.66f,.053f},{459,53,4.61f,.059f},{464,55,4.57f,.079f},{469,57,4.21f,.059f},
     {482.5f,62,2.71f,.047f},{485.25f,69,2.69f,.048f},{488.1f,64,2.45f,.047f},
     {490.75f,66,2.42f,.046f},{493.51f,61,4.12f,.038f},{499.07f,59,3.66f,.05f},
-    {504.53f,55,4.13f,.053f},{510.11f,57,3.26f,.045f},{513.97f,50,4.45f,.035f}
+    {502.61f,57,3.31f,.043f}
   };
   for(auto [t,n,l,g]:longLine) brass(timeline(t),n,t==469?l:min(l*1.8f,timeline(t+l)-timeline(t)),g);
   auto phrase=[](float t,float q,int root,float amp,bool glass=false){
@@ -482,9 +481,8 @@ void melody(){
   phrase(390,1.25f,69,.033f,true);
   phrase(410,1.375f,62,.04f);
   phrase(477.1f,1.37f,62,.045f);
-  phrase(499,1.375f,74,.035f,true);
-  echoKey(timeline(514.06f),62,.048f,-.21f,1.81f,2.28f,false);
-  echoKey(timeline(516.72f),69,.029f,.26f,1.81f,2.03f,true);
+  phrase(499,.76f,74,.033f,true);
+  echoKey(proximaTurn+.42f,62,.036f,-.21f,1.56f,1.91f,false);
   for(auto [a,b,c,d] : vector<array<float,4>>{
     {45.4f,49,53,.068f},{63,67.35f,70,.097f},{70.15f,74.3f,78.4f,.086f},
     {91,95.5f,101,.111f},{101,110.5f,120,.176f},{117,120.2f,124,.09f},
@@ -495,7 +493,7 @@ void melody(){
     {343,347.6f,349.31f,.081f},{348,353.77f,358.16f,.076f},
     {369,373.28f,377.81f,.076f},{385.5f,389.92f,394.33f,.07f},{405,410,414,.051f},
     {427,432,437,.044f},{448,453.2f,459,.076f},{461.64f,467.75f,472.66f,.161f},
-    {475,479.69f,483,.084f},{500,506.51f,519.62f,.119f}
+    {475,479.69f,483,.084f},{500,502.95f,506.48f,.11f}
   })wash(timeline(a),timeline(b),c>470&&c<474?timeline(470)+(c-470):timeline(c),d*cruiseWashGain);
   for(float t:{49.f,67.56f,76.f,96.f,112.f,158.f,226.f,236.f,288.f,303.f,354.f,364.f,464.f,469.f,482.5f,499.f})
     drum(timeline(t),.081f,36.71f,1.63f);
@@ -611,7 +609,10 @@ void master(){
 int main(){
   for(int i=0;i<=N;i++)sine[i]=std::sin(i*2.*pi/N);
   fprintf(stderr,"Rendering launch...\n");ascent();
-  fprintf(stderr,"Rendering Earthlight...\n");bed();melody();voyager();centauri();
+  fprintf(stderr,"Rendering Earthlight...\n");bed();
+  // Preserve the solo and Voyager noise streams when the solar coda changes.
+  state=0x72687665;melody();
+  state=0xcb9c56ec;voyager();centauri();
   barnard();sirius();arcturus();
   fprintf(stderr,"Rendering hall...\n");hall();
   fprintf(stderr,"Mastering...\n");master();

@@ -8,6 +8,9 @@ export const compact = Math.min(innerWidth,innerHeight)<620 && matchMedia('(poin
 
 const jpeg='data:image/jpeg;base64,'
 const codecs=Uint8Array as typeof Uint8Array & {fromBase64?:(data:string)=>Uint8Array<ArrayBuffer>}
+const bitmapOptions:ImageBitmapOptions={
+  imageOrientation:'flipY',colorSpaceConversion:'none',premultiplyAlpha:'none',resizeQuality:'high'
+}
 
 async function decode(url:string,maxWidth?:number){
   // HTMLImageElement.decode() can leave a second JPEG decode to texSubImage2D.
@@ -19,8 +22,7 @@ async function decode(url:string,maxWidth?:number){
     try{
       const bytes=codecs.fromBase64(url.slice(jpeg.length))
       return await createImageBitmap(new Blob([bytes],{type:'image/jpeg'}),{
-        imageOrientation:'flipY',colorSpaceConversion:'none',premultiplyAlpha:'none',
-        ...(maxWidth?{resizeWidth:maxWidth,resizeQuality:'high'}:{})
+        ...bitmapOptions,resizeWidth:maxWidth
       })
     }catch{
       // Some devices have a smaller size limit on ImageBitmap than on <img>.
@@ -31,11 +33,19 @@ async function decode(url:string,maxWidth?:number){
   image.src=url
   await image.decode()
   if(maxWidth&&image.naturalWidth>maxWidth){
-    // Safari and file: URLs can fall back to image.decode. Keep the same
-    // memory budget when the entire system is visible in a single frame.
+    const height=Math.max(1,Math.round(image.naturalHeight*maxWidth/image.naturalWidth))
+    // WebKit can subsample a JPEG differently on the first canvas draw
+    // and after a seek. Fix the bitmap size before sampling terrain heights.
+    if(typeof createImageBitmap==='function'){
+      try{
+        return await createImageBitmap(image,{...bitmapOptions,resizeWidth:maxWidth,resizeHeight:height})
+      }catch{
+        // Keep the same texture budget on browsers without bitmap resizing.
+      }
+    }
     const canvas=document.createElement('canvas')
     canvas.width=maxWidth
-    canvas.height=Math.max(1,Math.round(image.naturalHeight*maxWidth/image.naturalWidth))
+    canvas.height=height
     const ctx=canvas.getContext('2d')!
     ctx.imageSmoothingQuality='high'
     ctx.drawImage(image,0,0,canvas.width,canvas.height)

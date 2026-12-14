@@ -1,6 +1,8 @@
+import {stellarKeyTime} from './stellarClock.ts'
 import * as T from 'three'
+import {barnardKeys} from './barnard'
 import {fit,dolly,thrust} from './choreography'
-import {binaryLY,starIds,stellarTransit,stops,worldIds,type Target} from './centauri'
+import {binaryLY,starIds,stellarTransit,centauriKeys,stops,worldIds,type Target} from './centauri'
 import {binaryProgress,centauriAxis,crossingAxis,crossingDistance,stellarFraming,stellarGlare,heatPulse,stellarSky,targetViews,type View} from './centauriView'
 import {Star} from './starlight'
 import {Exoplanet} from './exoplanet'
@@ -14,6 +16,8 @@ const warmth={
 }
 const aperture={rigil:[1,.768,.496],toliman:[1,.521,.137],proxima:[1,.213,.096]}
 const radiance={rigil:1,toliman:.72,proxima:.32}
+const irradiance=(d:number,flux:number)=>smooth(.002,.475,d)+.004*flux
+const keyBlend=(amount:number)=>smooth(.019,.4,amount)
 
 // Thin 3D ellipses are projected by the same camera and depth-tested
 // against the stars. They only appear in the scale-compressed view.
@@ -47,7 +51,7 @@ class BinaryTracks{
   }
 }
 
-export const deepSpaceStart=798
+export const deepSpaceStart=stops.deepSpace
 export class CentauriScene{
   readonly root=new T.Group()
   readonly bodies={} as Record<Target,Star|Exoplanet>
@@ -55,6 +59,7 @@ export class CentauriScene{
   readonly ready:Promise<void>
   private axis=V()
   private pair=V()
+  private arrivalBlend=0
   private aspect=0
   loaded=false
   constructor(private readonly stage:Stage){
@@ -71,17 +76,18 @@ export class CentauriScene{
     })
   }
   draw(sec:number){
+    const t=stellarKeyTime(sec)
     const stage=this.stage
     const {craft,aspect:ar,sky,cinema,journey}=stage
     const {root:ship}=craft
     const height=cinema.resolution.y
     this.root.visible=true
-    const incoming=smooth(798,806,sec),outgoing=smooth(1100,1106,sec)
+    const incoming=smooth(centauriKeys.deepSpace,806,t),outgoing=smooth(1100,1106,t)
     const mixRig=incoming*(1-outgoing)
     // Match the original camera on either side, including its end-of-leg
     // bank and thrust. No cuts or screen fades between the two systems.
-    const ending=sec>=stops.triad
-    const nominal=ending?Math.max(494,499+sec-stops.outbound):Math.min(528,512+sec-deepSpaceStart)
+    const ending=t>=centauriKeys.triad
+    const nominal=ending?Math.max(494,499+t-barnardKeys.outbound):Math.min(528,512+t-centauriKeys.deepSpace)
     const base=dolly(nominal,ar)
     const next=stellarFraming(sec,ar)
     const x=mix(base.x,next.x,mixRig),y=mix(base.y,next.y,mixRig)
@@ -93,17 +99,19 @@ export class CentauriScene{
     const f=stellarTransit(sec)
     const surge=f?.surge??0
     const impulse=mix(thrust(nominal),surge*(f?.leg.from==='sol'?.98:.88),mixRig)
-    const coast=pulse(814,821,830,837,sec)
+    const coast=pulse(814,821,830,837,t)
     craft.deploy(1)
     // Resolve the engine glow even when the bus is only a few pixels
     // across. The jet and the probe still recede in perspective.
     const blur=coast*z*2*halfH*Math.max(.0105,6.4/height)
-    craft.thrust(impulse,sec,blur)
+    craft.thrust(impulse,t,blur)
     const distance=crossingDistance(sec,f)
     if(this.aspect!==ar){
       this.aspect=ar
       this.axis.copy(crossingAxis(ar))
       this.pair.copy(centauriAxis(ar)).multiplyScalar(binaryLY)
+      const arrival=targetViews(stops.proxima,ar).list.find(v=>v.id==='proxima')!
+      this.arrivalBlend=keyBlend(irradiance(arrival.d,arrival.flux))
     }
     sky.u.baseline.value.copy(this.axis).multiplyScalar(distance).lerp(this.pair,binaryProgress(sec,f))
     const crossing=f?.leg.from==='sol'
@@ -111,12 +119,12 @@ export class CentauriScene{
     // field and a final wave of nearby motes as the lens catches up.
     const travel=crossing?distance*12:0
     const dust=journey.dust
-    dust.update(nominal,impulse,height,sec+travel,surge*.89)
+    dust.update(nominal,impulse,height,t+travel,surge*.89)
     dust.u.level.value*=1-.85*coast
-    const [a,b,c,l]=track(sec,stellarSky)
-    sky.aim(ar,height,sec,mix(base.sky[0]+(ending?TAU:0),a,mixRig),mix(base.sky[1],b,mixRig),mix(base.sky[2],c,mixRig))
+    const [a,b,c,l]=track(t,stellarSky)
+    sky.aim(ar,height,t,mix(base.sky[0]+(ending?TAU:0),a,mixRig),mix(base.sky[1],b,mixRig),mix(base.sky[2],c,mixRig))
     sky.u.skyLight.value=mix(base.sky[3],l,mixRig)
-    sky.u.colorDrift.value=mix(.52,.69+.22*Math.sin((sec-816)*.034),mixRig)
+    sky.u.colorDrift.value=mix(.52,.69+.22*Math.sin((t-816)*.034),mixRig)
     const original=journey.lightAt(nominal)
     const ambient=V(-.763,.315,.54).normalize()
     const color=new T.Color(0xffebd5)
@@ -124,7 +132,7 @@ export class CentauriScene{
     if(crossing){
       const aim=list.find(v=>v.id==='proxima')
       if(aim){
-        const pull=pulse(800,810,838,849,sec)
+        const pull=pulse(800,810,838,849,t)
         dust.u.focus.value.set(aim.x*ar,aim.y).multiplyScalar(2*halfH*pull)
       }
     }
@@ -137,10 +145,14 @@ export class CentauriScene{
     const key=V(),tint=new T.Color(0,0,0)
     const directionOf=(view:View)=>V((view.x-x)*ar*2.8,(view.y-y)*2.9,-.51).normalize()
     for(const view of list){
-      this.bodies[view.id].show(view,sec,ar,height)
+      this.bodies[view.id].show(view,t,ar,height)
       const {id,x:fx,y:fy,d,flux}=view
       if(id==='proximaB'||id==='proximaD')continue
-      const strength=smooth(.002,.475,d)+.004*flux
+      // On narrow screens the distant AB glint re-enters the projection
+      // just outside the gate as the Proxima flyby begins. Fade its fill
+      // in with its screen position so the shadow cannot jump at the join.
+      const fill=id==='rigil'?flux*smooth(.74,.5,Math.abs(fx)):flux
+      const strength=irradiance(d,fill)
       // Share the aperture by apparent area instead of switching the
       // entire lens from one star to another as the binary opens up.
       const light=starIds.indexOf(id)+1
@@ -154,16 +166,27 @@ export class CentauriScene{
       tint.r+=colour.r*strength;tint.g+=colour.g*strength;tint.b+=colour.b*strength
       amount+=strength
     }
-    const passage=pulse(849,860,958,966,sec),flash=heatPulse(sec)
-    const blend=smooth(.019,.4,amount)
+    const passage=pulse(849,860,958,966,t),flash=heatPulse(t)
+    const blend=keyBlend(amount)
     if(amount>0)color.lerp(tint.multiplyScalar(1/amount),.89*blend)
     color.lerp(new T.Color(0xffad82),passage*(1-blend)*.77)
     color.lerp(new T.Color(0xb9dbff),flash*.65)
-    ambient.lerp(key.normalize(),.872*blend).normalize()
+    // The sky fill and Proxima shine from almost opposite directions.
+    // Rotate the shadow across the arrays over the last 3.5 seconds,
+    // ending at the same incidence as the flyby on this screen.
+    key.normalize()
+    if(crossing){
+      const u=smooth(stops.proxima-3.5,stops.proxima,sec)
+      if(u>0){
+        const arrival=ambient.clone().lerp(key,.872*this.arrivalBlend).normalize()
+        const turn=new T.Quaternion().setFromUnitVectors(ambient,arrival)
+        ambient.applyQuaternion(new T.Quaternion().slerp(turn,u))
+      }
+    }else ambient.lerp(key,.872*blend).normalize()
     // Use the existing shadow key, rim light and hemispherical fill as
     // three distinct bearings. A, B and C now sweep different reflections
     // over the dish and foil as Astra banks past the binary.
-    const wide=pulse(stops.triad+2,stops.triad+11,1097,1104,sec)
+    const wide=pulse(centauriKeys.triad+2,centauriKeys.triad+11,1097,1104,t)
     const A=wide&&list.find(v=>v.id==='rigil')
     const B=wide&&list.find(v=>v.id==='toliman')
     const C=wide&&list.find(v=>v.id==='proxima')

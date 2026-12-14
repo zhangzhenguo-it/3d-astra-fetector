@@ -2,6 +2,7 @@
 // sample luminance and motion in GPU memory, without making any captures.
 import assert from 'node:assert/strict'
 import {Euler} from 'three'
+import {stellarKeyTime,stellarScreenTime as playback} from '../src/stellarClock.ts'
 import {barnardLegLY,barnardLY,barnardTurn,binaryLY,lightYear,AU} from '../src/astrometry.ts'
 import {barnardIds,barnardPlanets,barnardPosition,barnardWorlds,barnardStops as stops} from '../src/barnard.ts'
 import {barnardAxes,barnardDistance,barnardFraming,barnardSky,barnardViews,closeView,features,portraitLift,surfacePose} from '../src/barnardView.ts'
@@ -28,9 +29,10 @@ function checkCrossing(ar){
   close(axes.start.length(),binaryLY)
   close(axes.axis.angleTo(centauriAxis(ar)),barnardTurn)
   close(axes.start.clone().addScaledVector(axes.axis,barnardLegLY).length(),barnardLY)
-  const near=camera(1139,ar).z
-  let previous=0
-  for(let frame=1139*60;frame<=1196*60;frame++){
+  const near=camera(playback(1139),ar).z
+  let previous=0,held=0
+  const end=playback(1196)
+  for(let frame=Math.ceil(playback(1139)*60);frame<=end*60;frame++){
     const t=frame/60,{ship,wing,z}=camera(t,ar)
     const f=stellarTransit(t),sky=barnardSky(t,ar,axes.axis)
     const [a,b,c]=sky
@@ -38,11 +40,15 @@ function checkCrossing(ar){
     const point=ray(target,ar)
     assert.ok(point.angleTo(ship)>size(target)+wing+.008,'Wing over GJ 699 at '+t+' ar '+ar)
     assert.ok(point.applyEuler(new Euler(b,a,c,'YXZ')).angleTo(axes.axis)<1e-6)
-    if(previous)assert.ok(Math.abs(previous/z-1)<.012,'Scale jump at '+t)
+    if(previous)assert.ok(Math.abs(Math.log(previous/z))<.034,'Scale jump at '+t)
     previous=z
-    if(t>=1154&&t<=1170)assert.ok(z>14*near&&target.d<.000001,'Shortened crossing at '+t)
+    if(t>=stops.outbound+12.5&&t<=stops.outbound+17.5){
+      held++
+      assert.ok(z>14*near&&target.d<.000001,'Shortened crossing at '+t)
+    }
   }
-  assert.ok(camera(1187,ar).z<1.3*near)
+  assert.ok(held>=5*60,'Insufficient wide shot of the flight to Barnard')
+  assert.ok(camera(playback(1187),ar).z<1.3*near)
   close(barnardDistance(stops.transfer,stellarTransit(stops.transfer)),0)
   close(barnardDistance(stops.barnard,null),barnardLegLY)
 }
@@ -92,17 +98,18 @@ function checkVisits(ar){
       else assert.ok(Math.abs(last-view.d)<.36/60,'Lens jump at '+t+' in '+ar)
       if(view.d>1.09)seconds+=1/60
       last=view.d
-      if(Math.abs(t-apex)>.99)continue
+      const key=stellarKeyTime(t)
+      if(Math.abs(key-apex)>.99)continue
       const {ship,wing}=camera(t,ar)
-      const normal=star?activePole.clone().applyEuler(stellarSpin(id,t)).applyQuaternion(orientArc(id,ar,closeView(id,apex,ar))):
-        features[id].centre.clone().applyQuaternion(surfacePose(id,t,ar))
+      const normal=star?activePole.clone().applyEuler(stellarSpin(id,key)).applyQuaternion(orientArc(id,ar,closeView(id,apex,ar))):
+        features[id].centre.clone().applyQuaternion(surfacePose(id,key,ar))
       const p=ray(view,ar),r=Math.sin(size(view))
       assert.ok(-p.dot(normal)>r-.01,'Landmark over horizon on '+id+' at '+t)
       const point=p.addScaledVector(normal,r)
       assert.ok(point.angleTo(ship)>wing+.02,'Obscured feature '+id)
       const u=-point.x/(2*point.z*ar*halfH),v=-point.y/(2*point.z*halfH)
       assert.ok(Math.max(Math.abs(u),Math.abs(v))<.44,'Clipped '+id+' feature at '+ar)
-      if(t===apex&&!star){
+      if(key===apex&&!star){
         close(normal.dot(view.light),features[id].grazing)
         close(u,id==='barnardB'?-.045:0)
         close(v,.011+portraitLift(ar))
@@ -115,15 +122,15 @@ function checkOverview(ar){
   // First follow the shrinking outer world. Then require a clear view of
   // all the illuminated bodies for 11 s with neither captions nor data.
   let last=.6
-  for(let frame=1419*60;frame<=1450*60;frame++){
+  for(let frame=stops.quartet*60;frame<=schedule.toSirius*60;frame++){
     const t=frame/60,{ship,wing}=camera(t,ar)
     const {list,system}=barnardViews(t,ar)
-    if(t<=1427){
+    if(t<=stops.quartet+8){
       const e=list.find(v=>v.id==='barnardE')
       assert.ok(e.d<last+.00001&&e.depth>500,'Jump on leaving e at '+t)
       last=e.d
     }
-    if(t>=1428){
+    if(t>=stops.quartet+9){
       assert.equal(list.length,5)
       if(frame%12===0)for(let i=0;i<96;i++){
         const p=system.at('barnardE',TAU*i/96)
@@ -131,16 +138,16 @@ function checkOverview(ar){
         assert.ok(Math.max(Math.abs(x),Math.abs(y))<.481,'Clipped outer orbit at '+t+' ar '+ar)
       }
     }
-    if(t>=1439&&t<1450){
+    if(t>=stops.quartet+20&&t<schedule.toSirius){
       assert.equal(titleAt(chapterAt(t),t,true,false).title,0)
       assert.equal(observationAt(t),undefined)
       assert.equal(system.lines,1)
     }
     for(const v of list){
-      if(t<1428&&v.id!=='barnardE'&&v.id!=='barnard')continue
+      if(t<stops.quartet+9&&v.id!=='barnardE'&&v.id!=='barnard')continue
       assert.ok(Math.abs(v.x)+v.d/(2*ar)<.49&&Math.abs(v.y)+v.d/2<.49,'Clipped '+v.id+' at '+t+' ar '+ar)
       assert.ok(ray(v,ar).angleTo(ship)>size(v)+wing+.003,'Probe blocks '+v.id+' at '+t+' ar '+ar)
-      if(t<1428)continue
+      if(t<stops.quartet+9)continue
       const p=system.body(v.id).position
       close(p.length(),v.depth)
       for(const b of list){
@@ -198,7 +205,7 @@ export function testBarnardGeometry(){
       km=f.toKm
     }
     close(last,l.enter)
-    assert.ok(visible>(l.to==='barnard'?65:4),'Missing approach to '+l.to)
+    assert.ok(visible>(l.to==='barnard'?.88*(l.end-l.start):4),'Missing approach to '+l.to)
     for(const t of [l.start,l.end]){
       if(t===stops.transfer)continue
       const before=barnardViews(t-.00001,16/9).list,after=barnardViews(t+.00001,16/9).list
@@ -214,8 +221,9 @@ export function testBarnardGeometry(){
 }
 
 export async function testBarnard(page){
-  const samples=[['barnard',1214.6],...barnardWorlds.map(id=>[id,features[id].time,features[id].centre.toArray()])]
-  const report=await page.evaluate(async ({samples,ly,siriusFlight})=>{
+  const samples=[['barnard',playback(starMotion.barnard.apex)],
+    ...barnardWorlds.map(id=>[id,playback(features[id].time),features[id].centre.toArray()])]
+  const report=await page.evaluate(async ({samples,ly,stops,wide})=>{
     const j=stage.journey,c=stage.cinema,gl=c.renderer.getContext()
     const {x:w,y:h}=c.resolution
     const draw=t=>{
@@ -245,32 +253,32 @@ export async function testBarnard(page){
       return {rgb:rgb.map(s=>Math.round(s/count)),spread:Math.sqrt(square/count-(sum/count)**2),
         change:change/(count*3),max,power}
     }
-    await astra.frame(1124.99999)
+    await astra.frame(stops.transfer-.00001)
     const instant=()=>{
       const {position,quaternion}=stage.craft.root,sky=stage.sky.u
       return [...position.toArray(),...quaternion.toArray(),...sky.baseline.value.toArray(),
         ...sky.attitude.value.toArray(),c.exposure,...stage.sun.position.toArray(),j.dust.u.level.value]
     }
     const before=instant()
-    await astra.frame(1125.00001)
+    await astra.frame(stops.transfer+.00001)
     const seam=Math.max(...instant().map((n,i)=>Math.abs(n-before[i])))
     const origin=stage.sky.u.baseline.value.clone()
-    await astra.frame(1160)
+    await astra.frame(wide)
     const world=j.barnard
     const dot=world.star.beacon.mesh,probe=stage.craft.root
     if(!dot.visible||world.star.group.visible||!j.dust.u.level.value||j.dust.u.level.value>.25||
       !j.dust.u.focus.value.length()||probe.position.length()<500)throw Error('Missing deep crossing')
-    const image=draw(1160)
+    const image=draw(wide)
     const glint=object=>{
       const p=object.position.clone().project(c.camera)
       object.visible=false
-      const result=area(image,draw(1160),p.x*.5+.5,p.y*.5+.5,.031)
+      const result=area(image,draw(wide),p.x*.5+.5,p.y*.5+.5,.031)
       object.visible=true
       return result.max
     }
     const beacons=[glint(dot),glint(probe)]
     let peak=0,step=0,slew=0
-    for(const [lo,hi] of [[1184,1202],[1227,1240],[1419,siriusFlight]]){
+    for(const [lo,hi] of [[stops.transfer,stops.barnard+2],[stops.barnard+27,stops.barnard+40],[stops.quartet,stops.siriusFlight]]){
       let previous
       for(let i=lo*60;i<=hi*60;i++){
         stage.start()
@@ -280,7 +288,7 @@ export async function testBarnard(page){
         peak=Math.max(peak,aperture)
         if(previous){
           const diff=Math.max(Math.abs(previous.aperture-aperture),Math.abs(previous.exposure-c.exposure))
-          if(i<1202*60)step=Math.max(step,diff)
+          if(i<(stops.barnard+2)*60)step=Math.max(step,diff)
           slew=Math.max(slew,diff)
         }
         previous={aperture,exposure:c.exposure}
@@ -333,25 +341,26 @@ export async function testBarnard(page){
       }
       surfaces.push({id,...result,layer})
     }
-    await astra.frame(1441)
+    await astra.frame(stops.quartet+22)
     if(!world.paths.group.visible||!document.getElementById('observation').hidden||
        +document.querySelector('.titles').style.opacity>0)throw Error('No uninterrupted quartet')
-    const wide=draw(1441)
+    const overview=draw(stops.quartet+22)
     const planets=Object.values(world.planets).map(body=>{
       const p=body.group.position.clone().project(c.camera)
       body.group.visible=false
-      const value=area(wide,draw(1441),.5+p.x*.5,.5+p.y*.5,.024).max
+      const value=area(overview,draw(stops.quartet+22),.5+p.x*.5,.5+p.y*.5,.024).max
       body.group.visible=true
       return value
     })
-    await astra.frame(937)
+    await astra.frame(stops.proximaB+4)
     if(world.root.visible||!j.centauri.root.visible||Object.values(world.planets).some(b=>b.detailed))
       throw Error('Stale terrain after returning to Proxima')
-    await astra.frame(1312)
+    const repeat=samples.find(([id])=>id==='barnardB')[1]
+    await astra.frame(repeat)
     probe.visible=false
-    const replay=area(first,draw(1312),.5,.5,2).max
+    const replay=area(first,draw(repeat),.5,.5,2).max
     return {seam,beacons,step,slew,peak,surfaces,planets,replay}
-  },{samples,ly:barnardLegLY,siriusFlight:schedule.siriusFlight})
+  },{samples,ly:barnardLegLY,stops:schedule,wide:playback(1160)})
   const {seam,beacons,step,slew,peak,surfaces,planets,replay}=report
   assert.ok(seam<.01&&Math.min(...beacons)>14&&step<.006&&slew<.025&&peak<.51&&peak>.3,JSON.stringify(report))
   assert.ok(surfaces.every(s=>s.change>.07&&s.spread>6&&(!s.layer||s.layer.max>30)),JSON.stringify(surfaces))

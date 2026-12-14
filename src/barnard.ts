@@ -1,3 +1,4 @@
+import {playbackStops} from './stellarClock.ts'
 import {AU} from './astrometry.ts'
 import {rad,TAU,V} from './math.ts'
 
@@ -39,7 +40,8 @@ export const barnardPace:Record<BarnardTarget,{enter:number,leave:number}>={
   barnardC:{enter:.059,leave:-.148},
   barnardE:{enter:.057,leave:-.114}
 }
-export const barnardStops={
+export const barnardKeys={
   outbound:1105,transfer:1125,barnard:1200,barnardD:1250,barnardB:1295,barnardC:1342,barnardE:1390,
   quartet:1419
 }
+export const barnardStops=playbackStops(barnardKeys)

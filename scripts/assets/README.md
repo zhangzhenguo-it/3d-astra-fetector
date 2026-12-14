@@ -55,7 +55,7 @@ node scripts/assets/jupiter.mjs --weather-only
 
 ## 星历和配乐时钟
 
-[航程数据说明](../../docs/navigation.md)列出了 `epoch.py` 依赖的星历来源。太阳系配乐时钟从 `src/voyage.ts` 导出。飞向天狼星和大角星的两段时间映射在 `src/stellarClock.ts` 中，`sh scripts/assets/score.sh` 会先通过 `score-clock.mjs` 生成本次合成使用的时间参数。改动飞行时长后再重制音乐，正常构建直接打包现有音轨。
+[航程数据说明](../../docs/navigation.md)列出了 `epoch.py` 依赖的星历来源。太阳系配乐时钟从 `src/voyage.ts` 导出。飞向南门二、巴纳德星、天狼星和大角星的四段时间映射都在 `src/stellarClock.ts` 中。`sh scripts/assets/score.sh` 会先通过 `score-clock.mjs` 生成本次合成使用的时间参数。改动飞行时长后再重制音乐，正常构建直接打包现有音轨。
 
 ## 金色唱片问候录音
 

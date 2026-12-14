@@ -1,7 +1,6 @@
-import {stellarKeyTime} from './stellarClock.ts'
 // One inclined plane in perspective for the last survey shot. The outer
 // planet sets the unit of length and the duration of the time lapse.
-import {barnardPlanets,barnardPosition,barnardStops,type BarnardTarget,type BarnardWorld} from './barnard.ts'
+import {barnardPlanets,barnardPosition,barnardKeys,type BarnardTarget,type BarnardWorld} from './barnard.ts'
 import {AU} from './astrometry.ts'
 import {halfH,pulse,smooth,track,V,type Track} from './math.ts'
 
@@ -28,7 +27,7 @@ function smoothRamp(x:number,span:number){
   return span*u*u*u*(1-.5*u)
 }
 export function quartet(t:number,ar:number){
-  const age=stellarKeyTime(t)-barnardStops.quartet
+  const age=t-barnardKeys.quartet
   const [cx,cy,zoom,roll,tilt]=track(age,pull)
   const day=quartetDay(age)
   const portrait=smooth(1.23,.61,ar)

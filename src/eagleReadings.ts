@@ -72,6 +72,12 @@ export function eagleReading(id:Survey,language:Language,scientific:(n:number)=>
       [l('原始光子计数','Raw counts'),5],[l('扣除背景','Net counts'),4.7],
       [l('柱顶参考源','Reference source'),'M16ES-2'],[l('X 射线观测','X-rays'),l('钱德拉 · 弱信号','Chandra · weak signal')],
       [l('热斑机制','Hot spots'),l('吸积加热','Accretion heating')]]
+    case 'eagleFactory':return [l('鹰状星云巡天','M16 survey'),l('红外','Infrared'),
+      [l('年轻星候选体','YSO candidates'),'> 400'],[l('相机波段数','IRAC bands'),4],
+      [l('最短波长','Shortest band'),3.6,'μm'],[l('最长波长','Longest band'),'8.0','μm'],
+      [l('统计范围','Survey field'),l('鹰状星云区域','Eagle Nebula region')],
+      [l('观测设备','Instrument'),'Spitzer · IRAC'],
+      [l('云核内景','Inside the core'),l('模拟分布','Simulated population')]]
     case 'eagleYoung':return [l('左柱受光面','Irradiated rim'),l('左柱顶部','Pillar 1'),
       [l('光蒸发流速','Flow speed'),'4.5 ± 0.3','km/s'],[l('电子温度','Electron temp.'),'≈ 8,800','K'],
       [l('电子密度','Electron density'),'≈ 1,800','cm⁻³'],[l('柱顶半径','Tip radius'),'≈ 0.14','pc'],

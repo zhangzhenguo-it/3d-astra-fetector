@@ -5,7 +5,7 @@ varying vec2 q;
 uniform sampler2D light;
 uniform vec3 diskEye;
 uniform mat3 disk;
-uniform float reservoir;
+uniform float reservoir,factory;
 vec3 wall(vec3 ro,vec3 rd,vec3 axis){
   vec3 p=ro/axis,d=rd/axis;
   float k=dot(d,d);
@@ -151,6 +151,25 @@ void main(){
     base.rgb=base.rgb*(1.-.81*lines.a)+lines.rgb;
     base.a+=(1.-base.a)*lines.a;
   }
-  if(inside>0.)base.rgb+=inside*infallingDust(ray);
+  if(inside>0.){
+    if(factory>0.&&inside==1.){
+      // Resolve the finer folds at the actual scattering distance.
+      vec3 offset=eye-proto;
+      float along=4.*(base.a-.5)-dot(offset,ray);
+      vec3 p=offset+ray*max(.04,along);
+      vec4 a=texture(stir,tumble*p*1.14);
+      vec3 u=p+.087*(a.zxy-.5);
+      vec4 b=texture(stir,tumble*u*3.57);
+      vec4 c=texture(stir,u*12.2+.39*b.yzx);
+      vec4 d=texture(stir,tumble*(u*35.4+.59*c.zxy));
+      float ridge=gauss(15.*(.48*a.g+.31*b.r+.21*c.b-.56));
+      float variation=1.51*(a.w-.5)+1.26*(b.g-.5)+.83*(c.w-.5)+.79*(d.r-.5);
+      vec3 tint=vec3(.071,.181,.356)*ridge*(.34+.77*d.a);
+      float relief=factory*(1.-smoothstep(349.,352.,age));
+      base.rgb*=mix(vec3(1.),exp2(variation)*(.85+tint),relief);
+      base.a=1.;
+    }
+    base.rgb+=inside*(1.-.71*factory)*infallingDust(ray);
+  }
   gl_FragColor=base;
 }

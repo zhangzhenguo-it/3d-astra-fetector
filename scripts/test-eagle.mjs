@@ -9,6 +9,7 @@ import {project} from '../src/cassiopeiaView.ts'
 import {crabFraming,crabViews} from '../src/crabView.ts'
 import {bow,bowRange,cluster,engine,globules,jetAxis,jetSpine,modelAU,modelLY,newborn,proto} from '../src/eagle.ts'
 import {eagleAxes,eagleFraming,eagleViews,eagleWide} from '../src/eagleView.ts'
+import {protostars} from '../src/eagleFactory.ts'
 import {halfH,rad,V} from '../src/math.ts'
 import {chapters} from '../src/mission.ts'
 import {stellarCharts} from '../src/stellarChart.ts'
@@ -102,10 +103,18 @@ function densityModel(){
     }
     clouds.push({count,tip,foot,center:center.divideScalar(count)})
   }
-  return {clouds:clouds.sort((a,b)=>a.center.z-b.center.z),distance}
+  return {clouds:clouds.sort((a,b)=>a.center.z-b.center.z),distance,sources:protostars(data)}
 }
 export function testEagleGeometry(){
-  const {distance,clouds}=densityModel()
+  const {distance,clouds,sources}=densityModel()
+  assert.equal(stops.eagleFactory,3621)
+  assert.equal(stops.eagleYoung-stops.eagleFactory,32)
+  assert.equal(sources.length,166)
+  assert.equal(sources.filter(s=>s.jet>0).length,12)
+  for(const source of sources){
+    assert.ok(distance(source.offset.clone().add(proto))< -source.radius,'Star outside the central pillar')
+    near(source.pole.length(),1)
+  }
   assert.equal(clouds.length,4)
   const [rear,nearer]=clouds
   near((rear.tip.y-rear.foot.y)*modelLY,4,.03)
@@ -144,7 +153,7 @@ export function testEagleGeometry(){
     near(prev.zoom,old.zoom)
     assert.deepEqual(crabFraming(first,ar,h),eagleFraming(first,ar,h))
     let wide=0,pan=0,inside=0,eye=Infinity,firstKnot=0,edgeTime=0
-    const separation=[]
+    const separation=[],survey=[]
     for(let frame=1;frame<=(flightEnd-first)*60;frame++){
       const sec=first+frame/60,v=eagleViews(sec,ar,a,h),t=v.t,ship=eagleFraming(sec,ar,h)
       const speed=v.q.angleTo(prev.q)*60/rad
@@ -161,11 +170,11 @@ export function testEagleGeometry(){
         wide++
       }
       if(distance(v.observer)<.13){
-        assert.ok(t>232&&t<333,'Hit a pillar at '+t)
+        assert.ok(t>232&&t<357,'Hit a pillar at '+t)
         inside++
       }
-      const overview=t>=75&&t<=92||t>=122&&t<=138||t>=468&&t<=472
-      const jets=t>=374&&t<=388
+      const overview=t>=75&&t<=92||t>=122&&t<=138||t>=492&&t<=496
+      const jets=t>=398&&t<=412
       if(overview||jets){
         const q=v.camera.clone().invert()
         const draw=p=>project(p.clone().sub(v.observer).applyQuaternion(q),ar,v.zoom)
@@ -174,7 +183,7 @@ export function testEagleGeometry(){
           assert.ok(visible&&Math.max(Math.abs(x),Math.abs(y))<.47,'Clipped at '+t+' on '+w)
           assert.ok(Math.hypot((x-ship.x)*ar,y-ship.y)>7/ship.z,'Obscured at '+t+' on '+w)
         }
-        if(t===81||t===132||t===470)separation.push(Math.abs(draw(rear.center).x-draw(nearer.center).x))
+        if(t===81||t===132||t===494)separation.push(Math.abs(draw(rear.center).x-draw(nearer.center).x))
       }
       if(t>=177&&t<=205){
         const {head,radius}=globules[0]
@@ -204,7 +213,31 @@ export function testEagleGeometry(){
           'Probe on protostar at '+t+' on '+w)
         eye=Math.min(eye,d)
       }
-      if(t>=391&&t<=422){
+      if(t>=328&&t<=352){
+        assert.ok(v.inside===1&&v.ir===1&&v.r>prev.r,'Left the nursery too early')
+        near(v.aim.distanceTo(proto),0)
+        assert.ok(Math.hypot((v.core.x-ship.x)*ar,v.core.y-ship.y)>7/ship.z+.04)
+        if(frame%30===0){
+          const q=v.camera.clone().invert(),points=[]
+          let resolved=0
+          for(const a of sources){
+            const p=a.offset.clone().add(proto).sub(v.observer).applyQuaternion(q)
+            const {visible,x,y}=project(p,ar,v.zoom)
+            const r=a.radius*v.zoom/(2*halfH*p.length())
+            if(!visible||Math.max(Math.abs(x)+r/ar,Math.abs(y)+r)>.48)continue
+            points.push(-p.z)
+            if(r>.018*Math.min(ar,1))resolved++
+            const central=144/modelAU*v.zoom/(2*halfH*v.r)
+            assert.ok(Math.hypot((v.core.x-x)*ar,v.core.y-y)>r+central,'Lost the first disk at '+t)
+          }
+          if(t>=344&&t<=351){
+            assert.ok(points.length>=61&&resolved>=6,'Too few disks in view at '+t+' on '+w+': '+points.length+'/'+resolved)
+            assert.ok(Math.max(...points)-Math.min(...points)>1,'Collapsed depth in the nursery')
+          }
+          if(t===330||t===346)survey.push(points.length)
+        }
+      }
+      if(t>=415&&t<=446){
         assert.ok(v.knot>=firstKnot)
         firstKnot=v.knot
         near(v.aim.distanceTo(jetSpine(v.knot)),0)
@@ -212,9 +245,10 @@ export function testEagleGeometry(){
       prev=v
       pan=speed
     }
+    assert.ok(survey[1]>2*survey[0],'The retreat must reveal neighbouring systems')
     assert.equal(wide,37*60)
     assert.ok(edgeTime>2*60&&edgeTime<7*60)
-    assert.ok(inside>97*60&&inside<101*60)
+    assert.ok(inside>119*60&&inside<121*60)
     assert.ok(eye>.055&&eye<.061)
     near(firstKnot,bowRange)
     assert.ok(separation[1]>5*Math.max(separation[0],separation[2]))
@@ -266,7 +300,37 @@ export async function testEagle(page){
       const saved=obj[key]
       if(saved===off)throw Error('Missing '+name+' at '+time)
       obj[key]=off
-      try{delta(name,read())}finally{obj[key]=saved}
+      try{
+        const other=read()
+        delta(name,other)
+        return other
+      }finally{obj[key]=saved}
+    }
+    // Count resolved disks in the actual film output. A star point or
+    // several bright pixels in a jet cannot satisfy the outer-ring test.
+    function resolvedDisks(without){
+      const {eye,proto,sensor,focal,field}=g.u
+      const centers=g.population.disks.geometry.getAttribute('centerRadius')
+      const inverse=sensor.value.clone().transpose()
+      let count=0
+      for(let i=0;i<centers.count;i++){
+        const p=eye.value.clone().fromBufferAttribute(centers,i).add(proto.value).sub(eye.value).applyMatrix3(inverse)
+        if(p.z>=0)continue
+        const x=w*(.5-.5*p.x/p.z/field.value.x),y=h*(.5-.5*p.y/p.z/field.value.y)
+        const r=focal.value*centers.getW(i)/p.length()
+        if(x<r||x>w-r||y<r||y>h-r)continue
+        let center=false,edge=0
+        for(let v=Math.floor(y-r);v<y+r;v++)for(let u=Math.floor(x-r);u<x+r;u++){
+          const d=Math.hypot(u+.5-x,v+.5-y)/r
+          if(d>1)continue
+          const k=4*(v*w+u)
+          const diff=Math.max(Math.abs(base[k]-without[k]),Math.abs(base[k+1]-without[k+1]),Math.abs(base[k+2]-without[k+2]))
+          if(d<.3&&diff>30)center=true
+          if(d>.38&&diff>19)edge++
+        }
+        if(center&&edge>=10)count++
+      }
+      return count
     }
     // Separate the gas from star points, vehicle edges and film grain.
     // Re-test the first shared ray sample at the crest and both ends of
@@ -347,8 +411,8 @@ export async function testEagle(page){
       const visible=new Map(c.scene.children.map(obj=>[obj,obj.visible]))
       grain.value=0
       try{
-        for(const t of [-30,-10,81,132,470])checkStructure(t)
-        for(const t of [190.05,238.99,329]){
+        for(const t of [-30,-10,81,132,494])checkStructure(t)
+        for(const t of [190.05,238.99,328,334,351.99,352,357.99]){
           const a=gas(t),b=gas(t+1/60)
           let delta=0
           for(let i=0;i<a.length;i+=4)delta+=luma(a,i)-luma(b,i)
@@ -433,33 +497,48 @@ export async function testEagle(page){
     diff('surface',g.disk)
     diff('funnels',g.streams.funnels)
     diff('arches',g.streams.arches)
-    await frame(359)
+    await frame(338)
+    diff('firstDisk',g.disk)
+    await frame(346)
+    const resolved=resolvedDisks(diff('formingStars',g.population.disks))
+    diff('shortJets',g.population.jets)
+    diff('feedingStreams',g.population.feeding)
+    diff('filaments',g.u.factory,'value',0)
+    diff('diskSpin',g.u.age,'value',346.8)
+    const family=base
+    await frame(358)
+    if(g.population.disks.visible||g.population.jets.visible||g.population.feeding.visible)throw Error('Protostars leaking beyond the pillar')
+    await frame(383)
     diff('newborn',g.emerging.mesh)
     diff('cavity',g.winds.mesh)
-    await frame(382)
+    await frame(406)
     oneJet('jetA',1)
     oneJet('jetB',-1)
-    await frame(410)
+    await frame(434)
     diff('knot',g.u.knot,'value',0)
-    await frame(422)
+    await frame(446)
     diff('shock',g.streams.shocks)
-    diff('burst',g.u.age,'value',425)
-    await frame(427)
+    diff('burst',g.u.age,'value',449)
+    await frame(451)
     diff('trailingGas',g.streams.tails)
-    await frame(470)
+    await frame(494)
     diff('return',g.layers.pillars)
     checkMotion()
     await frame(250)
     delta('coreReplay',core)
     await frame(194)
     delta('ridgeReplay',ridge)
+    await frame(346)
+    delta('familyReplay',family)
     await astra.frame(back)
     if(g.root.visible||g.layers.a.width!==1||g.layers.b.width!==1)throw Error('M16 layers did not release on return to M1')
     await frame(81)
     delta('replay',front)
-    return {stats,continuity,structure,peak:Math.max(...white),bright:Math.max(...exposure),dark:Math.min(...exposure.slice(1))}
+    return {stats,continuity,structure,resolved,peak:Math.max(...white),bright:Math.max(...exposure),dark:Math.min(...exposure.slice(1))}
   },{start:stops.eagle,entry:eagleClassicStart,back:stops.crabGuest-8})
   console.log('M16 WebGL',JSON.stringify(results))
+  assert.ok(results.resolved>=40,'Too few stars with individually resolved disks')
+  assert.ok(results.stats.formingStars[1]>1&&results.stats.diskSpin[1]>.06&&results.stats.filaments[1]>3)
   for(const [key,[peak,mean,count]] of Object.entries(results.stats)){
     if(key.toLowerCase().endsWith('replay'))assert.ok(mean<.14,key+' did not reproduce')
     else assert.ok(peak>6&&count>1,key+' not resolved')

@@ -1,7 +1,7 @@
 // Exercise the single file offline or an isolated Pages build on loopback.
 import {chromium,webkit,firefox} from 'playwright'
 import {testApproachPlayer} from './test-approach.mjs'
-import {longApproaches} from '../src/approach.ts'
+import {longApproaches,skipInvitation} from '../src/approach.ts'
 import {testBarnard} from './test-barnard.mjs'
 import {testSirius,testSiriusLayout} from './test-sirius.mjs'
 import {testCentauri} from './test-centauri.mjs'
@@ -128,8 +128,8 @@ try{
   if(flight){
     assert.ok([.5,1,1.5,2,4,8].includes(rate),'Unsupported playback rate')
     await p.evaluate(()=>{
-      const a=window.audit={names:[],titles:[],captions:[],observations:[],complete:[],focus:[],languages:[],frames:0,elapsed:0,longestFrame:0,renderErrors:[],landings:[],prompts:0}
-      let first,last,lastTime
+      const a=window.audit={names:[],titles:[],captions:[],observations:[],complete:[],focus:[],languages:[],frames:0,elapsed:0,longestFrame:0,renderErrors:[],landings:[],prompts:0,invitations:[]}
+      let first,last,lastTime,invited=false
       const titles=document.querySelector('.titles'),heading=document.getElementById('name')
       let visible='',x,y
       const panel=document.getElementById('observation')
@@ -140,6 +140,9 @@ try{
         }
         const s=window.astra.state
         if(s.active==='flight'&&s.playing){
+          const shown=!document.getElementById('flight-prompt').hidden
+          if(shown&&!invited)a.invitations.push(s.time)
+          invited=shown
           first??=now
           // A normal frame advances at most 0.25 s × 8. Each automatic
           // seek is much longer, even on the shortest stellar crossing.
@@ -203,6 +206,11 @@ try{
     const crossings=useDefaultCrossings?longApproaches:[]
     assert.equal(a.prompts,useDefaultCrossings?0:1)
     assert.deepEqual(a.landings,crossings.map(l=>l.landing))
+    const prompted=flightPlan.filter(l=>{
+      const crossing=longApproaches.find(a=>a.to===l.to)
+      return !(useDefaultCrossings&&crossing)&&l.end-(crossing?.start??l.start)>10
+    })
+    assert.deepEqual(a.invitations.map(t=>skipInvitation(t,useDefaultCrossings)?.to),['deployment',...prompted.map(l=>l.to)])
     const retained=(start,end)=>!crossings.some(l=>start>=l.start&&end<=l.landing)
     assert.deepEqual(a.titles,a.names.filter((_,i)=>retained(titleTracks[i].start,titleTracks[i].end)),
       'A title was skipped or appeared twice')
@@ -218,7 +226,7 @@ try{
       const age=time-announcements[i].start
       assert.ok(age>=.25&&age<1&&state==='running'&&peak>.015&&peak<.12&&Math.abs(seconds-.3)<.001)
     })
-    console.log(engine,englishFlight?'English':'Chinese',rate+'×',a.landings.length,'automatic seeks,',a.titles.length,'stable titles,',a.captions.length,'captions,',signals.length,'observation cues,',a.languages.length,'languages,',(1000*a.frames/a.elapsed).toFixed(1),
+    console.log(engine,englishFlight?'English':'Chinese',rate+'×',a.landings.length,'automatic seeks,',a.invitations.length,'nonblocking prompts,',a.titles.length,'stable titles,',a.captions.length,'captions,',signals.length,'observation cues,',a.languages.length,'languages,',(1000*a.frames/a.elapsed).toFixed(1),
       'fps, longest frame',Math.round(a.longestFrame),'ms. No external requests or errors.')
   }else{
     await click('#begin')
@@ -299,7 +307,7 @@ try{
     }
     await p.waitForFunction(()=>!astra.state.waiting)
     const tappedTime=(await read()).time
-    // Compare with the coordinate actually sent. At 63:31 a single
+    // Compare with the coordinate actually sent. At 63:55 a single
     // CSS pixel can span several seconds on a portrait phone.
     const targetTime=(x-box.x)/box.width*duration
     assert.ok(Math.abs(tappedTime-targetTime)<.051,'Scrubber missed its target '+JSON.stringify({tappedTime,targetTime,x,y,box}))
@@ -638,7 +646,7 @@ try{
       'cassiopeia','casEcho','casShock','casEjecta','casWeb','neutron','neutronCarbon','neutronLens',
       'crab','crabSpin','crabBeam','crabSignal','crabWind','crabRing','crabWisps','crabJets','crabSynchrotron','crabFilaments','crabGuest',
       'eagle','eagleCluster','eaglePillars','eagleDepth','eagleEdge','eagleEggs','eagleCore','eagleDisk','eagleIgnition',
-      'eagleYoung','eagleJets','eagleShock','eagleVista']
+      'eagleFactory','eagleYoung','eagleJets','eagleShock','eagleVista']
     for(const id of extension)await visit(id)
     assert.deepEqual(await cues(),['earth','jupiter','proxima','proximaB','triad',...extension],'Pause, mute, hidden data or a seek replayed the cue')
     await p.evaluate(value=>astra.seek(value,true),duration-.55)

@@ -14,7 +14,7 @@ import { chapters, chapterAt, chapterLabel, chapterTitle, cueText, duration, sta
 import { Soundtrack } from './sound'
 import { navigationDisplay,paintNavigation } from './navigation'
 import { flightPlan, orbitStart } from './voyage'
-import { centauriDeparture,initialSkipping,rememberSkipping,skipCrossing } from './approach'
+import { centauriDeparture,initialSkipping,rememberSkipping,skipCrossing,skipInvitation } from './approach'
 import { clamp, mix } from './math'
 
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id)! as E
@@ -30,6 +30,7 @@ const volume=el<HTMLInputElement>('volume')
 const drawer=el<HTMLDialogElement>('chapters')
 const info=el<HTMLDialogElement>('credits')
 const crossingPrompt=el<HTMLDialogElement>('crossing-prompt')
+const flightPrompt=el('flight-prompt')
 const canvas=el<HTMLCanvasElement>('scene')
 const titleSpace={top:.08,bottom:.45}
 const fps=el('fps')
@@ -79,7 +80,10 @@ let drawing=false,scrubbing=false,resumeAfterDrag=false,ready=false
 let serial=0,token=0,buttonGesture=0
 let keyboardNav=false,dragPointer=-1,previewTimer=0
 let locked=false
+let skipEnter=false
 let skipLong=initialSkipping(),offeredSkipping=false,resumeCrossing=false
+let dismissedFlight:ReturnType<typeof skipInvitation>,visibleFlight:typeof dismissedFlight
+let countdown=0
 const playbackTime=(t:number)=>skipLong&&!scrubbing?skipCrossing(t):t
 let popup:HTMLElement|null=null
 let menuResume=false,visibleResume=false
@@ -155,6 +159,8 @@ function mode(value:typeof active){
   if(locked&&value!=='flight')lockControls(false)
   dismiss()
   active=value
+  dismissedFlight=visibleFlight=undefined
+  flightPrompt.hidden=true
   ui.dataset.mode=active
   if(value!=='flight')drawNavigation()
   el<HTMLButtonElement>('home').disabled=active==='title'
@@ -163,6 +169,7 @@ function mode(value:typeof active){
   wake()
 }
 function progress(){
+  updateFlightPrompt()
   const fraction=time/duration*100+'%'
   el('fill').style.width=el('cursor').style.left=fraction
   if(!scrubbing)slider.value=String(time)
@@ -275,6 +282,39 @@ function answerCrossing(enabled:boolean){
   crossingPrompt.close()
   setSkipping(enabled)
   seek(time,resumeCrossing)
+}
+function updateFlightPrompt(){
+  // A drag previews other legs without changing the answer on this one.
+  if(!scrubbing&&dismissedFlight&&(time<dismissedFlight.start||time>=dismissedFlight.end))dismissedFlight=undefined
+  const offer=still||scrubbing||crossingPrompt.open?undefined:skipInvitation(time,skipLong)
+  if(!offer||offer===dismissedFlight){
+    visibleFlight=undefined
+    if(!flightPrompt.hidden)flightPrompt.hidden=true
+    return
+  }
+  if(offer!==visibleFlight){
+    visibleFlight=offer
+    const launch=offer.to==='deployment'
+    el('flight-question').textContent=launch?copy.skipLaunch:copy.skipLeg
+    el('flight-event').textContent=launch?copy.untilRelease:copy.untilArrival
+    countdown=0
+    flightPrompt.hidden=false
+  }
+  const seconds=Math.ceil(offer.end-time)
+  if(countdown!==seconds){
+    countdown=seconds
+    const minutes=Math.floor(seconds/60),rest=seconds%60
+    const min=language==='en'?' min':' 分',sec=language==='en'?' s':' 秒'
+    el('flight-countdown').textContent=(minutes?minutes+min:'')+(minutes&&rest?' ':'')+(rest?rest+sec:'')
+  }
+}
+function answerFlight(skip:boolean){
+  const offer=skipInvitation(time,skipLong)
+  if(!offer||offer!==visibleFlight||flightPrompt.hidden||modalOpen()||scrubbing)return
+  dismissedFlight=offer
+  visibleFlight=undefined
+  flightPrompt.hidden=true
+  if(skip)seek(offer.landing)
 }
 function seek(t:number,start=playing){
   displayFPS()
@@ -451,6 +491,7 @@ function chooseLanguage(value:Language){
   subtitles(cc)
   button('play',playing?'pause':'play',playing?copy.pause:copy.resume)
   el('hover-time').textContent=''
+  visibleFlight=undefined
   current=-1
   if(active==='flight'){
     progress()
@@ -501,6 +542,8 @@ function setup(){
   link('prev',()=>jump(-1));link('next',()=>jump(1))
   link('sound',mute)
   showSkipping(ui,skipLong)
+  link('flight-yes',()=>answerFlight(true))
+  link('flight-no',()=>answerFlight(false))
   link('crossing-yes',()=>answerCrossing(true))
   link('crossing-no',()=>answerCrossing(false))
   crossingPrompt.addEventListener('cancel',event=>{
@@ -651,10 +694,21 @@ function setup(){
     if(e.metaKey||e.altKey||e.ctrlKey||!ready||retryScore)return
     const key=e.key.toLowerCase()
     if(key==='tab'){keyboardNav=true;wake()}
+    if(key==='enter'&&!e.shiftKey&&!e.isComposing){
+      // Claim the full keystroke, including repeats after the prompt
+      // closes. Never also activate a focused play or unlock button.
+      if(!e.repeat)skipEnter=crossingPrompt.open||!!visibleFlight&&!popup&&!modalOpen()
+      if(skipEnter){
+        e.preventDefault()
+        if(e.repeat)return
+        if(crossingPrompt.open)answerCrossing(true)
+        else answerFlight(true)
+        return
+      }
+    }
     if(crossingPrompt.open)return
     if(locked){
-      // Only the unlock button remains in the tab order. Keep its native
-      // Space and Enter behaviour, but ignore playback shortcuts.
+      // Keep normal button activation, but block playback shortcuts.
       if(key==='escape')lockControls(false)
       return
     }

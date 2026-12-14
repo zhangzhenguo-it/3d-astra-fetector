@@ -3,7 +3,7 @@
 void eagle(){
   const float t=eagleTime,k=eagleClusterTime,p=eaglePillarsTime,d=eagleDepthTime;
   const float r=eagleEdgeTime,g=eagleEggsTime,c=eagleCoreTime,a=eagleDiskTime;
-  const float h=eagleIgnitionTime,y=eagleYoungTime,j=eagleJetsTime;
+  const float h=eagleIgnitionTime,f=eagleFactoryTime,y=eagleYoungTime,j=eagleJetsTime;
   const float s=eagleShockTime,v=eagleVistaTime,z=interstellarTime;
   const Cue bars[]={
     {toEagleTime+18,Bm,.45f},{t-117,G9,.41f},{t-108,Es,.38f},{t-100,Em,.29f},
@@ -18,7 +18,9 @@ void eagle(){
     {c,Em,.29f},{c+8,Bm,.33f},{c+15,D5,.43f},{c+21,Df,.53f},{c+28,G,.67f},
     {a,C9,.71f},{a+7,Em,.67f},{a+14,Am,.66f},{a+21,F,.72f},{a+28,G,.82f},{a+35,A4,.89f},
     {h,D5,.87f,1},{h+6,B9,.76f},{h+12,G9,.91f},{h+18,D,1.f,1},{h+24,Db,.93f},{h+30,Dg,.74f},
-    {y,G,.65f},{y+7,Gm,.55f},{y+14,Bb,.72f},{y+21,F,.71f},{y+28,C9,.8f},{y+34,G,.93f,1},{y+40,Em,.72f},
+    {f,G,.65f},{f+7,Gm,.55f},{f+12,Bb,.69f},{f+17,F,.79f},
+    {f+23,C9,.91f,1},{f+28,G9,.79f},
+    {y,Gm,.55f},{y+6,Bb,.72f},{y+13,F,.71f},{y+20,C9,.8f},{y+26,G,.93f,1},{y+32,Em,.72f},
     {j,Bm,.68f},{j+6,Fs,.64f},{j+12,G9,.71f},{j+18,Df,.76f},{j+24,Es,.86f},{j+30,E,.88f},
     {s,Am,.7f},{s+5,F,.77f},{s+10,Gm,.84f},{s+15,A4,.94f},{s+20,Dm,.99f,1},
     {s+26,Bb,.85f},{s+32,C9,.78f},{v,G,.82f},{v+8,Em,.78f},{v+16,Bm,.86f},
@@ -45,7 +47,7 @@ void eagle(){
       echoKey(at+2.11f,ch.p[(m+1)%4],gain*.021f,pan[(m+1)%4],1.74f,1.82f);
     }
     const bool flow=at>=j&&at<s+20;
-    if((at>=c+21&&at<y)||flow){
+    if((at>=c+21&&at<f)||flow){
       const int order[]={0,1,3,2,4,3,2,1};
       const int steps=flow?8:at<a+14?4:at<a+35?6:8;
       for(int m=0;m<steps;m++){
@@ -57,6 +59,20 @@ void eagle(){
       }
     }
   }
+  // One close voice opens into a wide chord as the neighbouring disks
+  // appear. Stagger the entrances, then leave the last turn to the strings.
+  const int births[]={62,67,70,74,69,72,76,79};
+  for(int i=0;i<8;i++){
+    const float beat=f+8.2f+2.09f*i;
+    const float side=(i%2?1.f:-1.f)*(.12f+.091f*i);
+    bowedGlass(beat,births[i]+12,4.6f,.0105f,side);
+    echoKey(beat+.34f,births[i],.019f,side,1.67f,2.27f);
+    if(i>1)echoKey(beat+1.16f,births[i]-12,.014f,-side,1.61f,2.62f);
+  }
+  wash(f+11,f+23,f+31,.006f,-.12f);
+  // These parts begin back at the approach to M16. Restore their
+  // original noise sequence after arranging the new, later voices.
+  state=0xf1905b52;
   const int germ[]={62,67,69,71,74,71,69,66,64,69,67,62};
   for(int i=0;i<12;i++){
     float side=pan[i%4];

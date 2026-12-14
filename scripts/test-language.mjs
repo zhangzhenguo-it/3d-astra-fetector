@@ -78,19 +78,19 @@ try{
     assert.equal(await cygnus.locator('[data-copy]').textContent(),key==='en'?'Cygnus X-1 Black Hole':'天鹅座 X-1 黑洞航程')
     assert.equal(await cygnus.getAttribute('aria-label'),key==='en'?'Play the Cygnus X-1 black hole flight':'播放天鹅座 X-1 黑洞航程')
     const skipLong=await p.evaluate(()=>astra.state.skipLong)
-    assert.equal(await cygnus.locator('.classic-length').textContent(),skipLong?'29:23':'34:26')
+    assert.equal(await cygnus.locator('.classic-length').textContent(),skipLong?'29:47':'34:50')
     const cas=p.locator('[data-classic="cassiopeia"]')
     assert.equal(await cas.locator('[data-copy]').textContent(),key==='en'?'Cassiopeia A Neutron Star':'仙后座 A 中子星航程')
     assert.equal(await cas.getAttribute('aria-label'),key==='en'?'Play the Cassiopeia A neutron star flight':'播放仙后座 A 中子星航程')
-    assert.equal(await cas.locator('.classic-length').textContent(),skipLong?'24:13':'27:48')
+    assert.equal(await cas.locator('.classic-length').textContent(),skipLong?'24:37':'28:12')
     const crab=p.locator('[data-classic="crab"]')
     assert.equal(await crab.locator('[data-copy]').textContent(),key==='en'?'Crab Pulsar':'蟹状星云脉冲星航程')
     assert.equal(await crab.getAttribute('aria-label'),key==='en'?'Play the Crab Pulsar flight':'播放蟹状星云脉冲星航程')
-    assert.equal(await crab.locator('.classic-length').textContent(),skipLong?'17:10':'19:24')
+    assert.equal(await crab.locator('.classic-length').textContent(),skipLong?'17:34':'19:48')
     const eagle=p.locator('[data-classic="eagle"]')
     assert.equal(await eagle.locator('[data-copy]').textContent(),key==='en'?'Pillars of Creation':'鹰状星云 · 创生之柱')
     assert.equal(await eagle.getAttribute('aria-label'),key==='en'?'Play the Eagle Nebula flight':'播放鹰状星云创生之柱航程')
-    assert.equal(await eagle.locator('.classic-length').textContent(),'08:40')
+    assert.equal(await eagle.locator('.classic-length').textContent(),'09:04')
     const skip=p.getByRole('switch',{name:key==='en'?'Skip long crossings':'跨越光年级航行'})
     assert.match(await skip.getAttribute('title'),key==='en'?/1 light-year.*50 AU.*120 light-years.*100 light-years.*Crab Pulsar/:/1 光年.*50 AU.*120 光年.*蟹状星云脉冲星.*100 光年/)
     assert.equal(await p.locator('#settings').getAttribute('title'),key==='en'?'Playback settings':'播放设置')
@@ -243,7 +243,7 @@ try{
     ...stellarWindows.map(w=>w.id==='triad'||w.id==='quartet'?'Orbital scales':w.id==='siriusPair'?'Binary orbit':
       ({eagleCluster:'Young cluster',eaglePillars:'Pillars of Creation',eagleDepth:'Four clouds',eagleEdge:'Photoevaporation',
         eagleEggs:'Globules',eagleCore:'Embedded source',eagleDisk:'Accretion disk',eagleIgnition:'Protostar',
-        eagleYoung:'Irradiated rim',eagleJets:'Bipolar jets',eagleShock:'Bow shock',eagleVista:'Stellar nursery',
+        eagleFactory:'M16 survey',eagleYoung:'Irradiated rim',eagleJets:'Bipolar jets',eagleShock:'Bow shock',eagleVista:'Stellar nursery',
         crabSpin:'Polar pass',crabBeam:'Radiation beams',crabSignal:'Pulse profiles',crabWind:'Pulsar wind',
         crabRing:'Equatorial shock',crabWisps:'Moving wisps',crabJets:'Polar jets',crabSynchrotron:'Synchrotron',
         crabFilaments:'Filaments',crabGuest:'Crab Nebula',casEcho:'Light echo',casShock:'Blast wave',casEjecta:'Fast ejecta',neutronCarbon:'Carbon atmosphere',neutronLens:'Strong gravity',cygnusWind:'Focused wind',cygnusLens:'Gravitational lens',cygnusJets:'Bipolar jets',x1:'Cygnus X-1'})[w.id]??targetNames.en[w.id])])
@@ -355,7 +355,7 @@ try{
     assert.ok(await page.locator('#fps').isVisible())
     assert.equal(await page.locator('#show-fps').getAttribute('aria-pressed'),'true')
     assert.equal(await page.locator('#skip-light-years').getAttribute('aria-checked'),'true')
-    assert.deepEqual(await page.locator('.classic-length').allTextContents(),['29:23','24:13','17:10','08:40'])
+    assert.deepEqual(await page.locator('.classic-length').allTextContents(),['29:47','24:37','17:34','09:04'])
     await click('.stop.centauri')
     await page.waitForFunction(()=>astra.state.time>800&&astra.state.audio)
     assert.ok(await page.locator('#crossing-prompt').isHidden())

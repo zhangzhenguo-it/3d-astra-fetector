@@ -198,4 +198,6 @@
 
 59:45 的柱顶参考源 M16ES-2 来自[钱德拉研究](https://arxiv.org/pdf/astro-ph/0610279#page=18)。原始计数只有 5，扣除背景约为 4.7，信号很弱。面板列出文献量级的光度估算，总光度约 7.7 × 10²⁷ W，X 射线约 1.3 × 10²³ W。它们不能确定画面中星面的分布或盘的结构。
 
-**60:21 指尖亮星与喷流。** 左柱指尖露出的年轻星、左柱更高处与斜向喷流关联的隐蔽源、中央柱顶的原恒星，分别对应 [NASA 介绍的三处景观](https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/)。[哈勃对比 1995 年与 2014 年的影像](https://science.nasa.gov/missions/hubble/hubble-goes-high-def-to-revisit-the-iconic-pillars-of-creation/)，估计喷流在 19 年内伸长约 600 亿英里，即 9.7 × 10¹⁰ 公里，速度约 200 km/s。面板按取整后的公里数换算为 AU。Hα 与 [S II] 的 657 和 673 纳米取自[哈勃窄带图像的滤镜标记](https://esahubble.org/images/heic1501a/)。61:07 起的对向喷流、亮结和弓形激波用于演示喷出物与慢速气体的相互作用。两侧的长度、三维轨迹、冲击面的形状和推进速度均为推演。
+**60:21 尘柱里的恒星工厂。** [Indebetouw 等（2007）](https://iopscience.iop.org/article/10.1086/520316/pdf)结合斯皮策与 2MASS 的数据，在鹰状星云区域识别出超过 400 个年轻恒星候选体。IRAC 相机四个波段的中心波长分别为 3.6、4.5、5.8 和 8.0 微米。面板上的数字适用于整个巡天视场。镜头深入的是中央柱内一小片区域，星群数量、间距、盘的大小和倾角及短喷流均为艺术模拟。
+
+**60:53 指尖亮星与喷流。** 左柱指尖露出的年轻星、左柱更高处与斜向喷流关联的隐蔽源、中央柱顶的原恒星，分别对应 [NASA 介绍的三处景观](https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/)。[哈勃对比 1995 年与 2014 年的影像](https://science.nasa.gov/missions/hubble/hubble-goes-high-def-to-revisit-the-iconic-pillars-of-creation/)，估计喷流在 19 年内伸长约 600 亿英里，即 9.7 × 10¹⁰ 公里，速度约 200 km/s。面板按取整后的公里数换算为 AU。Hα 与 [S II] 的 657 和 673 纳米取自[哈勃窄带图像的滤镜标记](https://esahubble.org/images/heic1501a/)。61:31 起的对向喷流、亮结和弓形激波用于演示喷出物与慢速气体的相互作用。两侧的长度、三维轨迹、冲击面的形状和推进速度均为推演。

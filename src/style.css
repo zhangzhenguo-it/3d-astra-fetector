@@ -94,6 +94,10 @@ h1,h2,h3,p{margin:0}
   #skip-light-years{font-size:10px;gap:2px;padding-inline:4px}
   #orientation-options .level button{padding-inline:3px}
 }
+@container player (max-width:336px){
+  :root:lang(en) [data-mode=flight] #skip-light-years [data-copy=skipLong]{display:none}
+  :root:lang(en) [data-mode=flight] .skip-short{display:inline}
+}
 .intro,.player,.ending{inset:0;transition:opacity .36s var(--fade),visibility .36s}
 #overlay:not([data-mode=title]) .intro,#overlay:not([data-mode=flight]) .player,#overlay:not([data-mode=end]) .ending{opacity:0;visibility:hidden}
 .exposure{inset:0;background:
@@ -235,8 +239,8 @@ h1,h2,h3,p{margin:0}
 [data-mode=flight].idle:not(.locked) :is(#home,.header-buttons),.idle .hud,.idle .player:before{opacity:0}
 .idle .hud{transform:translateY(8px);pointer-events:none!important}
 .idle .hud *,.idle[data-mode=flight]:not(.locked) .mast *{pointer-events:none!important}
-/* Locked playback leaves the corner button accessible. Keep the HUD in
-   the layout so the caption and telemetry anchors never jump. */
+/* Lock just the playback controls. The lock and any flight choices stay
+   interactive. Keep the HUD in the layout to preserve the reading anchors. */
 #overlay:not([data-mode=flight]) #lock,.locked .header-buttons>:not(#lock){display:none}
 .locked #home{visibility:hidden}
 .locked .hud{visibility:hidden;opacity:0;transition:none}
@@ -246,6 +250,84 @@ h1,h2,h3,p{margin:0}
 .locked .header-buttons:focus-within{opacity:1}
 .titles.off{opacity:0!important}
 body.clean,body.clean canvas{cursor:none}
+/* Align to the toolbar even as the other controls fade out. */
+.player{--prompt-width:clamp(236px,17.8cqw,330px)}
+#flight-prompt{
+  position:absolute;right:var(--edge);top:calc(var(--mast-edge,80px) + clamp(8px,1.7cqh,16px));z-index:3;
+  width:var(--prompt-width);padding:1em 1.05em;border-radius:14px;
+  background:rgb(0 0 0 / 18%);color:#fafbfe;font-size:clamp(13px,min(1cqw,1.9cqh),18px);
+  text-shadow:0 0 2px #000,0 1px 3px #000,0 0 6px #000b;
+  line-height:1.35;white-space:nowrap
+}
+#overlay:has(.popup:not([hidden]),dialog[open]) #flight-prompt{display:none!important}
+#flight-note,.flight-actions{display:flex;align-items:center;gap:.55em}
+#flight-note{font-size:.91em;color:#c8d4e4;letter-spacing:.02em}
+#flight-note svg{width:1.22em;fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#flight-note span+span:before{content:'·';margin-right:.55em}
+#flight-remaining{font-size:1.12em;margin:.22em 0 .65em;font-variant-numeric:tabular-nums}
+#flight-countdown{color:var(--amber);font-size:1.22em;font-weight:650}
+.flight-actions{font-weight:550}
+#flight-question{margin-right:auto}
+.flight-actions button{
+  text-shadow:inherit;height:2.6em;min-width:3.32em;border-radius:2em;font-weight:650;
+  background:#ffffff12;border:1px solid #ffffff3d;touch-action:manipulation
+}
+#flight-yes{color:var(--amber);border-color:#f2c79399;background:rgb(0 0 0 / 20%)}
+.flight-actions button:focus-visible{outline-offset:2px}
+@media(hover:hover){
+  #flight-no:hover{background:#ffffff29}
+  #flight-yes:hover{background:#f2c79338}
+}
+/* A narrow column keeps the probe in view on phones and tablets. */
+@container player (width<1180px){
+  .player{--prompt-width:clamp(96px,23cqw,164px)}
+  #flight-prompt{
+    padding:.65em .45em;border-radius:13px;
+    font-size:clamp(10.5px,2.75cqw,13px);text-align:center;line-height:1.25
+  }
+  #flight-note,#flight-note span,#flight-countdown{display:block}
+  #flight-note svg,#flight-note span+span:before{display:none}
+  #flight-remaining{margin:.4em 0;font-size:1.02em}
+  .flight-actions{display:grid;grid-template-columns:1fr 1fr;gap:.35em}
+  #flight-question{grid-column:1/-1;margin:0}
+  .flight-actions button{height:2.9em;min-width:0}
+}
+@container player (max-width:500px){
+  .player{--prompt-width:clamp(96px,27cqw,132px)}
+  #flight-prompt{padding:.45em .35em}
+}
+@container player (min-aspect-ratio:47/50) and (height<660px){
+  #flight-prompt{
+    display:grid;grid-template-columns:1fr 3em 3em;gap:0 .36em;
+    width:18.6em;padding:.32em .48em;
+    line-height:1.22;text-align:left;font-size:clamp(10.5px,2.3cqh,13px);border-radius:11px
+  }
+  #flight-note{display:block}
+  #flight-note svg,#flight-note span+span{display:none}
+  #flight-remaining{grid-area:2/1;margin:0;font-size:.97em}
+  #flight-countdown{display:inline;font-size:1em}
+  :root:lang(zh) #flight-countdown{word-spacing:-.2em}
+  .flight-actions{display:contents}
+  #flight-question{grid-area:3/1;margin:0}
+  #flight-prompt button{grid-row:1/4;align-self:center;min-width:0;height:3em}
+}
+/* In portrait, fit the visible dial alongside the prompt. Only the
+   chart moves back when the question is dismissed, never the buttons. */
+@container player (aspect-ratio<47/50){
+  #star-chart.upper{transition:translate .32s ease-out}
+  .player:has(#flight-prompt:not([hidden])) #star-chart.upper{
+    translate:min(var(--avoid),calc(var(--chart-room) - var(--edge) - var(--prompt-width) - 8px)) 0;
+    transition:none
+  }
+}
+@container player (aspect-ratio<47/50) and (max-height:625px){
+  #flight-prompt{font-size:10.5px;padding-block:5px}
+  #flight-note span+span{display:none}
+  #flight-remaining{margin:.25em 0}
+}
+@container player (max-width:355px) and (max-height:510px){
+  .titles:not(.with-observation,.with-range){max-width:60cqw}
+}
 .ending{display:grid;align-content:center;justify-items:center;background:linear-gradient(180deg,#0305084d,#00030542)}
 .ending h2{text-indent:.1em}
 .ending .eyebrow:after{content:'';height:1px;width:2.64cqw;background:currentColor}

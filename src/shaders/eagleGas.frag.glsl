@@ -41,6 +41,42 @@ vec3 coreLight(vec3 ray){
   }
   return light*(.24+.76*reservoir);
 }
+// At the widest view we see both near and far clusters through the same
+// ribbons of dust. Accumulate a representative depth for the finer wisps.
+vec4 nurseryCloud(vec3 ray){
+  vec3 eyeLocal=eye-proto;
+  float mid=-dot(eyeLocal,ray);
+  vec3 closest=eyeLocal+mid*ray;
+  float reach=sqrt(max(0.,4.-dot(closest,closest)));
+  float lo=max(-mid,-reach);
+  float ds=max(0.,reach-lo)/44.;
+  float column=0.,along=0.,weight=0.;
+  vec3 light=vec3(0.);
+  if(ds>0.)for(int i=0;i<44;i++){
+    float t=lo+(float(i)+.5)*ds;
+    vec3 p=closest+t*ray;
+    vec4 warp;
+    vec4 w=strandAt(p,warp);
+    if(w.r+w.g+w.b<.006)continue;
+    vec4 curls=textureLod(stir,tumble*p*1.47+.34*warp.yzx,.93);
+    float ridge=smoothstep(.17,.74,.68*warp.z+.32*curls.r);
+    float tau=extinction(w,warp)*(.26+1.24*curls.g+.38*curls.w)*ds;
+    float pass=exp(-column-.5*tau);
+    float dust=w.r*(.48+.82*curls.w)*(.32+1.02*warp.g);
+    vec3 blue=vec3(.062,.219,.58)*(.6+.81*curls.b);
+    vec3 fire=vec3(.94,.26,.073)*(.56+.83*warp.g);
+    vec3 reflection=mix(vec3(.106,.036,.037),blue*.61,ridge);
+    vec3 color=dust*reflection*(1.-.87*w.a);
+    color+=(fire*w.g*(.53+ridge)+blue*w.b)*(.38+1.13*curls.r);
+    light+=pass*ds*color;
+    float amount=pass*(tau+.81*ds*(w.g+w.b));
+    weight+=amount;
+    along+=amount*t;
+    column+=tau;
+  }
+  vec3 backdrop=vec3(.012,.018,.051)*exp(-column);
+  return vec4(light+backdrop,.5+.25*along/max(.00001,weight));
+}
 void main(){
   vec3 ray=toRay(q);
   vec3 ro=(eye-pivot)*modelLY-lobe;
@@ -85,7 +121,18 @@ void main(){
     }
   }
   if(inside>0.){
-    light=mix(light,coreLight(ray),inside);
+    vec3 core=coreLight(ray);
+    if(factory>0.){
+      vec4 web=nurseryCloud(ray);
+      core=mix(core,web.rgb+.29*core,factory);
+      // A fully enclosed view is opaque. Its spare channel carries
+      // scattering depth until the enclosing cloud starts to open.
+      if(inside==1.){
+        gl_FragColor=vec4(core,web.a);
+        return;
+      }
+    }
+    light=mix(light,core,inside);
     through*=1.-inside;
   }
   gl_FragColor=vec4(light,1.-through)*exposureM16;

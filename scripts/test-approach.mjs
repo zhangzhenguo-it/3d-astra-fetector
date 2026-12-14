@@ -1,19 +1,33 @@
 import assert from 'node:assert/strict'
-import {casClassicStart,crabClassicStart,eagleClassicStart,longApproaches,skipCrossing} from '../src/approach.ts'
+import {casClassicStart,crabClassicStart,eagleClassicStart,longApproaches,offersSkip,skipCrossing,skipInvitation} from '../src/approach.ts'
 import {casStops,remnant} from '../src/cassiopeia.ts'
 import {casViews} from '../src/cassiopeiaView.ts'
 import {AU,lightYear,stellarTransit} from '../src/centauri.ts'
 import {chapterAt,chapters,duration,stamp} from '../src/mission.ts'
-import {flightPlan} from '../src/voyage.ts'
+import {flightPlan,transitAt} from '../src/voyage.ts'
 
 const close=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b)
 export function testApproachTimes(){
+  for(const seconds of [9.999,10,10.001,15,20]){
+    assert.equal(offersSkip({start:123.5,end:123.5+seconds}),seconds>10)
+  }
+  const deployment=chapters.find(c=>c.id==='deployment').start
+  for(const enabled of [false,true]){
+    assert.equal(skipInvitation(14.999,enabled),undefined)
+    assert.equal(skipInvitation(15,enabled).landing,deployment)
+    assert.equal(skipInvitation(deployment-.001,enabled).end,deployment)
+    assert.equal(skipInvitation(deployment,enabled),undefined)
+  }
   const long=flightPlan.filter(l=>l.length>lightYear)
   assert.deepEqual(long.map(l=>l.to),['proxima','barnard','siriusA','arcturus','cygnus','cassiopeia','crab','eagle'])
   assert.deepEqual(longApproaches.map(a=>a.to),long.map(l=>l.to))
   for(const [i,leg] of long.entries()){
     const {start,landing}=longApproaches[i]
     assert.equal(start,chapters[chapterAt(leg.start)].start)
+    assert.equal(skipInvitation(start,false),longApproaches[i])
+    assert.equal(skipInvitation(start,true),undefined)
+    assert.equal(skipInvitation(landing,false),undefined)
+    assert.equal(skipInvitation(start,false).end,leg.end)
     for(const t of [start,leg.start,(start+landing)/2,landing-.001])assert.equal(skipCrossing(t),landing)
     for(const t of [start-.001,landing,landing+.001,leg.end])assert.equal(skipCrossing(t),t)
     const cas=leg.to==='cassiopeia',crab=leg.to==='crab'
@@ -41,7 +55,34 @@ export function testApproachTimes(){
   }
   for(const l of flightPlan.filter(l=>l.length<=lightYear)){
     for(const t of [l.start,(l.start+l.end)/2,l.end-.001])assert.equal(skipCrossing(t),t,l.to)
+    const one=skipInvitation(l.start,false)
+    assert.equal(skipInvitation(l.start,true),one)
+    if(l.end-l.start<=10){assert.equal(one,undefined);continue}
+    assert.equal(one.to,l.to)
+    assert.equal(one.end,l.end)
+    const {landing}=one
+    assert.ok(l.start<landing&&landing<l.end)
+    assert.equal(skipInvitation(l.start-.001,false),undefined)
+    assert.equal(skipInvitation(landing-.001,false),one)
+    assert.equal(skipInvitation(landing,true),undefined)
+    const range=t=>(l.stellar?stellarTransit(t):transitAt(t)).toKm
+    const far=range(l.start),near=range(l.end)
+    const km=range(landing)
+    assert.ok(range(landing-.001)>km&&range(landing+.001)<km)
+    if(far<AU)close((km-near)/(far-near),.1)
+    else if(l.to==='heliosphere'||l.to==='neutron'||l.to==='rigil')close(km/AU,50)
+    else assert.ok(km/AU>=1-1e-7&&km/AU<=3+1e-7,l.to)
   }
+  // Large camera moves and individual chapters inside a survey are not
+  // new departures. Sweep every gap between the real transfers.
+  let previous=deployment
+  for(const leg of flightPlan){
+    const start=longApproaches.find(a=>a.to===leg.to)?.start??leg.start
+    for(let t=previous;t<start;t+=.25)assert.equal(skipInvitation(t,false),undefined,'Unexpected invitation at '+t)
+    previous=leg.end
+  }
+  for(let t=previous;t<duration;t+=.25)assert.equal(skipInvitation(t,false),undefined)
+  console.log('One-off skips verified against the launch clock, strict 10 s boundary and all target ranges.')
   console.log('Six 50 AU entries, Cas A at 120 ly and the Crab at 100 ly verified. All shorter legs retained.')
 }
 
@@ -88,6 +129,174 @@ export async function testApproachPlayer(page,click,mobile){
   }
 
   assert.equal(await page.locator(toggle).getAttribute('aria-checked'),'false')
+  const prompt=page.locator('#flight-prompt')
+  const countdown=()=>page.locator('#flight-countdown').textContent()
+  const checkPrompt=async()=>{
+    assert.ok(await prompt.isVisible())
+    const issues=await prompt.evaluate(el=>{
+      const box=id=>document.querySelector(id).getBoundingClientRect()
+      const b=el.getBoundingClientRect(),lock=box('#lock'),gap=b.top-box('.mast').bottom
+      const errors=[]
+      if(Math.abs(b.right-lock.right)>1||gap<6||gap>18)errors.push('toolbar alignment')
+      const style=getComputedStyle(el)
+      if(style.backgroundColor!=='rgba(0, 0, 0, 0.18)'||style.opacity!=='1')errors.push('background')
+      if(b.bottom>box('.seek').top||el.scrollWidth>el.clientWidth+1)errors.push('overflow')
+      const chart=box('#star-chart'),s=chart.width/450
+      if(s&&b.top<chart.top+307*s&&b.bottom>chart.top+55*s&&
+        b.left<chart.left+350*s&&b.right>chart.left+100*s)errors.push('chart')
+      for(const btn of el.querySelectorAll('button')){
+        const r=btn.getBoundingClientRect()
+        if(r.right>b.right||!btn.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))errors.push(btn.id)
+      }
+      return errors
+    })
+    assert.deepEqual(issues,[],JSON.stringify(page.viewportSize()))
+  }
+  const enterYes=()=>page.keyboard.press('Enter')
+  const jumpOnce=async(landing,accept=()=>click('#flight-yes'))=>{
+    const before=await state()
+    assert.ok(await prompt.isVisible())
+    await accept()
+    await page.waitForFunction(()=>!astra.state.waiting)
+    const after=await state()
+    assert.equal(after.locked,before.locked)
+    assert.equal(after.skipLong,before.skipLong)
+    assert.equal(after.rate,before.rate)
+    assert.equal(after.playing,before.playing)
+    if(!before.playing){
+      close(after.time,landing)
+      assert.equal(after.audio,false)
+      close(Number(await page.locator('#scrub').inputValue()),landing,.026)
+      assert.equal(await page.locator('#time').textContent(),stamp(landing))
+    }
+    assert.ok(await prompt.isHidden())
+  }
+  // Cross the launch cue naturally without touching the player. No modal,
+  // automatic pause, focus change, or clock tied to wall time.
+  await click('#begin')
+  await click('#lock')
+  await seek(14.6,true)
+  assert.ok(await prompt.isHidden())
+  const focus=()=>page.evaluate(()=>document.activeElement.id)
+  const before=await focus()
+  await prompt.waitFor({state:'visible'})
+  await page.waitForFunction(()=>astra.state.audio&&astra.state.time>15.25)
+  assert.equal(await focus(),before)
+  assert.ok((await state()).playing&&(await state()).locked)
+  await checkPrompt()
+  await seek(15)
+  assert.equal(await countdown(),'1 分 1 秒')
+  assert.match(await prompt.textContent(),/跳到释放探测器/)
+  await click('#lock')
+  await click('#speed')
+  await click('[data-rate="2"]')
+  assert.equal(await countdown(),'1 分 1 秒')
+  await click('#lock')
+  // Enter belongs to the prompt even if a control has focus. Holding
+  // the key past the seek must not activate the unlock button.
+  await page.focus('#lock')
+  await jumpOnce(chapters.find(c=>c.id==='deployment').start,async()=>{
+    await page.keyboard.down('Enter')
+    await page.keyboard.down('Enter')
+    await page.keyboard.up('Enter')
+  })
+  assert.equal(await page.locator('#name').textContent(),'释放探测器')
+  assert.ok(await page.locator('#scrub').isHidden())
+  const moon=flightPlan[0],sun=flightPlan[1]
+  await seek(moon.start)
+  await checkPrompt()
+  assert.equal(await countdown(),'12 秒')
+  await click('#flight-no')
+  assert.ok((await state()).locked)
+  assert.equal((await state()).time,moon.start)
+  await click('#lock')
+  await seek(moon.start+3)
+  assert.ok(await prompt.isHidden())
+  if(!mobile){
+    const bar=await page.locator('#scrub').boundingBox()
+    const point=t=>bar.x+bar.width*t/duration
+    const y=bar.y+bar.height/2
+    await page.mouse.move(point(sun.start+4),y)
+    await page.mouse.down()
+    assert.ok(await prompt.isHidden(),'No requests while dragging')
+    await page.mouse.move(point(moon.start+4),y)
+    await page.mouse.up()
+    assert.ok(await prompt.isHidden(),'Scrubbing past the next leg must not undo a decline')
+  }
+  await seek(sun.start)
+  assert.equal(await countdown(),'25 秒')
+  const unlocked=await prompt.boundingBox()
+  await click('#lock')
+  await checkPrompt()
+  assert.deepEqual(await prompt.boundingBox(),unlocked)
+  await click('#lock')
+  await click('#settings')
+  assert.ok(await prompt.isHidden())
+  await page.focus('[data-language="en"]')
+  await page.keyboard.press('Enter')
+  assert.equal((await state()).time,sun.start)
+  assert.equal((await state()).language,'en')
+  await page.keyboard.press('Escape')
+  assert.match(await prompt.textContent(),/Skip this leg\?/)
+  assert.equal(await countdown(),'25 s')
+  // The chart fades up after departure. Its arrival must not displace
+  // the buttons or cover them with a transparent canvas.
+  const initial=page.viewportSize()
+  for(const size of [{width:320,height:568},{width:568,height:320},initial]){
+    await page.setViewportSize(size)
+    await seek(sun.start)
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+    const before=await prompt.boundingBox()
+    await seek(sun.start+3)
+    await page.waitForFunction(()=>astra.state.navDrawn)
+    assert.deepEqual(await prompt.boundingBox(),before)
+    await checkPrompt()
+    // Two departures use the upper part of the frame for navigation.
+    for(const to of ['venus','io']){
+      await seek(flightPlan.find(l=>l.to===to).start+3)
+      await page.waitForFunction(()=>astra.state.navDrawn)
+      await checkPrompt()
+    }
+  }
+  await seek(sun.start+3)
+  await click('#lock')
+  await checkPrompt()
+  await jumpOnce(skipInvitation(sun.start,false).landing)
+  await click('#lock')
+  await click('#settings')
+  await click('[data-language="zh"]')
+  await page.keyboard.press('Escape')
+  await seek(flightPlan.find(l=>l.to==='voyager').start)
+  assert.doesNotMatch(await prompt.textContent(),/旅行者|voyager/i)
+  const first=longApproaches[0]
+  await seek(first.start)
+  assert.ok(await prompt.isHidden())
+  await click('#crossing-no')
+  assert.equal(await countdown(),'20 秒')
+  await page.focus('#play')
+  await jumpOnce(first.landing,enterYes)
+  for(const landing of [casClassicStart,crabClassicStart,eagleClassicStart]){
+    const leg=longApproaches.find(a=>a.landing===landing)
+    await seek(leg.start)
+    if(landing===eagleClassicStart)assert.equal(await countdown(),'2 分 24 秒')
+    await jumpOnce(landing)
+  }
+  const barnard=longApproaches[1]
+  await seek(barnard.start,true)
+  await arm(barnard.landing)
+  await click('#lock')
+  await jumpOnce(barnard.landing,enterYes)
+  await check(barnard.landing)
+  await click('#lock')
+  await page.keyboard.press('k')
+  await click('#speed')
+  await click('[data-rate="1"]')
+  await click(toggle)
+  await seek(moon.start+1)
+  await jumpOnce(skipInvitation(moon.start,true).landing)
+  await click(toggle)
+  await home()
+  console.log('Launch and flight prompts, toolbar alignment, lock, click, Enter, decline, rate, language and live audio passed.')
   await arm(0)
   await click('[data-classic="cassiopeia"]')
   await check(casClassicStart)
@@ -102,18 +311,20 @@ export async function testApproachPlayer(page,click,mobile){
   await home()
   // Reach the first crossing from the final seconds of the look back.
   await click('#begin')
-  const first=longApproaches[0]
+  await click('#lock')
   await seek(first.start-.4,true)
   await page.locator('#crossing-prompt').waitFor({state:'visible'})
   const held=await state()
   assert.ok(!held.playing&&!held.audio&&!held.skipLong)
   close(held.time,first.start)
   await arm(first.landing)
-  await click('#crossing-yes')
+  await enterYes()
   await check(first.landing)
+  assert.ok((await state()).locked)
+  await click('#lock')
   await home()
   assert.equal(await page.locator(toggle).getAttribute('aria-checked'),'true')
-  assert.deepEqual(await runtimes(),['29:23','24:13','17:10','08:40'])
+  assert.deepEqual(await runtimes(),['29:47','24:37','17:34','09:04'])
   await arm(0)
   await click('.stop.toEagle')
   await check(eagleClassicStart)
@@ -132,6 +343,7 @@ export async function testApproachPlayer(page,click,mobile){
     await page.keyboard.press('k')
     await check(landing)
     assert.ok(await page.locator('#crossing-prompt').isHidden())
+    assert.ok(await prompt.isHidden())
   }
   const crossing=longApproaches[1]
   await click(toggle)
@@ -174,6 +386,6 @@ export async function testApproachPlayer(page,click,mobile){
   await click(toggle)
   await home()
   assert.equal((await state()).skipLong,false)
-  assert.deepEqual(await runtimes(),['34:26','27:48','19:24','08:40'])
+  assert.deepEqual(await runtimes(),['34:50','28:12','19:48','09:04'])
   console.log('Classic flights, eight automatic seeks, audio, pause, scrub and short flight passed.')
 }

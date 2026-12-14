@@ -139,4 +139,6 @@ Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依�
 
 手动重建时将上述四份文件按所列名称放在 `.work/m16/`，在项目根目录按项目的 fnm 设置选好 Node.js 版本后运行 `node scripts/assets/eagle.mjs`。可用 `RAW_DIR` 指定原始资料和中间文件目录，`OUTPUT_DIR` 指定已有输出目录。需要 C++17 编译器和 FFmpeg。`public/media/eagle.bin` 保存两组三维网格、湍流、气流和光点，`public/media/eagle-light.bin` 保存两组光学数据。普通构建直接读取这两个文件，离线播放无需原始资料或网络。
 
+从 60:21 开始，镜头从一颗原恒星向外拉，沿中央柱内的十条尘带逐渐显出[周围的星群](../src/eagleFactory.ts)。程序在三维云柱内部模拟了另外 166 个原恒星系统，按视线穿过的尘埃计算遮挡。每个[吸积盘](../src/shaders/embryos.frag.glsl)都有自己的倾角、转速和尘埃包层。29 个较大的盘可见[气流从尘带卷入](../src/shaders/youngInfall.vert.glsl)，12 个系统有[短喷流](../src/shaders/youngJets.frag.glsl)。这些数量用于画面构图，观测数据的范围见[鹰状星云巡天](./observations.md)。从 60:29 起，玻璃泛音和琴声从左右两侧依次加入。
+
 《Earthlight》第九乐章[《初光》](../scripts/assets/eagle-score.hpp)从第八乐章的尾音接入。四个声部随柱群分开而展开声像，靠近吸积盘时加快节奏，激波处的重音与跟拍的亮结同步。气流与撞击的声音用于叙事。三处恒星诞生景观的布局参考 [NASA 的哈勃与韦布联合可视化说明](https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/)。运镜、气流、吸积盘和配乐由本项目制作。

@@ -31,9 +31,9 @@ function close(a,b,absolute=1e-5){
 }
 assert.equal(legs.length,20)
 assert.equal(flightPlan.length,39)
-assert.equal(chapters.length,91)
+assert.equal(chapters.length,92)
 assert.equal(solarDuration,810)
-assert.equal(duration,3811)
+assert.equal(duration,3835)
 const startOf=id=>chapters.find(c=>c.id===id).start
 assert.equal(startOf('toBarnard')-startOf('proxima'),255)
 assert.equal(startOf('toSirius')-startOf('barnard'),250)
@@ -94,7 +94,7 @@ assert.deepEqual(chapters.slice(23).map(c=>c.id),['heliosphere','voyager','lookb
   'toCassiopeia','cassiopeia','casEcho','casShock','casEjecta','casWeb','neutron','neutronCarbon','neutronLens','casReturn',
   'toCrab','crab','crabSpin','crabBeam','crabSignal','crabWind','crabRing','crabWisps','crabJets',
   'crabSynchrotron','crabFilaments','crabGuest','toEagle','eagle','eagleCluster','eaglePillars','eagleDepth','eagleEdge',
-  'eagleEggs','eagleCore','eagleDisk','eagleIgnition','eagleYoung','eagleJets','eagleShock','eagleVista','interstellar'])
+  'eagleEggs','eagleCore','eagleDisk','eagleIgnition','eagleFactory','eagleYoung','eagleJets','eagleShock','eagleVista','interstellar'])
 for(const l of [crossing,outer]){
   const chart=charts[l.i]
   assert.ok(chart.outer)

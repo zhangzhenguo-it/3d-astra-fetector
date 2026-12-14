@@ -8,6 +8,7 @@ import {crabWide} from './crabView'
 import {crossingField} from './cygnusGas'
 import {bowRange,cluster,eagleKeys,eagleStops,engine,jetAxis,modelAU,modelLY,newborn,pillars,proto} from './eagle'
 import {loadEagle} from './eagleData'
+import {eaglePopulation} from './eaglePopulation'
 import {EagleLayers,screenLayer} from './eagleLayers'
 import {eagleGlobules,eagleStreams,eagleWinds,magnetosphere} from './eagleStreams'
 import {eagleAxes,eagleFraming,eagleViews,eagleWide,type EagleAxes,type EagleView} from './eagleView'
@@ -42,6 +43,7 @@ export class EagleScene {
     resolution:{value:new T.Vector2()},inside:{value:0},fade:{value:1},stellar:{value:1},exposureM16:{value:1},
     stir:{value:null as T.Data3DTexture|null},cloud:{value:null as T.Data3DTexture|T.DataArrayTexture|null},
     bank:{value:null as T.Data3DTexture|null},
+    filaments:{value:null as T.Data3DTexture|null},factory:{value:0},
     medium:{value:null as T.DataTexture|null},ridges:{value:null as T.DataTexture|null},
     diskEye:{value:V()},diskTravel:{value:0},disk:{value:disk},tubes:{value:magnetosphere},forming:{value:0},reservoir:{value:0},
     outflow:{value:0},knot:{value:0},bowRange:{value:bowRange}
@@ -49,6 +51,7 @@ export class EagleScene {
   readonly layers:EagleLayers
   readonly disk=screenLayer('M16 • accretion and protostar',this.u,common+granulation+nursery,-960)
   winds!:ReturnType<typeof eagleWinds>
+  population!:Awaited<ReturnType<typeof eaglePopulation>>
   readonly streams=eagleStreams(this.u)
   readonly eggs=eagleGlobules(this.u)
   readonly past=stellarField()
@@ -89,11 +92,12 @@ export class EagleScene {
     this.u.stir.value=noise
     this.u.medium.value=nebula
     this.u.ridges.value=relief
+    this.population=await eaglePopulation(shape.image.data as Uint8Array,this.u,preload)
     this.winds=eagleWinds(points,this.u)
-    this.root.add(this.winds.mesh)
+    this.root.add(this.winds.mesh,this.population.disks,this.population.jets,this.population.feeding)
     this.stars.geometry=points
     this.plumes.geometry=plumes
-    for(const map of [shape,bank,noise,nebula,relief])cinema.queueTexture(this.root,map)
+    for(const map of [shape,bank,noise,nebula,relief,this.population.volume])cinema.queueTexture(this.root,map)
     const batches:(()=>void)[]=[]
     this.orient(cinema.camera.aspect,preload?batches:undefined)
     for(const populate of batches){
@@ -146,16 +150,18 @@ export class EagleScene {
     layers.focusRange=v.r
     u.infrared.value=ir
     u.inside.value=inside
-    u.forming.value=pulse(225,238,328,336,t)
+    u.factory.value=pulse(328,334,352,358,t)
+    this.population.update(observer,u.factory.value)
+    u.forming.value=pulse(225,238,352,360,t)
     this.disk.visible=u.forming.value>.0001
     const au=v.diskEye.length()
     this.streams.feeding.visible=this.disk.visible&&au>1
     this.streams.funnels.visible=this.disk.visible&&au<192
     this.streams.arches.visible=this.disk.visible&&au<1.15
-    u.outflow.value=pulse(56,82,189,205,t)*.31+pulse(334,366,453,482,t)
+    u.outflow.value=pulse(56,82,189,205,t)*.31+pulse(358,390,477,506,t)
     this.streams.jets.visible=this.streams.shocks.visible=u.outflow.value>.0001
     this.streams.tails.visible=this.streams.shocks.visible
-    u.reservoir.value=pulse(219,238,270,294,t)+pulse(307,322,330,337,t)
+    u.reservoir.value=pulse(219,238,270,294,t)+pulse(307,322,352,361,t)
     u.field.value.set(this.aspect,1).multiplyScalar(halfH/zoom)
     u.resolution.value.copy(cinema.resolution)
     u.focal.value=zoom*cinema.resolution.y/(2*halfH)
@@ -168,7 +174,7 @@ export class EagleScene {
     layers.pillars.visible=u.fade.value>.0001
     this.plumes.visible=layers.pillars.visible&&range<1200
     this.stars.visible=u.stellar.value>.0001
-    this.winds.mesh.visible=this.stars.visible&&(t> -40&&t<72||t>336&&t<378)
+    this.winds.mesh.visible=this.stars.visible&&(t> -40&&t<72||t>360&&t<402)
     if(layers.gas.visible||layers.pillars.visible)cinema.backdrop=layers.render
   }
   private lights(v:EagleView,h:number){
@@ -191,19 +197,20 @@ export class EagleScene {
       cinema.glowColors[2].set(.34,.715,1.42)
     }
     if(onScreen(core)){
-      const flux=pulse(205,223,230,240,t)+pulse(330,336,339,344,t)+pulse(446,461,467,480,t)*.62
+      const flux=pulse(205,223,230,240,t)+pulse(354,360,363,368,t)+pulse(470,485,491,504,t)*.62
       const d=.027/Math.max(1,v.diskEye.length())
       this.red.show({...core,d,depth:8400,flux:flux*1.22},this.aspect,h)
       cinema.flares[1].set(core.x,core.y,flux*.188)
       cinema.glowColors[1].set(1.84,.152,.032)
       if(this.disk.visible){
         const dust=smooth(.035,.237,Math.abs(v.diskEye.clone().normalize().dot(normal)))
-        cinema.flares[1].z+=this.u.forming.value*(.034+.195*dust)*smooth(.062,.51,v.diskEye.length())
+        const scale=1-.82*this.u.factory.value
+        cinema.flares[1].z+=scale*this.u.forming.value*(.034+.195*dust)*smooth(.062,.51,v.diskEye.length())
         cinema.glowColors[1].lerp(V(1.75,.762,.28),this.u.forming.value)
       }
     }
     if(onScreen(young)){
-      const flux=.58*pulse(60,74,105,123,t)+2.06*pulse(342,354,365,375,t)+.9*pulse(445,457,474,482,t)
+      const flux=.58*pulse(60,74,105,123,t)+2.06*pulse(366,378,389,399,t)+.9*pulse(469,481,498,506,t)
       this.emerging.show({...young,d:.001,depth:8930,flux},this.aspect,h)
       cinema.flares[3].set(young.x,young.y,.096*flux)
       cinema.glowColors[3].set(1.53,1.06,.692)
@@ -224,7 +231,8 @@ export class EagleScene {
     ship.position.copy(screen(x,y,depth,ar))
     ship.rotation.set(rx,ry,rz,'ZXY')
     const drive=.953*smooth(-7,-38,t)+.49*pulse(17,34,51,66,t)+.24*pulse(123,147,159,176,t)+
-      .33*pulse(313,327,343,354,t)+.48*pulse(387,397,414,422,t)+.95*smooth(450,490,t)
+      .33*pulse(313,327,329,339,t)+.29*pulse(347,357,367,378,t)+
+      .48*pulse(411,421,438,446,t)+.95*smooth(474,514,t)
     craft.deploy(1)
     craft.thrust(drive,clock,wide*2*depth*halfH*Math.max(.0098,6/h))
     const prior=this.axes.previous.previous.previous,dust=journey.dust
@@ -233,7 +241,7 @@ export class EagleScene {
     dust.update(528,drive,h,clock+offset,drive*.792)
     dust.u.level.value*=1-.76*wide
     if(v.center.visible&&t<0)dust.u.focus.value.set(v.center.x*ar,v.center.y).multiplyScalar(2*halfH*pulse(-263,-238,-24,-9,t))
-    const warmLight=inside+.64*pulse(337,351,366,380,t)+.41*pulse(387,402,427,442,t)
+    const warmLight=inside+.64*pulse(361,375,390,404,t)+.41*pulse(411,426,451,466,t)
     const inverse=camera.clone().invert()
     const light=cluster.clone().sub(observer).normalize().applyQuaternion(inverse)
     light.lerp(v.aim.clone().sub(observer).normalize().applyQuaternion(inverse),warmLight)

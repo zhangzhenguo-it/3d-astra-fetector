@@ -165,7 +165,7 @@ async function completeInBackground(mode){
     else if(mode==='paused')await p.keyboard.press('k')
     else if(mode==='muted')await p.keyboard.press('m')
     await p.waitForFunction(t=>astra.state.audio&&astra.state.audioTime>t+.15,initial.time)
-    for(const at of [crabClassicStart,eagleClassicStart,stops.eagleDisk,flightEnd-5]){
+    for(const at of [crabClassicStart,eagleClassicStart,stops.eagleDisk,stops.eagleFactory+23,stops.eagleYoung,flightEnd-5]){
       await p.evaluate(t=>astra.seek(t,true),at)
       await p.waitForFunction(t=>astra.state.audioTime>t+.2&&Math.abs(astra.state.audioTime-astra.state.time)<.3,at)
     }

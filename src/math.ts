@@ -11,6 +11,18 @@ export const smooth = (a:number,b:number,x:number)=>{
   return u*u*(3-2*u)
 }
 export const pulse = (a:number,b:number,c:number,d:number,t:number) => smooth(a,b,t)*smooth(d,c,t)
+// Invert a decreasing range on the player clock, including non-linear
+// cruise and braking. Resolve these times once when assembling the route.
+export function timeAtRange(start:number,end:number,km:number,rangeAt:(t:number)=>number){
+  if(!(km<=rangeAt(start)&&km>=rangeAt(end)))throw new RangeError(`Range ${km} km is outside this approach`)
+  let lo=start,hi=end
+  for(let i=0;i<48;i++){
+    const mid=(lo+hi)/2
+    if(rangeAt(mid)>km)lo=mid
+    else hi=mid
+  }
+  return (lo+hi)/2
+}
 export function rng(seed:number){
   return () => {
     seed|=0

@@ -19,7 +19,7 @@ void main(){
   }
   gl_Position=vec4(bounds,nebulaDepth,1.);
   if(source.z>.5){
-    source.x*=smoothstep(336.,348.,age)*(1.-smoothstep(367.,378.,age));
+    source.x*=smoothstep(360.,372.,age)*(1.-smoothstep(391.,402.,age));
   }else{
     source.x*=smoothstep(-40.,-19.,age)*smoothstep(.39,3.7,focal/d)*(1.-smoothstep(54.,72.,age));
   }

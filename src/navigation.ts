@@ -275,28 +275,40 @@ function stellarReadout(g:Ink,f:StellarTransit,language:Language){
 // The two small live canvases can move independently of the playback tools.
 // The 4K master uses exactly the same drawing code on the full frame.
 type Panel={x:number,y:number,s:number,upper:boolean}
-function layout(w:number,h:number,f:Passage){
+function layout(w:number,h:number,leg:Passage['leg'],interactive:boolean){
   const portrait=w/h<.94
   const pad=w*(portrait?.066:.048)
-  const s=portrait?Math.min(w/410,h/696,Math.max(.9,w/693,h/918)):Math.min(w/935,h/534,Math.max(w/1610,h/956,.946))
+  let s=portrait?Math.min(w/410,h/696,Math.max(.9,w/693,h/918)):Math.min(w/935,h/534,Math.max(w/1610,h/956,.946))
+  // Reserve the right margin next to the readout on very short phones.
+  if(interactive&&portrait&&h<550)s=Math.min(s,(w-pad-110)/331)
   // Keep the scale and range visible throughout both transfers. A rises
   // on the right, and Astra crosses to that side after rounding the limb.
-  const binary=portrait&&(f.leg.to==='siriusA'||f.leg.to==='siriusB'||f.leg.to==='arcturus'||f.leg.to==='cygnus'||f.leg.to==='x1'||f.leg.to==='cassiopeia'||f.leg.to==='neutron'||f.leg.to==='crab'||f.leg.to==='eagle')
-  const q=s*(binary?.707:portrait?.772:.95)
-  const upper=portrait||f.leg.from==='jupiter'||f.leg.from==='mercury'
+  const binary=portrait&&(leg.to==='siriusA'||leg.to==='siriusB'||leg.to==='arcturus'||leg.to==='cygnus'||leg.to==='x1'||leg.to==='cassiopeia'||leg.to==='neutron'||leg.to==='crab'||leg.to==='eagle')
+  let q=s*(binary?.707:portrait?.772:.95)
+  // Keep the centre of the shot clear on short phones. On wide screens
+  // the two high dials sit opposite the prompt, above the distance scale.
+  if(interactive)q=Math.min(q,portrait?Math.max(.46,(h-145)/885):Math.max(.48,(h*.68-114)/253))
+  // On the short portrait crossing to Sirius B the primary travels
+  // down the upper middle of the shot. Keep both Sirius charts at left.
+  const siriusPair=interactive&&portrait&&(leg.to==='siriusA'||leg.to==='siriusB')
+  if(siriusPair)q=Math.min(q,w/725)
+  const roomAboveReadings=h>=225+253*q+156*s
+  const upper=portrait||((!interactive||roomAboveReadings)&&(leg.from==='jupiter'||leg.from==='mercury'))
   const bottom=h-Math.max(36,h*(portrait?.094:.085))
-  const top=binary?Math.max(.182*h,70+110*q):portrait?Math.max(.235*h,74+110*q):h*.064+111*q
+  const top=interactive&&portrait?Math.max(.17*h,74+110*q):
+    binary?Math.max(.182*h,70+110*q):portrait?Math.max(.235*h,74+110*q):h*.064+111*q
   const data:Panel={x:pad,y:bottom,s,upper:false}
-  const inset=pad+(binary?136:139)*q
-  const chart:Panel={x:binary&&f.leg.to==='siriusA'?inset:w-inset,y:upper?top:bottom-130*q,s:q,upper}
+  const inset=siriusPair?w*.04+111*q:pad+(binary?136:139)*q
+  const left=siriusPair||(binary&&leg.to==='siriusA')||(interactive&&upper&&!portrait)
+  const chart:Panel={x:left?inset:w-inset,y:upper?top:bottom-130*q,s:q,upper}
   return {data,chart}
 }
-function panels(w:number,h:number,sec:number){
+function panels(w:number,h:number,sec:number,interactive=false){
   const f=stellarTransit(sec)??transitAt(sec)
   if(!f)return
   const alpha=pulse(...f.leg.navigation,sec)
   if(alpha<.001)return
-  const {data,chart}=layout(w,h,f)
+  const {data,chart}=layout(w,h,f.leg,interactive)
   return {data,chart:f.leg.to==='voyager'?null:chart,f,alpha}
 }
 function paint(g:Ink,frame:Panel,alpha:number,f:Passage,sec:number,chart:boolean,language:Language){
@@ -344,7 +356,10 @@ function panelRenderer(canvas:HTMLCanvasElement,chart:boolean){
       const foot=chart?139:22
       canvas.style.setProperty('--below',Math.round(viewport.height-y-foot*s-17)+'px')
       canvas.style.setProperty('--above',Math.round(y-114*s-9)+'px')
-      if(!chart){
+      if(chart){
+        // Exclude the transparent margin of the chart canvas.
+        canvas.style.setProperty('--chart-room',Math.floor(viewport.width-x-140*s)+'px')
+      }else{
         // The asteroid belt is crossed mid-leg. Leave space for its title
         // above the live range, even when playback controls are visible.
         const player=canvas.parentElement!
@@ -363,7 +378,7 @@ function panelRenderer(canvas:HTMLCanvasElement,chart:boolean){
 export function navigationDisplay(data:HTMLCanvasElement,chart:HTMLCanvasElement){
   const values=panelRenderer(data,false),map=panelRenderer(chart,true)
   return (sec:number,enabled:boolean,language:Language)=>{
-    const p=enabled&&panels(viewport.width,viewport.height,sec)
+    const p=enabled&&panels(viewport.width,viewport.height,sec,true)
     if(!p){
       if(!data.hidden)chart.hidden=data.hidden=true
       return false

@@ -248,6 +248,15 @@ export function layout(){
       <h2 id="name"></h2>
       <div class="caption-lines"></div>
     </div>
+    <aside id="flight-prompt" role="group" aria-labelledby="flight-question" aria-describedby="flight-note flight-remaining" hidden>
+      <p id="flight-note"><svg aria-hidden="true" viewBox="0 0 18 14"><path d="m2 2 5 5-5 5m8-10 5 5-5 5"/></svg>${text('accelerated')} ${text('videoTime')}</p>
+      <p id="flight-remaining"><span id="flight-event"></span> <strong id="flight-countdown"></strong></p>
+      <div class="flight-actions">
+        <span id="flight-question" aria-live="polite"></span>
+        <button type="button" id="flight-no">${text('skipNo')}</button>
+        <button type="button" id="flight-yes" aria-keyshortcuts="Enter">${text('skipYes')}</button>
+      </div>
+    </aside>
     <div class="hud">
       <div class="seek">
         <div class="rail-line"><span id="fill"></span>${markers}<b id="cursor"></b></div>
@@ -315,7 +324,7 @@ export function layout(){
     <p id="crossing-detail">${text('skipHint')}</p>
     <div class="crossing-actions">
       <button type="button" id="crossing-no" class="pill ghost">${text('crossingNo')}</button>
-      <button type="button" id="crossing-yes" class="pill primary">${text('crossingYes')}</button>
+      <button type="button" id="crossing-yes" class="pill primary" aria-keyshortcuts="Enter">${text('crossingYes')}</button>
     </div>
   </dialog>
   <dialog id="chapters" aria-labelledby="drawer-title">

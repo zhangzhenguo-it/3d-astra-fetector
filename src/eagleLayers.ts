@@ -2,6 +2,7 @@ import * as T from 'three'
 import {compact} from './files'
 import common from './shaders/eagle.glsl?raw'
 import region from './shaders/eagleGas.frag.glsl?raw'
+import filaments from './shaders/filaments.glsl?raw'
 import cavity from './shaders/eagleCavity.frag.glsl?raw'
 import march from './shaders/pillars.frag.glsl?raw'
 import detail from './shaders/eagleDetail.frag.glsl?raw'
@@ -45,7 +46,7 @@ export class EagleLayers {
     this.a=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false})
     this.b=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false,count:2})
     const fields={...uniforms,pixel:this.pixel,texel:this.texel}
-    const far=screenLayer('M16 • H II region',fields,common+region,0)
+    const far=screenLayer('M16 • H II region',fields,common+filaments+region,0)
     const near=screenLayer('M16 • 1A / 1B / 2 / 3',fields,common+march,0)
     const gl=renderer.getContext() as WebGL2RenderingContext
     this.pairedSlices=gl.getParameter(gl.MAX_3D_TEXTURE_SIZE)<384

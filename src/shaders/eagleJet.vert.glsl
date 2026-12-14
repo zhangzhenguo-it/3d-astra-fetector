@@ -8,7 +8,7 @@ const vec3 oxygen=vec3(.156,.63,1.31);
 // The forward shell and the sheared streamers behind it share this
 // contact surface. The wave travels over the nose and down the flanks.
 float impact(float u,float pole){
-  return max(.0,pole)*gauss((age-422.-u*(2.7+1.7*u))*.98);
+  return max(.0,pole)*gauss((age-446.-u*(2.7+1.7*u))*.98);
 }
 vec3 front(float pole,vec3 radial,float u,float end,float radius,float seed,out vec3 material){
   vec3 forward=pole*axis;

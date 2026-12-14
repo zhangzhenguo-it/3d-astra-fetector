@@ -2,8 +2,14 @@ uniform mat3 disk;
 uniform vec3 diskEye;
 varying vec3 energy;
 varying vec3 thread;
+#ifndef BUNDLE
 varying vec3 locus;
+#endif
 void main(){
+  #ifdef BUNDLE
+  // The surrounding disks apply their own absorption after this pass.
+  float cover=1.;
+  #else
   vec3 eyeLocal=diskEye*disk;
   vec3 d=locus-eyeLocal;
   float t=-dot(eyeLocal,d)/max(.000000001,dot(d,d));
@@ -12,6 +18,7 @@ void main(){
     float r=length(eyeLocal-d*eyeLocal.y/d.y);
     cover*=1.-.97*smoothstep(.041,.085,r)*(1.-smoothstep(98.,136.,r));
   }
+  #endif
   vec3 uv=vec3(thread.x*.105,thread.y*.27,thread.z*45.);
   vec4 hot=texture(stir,uv);
   vec4 grain0=texture(stir,tumble*(uv*4.17+.38*hot.yzx));

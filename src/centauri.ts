@@ -2,7 +2,7 @@ import {playbackStops,stellarKeyTime,stellarScreenTime} from './stellarClock.ts'
 // Measurements and the shared flight clock for the nearest stellar systems.
 // Distances are in km. The orbit solution is independent of cinematic
 // magnification and of the shortened timescale of the flybys.
-import {halfH, mix, rad, smooth, TAU, track, V, type Track} from './math.ts'
+import {halfH, mix, rad, smooth, TAU, timeAtRange, track, V, type Track} from './math.ts'
 import type {Language} from './language.ts'
 
 import {AU,lightYear,binaryLY,proximaLY,barnardLegLY,siriusLegLY,arcturusLegLY,cygnusLegLY,casLegLY,crabLegLY,eagleLegLY,eccentricAnomaly} from './astrometry.ts'
@@ -196,8 +196,8 @@ export const stellarWindows=[...visits,
   {id:'crabFilaments' as const,start:stops.crabFilaments,end:stops.crabFilaments+37,stellar:true as const},
   {id:'crabGuest' as const,start:stops.crabGuest,end:stops.crabGuest+38,stellar:true as const},
   ...(['eagleCluster','eaglePillars','eagleDepth','eagleEdge','eagleEggs','eagleCore','eagleDisk',
-    'eagleIgnition','eagleYoung','eagleJets','eagleShock','eagleVista'] as const).map((id,i)=>({
-      id,start:stops[id],end:stops[id]+[29,32,32,32,28,30,36,31,37,32,33,37][i],stellar:true as const
+    'eagleIgnition','eagleFactory','eagleYoung','eagleJets','eagleShock','eagleVista'] as const).map((id,i)=>({
+      id,start:stops[id],end:stops[id]+[29,32,32,32,28,30,36,31,21,31,32,33,37][i],stellar:true as const
     })),
   {id:'siriusPair' as const,start:stops.siriusPair,end:stops.siriusPair+16,stellar:true as const}
 ].sort((a,b)=>a.start-b.start)
@@ -217,14 +217,6 @@ export type StellarTransit=NonNullable<ReturnType<typeof stellarTransit>>
 // Resolve a cue once, so edits to the cruise speed also move the entry point.
 export function stellarTimeAtRange(to:StellarTarget,km:number){
   const leg=stellarLegs.find(l=>l.to===to)
-  if(!leg||!(km<=stellarTransit(leg.start)!.toKm&&km>=stellarTransit(leg.end)!.toKm)){
-    throw new RangeError(`Range ${km} km is outside the approach to ${to}`)
-  }
-  let lo=leg.start,hi=leg.end
-  for(let i=0;i<48;i++){
-    const mid=(lo+hi)/2
-    if(stellarTransit(mid)!.toKm>km)lo=mid
-    else hi=mid
-  }
-  return (lo+hi)/2
+  if(!leg)throw new RangeError(`No approach to ${to}`)
+  return timeAtRange(leg.start,leg.end,km,t=>stellarTransit(t)!.toKm)
 }

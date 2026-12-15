@@ -172,6 +172,7 @@ export class Journey {
   }
   prune(sec:number){
     this.barnard?.prune(sec)
+    if(sec<casStops.casFlight-25||sec>crabStops.crabFlight+20)this.cassiopeia?.emission.release()
     if(sec<crabStops.crabFlight-25||sec>eagleStops.eagleFlight+20)this.crab?.layers.release()
     if(sec<eagleStops.eagleFlight-25||sec>wrStops.wrFlight+5)this.eagle?.layers.release()
     if(sec<eagleStops.toWR104-25)this.wr?.layers.release()

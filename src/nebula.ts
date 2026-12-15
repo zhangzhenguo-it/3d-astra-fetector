@@ -54,12 +54,13 @@ export async function ejectaCloud(name:'cassiopeia'|'crab',preload:boolean){
   const offsets=new Uint32Array(n)
   const sizes=Float32Array.from({length:256},(_,i)=>2**(i/24-10))
   const power=Float32Array.from({length:256},(_,i)=>2*step*(i/255)**2)
-  // Crab strands end at 0.031 ly, wider knots start at 0.041 ly.
-  // Kind 0 is the diffuse continuum. Cas A has a single rendering pass.
-  const count=name==='crab'?[0,0,0]:[0]
+  // Fine strands, intermediate knots and diffuse gas. Cas A's fourth
+  // population contains the narrowest strands. In the Crab the two
+  // narrow populations are distinguished by their physical size.
+  const count=[0,0,0]
   function band(k:number){
-    if(name==='cassiopeia')return 0
     if(bytes[k+7]===0)return 2
+    if(name==='cassiopeia')return bytes[k+7]===3?0:1
     return sizes[bytes[k+6]]>.035?1:0
   }
   if(preload)await new Promise(requestAnimationFrame)

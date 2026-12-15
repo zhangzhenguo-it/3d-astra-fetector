@@ -7,7 +7,7 @@ import {mix,rng,TAU,V} from './math'
 // A branching, three-dimensional web at the boundaries of expanding
 // bubbles. Neighbouring cables share bent edges, including on the back
 // of the remnant. Their fine strands separate in the vertex shader.
-export function fibres(){
+export async function fibres(preload:boolean){
   const rand=rng(1680),signed=()=>2*rand()-1
   const a:number[]=[],b:number[]=[],bend:number[]=[],detail:number[]=[]
   function bundle(p:T.Vector3,q:T.Vector3,normal:T.Vector3,size:number,kind:number,count:number){
@@ -15,9 +15,9 @@ export function fibres(){
     const width=size*(.22+.78*rand())
     for(let i=0;i<(compact?Math.ceil(count*.66):count);i++){
       const base=i===0
-      a.push(...p.toArray(),seed)
-      b.push(...q.toArray(),kind)
-      bend.push(...normal.toArray(),base?size:width*(.026+.32*rand()))
+      a.push(p.x,p.y,p.z,seed)
+      b.push(q.x,q.y,q.z,kind)
+      bend.push(normal.x,normal.y,normal.z,base?size:width*(.026+.32*rand()))
       detail.push(base?0:signed(),base?0:signed(),rand(),base?1:0)
     }
   }
@@ -29,7 +29,12 @@ export function fibres(){
     if(p.length()<6.1&&!sites.some(q=>q.distanceToSquared(p)<.68))sites.push(p)
   }
   const v=V(),mid=V(),axis=V()
+  let start=performance.now()
   for(const [i,p] of sites.entries()){
+    if(preload&&performance.now()-start>2){
+      await new Promise(requestAnimationFrame)
+      start=performance.now()
+    }
     const near=sites.slice(i+1).filter(q=>q.distanceToSquared(p)<25)
     for(const [j,q] of near.entries())for(let k=j+1;k<near.length;k++){
       const r=near[k]
@@ -42,7 +47,8 @@ export function fibres(){
       mid.addScaledVector(n,-mid.dot(n))
       let hi=Math.sqrt(Math.max(0,5.67**2-mid.lengthSq())),lo=-hi
       for(const other of sites){
-        if(hi<=lo||other===p||other===q||other===r)continue
+        if(hi<=lo)break
+        if(other===p||other===q||other===r)continue
         const limit=.5*(mid.distanceToSquared(other)-mid.distanceToSquared(p))
         const speed=v.subVectors(other,p).dot(n)
         if(speed>0)hi=Math.min(hi,limit/speed)
@@ -59,6 +65,10 @@ export function fibres(){
   // Tangled arcs on rupture rims and Rayleigh–Taylor fingers pointing
   // out from the shock. Each fragment has a slower, diffuse wake.
   for(let i=0;i<268;i++){
+    if(preload&&performance.now()-start>2){
+      await new Promise(requestAnimationFrame)
+      start=performance.now()
+    }
     const u=signed(),az=TAU*rand(),l=Math.sqrt(1-u*u)
     const normal=V(Math.sin(az)*l,u,Math.cos(az)*l)
     const centre=normal.clone().multiplyScalar(5.79+rand()*.9)
@@ -80,6 +90,7 @@ export function fibres(){
       }
     }
   }
+  if(preload)await new Promise(requestAnimationFrame)
   const geo=strip(compact?17:29)
   for(const [name,data] of Object.entries({leftEnd:a,rightEnd:b,curvature:bend,filaments:detail})){
     geo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(data),4))
@@ -94,7 +105,11 @@ export const opening=V(.438,.178,6.394)
 export function shockFront(index:number){
   const sizes=[remnant.shock,remnant.shock*.975,remnant.shell]
   const w=compact?160:288
-  return new T.SphereGeometry(sizes[index],w,w/2)
+  const g=new T.SphereGeometry(sizes[index],w,w/2)
+  // The renderer sorts transparent layers by their bounding centres.
+  // The sphere is known before any of its vertices are displaced.
+  g.boundingSphere=new T.Sphere(V(),sizes[index])
+  return g
 }
 export function curtain(){
   const n=compact?112:216

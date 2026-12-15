@@ -3,6 +3,7 @@ import {arcturusLegLY,casLegLY,cygnusLegLY,lightYear} from './astrometry'
 import {giantFirst} from './arcturus'
 import {cco,echoCentre,kick,remnant} from './cassiopeia'
 import {curtain,echoLayers,fibres,opening,shockFront} from './cassiopeiaGas'
+import {EjectaLayers} from './cassiopeiaLayers'
 import {casAxes,casFraming,casViews,casWide,localEye,type CasAxes,type CasView} from './cassiopeiaView'
 import {detail,ejectaCloud,stellarField,VolumeSky} from './nebula'
 import {fit} from './choreography'
@@ -53,7 +54,7 @@ export class CassiopeiaScene {
   readonly root=new T.Group()
   readonly gas=new T.Group()
   readonly u={
-    gasSamples:{value:V()},fibreSamples:{value:V()},
+    fibreSamples:{value:V()},
     age:{value:0},years:{value:0},lens:{value:1},level:{value:1},density:{value:1},
     turbulence:{value:null as T.Data3DTexture|null},oxygen:{value:1},shock:{value:1},sheetLight:{value:1},
     opening:{value:opening},echoCentre:{value:echoCentre},scaleLy:{value:1},focal:{value:1},
@@ -84,12 +85,19 @@ export class CassiopeiaScene {
     mesh.name=name
     return mesh
   }
-  readonly ejecta=this.mist(new T.BufferGeometry(),'Cas A • Webb emission knots',-97,cloud,grain)
+  readonly ejecta=new T.Group()
+  readonly bands=['Fine knots','Extended knots','Diffuse ejecta'].map((name,i)=>{
+    const mesh=this.mist(new T.BufferGeometry(),'Cas A • '+name,-97,cloud,grain)
+    mesh.layers.set(i)
+    mesh.material.uniforms={...this.u,gasSamples:{value:V()}}
+    return mesh
+  })
+  readonly emission:EjectaLayers
   readonly web=this.mist(new T.BufferGeometry(),'Oxygen web and ejecta fingers',-96,threads,strands)
-  readonly sheet=this.mist(curtain(),'Perforated circumstellar sheet',-93,veil,lace,true)
-  readonly reflection=this.mist(echoLayers(),'Thermal echo • 170 ly behind Cas A',-105,wake,echo)
+  readonly sheet=this.mist(new T.BufferGeometry(),'Perforated circumstellar sheet',-93,veil,lace,true)
+  readonly reflection=this.mist(new T.BufferGeometry(),'Thermal echo • 170 ly behind Cas A',-105,wake,echo)
   readonly layers=['Forward shock','Heated dust','Reverse shock'].map((name,i)=>
-    this.mist(shockFront(i),name,-101+i,rim,shock,true,i))
+    this.mist(new T.BufferGeometry(),name,-101+i,rim,shock,true,i))
   readonly ready:Promise<void>
   private surrounding=new VolumeSky()
   private aspect=0
@@ -102,28 +110,50 @@ export class CassiopeiaScene {
     this.core.name='Carbon atmosphere and Schwarzschild lens'
     this.core.frustumCulled=false
     this.core.renderOrder=-72
+    this.ejecta.add(...this.bands)
+    this.emission=new EjectaLayers(stage.cinema.renderer,this.gas,this.u.focal,()=>stage.cinema.quality)
     this.gas.add(...this.layers,this.ejecta,this.web,this.sheet)
-    this.root.add(this.past,this.field,this.gas,this.reflection,this.core,this.binary.mesh,this.distant.mesh,this.xray.mesh)
+    this.root.add(this.past,this.field,this.gas,this.emission.image,this.reflection,this.core,this.binary.mesh,this.distant.mesh,this.xray.mesh)
     this.root.visible=false
     stage.cinema.scene.add(this.root)
     this.ready=this.build(preload)
   }
   private async build(preload:boolean){
-    const [parcels,texture]=await Promise.all([ejectaCloud('cassiopeia',preload),convectionField(preload,232327)])
-    this.ejecta.geometry=parcels[0]
-    this.u.turbulence.value=texture
+    // Keep the preceding turn moving while building the shocks, the
+    // oxygen web and both star fields. Direct seeks skip the yields.
+    const {cinema}=this.stage
     if(preload)await new Promise(requestAnimationFrame)
-    this.web.geometry=fibres()
-    this.stage.cinema.preflight(this.root,[texture,this.u.table.value])
+    for(const [i,layer] of this.layers.entries()){
+      layer.geometry=shockFront(i)
+      if(preload)await new Promise(requestAnimationFrame)
+    }
+    this.sheet.geometry=curtain()
+    this.reflection.geometry=echoLayers()
+    if(preload)await new Promise(requestAnimationFrame)
+    const [parcels,texture]=await Promise.all([ejectaCloud('cassiopeia',preload),convectionField(preload,232327)])
+    parcels.forEach((g,i)=>this.bands[i].geometry=g)
+    this.u.turbulence.value=texture
+    cinema.queueTexture(this.root,texture)
+    cinema.queueTexture(this.root,this.u.table.value)
+    if(preload)await new Promise(requestAnimationFrame)
+    this.web.geometry=await fibres(preload)
+    const batches:(()=>void)[]=[]
+    this.setAxes(cinema.camera.aspect,preload?batches:undefined)
+    for(const populate of batches){
+      await new Promise(requestAnimationFrame)
+      populate()
+    }
+    if(preload)await new Promise(requestAnimationFrame)
+    await cinema.primeShaders(this.root)
     this.loaded=true
   }
-  private setAxes(ar:number){
+  private setAxes(ar:number,batches?:(()=>void)[]){
     this.aspect=ar
     const {heading,previous}=this.axes=casAxes(ar)
     this.past.geometry.dispose()
     this.field.geometry.dispose()
-    this.past.geometry=crossingField(previous.heading,cygnusLegLY)
-    this.field.geometry=crossingField(heading,casLegLY,11000)
+    this.past.geometry=crossingField(previous.heading,cygnusLegLY,6432,batches)
+    this.field.geometry=crossingField(heading,casLegLY,11000,batches)
   }
   private backdrop(v:CasView,h:number){
     const {sky}=this.stage
@@ -186,7 +216,7 @@ export class CassiopeiaScene {
     u.years.value=(Math.min(210,Math.max(-9,t))-149)*.103+Math.max(0,t-384)*.16
     const size=2*remnant.shell*focal*scale/18000
     const lod=smooth(0,304,size)
-    detail(this.ejecta,u.gasSamples.value,.005+lod*1.32)
+    for(const band of this.bands)detail(band,band.material.uniforms.gasSamples.value,.005+lod*1.32)
     detail(this.web,u.fibreSamples.value,.004+lod*1.32)
     u.age.value=t
     u.scaleLy.value=scale
@@ -220,6 +250,8 @@ export class CassiopeiaScene {
     this.surround(t)
     const scale=18000/Math.max(ly,12)
     gas.visible=lens<1&&diameter>4&&t> -162
+    this.emission.image.visible=gas.visible
+    if(gas.visible)this.stage.cinema.backdrop=this.emission.render
     reflection.visible=t>15&&t<91
     const level=smooth(4,36,diameter)*smooth(-162,-132,t)
     this.shellState(t,scale,zoom,focal,level)
@@ -262,6 +294,9 @@ export class CassiopeiaScene {
     this.gas.scale.setScalar(scale)
     this.gas.position.copy(local).multiplyScalar(-scale).applyQuaternion(this.gas.quaternion)
     this.shellState(sec,scale,zoom,zoom*cinema.resolution.y/(2*halfH),1)
+    // The next nebula can have its own backdrop on the same frame.
+    this.emission.image.visible=true
+    this.emission.render(cinema.camera)
   }
   draw(sec:number){
     const {stage}=this

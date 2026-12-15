@@ -35,5 +35,7 @@ void main(){
   float power=(.77+.42*seed+.79*hot)*haze*coverage*fade;
   energy=emission.rgb*level*power*density*weight/(area*area)*(kind<.5?.42:kind<1.5?.29:kind<2.5?.35:.61);
   local=vec4(p*1.57+seed*21.,min(1.,size/max(px,1.e-5)*.29));
-  gl_Position=projectGas(v);
+  // A nearby ellipsoid can cover the whole screen even after its
+  // contribution has faded to zero. Reject all four corners together.
+  gl_Position=power>0.&&centre.z<0.?projectGas(v):vec4(2.,2.,2.,1.);
 }

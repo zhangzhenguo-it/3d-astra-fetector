@@ -178,7 +178,15 @@ export async function testCassiopeia(page){
     await sample(-46)
     const glints=[hidden(craft.root),hidden(g.distant.mesh),hidden(g.field)]
     await sample(26)
-    const population=g.ejecta.geometry.userData.samples
+    const counts=g.bands.map(b=>b.geometry.userData.samples)
+    const population=counts.reduce((sum,n)=>sum+n,0)
+    const compact=Math.min(innerWidth,innerHeight)<620&&matchMedia('(pointer:coarse)').matches
+    const expected=compact?[37250,34800,17000]:[74500,69677,33923]
+    if(counts.length!==3||counts.some((n,i)=>n!==expected[i]))throw Error('Incomplete Cas A volume: '+counts)
+    const mask=c.camera.layers.mask,focal=u.focal.value
+    const bands=g.bands.map(hidden)
+    if(mask!==1||c.camera.layers.mask!==mask||u.focal.value!==focal||c.renderer.getRenderTarget())
+      throw Error('Cas A left a different camera or render target active')
     const shell=[hidden(g.ejecta),hidden(g.web),...g.layers.map(hidden),alter(u.years,u.years.value+3)]
     await sample(56)
     const echo=[hidden(g.reflection),alter(u.age,u.age.value+2)]
@@ -252,11 +260,12 @@ export async function testCassiopeia(page){
     const replay=change(base,locked)
     await astra.frame(start-93)
     if(g.root.visible||!j.cygnus?.root.visible)throw Error('Leaking remnant after seek')
-    return {glints,population,shell,echo,front,ejecta,web,xray,heat,disc,images,rings,flare,step,surface,point,receding,replay}
+    return {glints,population,bands,shell,echo,front,ejecta,web,xray,heat,disc,images,rings,flare,step,surface,point,receding,replay}
   },{start:stops.cassiopeia,layout,halfH})
   console.log('Cassiopeia A. Layers, thermal emission, lens and replay',JSON.stringify(report))
   const {glints,population,shell,echo,front,ejecta,web,xray,heat,disc,images,rings,flare,step,surface,point,receding,replay}=report
   assert.ok(population>=89000&&[...glints,xray,...receding].every(([peak,,n])=>peak>32&&n>6))
+  assert.ok(report.bands.every(([peak,mean,n])=>peak>12&&mean>.05&&n>120),'Missing Cas A emission band')
   assert.ok([...shell,...front,...echo,...ejecta,...web,...heat].every(([peak,mean,n])=>peak>15&&mean>.14&&n>300))
   assert.ok(disc[0]>disc[2]+16&&disc[1]>10&&disc[3]<.04,'No resolved thermal structure')
   assert.ok(images.every(([peak,area])=>peak>56&&area>40))

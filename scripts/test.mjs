@@ -15,6 +15,7 @@ import {testEagle,testEagleLayout} from './test-eagle.mjs'
 import {testCrab,testCrabLayout} from './test-crab.mjs'
 import {testCassiopeia,testCassiopeiaLayout} from './test-cassiopeia.mjs'
 import {testFPS} from './test-fps.mjs'
+import {testBackground} from './test-background.mjs'
 import {testLookback} from './test-lookback.mjs'
 import {mkdtemp,rm,copyFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
@@ -246,6 +247,7 @@ try{
       await p.evaluate(()=>astra.seek(0,true))
       await p.waitForFunction(()=>astra.state.time>.25&&astra.state.audioTime>.1&&astra.state.audioTime<5)
     }
+    await testBackground(p,click)
     await testFPS(p,click)
     const subtitles=p.locator('#subtitles')
     const captionIcon=async enabled=>{
@@ -285,8 +287,22 @@ try{
     assert.deepEqual(await captionIcon(false),captionsOff)
     await click('#show-captions')
     assert.deepEqual(await captionIcon(true),captionsOn)
+    assert.equal(await p.locator('#settings-panel [data-quality]').count(),0)
+    assert.equal(await p.locator('#quality-value').textContent(),'自动')
+    await click('#quality')
+    assert.ok(await p.locator('#settings-panel').isHidden())
+    assert.equal(await p.locator('#quality').getAttribute('aria-expanded'),'true')
+    const [speed,quality,captions]=await Promise.all(['#speed','#quality','#subtitles'].map(id=>p.locator('.controls '+id).boundingBox()))
+    assert.ok(speed.x+speed.width<=quality.x&&quality.x+quality.width<=captions.x,'Place quality between speed and captions')
     await click('[data-quality="2"]')
     assert.equal(await p.evaluate(()=>stage.cinema.quality),2)
+    assert.equal(await p.locator('#quality-value').textContent(),'极致')
+    assert.equal(await p.locator('#quality').getAttribute('aria-expanded'),'false')
+    assert.ok(await p.locator('#quality-panel').isHidden())
+    assert.equal((await read()).rate,2)
+    assert.equal((await read()).playing,false)
+    assert.deepEqual(await captionIcon(true),captionsOn)
+    await click('#settings')
     await click('#about')
     await click('#dismiss-info')
     await click('#playlist')

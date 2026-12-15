@@ -6,6 +6,7 @@ const marks:Record<string,string>={
   landscape:'<rect x="2.5" y="6" width="19" height="12" rx="2.3"/><path d="M18.2 10.5v3M3 3h9l-2-2M21 21h-9l2 2"/>',
   lock:'<rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5v2"/>',
   unlock:'<rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 8.9-1M12 14.5v2"/>',
+  globe:'<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/>',
   settings:'<circle cx="12" cy="12" r="3.15"/><path d="m9.8 2.7 4.2-.1.64 2.08 1.85 1.07 2.23-.44 2.03 3.6-1.54 1.59v2.84l1.54 1.65-2.03 3.71-2.23-.54-1.85 1.12L14 21.45H9.8l-.64-2.17-1.85-1.12-2.18.54-2.09-3.71 1.6-1.65V10.5L3.04 8.91l2.09-3.6 2.18.44 1.85-1.07z"/>',
   play:'<path fill="currentColor" stroke-width="1.9" d="M6.5 4.9a.6.6 0 0 1 .92-.51l12 7.08a.6.6 0 0 1 0 1.06l-12 7.08a.6.6 0 0 1-.92-.51z"/>',
   pause:'<rect fill="currentColor" x="6" y="4" width="4" height="16" rx=".9" stroke="none"/><rect fill="currentColor" x="14" y="4" width="4" height="16" rx=".9" stroke="none"/>',

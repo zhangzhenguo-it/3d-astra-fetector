@@ -1,6 +1,6 @@
 import './style.css'
 import { Stage } from './stage'
-import { flightQuestion,layout,showSkipping,translateInterface,updateEncounterEntry } from './interface'
+import { flightQuestion,layout,qualityOptions,showSkipping,translateInterface,updateEncounterEntry } from './interface'
 import { frameRateDisplay } from './frameRate'
 import { playerPoint,resizeViewport,viewport,type Orientation } from './viewport'
 import { setupRouteScroll } from './routeScroll'
@@ -14,7 +14,7 @@ import { chapters, chapterAt, chapterLabel, chapterTitle, cueText, duration, sta
 import { Soundtrack } from './sound'
 import { navigationDisplay,paintNavigation } from './navigation'
 import { flightPlan, orbitStart } from './voyage'
-import { centauriDeparture,initialSkipping,rememberSkipping,skipCrossing,skipInvitation } from './approach'
+import { advanceWithSkips,centauriDeparture,initialSkipping,rememberSkipping,skipCrossing,skipInvitation } from './approach'
 import { clamp, mix } from './math'
 
 const el=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id)! as E
@@ -36,6 +36,11 @@ const titleSpace={top:.08,bottom:.45}
 const fps=el('fps')
 const displayFPS=frameRateDisplay(el('fps-value'))
 const fpsKey='astra.showFPS'
+const backgroundKey='astra.backgroundPlayback'
+let backgroundEnabled=false
+try{backgroundEnabled=localStorage.getItem(backgroundKey)==='true'}catch{}
+const backgroundSwitch=el('background-playback')
+backgroundSwitch.setAttribute('aria-checked',String(backgroundEnabled))
 function showFPS(enabled:boolean){
   fps.hidden=!enabled
   el('show-fps').setAttribute('aria-pressed',String(enabled))
@@ -85,8 +90,10 @@ let skipLong=initialSkipping(),offeredSkipping=false,resumeCrossing=false
 let dismissedFlight:ReturnType<typeof skipInvitation>,visibleFlight:typeof dismissedFlight
 let countdown=0
 const playbackTime=(t:number)=>skipLong&&!scrubbing?skipCrossing(t):t
-let popup:HTMLElement|null=null
+let popup:{trigger:HTMLElement,panel:HTMLElement}|null=null
 let menuResume=false,visibleResume=false
+let animationFrame=0,inBackground=false,backgroundAt=0,backgroundTimer=0
+const canPlayHidden=()=>backgroundEnabled&&document.hidden&&!still
 const labels=ui.querySelector<HTMLElement>('.titles')!
 const lines=labels.querySelector<HTMLElement>('.caption-lines')!
 let activeLine:HTMLElement|undefined
@@ -101,6 +108,7 @@ function fail(error:unknown){
   console.error(error)
   retryScore=false
   playing=false
+  clearInterval(backgroundTimer)
   soundtrack.pause()
   busy.hidden=true
   el('boot').hidden=true
@@ -128,7 +136,13 @@ function wake(){
   document.body.classList.remove('clean')
 }
 function dismiss(){
-  if(popup){popup.hidden=true;popup=null}
+  if(popup){
+    const {trigger,panel}=popup
+    if(keyboardNav&&panel.contains(document.activeElement))trigger.focus({preventScroll:true})
+    panel.hidden=true
+    trigger.setAttribute('aria-expanded','false')
+    popup=null
+  }
   wake()
 }
 function lockControls(value:boolean){
@@ -140,13 +154,19 @@ function lockControls(value:boolean){
   button('lock',locked?'unlock':'lock',locked?copy.unlock:copy.lock)
   el('lock').setAttribute('aria-pressed',String(locked))
 }
-function togglePopup(name:string){
-  const n=el(name),open=n.hidden
-  dismiss()
-  if(open){
-    popup=n
-    popup.hidden=false
-  }
+function setupPopup(id:string){
+  const trigger=el(id),panel=el(id+'-panel')
+  trigger.setAttribute('aria-controls',panel.id)
+  trigger.setAttribute('aria-expanded','false')
+  link(id,()=>{
+    const open=panel.hidden
+    dismiss()
+    if(open){
+      popup={trigger,panel}
+      panel.hidden=false
+      trigger.setAttribute('aria-expanded','true')
+    }
+  })
 }
 function subtitles(show:boolean){
   cc=show
@@ -222,19 +242,26 @@ function progress(){
 }
 function setPlayback(on:boolean){
   displayFPS()
+  // A fade into the flight can finish after the tab has already been hidden.
+  if(on&&document.hidden&&!backgroundEnabled&&!still){
+    visibleResume=true
+    on=false
+  }
   playing=on
+  if(!on)clearInterval(backgroundTimer)
   wake()
   button('play',playing?'pause':'play',playing?copy.pause:copy.resume)
 }
 function play(on:boolean){
   setPlayback(on)
-  if(!on&&active==='flight')drawNavigation()
-  if(on&&!waiting&&!scrubbing&&!document.hidden)soundtrack.play(time,rate)
+  if(!on&&active==='flight'&&!document.hidden)drawNavigation()
+  if(on&&canPlayHidden())startBackground(true)
+  else if(on&&!waiting&&!scrubbing&&!document.hidden)soundtrack.play(time,rate)
   else soundtrack.pause()
   prevFrame=performance.now()
 }
 function draw(advancedFrom=time){
-  if(!ready||waiting)return
+  if(!ready||waiting||(!still&&document.hidden))return
   drawing=false
   if(active==='title')stage.title(titleTime,px,py,titleSpace)
   else stage.fly(time)
@@ -246,17 +273,33 @@ function hintLoad(){
   stage.journey.prune(time)
   stage.journey.prepare(time,21).catch(fail)
 }
-async function loadAt(t:number){
+function sceneReady(t:number){
+  return stage.journey.ready(t)&&(t>=orbitStart||stage.launchReady)
+}
+async function loadAt(t:number,followClock=false){
+  if(inBackground||canPlayHidden()){
+    startBackground(true)
+    return
+  }
   const req=++serial
-  if(!stage.journey.ready(t)||(t<orbitStart&&!stage.launchReady)){
+  if(!sceneReady(t)){
     waiting=true
-    soundtrack.pause()
+    if(!followClock)soundtrack.pause()
     busyText.dataset.copy='loading'
     busyText.textContent=copy.loading
     const waitId=window.setTimeout(()=>{if(waiting&&req===serial)busy.hidden=false},180)
     try{
-      if(t<orbitStart)await stage.loadLaunch()
-      else await stage.journey.prepare(t)
+      // On return the flight may already be in a different scene. Keep the
+      // music going while its assets load, then draw from the live clock.
+      do{
+        if(t<orbitStart)await stage.loadLaunch()
+        else await stage.journey.prepare(t)
+        if(req!==serial||!followClock||!playing||scrubbing)break
+        syncBackgroundTime()
+        if(req!==serial)return
+        if(active==='flight')progress()
+        t=time
+      }while(!sceneReady(t))
     }catch(e){if(req===serial)fail(e);return}
     finally{clearTimeout(waitId)}
   }
@@ -267,7 +310,7 @@ async function loadAt(t:number){
   prevFrame=0
   drawing=true
   if(!scrubbing)hintLoad()
-  if(playing&&!scrubbing&&!document.hidden)soundtrack.play(time,rate)
+  if(playing&&!scrubbing&&!document.hidden&&(!followClock||!soundtrack.requested))soundtrack.play(time,rate)
   if(still)draw()
 }
 function setSkipping(enabled:boolean){
@@ -419,7 +462,7 @@ function showDialog(d:HTMLDialogElement){
 }
 function showAudioState(){
   const audio=soundtrack.audio
-  const muted=audio.muted||audio.volume===0
+  const muted=soundtrack.silent
   volume.value=muted?'0':String(Math.round(audio.volume*100))
   el('level').textContent=volume.value+'%'
   button('sound',muted?'mute':'sound',muted?copy.unmute:copy.mute)
@@ -561,8 +604,7 @@ function setup(){
     // and assistive activation (detail 0) should retain the focus target.
     if(event.detail>0)el('lock').blur()
   })
-  link('settings',()=>togglePopup('quality-panel'))
-  link('speed',()=>togglePopup('speed-panel'))
+  for(const id of ['language','settings','speed','quality'])setupPopup(id)
   link('routes',()=>showDialog(drawer))
   link('playlist',()=>showDialog(drawer))
   setupRouteScroll(drawer)
@@ -581,6 +623,12 @@ function setup(){
   link('show-captions',()=>subtitles(!cc))
   link('show-navigation',toggleNavigation)
   link('show-fps',toggleFPS)
+  link('background-playback',()=>{
+    backgroundEnabled=!backgroundEnabled
+    backgroundSwitch.setAttribute('aria-checked',String(backgroundEnabled))
+    try{localStorage.setItem(backgroundKey,String(backgroundEnabled))}catch{}
+    wake()
+  })
   if(!document.fullscreenEnabled)el('fullscreen').hidden=true
   link('fullscreen',()=>void full())
   document.addEventListener('fullscreenchange',()=>{
@@ -591,13 +639,18 @@ function setup(){
     const a=soundtrack.audio
     a.volume=Number(volume.value)/100;a.muted=!a.volume;adjustAudio()
   })
-  all('[data-language]').forEach(b=>b.onclick=()=>chooseLanguage(b.dataset.language as Language))
+  all('[data-language]').forEach(b=>b.onclick=()=>{
+    chooseLanguage(b.dataset.language as Language)
+    dismiss()
+  })
   all('[data-quality]').forEach(b=>b.onclick=()=>{
-    displayFPS()
     stage.cinema.quality=Number(b.dataset.quality)
+    const key=qualityOptions[stage.cinema.quality]
+    el('quality-value').dataset.copy=key
+    el('quality-value').textContent=copy[key]
     all('[data-quality]').forEach(k=>k.setAttribute('aria-pressed',String(k===b)))
-    stage.cinema.resize();drawing=true
-    if(still)draw()
+    dismiss()
+    resizePlayer()
   })
   all('[data-rate]').forEach(b=>b.onclick=()=>{
     rate=Number(b.dataset.rate)
@@ -621,7 +674,7 @@ function setup(){
   }
   document.addEventListener('pointerdown',e=>{
     keyboardNav=false
-    if(popup&&e.target instanceof Node&&!popup.contains(e.target)&&!el('speed').contains(e.target)&&!el('settings').contains(e.target)){
+    if(popup&&e.target instanceof Node&&!popup.panel.contains(e.target)&&!popup.trigger.contains(e.target)){
       dismiss();buttonGesture=performance.now()
     }
     wake()
@@ -745,17 +798,90 @@ function setup(){
   window.addEventListener('resize',resize)
   screen.orientation?.addEventListener?.('change',resize)
   if('orientation' in window)window.addEventListener('orientationchange',resize)
-  document.addEventListener('visibilitychange',()=>{
-    displayFPS()
-    if(document.hidden){
-      visibleResume=playing
-      if(visibleResume)play(false)
-    }else{
-      prevFrame=performance.now()
-      if(visibleResume&&!modalOpen())play(true)
-      visibleResume=false
+  document.addEventListener('visibilitychange',visibilityChanged)
+  const audio=soundtrack.audio
+  audio.addEventListener('timeupdate',advanceBackground)
+  audio.addEventListener('ended',advanceBackground)
+  audio.addEventListener('pause',()=>{
+    // A pause from the system's media controls also pauses the flight.
+    if(inBackground&&playing&&!scrubbing&&audio.paused&&!audio.ended&&!audio.error&&!soundtrack.silent&&!soundtrack.buffering){
+      advanceBackground()
+      play(false)
     }
   })
+  audio.addEventListener('play',()=>{
+    // A system Play action after a media pause must resume both clocks.
+    if(!canPlayHidden()||playing||audio.paused)return
+    if(active==='flight'&&!scrubbing&&!modalOpen()&&!retryScore)play(true)
+    else soundtrack.pause()
+  })
+}
+
+// The media element keeps its decoder and position. In particular, hiding a
+// tab must not seek back to the last rendered frame or interrupt a greeting.
+function startBackground(reposition:boolean){
+  inBackground=true
+  ++serial // an unfinished scene load must not restart the soundtrack
+  waiting=false
+  busy.hidden=true
+  soundtrack.stopSignal()
+  clearInterval(backgroundTimer)
+  if(!playing||scrubbing)return
+  backgroundAt=performance.now()
+  if(soundtrack.silent){
+    soundtrack.pause()
+    // With no media events, a throttled timer is enough. Never count ticks.
+    backgroundTimer=window.setInterval(advanceBackground,1000)
+  }else if(reposition)soundtrack.play(time,rate)
+}
+function advanceBackground(){
+  if(inBackground&&playing&&!scrubbing)syncBackgroundTime()
+}
+function syncBackgroundTime(){
+  const now=performance.now()
+  const target=soundtrack.silent?time+(now-backgroundAt)*.001*rate:soundtrack.backgroundTime(time)
+  backgroundAt=now
+  if(target<=time)return
+  // A delayed event can span the whole prompt window. Never answer for
+  // the viewer or pass the mandatory stop while the screen is hidden.
+  if(time<centauriDeparture.start&&target>=centauriDeparture.start&&offerSkipping(centauriDeparture.start)){
+    seek(centauriDeparture.start)
+    return
+  }
+  // Seek a playing score to the exact approach, just as in the foreground.
+  // Only the silent clock has to reconstruct a possibly long gap in timers.
+  const next=skipLong&&soundtrack.silent?advanceWithSkips(time,target):playbackTime(target)
+  time=Math.min(next,duration)
+  if(time>=duration){
+    play(false)
+    mode('end')
+  }else if(next!==target&&!soundtrack.silent)soundtrack.play(time,rate)
+}
+function visibilityChanged(){
+  displayFPS()
+  cancelAnimationFrame(animationFrame)
+  if(document.hidden){
+    if(playing&&canPlayHidden())startBackground(waiting&&!soundtrack.requested)
+    else if(playing){
+      visibleResume=true
+      play(false)
+    }
+    return
+  }
+  prevFrame=0
+  if(inBackground){
+    // Flush the gap since the last media event before showing any HUD or
+    // loading textures. Only the scene at the current time is needed.
+    advanceBackground()
+    clearInterval(backgroundTimer)
+    inBackground=false
+    if(active==='flight')progress()
+    drawing=true
+    if(!sceneReady(time))void loadAt(time,true)
+    else hintLoad()
+  }else if(visibleResume&&!modalOpen())play(true)
+  visibleResume=false
+  if(ready&&!still)animationFrame=requestAnimationFrame(tick)
 }
 function tick(now:number){
   const elapsed=prevFrame?clamp((now-prevFrame)*.001,0,.25):0
@@ -819,7 +945,7 @@ function tick(now:number){
     const moving=animatedTitle||playing&&!scrubbing&&!buffering
     displayFPS(render&&moving&&!document.hidden?now:undefined)
   }
-  requestAnimationFrame(tick)
+  animationFrame=requestAnimationFrame(tick)
 }
 async function init(){
   setup()
@@ -829,7 +955,7 @@ async function init(){
   ready=true
   draw()
   el('boot').classList.add('out')
-  if(!still)requestAnimationFrame(tick)
+  if(!still&&!document.hidden)animationFrame=requestAnimationFrame(tick)
   await Promise.all([stage.earth.sharpen(stage.cinema.renderer),stage.loadLaunch()])
   drawing=true
   if(still)draw()

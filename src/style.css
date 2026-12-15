@@ -40,7 +40,7 @@ h1,h2,h3,p{margin:0}
 #overlay{isolation:isolate;pointer-events:none;position:absolute;inset:0}
 #overlay button,#overlay input,#overlay dialog,#overlay .popup,#overlay .rail,#overlay .hud{pointer-events:auto}
 .mast,.intro,.player,.ending,.exposure,.titles,.hud,.curtain{position:absolute}
-.mast{display:flex;top:max(var(--safe-top),var(--top));left:var(--edge);right:var(--edge);align-items:center;justify-content:space-between;z-index:7}
+.mast{container:toolbar / inline-size;display:flex;top:max(var(--safe-top),var(--top));left:var(--edge);right:var(--edge);align-items:center;justify-content:space-between;z-index:7}
 .mast .header-buttons,#home{transition:opacity .55s ease,transform .25s}
 /* Anchor the counter to the player, independent of the fading header. */
 #fps{position:absolute;top:calc(var(--safe-top) + 8px);left:calc(var(--safe-left) + 10px);z-index:7;color:var(--amber);font:600 11px/1 Manrope,sans-serif;letter-spacing:.12em;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000}
@@ -49,6 +49,9 @@ h1,h2,h3,p{margin:0}
 @container player (max-width:460px){
   #fps{font-size:10px}
   #fps-value{font-size:14px}
+  #fps:not([hidden]) + .mast{left:max(var(--edge),calc(var(--safe-left) + 70px))}
+  /* Keep the lock at the same coordinates when the meter is toggled. */
+  #overlay .mast{--round:34px}
 }
 .brand{display:flex;align-items:center;gap:10px;color:white;font:750 21px/1 Manrope,sans-serif;letter-spacing:.271em}
 .brand svg{width:52px;height:42px;margin-left:-4px;filter:drop-shadow(0 2px 5px #0005)}
@@ -59,44 +62,50 @@ h1,h2,h3,p{margin:0}
 .round{height:var(--round);width:var(--round);border-radius:50%;background:#080d1473;border:1px solid #ffffff38;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .round svg{width:20px;height:20px}
 #fullscreen svg{width:21px;height:21px}
+#language{width:76px;border-radius:30px;gap:7px;font-size:13px;font-weight:650;white-space:nowrap}
+#language svg{width:18px;height:18px}
 #landscape[aria-pressed=true]{color:var(--amber);border-color:#ffce958c;background:#402e22c9}
 #orientation-options .level button{flex:auto;padding-inline:5px;white-space:nowrap}
 #skip-light-years{width:auto;gap:10px;padding-inline:15px 12px;border-radius:30px;white-space:nowrap;font-size:13px;font-weight:600;letter-spacing:.025em;line-height:1.1}
 #skip-light-years[aria-checked=true]{color:var(--amber);border-color:#ffce958c;background:#30251cce}
 .skip-short{display:none;font-size:11px}
-@container player (max-width:740px){
+/* The usable toolbar width also accounts for the FPS counter and safe areas. */
+@container toolbar (max-width:690px){
+  #language{width:var(--round);font-size:12px}
+  #language svg{display:none}
   #skip-light-years{gap:6px;padding-inline:10px;font-size:12px}
   .mast .header-buttons{gap:6px}
 }
-@container player (max-width:650px){
+@container toolbar (max-width:590px){
   .mast #home span{display:none}
   .mast .header-buttons{gap:4px}
 }
-@container player (max-width:500px){
+@container toolbar (max-width:470px){
   #skip-light-years{flex-direction:column;gap:3px;padding-inline:6px;font-size:11px;border-radius:12px;letter-spacing:0}
   #skip-light-years .switch{width:28px;height:14px}
   #skip-light-years .switch:before{width:10px;height:10px;top:2px;left:2px}
 }
-@container player (max-width:460px){
-  /* Leave space for the optional frame meter alongside all five controls. */
-  #fps:not([hidden]) + .mast #skip-light-years [data-copy=skipLong]{display:none}
-  #fps:not([hidden]) + .mast .skip-short{display:inline}
+@container toolbar (max-width:410px){
+  .mast .header-buttons{gap:3px}
+  .mast #home svg{width:28px}
 }
-@container player (max-width:405px){
-  #overlay .mast{--round:34px}
-  #fps:not([hidden]) + .mast #home svg{width:28px}
+@container toolbar (max-width:385px){
+  :root:lang(en) #skip-light-years{flex-direction:row;gap:3px;padding-inline:4px;font-size:10.5px}
+  :root:lang(en) #skip-light-years [data-copy=skipLong]{width:4.9em;white-space:normal}
 }
-@container player (max-width:360px){
-  #overlay .mast{--round:32px}
-  #fps:not([hidden]) + .mast{left:calc(var(--safe-left) + 70px)}
+@container toolbar (max-width:340px){
   .mast #home svg{width:24px}
   .mast .header-buttons{gap:2px}
   #skip-light-years{font-size:10px;gap:2px;padding-inline:4px}
-  #orientation-options .level button{padding-inline:3px}
+  #overlay[data-mode=flight] #skip-light-years{flex-direction:column}
+  [data-mode=flight] #skip-light-years [data-copy=skipLong]{display:none}
+  [data-mode=flight] #skip-light-years .skip-short{display:inline}
 }
-@container player (max-width:336px){
-  :root:lang(en) [data-mode=flight] #skip-light-years [data-copy=skipLong]{display:none}
-  :root:lang(en) [data-mode=flight] .skip-short{display:inline}
+@container player (max-width:385px){
+  #overlay .mast{--round:32px;top:max(var(--top),calc(var(--safe-top) + 24px))}
+  #fps{top:calc(var(--safe-top) + 4px)}
+  #fps:not([hidden]) + .mast{left:var(--edge)}
+  #orientation-options .level button{padding-inline:3px}
 }
 .intro,.player,.ending{inset:0;transition:opacity .36s var(--fade),visibility .36s}
 #overlay:not([data-mode=title]) .intro,#overlay:not([data-mode=flight]) .player,#overlay:not([data-mode=end]) .ending{opacity:0;visibility:hidden}
@@ -221,6 +230,13 @@ h1,h2,h3,p{margin:0}
 .controls .main-toggle svg{height:22px;width:22px}
 #prev svg,#next svg{width:18px;height:18px}
 #speed{font-size:16px;font-weight:650;min-width:47px}
+.picker{display:flex;position:relative;flex:none}
+#quality{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap}
+#quality-label{color:#c4cbd5;font-size:13px;font-weight:500}
+#quality svg{width:14px;height:14px;transform:rotate(-90deg);transition:transform .2s}
+#quality[aria-expanded=true] svg{transform:rotate(90deg)}
+.picker>button[aria-expanded=true]{color:var(--amber)}
+:root:lang(en) #quality{width:139px}
 .divider{width:1px;height:21px;background:#ffffff45;margin:0 3px}
 #playlist{gap:10px;font-size:14px;letter-spacing:.09em}
 .times{font:400 13px/1 Plex,monospace;color:#b0b6c1;margin-left:10px;gap:10px}
@@ -403,16 +419,16 @@ dialog::backdrop{background:#00040d77}
 .reading summary:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
 .download{padding:5px 0;color:var(--amber);border-bottom:1px solid #f1bb8277;font-size:14px}
 .popup{border-radius:18px;padding:21px 22px 14px;z-index:9;font-size:14px;letter-spacing:.04em;pointer-events:auto;animation:popup .22s var(--fade)}
-#quality-panel{
+#settings-panel{
   position:absolute;top:calc(var(--mast-edge,80px) + 14px);right:var(--edge);
   width:min(294px,calc(100% - 2 * var(--edge)));
   max-height:calc(100% - var(--mast-edge,80px) - 28px - var(--safe-bottom));
   overflow:auto;overscroll-behavior:contain
 }
 .level{border:1px solid #ffffff1a;border-radius:12px;padding:3px;gap:4px;margin:13px 0 18px}
-.level button,#speed-panel button{flex:1;border-radius:8px;padding:7px 10px;color:#b4beca}
-.level [data-quality="1"]{flex:1.25}
-.level button[aria-pressed=true],#speed-panel button[aria-pressed=true]{color:white;background:#ffffff23}
+.level button,.picker-list button{border-radius:8px;padding:7px 10px;color:#b4beca}
+.level button{flex:1}
+.level button[aria-pressed=true],.picker-list button[aria-pressed=true]{color:white;background:#ffffff23}
 .volume-label{justify-content:space-between}
 #level{font:13px Plex;color:#bdc3cb}
 #volume{width:100%;accent-color:#f8d5a0;margin:12px 0 16px}
@@ -422,8 +438,22 @@ dialog::backdrop{background:#00040d77}
 :is(.popup-item[aria-pressed=true],[role=switch][aria-checked=true]) .switch{background:var(--amber)}
 :is(.popup-item[aria-pressed=true],[role=switch][aria-checked=true]) .switch:before{transform:translateX(14px);background:#0e1622}
 .popup-item svg{width:16px;height:16px}
-#speed-panel{position:absolute;right:calc(var(--edge) + clamp(110px,12.7cqw,211px));bottom:max(110px,12cqh);width:115px;padding:7px 8px;max-height:61cqh;overflow:auto}
-#speed-panel button{width:100%;padding:10px}
+/* Anchor each list to its trigger, leaving the scrub target unobstructed. */
+.picker-list{
+  position:absolute;left:50%;translate:-50% 0;
+  width:128px;padding:7px 8px;border-radius:15px;overflow:auto;overscroll-behavior:contain
+}
+.options .picker-list{
+  bottom:calc(100% + 50px);
+  max-height:calc(100cqh - var(--controls-edge,100px) - var(--mast-edge,80px) - 42px)
+}
+#language-panel{top:calc(100% + 14px);max-height:calc(100cqh - var(--mast-edge,80px) - 28px - var(--safe-bottom))}
+.picker-list button{width:100%;height:42px}
+#speed-panel{width:115px}
+:root:lang(en) #quality-panel{width:142px}
+:is(#language-panel,#quality-panel) button{display:flex;align-items:center;justify-content:space-between}
+.picker-list svg{width:17px;height:17px;color:var(--amber)}
+.picker-list [aria-pressed=false] svg{visibility:hidden}
 #busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px;display:flex;align-items:center;gap:12px;border-radius:40px;background:#08121cbe;padding:15px 22px;backdrop-filter:blur(12px);z-index:15}
 .spinner{width:17px;height:17px;border-radius:50%;border:2px solid #fff4;border-top-color:#fff;animation:spin .85s linear infinite}
 .curtain{background:#010307;opacity:0;position:absolute;inset:0;transition:opacity .56s ease;z-index:10}
@@ -451,7 +481,7 @@ dialog::backdrop{background:#00040d77}
   .stop .node{transition:translate .29s var(--fade)}
   .stop:hover .planet{filter:brightness(1.32) drop-shadow(0 0 12px #c5def640)}
   .stop:hover .stop-name,:is(.entry,.crossing):hover .dest b,.controls button:not(.main-toggle,[aria-pressed]):hover{color:var(--amber)}
-  :is(.entry,.crossing):hover,.level button:hover,#speed-panel button:hover{background:#ffffff0d;color:white}
+  :is(.entry,.crossing):hover,.level button:hover,.picker-list button:hover{background:#ffffff0d;color:white}
   .seek:hover #hover-time{opacity:1}
 }
 @container player (max-width:1100px){
@@ -507,7 +537,7 @@ dialog::backdrop{background:#00040d77}
   .controls .main-toggle svg{width:19px;height:19px}
   .controls{gap:6px}
   #speed{min-width:34px;font-size:14px}
-  #speed-panel{right:calc(var(--edge) + 36px)}
+  .options .picker-list{bottom:calc(100% + 40px)}
   .seek{margin-bottom:6px}
   .titles h2{font-size:29px;letter-spacing:.085em}
   .titles .eyebrow{font-size:10px;letter-spacing:.143em;gap:10px}
@@ -577,6 +607,17 @@ dialog::backdrop{background:#00040d77}
   .classics h2{margin-bottom:6px}
   .classic-flight{height:46px}
 }
+@container player (max-width:740px){
+  #quality{flex-direction:column;font-size:13px;gap:2px;line-height:1.2;min-width:38px}
+  #quality-label{font-size:10px}
+  #quality svg{display:none}
+  :root:lang(en) #quality{width:61px}
+}
+@container player (max-width:440px){
+  .times{flex-direction:column;gap:4px;margin-left:0}
+  .slash{display:none}
+  .controls .playback,.controls .options{gap:5px}
+}
 @container player (max-width:376px){
   #overlay{--round:34px}
   .actions .pill{padding:0 17px;height:44px;font-size:13px}
@@ -591,6 +632,8 @@ dialog::backdrop{background:#00040d77}
   .times{font-size:10px;gap:3px;margin-left:0}
   .controls .playback,.controls .options{gap:2px}
   .controls button{min-width:28px}
+  .controls{margin-inline:-5px}
+  :root:lang(en) #quality{width:54px;font-size:11.5px}
 }
 @container player (max-height:610px) and (max-aspect-ratio:24/25){
   .copy .eyebrow{display:none}

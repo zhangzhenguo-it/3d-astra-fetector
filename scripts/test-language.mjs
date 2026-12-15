@@ -72,6 +72,9 @@ try{
     assert.equal(await p.locator('html').getAttribute('lang'),key==='en'?'en':'zh-CN')
     assert.equal(await p.title(),'ASTRA · '+(key==='en'?'Interstellar Odyssey':'星际远航'))
     assert.equal(await p.locator('[data-language][aria-pressed="true"]').getAttribute('data-language'),key)
+    assert.equal(await p.locator('.header-buttons #language').getAttribute('aria-label'),key==='en'?'Language':'语言')
+    assert.equal(await p.locator('#language-value').textContent(),key==='en'?'EN':'中文')
+    assert.equal(await p.locator('#settings-panel [data-language]').count(),0)
     assert.equal(await p.locator('#begin').textContent(),key==='en'?'Start journey':'开始旅程')
     assert.equal(await p.locator('#classic-heading').textContent(),key==='en'?'Classic flights':'经典航程')
     const cygnus=p.locator('[data-classic="cygnus"]')
@@ -94,12 +97,21 @@ try{
     const skip=p.getByRole('switch',{name:key==='en'?'Skip long crossings':'跨越光年级航行'})
     assert.match(await skip.getAttribute('title'),key==='en'?/1 light-year.*50 AU.*120 light-years.*100 light-years.*Crab Pulsar/:/1 光年.*50 AU.*120 光年.*蟹状星云脉冲星.*100 光年/)
     assert.equal(await p.locator('#settings').getAttribute('title'),key==='en'?'Playback settings':'播放设置')
+    assert.equal(await p.locator('#quality-label').textContent(),key==='en'?'Quality':'画质')
+    assert.deepEqual(await p.locator('#quality-panel [data-quality] span').allTextContents(),
+      key==='en'?['Auto','Balanced','Ultra']:['自动','均衡','极致'])
+    assert.equal(await p.locator('#background-playback').textContent(),key==='en'?'Background playback':'后台播放')
+    assert.match(await p.locator('#background-playback').getAttribute('title'),key==='en'?/soundtrack/:/配乐/)
     assert.equal(await p.locator('#show-fps').textContent(),key==='en'?'Frame rate (FPS)':'实时帧率 (FPS)')
     assert.equal(await p.locator('#lock').getAttribute('aria-label'),key==='en'?'Lock controls':'锁定')
   }
   const choose=async key=>{
-    if(await page.locator('#quality-panel').isHidden())await click('#settings')
+    await click('#language')
+    assert.ok(await page.locator('#settings-panel').isHidden())
+    assert.equal(await page.locator('#language').getAttribute('aria-expanded'),'true')
     await click('[data-language="'+key+'"]')
+    assert.ok(await page.locator('#language-panel').isHidden())
+    assert.equal(await page.locator('#language').getAttribute('aria-expanded'),'false')
     await language(key)
   }
   async function checkStations(p){
@@ -116,6 +128,8 @@ try{
           const heading=box('#classic-heading'),skip=box('#skip-light-years')
           if(skip.left<box('#home').right||skip.right>box('#sound').left||box('.header-buttons').right>innerWidth||
              !box('#skip-light-years [data-copy]').width)issues.push('missing or clipped crossing switch')
+          if(box('#language').left<box('#sound').right||box('#language').right>box('#settings').left||
+             !box('#language-value').width)issues.push('missing or overlapping language picker')
           if(box('.copy').top<box('.mast').bottom||heading.top<box('.actions').bottom)issues.push('opening controls overlap')
           const cards=[]
           for(const button of document.querySelectorAll('.classic-flight')){
@@ -146,6 +160,8 @@ try{
     }finally{await p.setViewportSize(initial)}
   }
   await language('en')
+  const background=page.locator('#background-playback')
+  assert.equal(await background.getAttribute('aria-checked'),'false')
   assert.equal((await state()).skipLong,false)
   assert.equal(await page.locator('#skip-light-years').getAttribute('aria-checked'),'false')
   await checkStations(page)
@@ -189,8 +205,10 @@ try{
   await click('#sound')
   await click('#speed')
   await click('[data-rate="2"]')
-  await click('#settings')
+  await click('#quality')
   await click('[data-quality="1"]')
+  assert.equal(await value('#quality-value'),'Balanced')
+  await click('#settings')
   await page.locator('#volume').fill('43')
   await click('#show-captions')
   const snapshot=()=>page.evaluate(()=>{
@@ -201,14 +219,17 @@ try{
   const prior=await snapshot()
   await choose('zh')
   assert.deepEqual(await snapshot(),prior)
+  assert.equal(await value('#quality-value'),'均衡')
   assert.equal(await value('#name'),'木星')
   assert.match(await value('#observation'),/约 318 个地球/)
   assert.equal(await page.locator('#subtitles').getAttribute('aria-label'),'开启字幕 C')
   await choose('en')
   assert.deepEqual(await snapshot(),prior)
+  assert.equal(await value('#quality-value'),'Balanced')
   assert.equal(await value('#name'),'Jupiter')
   assert.match(await value('#observation'),/≈ 318 Earths/)
   assert.equal(await page.locator('#subtitles').getAttribute('aria-label'),'Show captions C')
+  await click('#settings')
   await click('#show-captions')
   await page.keyboard.press('Escape')
 
@@ -274,6 +295,7 @@ try{
     await astra.frame(times[1])
     for(const key of ['zh','en']){
       data.length=map.length=0
+      document.getElementById('language').click()
       document.querySelector('[data-language="'+key+'"]').click()
       results.push([data.join(' '),map.join(' ')])
     }
@@ -335,6 +357,7 @@ try{
   await frame(duration-1)
   for(const key of ['en','zh']){
     await choose(key)
+    await click('#settings')
     await click('#about')
     const download=page.waitForEvent('download')
     await click('#acknowledgements')
@@ -351,8 +374,11 @@ try{
     await click('#crossing-yes')
     await page.waitForFunction(()=>astra.state.skipLong&&astra.state.playing)
     await page.keyboard.press('p')
+    await click('#settings')
+    await click('#background-playback')
     await page.reload({timeout:45000})
     await ready(page)
+    assert.equal(await background.getAttribute('aria-checked'),'true')
     assert.ok(await page.locator('#fps').isVisible())
     assert.equal(await page.locator('#show-fps').getAttribute('aria-pressed'),'true')
     assert.equal(await page.locator('#skip-light-years').getAttribute('aria-checked'),'true')
@@ -363,8 +389,10 @@ try{
     await click('#skip-light-years')
     await click('#settings')
     await click('#show-fps')
+    await click('#background-playback')
     await page.reload({timeout:45000})
     await ready(page)
+    assert.equal(await background.getAttribute('aria-checked'),'false')
     assert.ok(await page.locator('#fps').isHidden())
     assert.equal(await page.locator('#show-fps').getAttribute('aria-pressed'),'false')
     assert.equal((await state()).skipLong,false)
@@ -381,7 +409,13 @@ try{
   await language('zh',limited)
   await checkStations(limited)
   await limited.click('#settings')
+  const ephemeral=limited.getByRole('switch',{name:'后台播放'})
+  assert.equal(await ephemeral.getAttribute('aria-checked'),'false')
+  await ephemeral.click()
+  await limited.click('#language')
   await limited.click('[data-language="en"]')
+  await limited.click('#settings')
+  assert.equal(await limited.getByRole('switch',{name:'Background playback'}).getAttribute('aria-checked'),'true')
   await language('en',limited)
   // First playback can be a deep seek into the embedded score. Verify
   // that the decoder keeps playing past the cue in a fresh document.

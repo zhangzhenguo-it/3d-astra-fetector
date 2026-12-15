@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {casClassicStart,crabClassicStart,eagleClassicStart,longApproaches,offersSkip,skipCrossing,skipInvitation} from '../src/approach.ts'
+import {advanceWithSkips,casClassicStart,crabClassicStart,eagleClassicStart,longApproaches,offersSkip,skipCrossing,skipInvitation} from '../src/approach.ts'
 import {casStops,remnant} from '../src/cassiopeia.ts'
 import {casViews} from '../src/cassiopeiaView.ts'
 import {AU,lightYear,stellarTransit} from '../src/centauri.ts'
@@ -21,8 +21,14 @@ export function testApproachTimes(){
   const long=flightPlan.filter(l=>l.length>lightYear)
   assert.deepEqual(long.map(l=>l.to),['proxima','barnard','siriusA','arcturus','cygnus','cassiopeia','crab','eagle'])
   assert.deepEqual(longApproaches.map(a=>a.to),long.map(l=>l.to))
+  const skipped=longApproaches.reduce((sum,leg)=>sum+leg.landing-leg.start,0)
+  close(advanceWithSkips(0,duration-skipped),duration)
   for(const [i,leg] of long.entries()){
     const {start,landing}=longApproaches[i]
+    close(advanceWithSkips(start-1,start-.01),start-.01)
+    close(advanceWithSkips(start-1,start),landing)
+    close(advanceWithSkips(start-1,start+.45),landing+.45)
+    close(advanceWithSkips(landing,landing+1),landing+1)
     assert.equal(start,chapters[chapterAt(leg.start)].start)
     assert.equal(skipInvitation(start,false),longApproaches[i])
     assert.equal(skipInvitation(start,true),undefined)
@@ -235,13 +241,13 @@ export async function testApproachPlayer(page,click,mobile){
   await checkPrompt()
   assert.deepEqual(await prompt.boundingBox(),unlocked)
   await click('#lock')
-  await click('#settings')
+  await click('#language')
   assert.ok(await prompt.isHidden())
   await page.focus('[data-language="en"]')
   await page.keyboard.press('Enter')
   assert.equal((await state()).time,sun.start)
   assert.equal((await state()).language,'en')
-  await page.keyboard.press('Escape')
+  assert.ok(await page.locator('#language-panel').isHidden())
   assert.equal(await question(),'Skip the flight to the Sun?')
   assert.equal(await countdown(),'25 s')
   // The chart fades up after departure. Its arrival must not displace
@@ -272,9 +278,8 @@ export async function testApproachPlayer(page,click,mobile){
   await checkPrompt()
   await jumpOnce(skipInvitation(sun.start,false).landing)
   await click('#lock')
-  await click('#settings')
+  await click('#language')
   await click('[data-language="zh"]')
-  await page.keyboard.press('Escape')
   await seek(flightPlan.find(l=>l.to==='voyager').start)
   assert.equal(await question(),'跳过飞往日球层外的航程？')
   assert.doesNotMatch(await prompt.textContent(),/旅行者|voyager/i)

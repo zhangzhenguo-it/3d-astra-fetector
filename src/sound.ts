@@ -61,6 +61,8 @@ export class Soundtrack {
   // Keep the player on its absolute clock even when the decoder reads
   // only the later part of the embedded score. Allow MP3 preroll on seeks.
   get currentTime(){return this.offset+this.audio.currentTime}
+  get requested(){return this.wantsPlay}
+  get silent(){return this.audio.muted||this.audio.volume===0}
   private selectTrack(t:number){
     let next=this.cue,cue
     while(next&&t>=next.start+1){cue=next;next=next.next}
@@ -150,6 +152,20 @@ export class Soundtrack {
     return this.wantsPlay&&(this.pages?this.pages.buffering:
       !a.paused&&!a.muted&&!a.error&&(a.seeking||a.readyState<3))
   }
+  // WebKit's overlapping MP3 windows need the same handoff even when the
+  // browser has suspended animation frames in a hidden tab.
+  private changeWindow(t:number){
+    if(!this.nextCue||this.currentTime<this.nextCue.start+1)return
+    const now=Math.max(t,this.currentTime)
+    this.startTrack(now,this.audio.playbackRate)
+    return now
+  }
+  backgroundTime(t:number){
+    const a=this.audio
+    if(!this.wantsPlay||this.buffering||a.error||a.seeking)return t
+    if(a.ended&&!this.nextCue&&this.currentTime>duration-1)return duration
+    return this.changeWindow(t)??Math.max(t,this.currentTime)
+  }
   // The media clock keeps running when a costly frame blocks the camera.
   // Recover on the picture side only. Seeking the score here would repeat
   // or cut words in the greetings. Never move the scene backwards either.
@@ -157,11 +173,8 @@ export class Soundtrack {
     const a=this.audio
     const delta=dt*rate
     if(!this.wantsPlay||a.paused||a.muted||a.readyState<3||a.seeking)return delta
-    if(this.nextCue&&this.currentTime>=this.nextCue.start+1){
-      const now=Math.max(t,this.currentTime)
-      this.startTrack(now,rate)
-      return now-t
-    }
+    const handoff=this.changeWindow(t)
+    if(handoff!==undefined)return handoff-t
     const ahead=this.currentTime-t
     const drift=ahead-delta
     if(Math.abs(drift)>.12*rate)return Math.max(0,ahead)

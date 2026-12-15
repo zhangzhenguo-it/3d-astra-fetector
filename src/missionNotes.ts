@@ -56,6 +56,7 @@ const zh=`
       <p>特写中能听到 1977 年金色唱片里 10 种语言的问候。录音来自 NASA / JPL，远近变化为本片混音效果。</p>
       </details>
       <h3>播放操作</h3>
+      <p>在「播放设置」中开启「后台播放」后，切到后台时配乐和航程会按当前倍速继续，返回时画面自动同步。手机锁屏时，系统可能会暂停播放。</p>
       <p>右上角的「跨越光年级航行」初次打开时默认关闭，浏览器允许时会记住上次选择。开启后，超过 1 光年的航段从距目标 50 AU 处起播。仙后座 A 和蟹状星云脉冲星分别从 120 光年、100 光年处起播。片头的经典航程也使用这些起点。</p>
       <p>飞往下一个目标需要超过 10 秒时，右侧会显示距离抵达还剩多少视频时间。选「是」跳到接近目标时，选「否」只收起这次提示。不操作会继续播放。自动跨越的航段不重复提示。升空时，00:15 可直接跳到 01:16 释放探测器。</p>
       <p>手机上点齿轮旁的横屏按钮即可锁定横屏，手机的竖屏锁可以保持开启。换一边看时，在播放设置的「屏幕方向」里选「反向横屏」。再点横屏按钮可恢复自动方向。</p>
@@ -122,6 +123,7 @@ const en=`
       <p>The close-up features greetings in ten languages from the 1977 Golden Record. NASA and JPL supplied the recordings. The changing sense of distance comes from the sound mix.</p>
       </details>
       <h3>Playback controls</h3>
+      <p>Turn on Background playback in Playback settings to keep the soundtrack and flight running at your chosen speed while you switch apps or tabs. The picture catches up when you return. Locking your phone may pause playback.</p>
       <p>Skip long crossings is off by default. The browser remembers your choice when storage is available. With it on, legs longer than one light-year begin 50 AU from the target. The Cassiopeia A approach begins 120 light-years out and the Crab Pulsar approach begins 100 light-years out. Classic flights use the same starting points.</p>
       <p>Flights to a new target that take more than 10 seconds show a countdown on the right. Choose Yes to jump to the final approach or No to dismiss the prompt for this leg. Playback continues if you do nothing. Automatic jumps bypass the prompt. At 00:15 you can jump straight to deployment at 01:16.</p>
       <p>On a phone, tap the landscape button next to the settings gear to keep the player wide, even with portrait lock on. Under Screen orientation, choose Reverse to flip the view. Tap the landscape button again for Auto.</p>

@@ -43,6 +43,16 @@ export function skipCrossing(t:number){
   return longApproaches.find(a=>t>=a.start&&t<a.landing)?.landing??t
 }
 
+// Background callbacks can be minutes apart. Apply every crossed departure
+// to the elapsed playback time, even when the next sample is past its landing.
+export function advanceWithSkips(from:number,to:number){
+  for(const {start,landing} of longApproaches){
+    if(start>to)break
+    if(from<landing)to+=landing-Math.max(start,from)
+  }
+  return to
+}
+
 // Eligibility is based on the whole leg, never playbackRate or the time
 // left until the jump. The launch is a separate, fixed invitation.
 export const offersSkip=({start,end}:{start:number,end:number})=>end>start+10

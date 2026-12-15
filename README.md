@@ -19,7 +19,9 @@
 
 想看完整的离场、转向和巡航，关闭开关后点底部的「天鹅座 X-1」（27:47.5）、「仙后座 A」（34:15）、「蟹状星云」（42:47）或「鹰状星云」（52:37）。也可以按 L 选「仙后座 A 中子星」（39:43）、「星缘之外」（41:04）或「听见脉冲」（47:01）直接看片段。
 
-**Interstellar Odyssey**　Fly from Earth to the Eagle Nebula via Alpha Centauri, Barnard’s Star, Sirius, Arcturus, Cygnus X-1, Cassiopeia A and the Crab Pulsar. The full timeline spans 63 minutes and 55 seconds. Playback at 1× with automatic skipping enabled takes about 55 minutes and 52 seconds. After `npm ci` and `npm run build`, open `Astra.html` and select **Start journey**. Use the gear in the upper right to choose **中文** or **English**. During playback, select the padlock to hide the controls and prevent accidental taps. Select the same button or press Esc to unlock. See [images and sound](./docs/assets.en.md), [flight data](./docs/navigation.en.md) and [observations](./docs/observations.en.md).
+**Interstellar Odyssey**　Fly from Earth to the Eagle Nebula via Alpha Centauri, Barnard’s Star, Sirius, Arcturus, Cygnus X-1, Cassiopeia A and the Crab Pulsar. The full timeline spans 63 minutes and 55 seconds. Playback at 1× with automatic skipping enabled takes about 55 minutes and 52 seconds. After `npm ci` and `npm run build`, open `Astra.html` and select **Start journey**. In the upper right, select **EN** or **中文** next to the settings gear to switch between English and Chinese. During playback, select the padlock to hide the controls and prevent accidental taps. Select the same button or press Esc to unlock. See [images and sound](./docs/assets.en.md), [flight data](./docs/navigation.en.md) and [observations](./docs/observations.en.md).
+
+**Background playback** is off by default. Turn it on under **Playback settings** to keep the flight and soundtrack running when you switch tabs or minimize the window. The 3D view stops rendering until you return, then catches up with the flight. A manual pause stays in effect. Your browser may suspend playback when the device locks.
 
 **Skip long crossings** is off by default. If it is still off at departure for Alpha Centauri, playback pauses so you can choose whether to turn it on. The browser remembers your choice for the same page when local storage is available. On legs longer than one light-year, the switch in the upper right takes you to 50 AU from the target, with two exceptions. The approach to Cassiopeia A begins 120 light-years out and the one to the Crab Pulsar begins 100 light-years out. The picture, timeline and score jump together at the current playback speed.
 
@@ -29,7 +31,7 @@
 
 Press **P** or select **Playback settings → Frame rate (FPS)** to see the average rendering rate over each half-second of animation. The counter stays visible when the controls fade. It starts off, and your browser remembers your choice when local storage is available.
 
-Automatic quality can temporarily reduce rendering resolution during heavy scenes. Once the frame rate stabilizes near 60 FPS or higher, it gradually restores detail. The two fixed quality settings keep their chosen resolution throughout playback at a given window size.
+During playback, select **Quality** between the speed and captions buttons on the bottom bar. **Auto** is the default. It can temporarily reduce rendering resolution during heavy scenes and gradually restores detail once the frame rate stabilizes near 60 FPS or higher. **Balanced** and **Ultra** keep a fixed rendering resolution at a given window size.
 
 On a phone, tap the landscape button next to the settings gear. The player stays wide even with portrait lock on. To turn it the other way, choose **Playback settings → Screen orientation → Reverse**. Tap the landscape button again to return to Auto.
 
@@ -54,7 +56,7 @@ npm run dev
 
 ## 实时三维版
 
-**切换语言**　首次打开时，浏览器首选语言为中文（包括简体、繁体中文地区）就显示简体中文，其他语言均显示英文。右上角齿轮中的「语言」只有「中文」和「English」两个选项。手动切换会立即更新界面、字幕、星图、读数和来源说明，保留当前进度、配乐与各项设置。金色唱片的十段原声不变。浏览器允许本地存储时会记住选择，离线文件与网站分别保存偏好。
+**切换语言**　首次打开时，浏览器首选语言为中文（包括简体、繁体中文地区）就显示简体中文，其他语言均显示英文。点右上角齿轮左侧的「中文」或「EN」，在「中文」和「English」之间切换。手动切换会立即更新界面、字幕、星图、读数和来源说明，保留当前进度、配乐与各项设置。金色唱片的十段原声不变。浏览器允许本地存储时会记住选择，离线文件与网站分别保存偏好。
 
 **手机锁定横屏**　点右上角齿轮旁的横屏按钮，即使手机锁在竖屏，也可以横着看。换一边躺时，在「播放设置 → 屏幕方向」选「反向横屏」。再点横屏按钮，或选「自动」，就能恢复跟随屏幕。这个选择只作用于当前网页，刷新后恢复自动。横屏和防误触可以同时开启。
 
@@ -130,7 +132,8 @@ npm run dev
 | 后退或前进 5 秒 | `←` / `→` |
 | 上一章、下一章 | `[` / `]` |
 | 航程总览 | 按 `L`，在「章节」和「飞行航段」中选择。点片头下方的天体可直达近掠章节 |
-| 界面与字幕语言 | 右上角的「播放设置 → 语言」 |
+| 界面与字幕语言 | 点右上角声音和齿轮之间的「中文」或「EN」 |
+| 后台播放 | 「播放设置 → 后台播放」，位于音量下方。默认关闭，浏览器允许本地存储时会记住上次选择 |
 | 手机横屏 | 右上角横屏按钮，或在「播放设置 → 屏幕方向」选择自动、横屏或反向横屏 |
 | 锁定、解锁 | 播放时点右上角锁形按钮，也可按 `Esc` 解锁 |
 | 爬升高度、航程与观测数据、观测提示音 | 按 `D`，或在右上角播放设置中切换 |
@@ -139,13 +142,16 @@ npm run dev
 | 回到起点、跳到片尾 | `Home` / `End` |
 | 关闭菜单或章节列表 | `Esc` |
 | 速度 | 播放条内选择 0.5× 至 8×，高倍速下部分浏览器会自动静音 |
-| 画质与音量 | 右上角设置。默认使用自动画质，流畅度不足可选「均衡」，高性能设备可选「极致」 |
+| 画质 | 底部播放栏的倍速与字幕按钮之间。默认「自动」，流畅度不足可选「均衡」，高性能设备可选「极致」 |
+| 音量 | 右上角的「播放设置 → 音量」 |
 
 打开帧率显示后，左上角约每半秒更新一次，控制条收起或锁定后仍可查看。它按实际经过的时间统计浏览器提交的三维画面帧数，播放倍速不参与计算。暂停、拖动进度条或等待加载时显示「— FPS」。要比较不同画质下的表现，可固定窗口大小，重复播放同一段航程。
 
 自动画质在渲染负荷较高时会暂时降低分辨率。帧率稳定在每秒约 60 帧或更高后，分辨率会逐步恢复。选择「均衡」或「极致」时，只要窗口尺寸和屏幕像素比不变，渲染分辨率就保持固定。
 
-切到其他标签页时会暂停。原生全屏受浏览器和系统控制，若全屏按钮不可用，仍可使用浏览器自身的全屏菜单。
+默认情况下，切换标签页或最小化窗口时会暂停，返回后从原处继续。开启「后台播放」后，配乐和航程按当前倍速继续，静音时航程也会推进。后台停止绘制三维画面，返回时画面、字幕、星图和读数跟上当前进度。手动暂停后，切换标签页不会恢复播放。
+
+后台仍沿用「跨越光年级航行」的设置。需要在南门二前确认时，播放器会停在那里等你选择。手机锁屏或系统冻结网页时，播放可能中断。原生全屏受浏览器和系统控制，若全屏按钮不可用，仍可使用浏览器自身的全屏菜单。
 
 ## 航程
 

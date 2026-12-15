@@ -87,6 +87,7 @@ function planet(id:string):string{
 const text=(key:Message)=>`<span data-copy="${key}"></span>`
 const label=(key:Message)=>`data-label="${key}"`
 const tip=(key:Message)=>`data-tip="${key}"`
+export const qualityOptions=['auto','balanced','ultra'] as const
 // Classic flights enter mid-chapter and play to the end of the journey.
 const classics=[
   {id:'cygnus',start:cygnusClassicStart,name:'cygnusFlight',play:'playCygnus'},
@@ -183,6 +184,7 @@ export function translateInterface(root:HTMLElement,language:Language,now:number
     if(el.dataset.tip)el.title=value
   }
   root.querySelector<HTMLElement>('#skip-light-years')!.title=t.skipHint
+  root.querySelector<HTMLElement>('#background-playback')!.title=t.backgroundHint
   for(const b of root.querySelectorAll<HTMLElement>('[data-language]')){
     b.setAttribute('aria-pressed',String(b.dataset.language===language))
   }
@@ -236,6 +238,15 @@ export function layout(){
         ${text('skipLong')}<span class="skip-short" aria-hidden="true" data-copy="skipShort"></span><span class="switch" aria-hidden="true"></span>
       </button>
       ${control('sound','sound','mute','round')}
+      <div class="picker">
+        <button type="button" id="language" class="control round" ${tip('language')} aria-describedby="language-value">
+          ${icon('globe')}<span id="language-value" data-copy="languageShort"></span>
+        </button>
+        <div class="popup picker-list" id="language-panel" role="group" ${label('language')} hidden>
+          <button type="button" data-language="zh" lang="zh-CN">中文${icon('check')}</button>
+          <button type="button" data-language="en" lang="en">English${icon('check')}</button>
+        </div>
+      </div>
       ${control('settings','settings','settings','round')}
       ${control('landscape','landscape','lockLandscape','round')}
       ${control('fullscreen','full','fullscreen','round')}
@@ -292,7 +303,21 @@ export function layout(){
           <span class="times"><span id="time">00:00</span><span class="slash">/</span>${stamp(duration)}</span>
         </div>
         <div class="options">
-          <button type="button" id="speed" ${tip('speed')}>1×</button>
+          <div class="picker">
+            <button type="button" id="speed" ${tip('speed')}>1×</button>
+            <div class="popup picker-list" id="speed-panel" role="group" ${label('speed')} hidden>
+              ${[.5,1,1.5,2,4,8].map(n=>'<button type="button" data-rate="'+n+'" aria-pressed="'+(n===1)+'">'+n+'×</button>').join('')}
+            </div>
+          </div>
+          <div class="picker">
+            <button type="button" id="quality" aria-labelledby="quality-label quality-value">
+              <span id="quality-label" data-copy="quality"></span>
+              <span id="quality-value" data-copy="auto"></span>${icon('arrow')}
+            </button>
+            <div class="popup picker-list" id="quality-panel" role="group" aria-labelledby="quality-label" hidden>
+              ${qualityOptions.map((key,i)=>`<button type="button" data-quality="${i}" aria-pressed="${i===0}">${text(key)}${icon('check')}</button>`).join('')}
+            </div>
+          </div>
           ${control('subtitles','captions','captionsOff')}
           <span class="divider"></span>
           <button id="playlist" ${tip('playlist')}>${icon('chapter')}${text('routes')}</button>
@@ -309,7 +334,7 @@ export function layout(){
       <button class="pill ghost" id="return">${icon('back')}${text('home')}</button>
     </div>
   </section>
-  <aside id="quality-panel" class="popup" ${label('settings')} hidden>
+  <aside id="settings-panel" class="popup" ${label('settings')} hidden>
     <div id="orientation-options">
       <div class="setting-title" id="orientation-label">${text('orientation')}</div>
       <div class="level" role="group" aria-labelledby="orientation-label">
@@ -318,26 +343,13 @@ export function layout(){
         <button type="button" data-orientation="reverse" aria-pressed="false">${text('reverse')}</button>
       </div>
     </div>
-    <div class="setting-title" id="language-label">${text('language')}</div>
-    <div class="level" role="group" aria-labelledby="language-label">
-      <button type="button" data-language="zh" lang="zh-CN">中文</button>
-      <button type="button" data-language="en" lang="en">English</button>
-    </div>
-    <div class="setting-title" id="quality-label">${text('quality')}</div>
-    <div class="level" role="group" aria-labelledby="quality-label">
-      <button data-quality="0" aria-pressed="true">${text('auto')}</button>
-      <button data-quality="1" aria-pressed="false">${text('balanced')}</button>
-      <button data-quality="2" aria-pressed="false">${text('ultra')}</button>
-    </div>
     <label for="volume" class="volume-label">${text('volume')}<span id="level">72%</span></label>
     <input id="volume" type="range" min="0" max="100" step="1" value="72" />
+    <button type="button" class="popup-item" id="background-playback" role="switch" aria-checked="false">${text('background')}<span class="switch" aria-hidden="true"></span></button>
     <button class="popup-item" id="show-captions">${text('captions')}<span class="switch"></span></button>
     <button class="popup-item" id="show-navigation" aria-pressed="true" title="D">${text('navigation')}<span class="switch"></span></button>
     <button class="popup-item" id="show-fps" aria-pressed="false" aria-controls="fps" aria-keyshortcuts="P" title="P">${text('fps')}<span class="switch"></span></button>
     <button class="popup-item" id="about">${text('about')}${icon('arrow')}</button>
-  </aside>
-  <aside class="popup" id="speed-panel" ${label('speed')} hidden>
-    ${[.5,1,1.5,2,4,8].map(n=>'<button data-rate="'+n+'" aria-pressed="'+(n===1)+'">'+n+'×</button>').join('')}
   </aside>
   <dialog id="crossing-prompt" aria-labelledby="crossing-title" aria-describedby="crossing-detail">
     <div class="crossing-target">${planet('crossing')}${text('crossingTarget')}</div>

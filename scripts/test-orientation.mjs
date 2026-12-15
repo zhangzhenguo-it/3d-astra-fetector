@@ -25,7 +25,7 @@ export async function testOrientation(p,tap){
     const layout=await p.evaluate(()=>{
       const rect=id=>document.querySelector(id).getBoundingClientRect()
       const {width,height}=rect('#scene'),{camera,resolution}=stage.cinema
-      const ids=['#landscape','#settings','#sound','#fullscreen','#lock','#play','#playlist']
+      const ids=['#landscape','#settings','#language','#sound','#fullscreen','#lock','#play','#speed','#quality','#subtitles','#playlist']
       const clipped=ids.filter(id=>{
         const box=rect(id)
         return box.width&&getComputedStyle(document.querySelector(id)).visibility!=='hidden'&&
@@ -100,10 +100,12 @@ export async function testOrientation(p,tap){
       assert.ok(margins.every(n=>n>59),'Display cutout obscures telemetry '+margins)
     }
   }
-  await tap('#settings')
+  await tap('#language')
   await tap('[data-language=en]')
   assert.equal(await control.getAttribute('aria-label'),'Use automatic orientation')
+  await tap('#language')
   await tap('[data-language=zh]')
+  await tap('#settings')
   await tap('#about')
   await tap('#dismiss-info')
   await tap('#landscape')

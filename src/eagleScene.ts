@@ -1,6 +1,5 @@
 import * as T from 'three'
-import {arcturusLegLY,crabLegLY,eagleLegLY} from './astrometry'
-import {giantFirst} from './arcturus'
+import {crabLegLY,eagleLegLY} from './astrometry'
 import {fit} from './choreography'
 import {project} from './cassiopeiaView'
 import {crabKeys} from './crab'
@@ -216,6 +215,22 @@ export class EagleScene {
       cinema.glowColors[3].set(1.53,1.06,.692)
     }
   }
+  // Keep the original cloud volumes in the sky during the turn to
+  // Sagittarius. Use the departing camera, including its new baseline.
+  depart(sec:number,sky:T.Vector3,q:T.Quaternion,zoom:number){
+    const ar=this.stage.aspect
+    if(ar!==this.aspect)this.orient(ar)
+    const v=eagleViews(sec,ar,this.axes,viewport.height)
+    const inverse=this.axes.frame.clone().invert()
+    v.observer.copy(sky).sub(this.axes.target).applyQuaternion(inverse).divideScalar(modelLY).add(pillars)
+    v.camera.copy(inverse).multiply(q)
+    v.zoom=zoom
+    v.r=v.observer.distanceTo(pillars)
+    this.root.visible=true
+    this.past.visible=this.field.visible=false
+    this.far.mesh.visible=this.red.mesh.visible=this.emerging.mesh.visible=false
+    this.clouds(v)
+  }
   draw(sec:number){
     const {stage}=this,{cinema,craft,journey,aspect:ar}=stage
     if(ar!==this.aspect)this.orient(ar)
@@ -235,10 +250,8 @@ export class EagleScene {
       .48*pulse(411,421,438,446,t)+.95*smooth(474,514,t)
     craft.deploy(1)
     craft.thrust(drive,clock,wide*2*depth*halfH*Math.max(.0098,6/h))
-    const prior=this.axes.previous.previous.previous,dust=journey.dust
-    const offset=prior.previous.dustStart+arcturusLegLY*(1-giantFirst)+(clock-1944)*.37+
-      sky.distanceTo(prior.last.sky)*.013
-    dust.update(528,drive,h,clock+offset,drive*.792)
+    const dust=journey.dust
+    dust.update(528,drive,h,clock+this.axes.dustOffset(clock,sky),drive*.792)
     dust.u.level.value*=1-.76*wide
     if(v.center.visible&&t<0)dust.u.focus.value.set(v.center.x*ar,v.center.y).multiplyScalar(2*halfH*pulse(-263,-238,-24,-9,t))
     const warmLight=inside+.64*pulse(361,375,390,404,t)+.41*pulse(411,426,451,466,t)

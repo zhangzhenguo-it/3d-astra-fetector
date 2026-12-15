@@ -18,6 +18,7 @@ With the switch on, the player seeks to the approach as soon as the departure ch
 | Cassiopeia A | 34:15 | 35:43.26 | 120 ly |
 | Crab Pulsar | 42:47 | 44:07.44 | 100 ly |
 | Eagle Nebula | 52:37 | 54:51 | 50 AU from the near-side survey point |
+| WR 104 · Pinwheel Nebula | 63:31 | 64:19 | 2 ly from the close pair’s center of mass |
 
 The [entry times](../src/approach.ts) come from the same range curve as the chart and readout. Each classic flight starts at the corresponding point in the table. At 120 light-years from Cassiopeia A the whole remnant and the light echo still lie ahead. At 100 light-years from the Crab Pulsar the entire nebula comes into view before the probe enters the cage of filaments and the pulsar wind. All legs of one light-year or less play in full, including the last 0.82 light-years from the inner web of Cassiopeia A to its neutron star.
 
@@ -25,7 +26,7 @@ The [entry times](../src/approach.ts) come from the same range curve as the char
 
 If a flight to a new target takes **more than 10 seconds** from departure to arrival, a prompt below the upper-right toolbar names the destination and counts down to arrival. The countdown follows the video timeline, so it stops on pause and runs twice as fast at 2×. Camera moves within a nebula, close-ups and views back at the same object do not trigger another prompt.
 
-Choose **Yes** to jump to the approach for this leg. The player keeps your speed, pause state and long-crossing setting. Choose **No** to dismiss the prompt for this leg. If you do nothing, the flight continues and the prompt disappears at the approach point. The eight automatic jumps above suppress the prompt. With the switch off, a single jump uses the same entry time listed in the table.
+Choose **Yes** to jump to the approach for this leg. The player keeps your speed, pause state and long-crossing setting. Choose **No** to dismiss the prompt for this leg. If you do nothing, the flight continues and the prompt disappears at the approach point. The nine automatic jumps above suppress the prompt. With the switch off, a single jump uses the same entry time listed in the table.
 
 On shorter trips, the player uses a range of 50, 3 or 1 AU when that marker skips at least a quarter of the initial distance. Otherwise it keeps the last tenth of the distance to the flyby point. On the flight from Earth to the Moon, for instance, “Skip the flight to the Moon?” appears at 01:50.10 and **Yes** takes you to 01:59.71. The player calculates the exact timestamp from the route, leaving every shot available on the full timeline.
 
@@ -208,4 +209,14 @@ We use the center of the [Hubble WFC3 field](https://esahubble.org/images/heic15
 
 Glowing gas has no sharp edge. Given the nebula’s [approximate 70 by 55 light-year span](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-16/), the survey point lies 35 light-years short of the Pillars along the line of approach. The chart uses the 12,877 light-years to this point for the leg length and light time. At the 50 AU entry the Pillars are still roughly 35 light-years away, leaving room to see the nebula before flying into it.
 
-The three peaks face the camera at 56:06. The side pass starts at 56:43. Astra follows the ionization front past the spires and turns to near-infrared at 58:30. Inside the central cloud the local origin moves to the protostar and distances switch to AU to retain fine detail. At 60:21, the camera follows the accretion disk out to a view of many forming stars. It arcs across the filaments, keeping the first disk in sight. At 60:53, Astra climbs out of the central pillar toward the left pillar. The outflow at 61:31 belongs to a different object high on the left. The camera follows one knot to the shock at about 62:27. The look back starts at 62:45, the departure at 63:31 and the journey ends at 63:55. See [camera paths](../src/eagleView.ts).
+The three peaks face the camera at 56:06. The side pass starts at 56:43. Astra follows the ionization front past the spires and turns to near-infrared at 58:30. Inside the central cloud the local origin moves to the protostar and distances switch to AU to retain fine detail. At 60:21, the camera follows the accretion disk out to a view of many forming stars. It arcs across the filaments, keeping the first disk in sight. At 60:53, Astra climbs out of the central pillar toward the left pillar. The outflow at 61:31 belongs to a different object high on the left. The camera follows one knot to the shock at about 62:27. The look back starts at 62:45. At 63:31 Astra turns toward Sagittarius. See [camera paths](../src/eagleView.ts).
+
+## From the Pillars of Creation to WR 104
+
+From Earth the [Pillars](https://esawebb.org/images/pillarsofcreation_composite/) and [WR 104](https://www.astro.uliege.be/~debecker/pacwb/wr104.html) lie about 10.56° apart. The J2000 position of WR 104 is RA 18ʰ02ᵐ04.1ˢ, Dec −23°37′42″. [Section 4.1 of the SPHERE study](https://arxiv.org/pdf/1806.08525#page=9) gives an expansion distance of 2.58 ± 0.12 kpc for an assumed speed of 1,220 km/s. Using the central value of about 8,415 light-years and the adopted 6,500 light-years to the Pillars gives a [straight-line separation](../src/astrometry.ts) of about 2,350 light-years. This estimate depends on both distances.
+
+The 86-second crossing begins at 63:31 as the camera follows Astra away from M16. At 63:45 the chart opens with marks every 1,000 light-years. From 63:53 to 64:13 the probe is a glint against the moving foreground stars. The pair ahead still looks like a single point. The survey begins at 64:57, 15 AU from the binary’s center of mass.
+
+Automatic skipping, the single-flight shortcut and the classic entry all start at **64:19**, **2 light-years** from the close pair’s center of mass. Over the next 38 seconds, Astra flies in from outside the dust plume and the single point of light resolves into two stars.
+
+The [camera](../src/wr104View.ts) pulls back from the pair and looks down on the spiral at 65:45. At 67:19 we see the shells overlap in profile. The camera holds a steady horizon as it approaches the binary, reaching it at 68:41. At 72:37 we follow gas flowing away from the shock, then measure how far the dust travels in one orbit from 73:37 to 74:49. The final look back begins at 75:35, departure at 76:37 and the film ends at 77:01.

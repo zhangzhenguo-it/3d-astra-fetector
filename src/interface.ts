@@ -6,7 +6,7 @@ import {missionNotes} from './missionNotes'
 import {chapters,chapterLabel,chapterTitle,route,duration,stamp,two,type Chapter} from './mission'
 import {boundaryAU,flightPlan,siteNames} from './voyage'
 import {targetNames} from './centauri'
-import {casClassicStart,crabClassicStart,cygnusClassicStart,eagleClassicStart,longApproaches} from './approach'
+import {casClassicStart,crabClassicStart,cygnusClassicStart,eagleClassicStart,wrClassicStart,longApproaches} from './approach'
 import {referenceDate} from './epoch'
 import {lengthText,lightText} from './navigation'
 
@@ -15,6 +15,14 @@ function planet(id:string):string{
   if(id==='kuiper')id='arrokoth'
   if(id==='lookback')id='sun'
   if(id==='hde')return '<span class="hde-icon" aria-hidden="true">'+planet('sun')+'</span>'
+  if(id==='toWR104'||id.startsWith('wr'))return `<svg class="pinwheel-icon" aria-hidden="true" viewBox="0 0 56 56">
+    <g transform="rotate(-20 28 28)" fill="none" stroke-linecap="round">
+      <path d="M26 30C17 23 33 15 39 25S35 48 21 44C2 39 5 10 24 7S54 17 52 32" stroke="#c45941" stroke-width="6" opacity=".39"/>
+      <path d="M26 30C17 23 33 15 39 25S35 48 21 44C2 39 5 10 24 7S54 17 52 32" stroke="#ffa357" stroke-width="2.7"/>
+      <path d="M26 30C17 23 33 15 39 25S35 48 21 44" stroke="#ffe4a9" stroke-width="2.2"/>
+      <path d="M3 26Q0 46 22 52Q46 57 52 32" stroke="#db6b50" stroke-width="2" opacity=".77"/>
+      <circle cx="25.5" cy="28" r="3.5" fill="#fff4ca"/><circle cx="32" cy="29" r="2.1" fill="#a7e6ff"/>
+    </g></svg>`
   if(id==='toEagle'||id.startsWith('eagle'))return `<svg class="eagle-icon" aria-hidden="true" viewBox="0 0 56 56">
     <circle cx="28" cy="28" r="25" fill="#194d65" opacity=".72"/>
     <path fill="#73d8ef" opacity=".38" d="M8 35 11 14 25 6 22 22 36 13 35 29 47 24 42 46 28 51 16 46Z"/>
@@ -93,7 +101,8 @@ const classics=[
   {id:'cygnus',start:cygnusClassicStart,name:'cygnusFlight',play:'playCygnus'},
   {id:'cassiopeia',start:casClassicStart,name:'casFlight',play:'playCas'},
   {id:'crab',start:crabClassicStart,name:'crabFlight',play:'playCrab'},
-  {id:'eagle',start:eagleClassicStart,name:'eagleFlight',play:'playEagle'}
+  {id:'eagle',start:eagleClassicStart,name:'eagleFlight',play:'playEagle'},
+  {id:'wr104',start:wrClassicStart,name:'wrFlight',play:'playWR'}
 ] as const
 function classicRuntime(start:number,skip:boolean){
   let remaining=duration-start
@@ -144,12 +153,12 @@ export function updateEncounterEntry(now:number,language:Language){
 // each compact object, and only the region before the surprise encounter.
 type FlightLeg=typeof flightPlan[number]
 const promptNames:Record<Language,Partial<Record<FlightLeg['to'],string>>>={
-  zh:{voyager:'日球层外',x1:'天鹅座 X-1 黑洞',neutron:'仙后座 A 中子星'},
+  zh:{voyager:'日球层外',wr104:'WR 104 风车星云',x1:'天鹅座 X-1 黑洞',neutron:'仙后座 A 中子星'},
   en:{
     moon:'the Moon',sun:'the Sun',heliosphere:'the heliopause',voyager:'interstellar space',
     proxima:'Proxima Centauri',rigil:'Alpha Centauri A',toliman:'Alpha Centauri B',
     x1:'the Cygnus X-1 black hole',neutron:'the Cassiopeia A neutron star',
-    crab:'the Crab Pulsar',eagle:'the Eagle Nebula'
+    crab:'the Crab Pulsar',eagle:'the Eagle Nebula',wr104:'WR 104'
   }
 }
 export function flightQuestion(leg:FlightLeg,language:Language){
@@ -158,12 +167,13 @@ export function flightQuestion(leg:FlightLeg,language:Language){
   const name=document.createElement('span')
   name.textContent=target
   const gap=language==='zh'&&/[a-z0-9]$/i.test(target)?' ':''
-  return [start,name,gap+end]
+  const prefix=language==='zh'&&/^[a-z0-9]/i.test(target)?start+' ':start
+  return [prefix,name,gap+end]
 }
 
 const markers=chapters.slice(1).map(c=>'<i style="left:'+c.start*100/duration+'%"></i>').join('')
 const listing=chapters.map((_,i)=>`<button class="entry" type="button" data-to="${i}"></button>`).join('')
-const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':l.to==='cygnus'?'<p class="cygnus-epoch epoch"></p>':l.to==='cassiopeia'?'<p class="cas-epoch epoch"></p>':l.to==='crab'?'<p class="crab-epoch epoch"></p>':l.to==='eagle'?'<p class="eagle-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
+const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':l.to==='cygnus'?'<p class="cygnus-epoch epoch"></p>':l.to==='cassiopeia'?'<p class="cas-epoch epoch"></p>':l.to==='crab'?'<p class="crab-epoch epoch"></p>':l.to==='eagle'?'<p class="eagle-epoch epoch"></p>':l.to==='wr104'?'<p class="wr-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
     <span class="seq">${two(i+1)}</span>
     <span class="dest"></span>
     <span class="chapter-time">${stamp(l.start)}</span>${icon('play')}
@@ -222,6 +232,7 @@ export function translateInterface(root:HTMLElement,language:Language,now:number
   root.querySelector('.arcturus-epoch')!.textContent=en?'Arcturus · Red giant in Boötes':'大角星 · 牧夫座的红巨星'
   root.querySelector('.cygnus-epoch')!.textContent=en?'Cygnus X-1 · X-ray binary':'天鹅座 X-1 · X 射线双星'
   root.querySelector('.crab-epoch')!.textContent=en?'Crab Nebula · Pulsar wind':'蟹状星云 · 脉冲星风'
+  root.querySelector('.wr-epoch')!.textContent=en?'WR 104 · Pinwheel Nebula':'WR 104 · 风车星云'
   root.querySelector('.eagle-epoch')!.textContent=en?'Eagle Nebula · Pillars of Creation':'鹰状星云 · 创生之柱'
   root.querySelector('.cas-epoch')!.textContent=en?'Cassiopeia A · Supernova remnant':'仙后座 A · 超新星遗迹'
   root.querySelector('.mission-notes')!.innerHTML=missionNotes[language]

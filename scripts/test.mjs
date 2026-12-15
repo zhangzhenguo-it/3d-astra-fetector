@@ -11,6 +11,7 @@ import {testOrientation} from './test-orientation.mjs'
 import {testRouteScroll} from './test-route-scroll.mjs'
 import {testGiant,testGiantLayout} from './test-arcturus.mjs'
 import {testCygnus,testCygnusLayout} from './test-cygnus.mjs'
+import {testWR,testWRLayout} from './test-wr104.mjs'
 import {testEagle,testEagleLayout} from './test-eagle.mjs'
 import {testCrab,testCrabLayout} from './test-crab.mjs'
 import {testCassiopeia,testCassiopeiaLayout} from './test-cassiopeia.mjs'
@@ -128,8 +129,10 @@ try{
   }
   if(flight){
     assert.ok([.5,1,1.5,2,4,8].includes(rate),'Unsupported playback rate')
-    await p.evaluate(()=>{
+    await p.evaluate(wrStart=>{
       const a=window.audit={names:[],titles:[],captions:[],observations:[],complete:[],focus:[],languages:[],frames:0,elapsed:0,longestFrame:0,renderErrors:[],landings:[],prompts:0,invitations:[]}
+      a.wrFrames={}
+      let lastWR
       let first,last,lastTime,invited=false
       const titles=document.querySelector('.titles'),heading=document.getElementById('name')
       let visible='',x,y
@@ -148,6 +151,18 @@ try{
           // A normal frame advances at most 0.25 s × 8. Each automatic
           // seek is much longer, even on the shortest stellar crossing.
           if(s.time-lastTime>3)a.landings.push(s.time)
+          // Report each shot separately. A stalled picture can still have
+          // regular animation callbacks while the playhead is stationary.
+          if(s.time>=wrStart&&s.time!==lastTime&&!s.waiting){
+            const stat=a.wrFrames[titles.dataset.chapter]??={n:0,ms:0,peak:0}
+            if(lastWR!==undefined){
+              const dt=now-lastWR
+              stat.n++
+              stat.ms+=dt
+              stat.peak=Math.max(stat.peak,dt)
+            }
+            lastWR=now
+          }
           lastTime=s.time
           if(last)a.longestFrame=Math.max(a.longestFrame,now-last)
           last=now
@@ -190,7 +205,7 @@ try{
         if(s.active!=='end')requestAnimationFrame(scan)
       }
       requestAnimationFrame(scan)
-    })
+    },stops.toWR104)
     await click('#begin')
     await p.waitForFunction(()=>astra.state.time>.25&&astra.state.audio)
     if(rate!==1){
@@ -223,10 +238,15 @@ try{
     assert.deepEqual(a.complete,a.observations)
     const signals=await p.evaluate(()=>window.signals)
     assert.deepEqual(signals.map(s=>s.id),a.observations)
-    signals.forEach(({time,state,peak,seconds},i)=>{
+    const invalidSignals=signals.flatMap(({id,time,state,peak,seconds},i)=>{
       const age=time-announcements[i].start
-      assert.ok(age>=.25&&age<1&&state==='running'&&peak>.015&&peak<.12&&Math.abs(seconds-.3)<.001)
+      return age>=.25&&age<1&&state==='running'&&peak>.015&&peak<.12&&Math.abs(seconds-.3)<.001
+        ?[]:[{id,time,age,state,peak,seconds}]
     })
+    assert.deepEqual(invalidSignals,[],'Observation tones at '+rate+'× (longest frame '+Math.round(a.longestFrame)+' ms)')
+    assert.deepEqual(Object.keys(a.wrFrames),chapters.slice(chapterAt(stops.toWR104)).map(c=>c.id))
+    console.log('WR 104 by chapter (fps / longest interval in ms)',Object.entries(a.wrFrames)
+      .map(([id,s])=>id+' '+(1000*s.n/s.ms).toFixed(1)+'/'+s.peak.toFixed(1)).join(', '))
     console.log(engine,englishFlight?'English':'Chinese',rate+'×',a.landings.length,'automatic seeks,',a.invitations.length,'nonblocking prompts,',a.titles.length,'stable titles,',a.captions.length,'captions,',signals.length,'observation cues,',a.languages.length,'languages,',(1000*a.frames/a.elapsed).toFixed(1),
       'fps, longest frame',Math.round(a.longestFrame),'ms. No external requests or errors.')
   }else{
@@ -323,7 +343,7 @@ try{
     }
     await p.waitForFunction(()=>!astra.state.waiting)
     const tappedTime=(await read()).time
-    // Compare with the coordinate actually sent. At 63:55 a single
+    // Compare with the coordinate actually sent. On a long flight a single
     // CSS pixel can span several seconds on a portrait phone.
     const targetTime=(x-box.x)/box.width*duration
     assert.ok(Math.abs(tappedTime-targetTime)<.051,'Scrubber missed its target '+JSON.stringify({tappedTime,targetTime,x,y,box}))
@@ -525,6 +545,8 @@ try{
     await testCrabLayout(p)
     await testEagle(p)
     await testEagleLayout(p)
+    await testWR(p)
+    await testWRLayout(p)
     const approach=await p.evaluate(async times=>{
       const samples=[]
       for(const t of times){
@@ -662,7 +684,8 @@ try{
       'cassiopeia','casEcho','casShock','casEjecta','casWeb','neutron','neutronCarbon','neutronLens',
       'crab','crabSpin','crabBeam','crabSignal','crabWind','crabRing','crabWisps','crabJets','crabSynchrotron','crabFilaments','crabGuest',
       'eagle','eagleCluster','eaglePillars','eagleDepth','eagleEdge','eagleEggs','eagleCore','eagleDisk','eagleIgnition',
-      'eagleFactory','eagleYoung','eagleJets','eagleShock','eagleVista']
+      'eagleFactory','eagleYoung','eagleJets','eagleShock','eagleVista',
+      'wr104','wrSpiral','wrCompanion','wrShells','wrPair','wrCarbon','wrOB','wrShock','wrDust','wrTurn','wrTilt','wrVista']
     for(const id of extension)await visit(id)
     assert.deepEqual(await cues(),['earth','jupiter','proxima','proximaB','triad',...extension],'Pause, mute, hidden data or a seek replayed the cue')
     await p.evaluate(value=>astra.seek(value,true),duration-.55)
@@ -673,7 +696,7 @@ try{
     await key('k')
     await click('#home')
     assert.deepEqual(errors,[])
-    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length)+' observation windows, including the triple, quartet, binaries, black hole, Cas A, Crab Pulsar, Pillars of Creation, Voyager, record, sound, controls, end and replay.')
+    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length)+' observation windows, including the triple, quartet, binaries, black hole, Cas A, Crab Pulsar, Pillars of Creation, WR 104, Voyager, record, sound, controls, end and replay.')
   }
   site?.check(flight)
 }finally{

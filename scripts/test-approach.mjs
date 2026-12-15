@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {advanceWithSkips,casClassicStart,crabClassicStart,eagleClassicStart,longApproaches,offersSkip,skipCrossing,skipInvitation} from '../src/approach.ts'
+import {advanceWithSkips,casClassicStart,crabClassicStart,eagleClassicStart,wrClassicStart,longApproaches,offersSkip,skipCrossing,skipInvitation} from '../src/approach.ts'
 import {casStops,remnant} from '../src/cassiopeia.ts'
 import {casViews} from '../src/cassiopeiaView.ts'
 import {AU,lightYear,stellarTransit} from '../src/centauri.ts'
@@ -19,10 +19,12 @@ export function testApproachTimes(){
     assert.equal(skipInvitation(deployment,enabled),undefined)
   }
   const long=flightPlan.filter(l=>l.length>lightYear)
-  assert.deepEqual(long.map(l=>l.to),['proxima','barnard','siriusA','arcturus','cygnus','cassiopeia','crab','eagle'])
+  assert.deepEqual(long.map(l=>l.to),['proxima','barnard','siriusA','arcturus','cygnus','cassiopeia','crab','eagle','wr104'])
   assert.deepEqual(longApproaches.map(a=>a.to),long.map(l=>l.to))
   const skipped=longApproaches.reduce((sum,leg)=>sum+leg.landing-leg.start,0)
   close(advanceWithSkips(0,duration-skipped),duration)
+  assert.equal(stamp(Math.round(duration-skipped)),'68:10')
+  const lightYears={cassiopeia:120,crab:100,wr104:2}
   for(const [i,leg] of long.entries()){
     const {start,landing}=longApproaches[i]
     close(advanceWithSkips(start-1,start-.01),start-.01)
@@ -36,20 +38,25 @@ export function testApproachTimes(){
     assert.equal(skipInvitation(start,false).end,leg.end)
     for(const t of [start,leg.start,(start+landing)/2,landing-.001])assert.equal(skipCrossing(t),landing)
     for(const t of [start-.001,landing,landing+.001,leg.end])assert.equal(skipCrossing(t),t)
-    const cas=leg.to==='cassiopeia',crab=leg.to==='crab'
-    const unit=cas||crab?lightYear:AU,distance=cas?120:crab?100:50
+    const unit=leg.to in lightYears?lightYear:AU,distance=lightYears[leg.to]??50
     close(stellarTransit(landing).toKm/unit,distance)
     assert.ok(stellarTransit(landing-.01).toKm>distance*unit&&stellarTransit(landing+.01).toKm<distance*unit)
+    if(leg.to==='wr104'){
+      assert.equal(landing,wrClassicStart)
+      close(landing,3859)
+      assert.equal(chapters[chapterAt(landing)].id,'toWR104')
+      assert.equal(leg.end-start,86)
+    }
     if(leg.to==='eagle'){
       assert.equal(landing,eagleClassicStart)
       close(landing,3291)
       assert.equal(chapters[chapterAt(landing)].id,'toEagle')
     }
-    if(crab){
+    if(leg.to==='crab'){
       assert.equal(landing,crabClassicStart)
       assert.equal(chapters[chapterAt(landing)].id,'toCrab')
     }
-    if(cas){
+    if(leg.to==='cassiopeia'){
       assert.equal(landing,casClassicStart)
       assert.equal(chapters[chapterAt(landing)].id,'toCassiopeia')
       for(const ar of [390/844,16/9,21/9]){
@@ -89,7 +96,7 @@ export function testApproachTimes(){
   }
   for(let t=previous;t<duration;t+=.25)assert.equal(skipInvitation(t,false),undefined)
   console.log('One-off skips verified against the launch clock, strict 10 s boundary and all target ranges.')
-  console.log('Six 50 AU entries, Cas A at 120 ly and the Crab at 100 ly verified. All shorter legs retained.')
+  console.log('Six 50 AU entries, Cas A at 120 ly, the Crab at 100 ly and WR 104 at 2 ly verified. All shorter legs retained.')
 }
 
 // Observe the very first rendered frame. At cruise speed a single
@@ -130,7 +137,8 @@ export async function testApproachPlayer(page,click,mobile){
     assert.equal(frame.chapter,chapters[chapterAt(landing)].id)
     const i=frame.text.indexOf('距目标')
     assert.ok(i>=0)
-    const range=landing===casClassicStart?['120','光年']:landing===crabClassicStart?['100','光年']:['50.00','AU']
+    const range=landing===casClassicStart?['120','光年']:landing===crabClassicStart?['100','光年']:
+      landing===wrClassicStart?['2.000','光年']:['50.00','AU']
     assert.deepEqual(frame.text.slice(i+1,i+3),range)
   }
 
@@ -294,11 +302,13 @@ export async function testApproachPlayer(page,click,mobile){
   for(const [landing,expected] of [
     [casClassicStart,'跳过飞往仙后座 A 的航程？'],
     [crabClassicStart,'跳过飞往蟹状星云脉冲星的航程？'],
-    [eagleClassicStart,'跳过飞往鹰状星云的航程？']
+    [eagleClassicStart,'跳过飞往鹰状星云的航程？'],
+    [wrClassicStart,'跳过飞往 WR 104 风车星云的航程？']
   ]){
     const leg=longApproaches.find(a=>a.landing===landing)
     await seek(leg.start)
     assert.equal(await question(),expected)
+    if(landing===wrClassicStart)assert.equal(await countdown(),'1 分 26 秒')
     if(landing===eagleClassicStart)assert.equal(await countdown(),'2 分 24 秒')
     await jumpOnce(landing)
   }
@@ -330,6 +340,10 @@ export async function testApproachPlayer(page,click,mobile){
   await click('[data-classic="eagle"]')
   await check(eagleClassicStart)
   await home()
+  await arm(0)
+  await click('[data-classic="wr104"]')
+  await check(wrClassicStart)
+  await home()
   // Reach the first crossing from the final seconds of the look back.
   await click('#begin')
   await click('#lock')
@@ -345,7 +359,11 @@ export async function testApproachPlayer(page,click,mobile){
   await click('#lock')
   await home()
   assert.equal(await page.locator(toggle).getAttribute('aria-checked'),'true')
-  assert.deepEqual(await runtimes(),['29:47','24:37','17:34','09:04'])
+  assert.deepEqual(await runtimes(),['42:05','36:55','29:52','21:22','12:42'])
+  await arm(0)
+  await click('.stop.toWR104')
+  await check(wrClassicStart)
+  await home()
   await arm(0)
   await click('.stop.toEagle')
   await check(eagleClassicStart)
@@ -407,6 +425,6 @@ export async function testApproachPlayer(page,click,mobile){
   await click(toggle)
   await home()
   assert.equal((await state()).skipLong,false)
-  assert.deepEqual(await runtimes(),['34:50','28:12','19:48','09:04'])
-  console.log('Classic flights, eight automatic seeks, audio, pause, scrub and short flight passed.')
+  assert.deepEqual(await runtimes(),['47:56','41:18','32:54','22:10','12:42'])
+  console.log('Classic flights, nine automatic seeks, audio, pause, scrub and short flight passed.')
 }

@@ -8,7 +8,7 @@ type Index={bytes:number,first:number,chunk:number,parts:string[]}
 export class PagesScore {
   private readonly index:Index=import.meta.env.ASTRA_SCORE
   private readonly track=new URL(asset('media/score.mp3'),location.href).href
-  private readonly blocks=new Map<number,Promise<Blob>>()
+  private readonly blocks=new Map<number,Promise<ArrayBuffer>>()
   private filling?:Promise<void>
   private readonly ready:Promise<void>
   private fallback?:Promise<string>
@@ -93,7 +93,7 @@ export class PagesScore {
           const id=Array.from(new Uint8Array(hash,0,8),n=>n.toString(16).padStart(2,'0')).join('')
           if(id!==parts[i])throw Error('Damaged audio block')
         }
-        return new Blob([data])
+        return data
       }catch(error){
         if(attempt)throw error
         await new Promise(resolve=>setTimeout(resolve,200))
@@ -143,7 +143,9 @@ export class PagesScore {
     const request=this.serial
     try{
       if(!range){
-        const data=await (await this.whole()).arrayBuffer()
+        const parts=await this.whole()
+        const data=new ArrayBuffer(total),bytes=new Uint8Array(data)
+        parts.forEach((part,i)=>bytes.set(new Uint8Array(part),this.start(i)))
         port.postMessage({data,offset:0,total},[data])
         return
       }
@@ -155,7 +157,9 @@ export class PagesScore {
       const base=this.start(i)
       // A 206 may supply a subset of the requested range (RFC 9110 §15.3.7).
       // Cap open-ended reads at one block. The decoder requests the next byte.
-      const data=await (await this.block(i)).slice(offset-base,end-base).arrayBuffer()
+      // Transfer a copy of just this range. Reading a Blob for every seek
+      // starts a blob: load in WebKit that can fail during a page reload.
+      const data=(await this.block(i)).slice(offset-base,end-base)
       port.postMessage({data,offset,total},[data])
     }catch(error){
       // A decoder can retry a broken range indefinitely without firing error.
@@ -172,8 +176,7 @@ export class PagesScore {
 
   private async whole(){
     await this.fill()
-    const parts=await Promise.all(this.index.parts.map((_,i)=>this.block(i)))
-    return new Blob(parts,{type:'audio/mpeg'})
+    return Promise.all(this.index.parts.map((_,i)=>this.block(i)))
   }
 
   get buffering(){
@@ -205,7 +208,13 @@ export class PagesScore {
       // decoder requests for preroll. In-flight blocks are shared.
       this.prime(t)
       if(!this.streaming&&(!a.src||a.src===this.track||a.error)){
-        this.fallback??=this.whole().then(blob=>URL.createObjectURL(blob)).catch(error=>{
+        this.fallback??=this.whole().then(parts=>{
+          const url=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}))
+          // The fallback decoder reuses this single URL for all later
+          // seeks. Release the input buffers once the Blob owns a copy.
+          this.blocks.clear()
+          return url
+        }).catch(error=>{
           this.fallback=undefined
           throw error
         })

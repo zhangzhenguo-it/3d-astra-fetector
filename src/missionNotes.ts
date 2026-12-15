@@ -1,7 +1,7 @@
 import {referenceDate} from './epoch'
 
 const zh=`
-      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二、巴纳德星、天狼星、大角星和天鹅座 X-1，随后探访仙后座 A 和蟹状星云中的两颗中子星，最后深入鹰状星云的创生之柱。整个航程由浏览器实时渲染。</p>
+      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二、巴纳德星、天狼星、大角星和天鹅座 X-1，随后探访仙后座 A 和蟹状星云中的两颗中子星，穿过鹰状星云的创生之柱，再飞向人马座的 WR 104 风车星云。整个航程由浏览器实时渲染。</p>
       <h3>如何看观测数据</h3>
       <p>抵达天体时，短促的提示音响起，右下角逐项显示观测结果。暂停可阅读完整数据。按 D 切换观测数据、提示音、爬升高度和航程星图，按 C 单独切换左侧字幕。</p>
       <p>在太阳系内，「质量」旁的小字表示相当于多少个地球的质量。阿罗科斯的质量尚未直接测定，画面采用模型估算。</p>
@@ -49,6 +49,12 @@ const zh=`
       <p>中央柱顶那些指状突起的尖端藏着致密气团。它们遮住紫外光，身后的气体得以留存。近景里的七个气团按哈勃观测到的形态和尺度模拟，位置和轮廓由动画设计。</p>
       <p>蓝白色的年轻星团 NGC 6611 照亮了山脊。可见光下挡住星光的尘埃，在近红外里能透过更多光。留意中央柱顶的红光、左柱指尖的年轻恒星和更高处的斜向喷流。它们来自不同的天体。喷流源本身仍藏在云里。</p>
       <p>气流经过加速。云核内部视角、吸积盘、落向星面的气流与弓形激波是依据物理机制所作的艺术推演。有盘比例来自鹰状星云的年轻星样本，M16ES-2 是柱顶附近的观测参考源。片中没有直接拍摄到这颗星的表面。</p>
+      <h3>WR 104 的风车为什么会转</h3>
+      <p>从创生之柱到人马座的 WR 104，航线长约 2,350 光年。这里采用红外观测推得的 2.58 千秒差距，约合距地球 8,400 光年。星图和剩余距离都以核心双星质心为准。跳播从距质心 2 光年处开始，保留 38 秒的接近过程。</p>
+      <p>两颗星每 241.5 天绕行一周。金色标出沃尔夫–拉叶星富碳的星风，蓝色标出 OB 星富氢的星风。按模型中的星风动量，激波顶更靠近 OB 星。在小颗粒模型中，冷却的物质要流到约 25 至 30 AU 外，碳尘才能形成。</p>
+      <p>每团尘埃继续向外飞，新尘埃的出发方向却在改变。若按每秒 1,220 公里膨胀，一周走过约 170 AU，正好对应相邻两圈的间距。「一圈的诞生」把这段时间压缩成 72 秒，读数会跟着同一团尘埃变化。</p>
+      <p>近红外图像可分辨内侧约五圈。中红外的覆盖范围相当于约三十圈，记录了近二十年的星风。第三颗星 B 与双星的投影间距约 2,500 AU，它在视线方向上的位置尚不明确。</p>
+      <p>尘带看似接近正面，凯克光谱和后续测光却指向倾斜的轨道。画面采用 40° 倾角，展示弯曲薄壳的一种可能投影。轨道朝向、星面、激波、尘粒和红外配色均为模拟。恒星参数采用模型值。未来是否会伴随伽马射线暴仍未知。</p>
       <details id="encounter-notes"><summary>日球层外的镜头（含剧情）</summary>
       <p>旅行者 1 号于 2012 年 8 月 25 日进入星际空间。Astra 号与它的交会是虚构情节。飞行位置与速度取自同一时刻的 JPL 轨迹预报，临近时镜头从两艘探测器之间穿过。</p>
       <p>实物的磁强计伸展臂长约 13 米，两根等离子体波天线各长约 10 米。为让两艘探测器在同一画面里更容易辨认，模型将这三根长杆缩短了 40%，碟形天线保留 3.7 米的直径。</p>
@@ -57,7 +63,7 @@ const zh=`
       </details>
       <h3>播放操作</h3>
       <p>在「播放设置」中开启「后台播放」后，切到后台时配乐和航程会按当前倍速继续，返回时画面自动同步。手机锁屏时，系统可能会暂停播放。</p>
-      <p>右上角的「跨越光年级航行」初次打开时默认关闭，浏览器允许时会记住上次选择。开启后，超过 1 光年的航段从距目标 50 AU 处起播。仙后座 A 和蟹状星云脉冲星分别从 120 光年、100 光年处起播。片头的经典航程也使用这些起点。</p>
+      <p>右上角的「跨越光年级航行」初次打开时默认关闭，浏览器允许时会记住上次选择。开启后，超过 1 光年的航段默认从距目标 50 AU 处起播。仙后座 A、蟹状星云脉冲星和 WR 104 分别从 120 光年、100 光年和 2 光年外起播。单次跳过和片头的经典航程也使用这些起点。</p>
       <p>飞往下一个目标需要超过 10 秒时，右侧会显示距离抵达还剩多少视频时间。选「是」跳到接近目标时，选「否」只收起这次提示。不操作会继续播放。自动跨越的航段不重复提示。升空时，00:15 可直接跳到 01:16 释放探测器。</p>
       <p>手机上点齿轮旁的横屏按钮即可锁定横屏，手机的竖屏锁可以保持开启。换一边看时，在播放设置的「屏幕方向」里选「反向横屏」。再点横屏按钮可恢复自动方向。</p>
       <p>空格键播放或暂停，方向键 ← / → 快退或快进 5 秒，按 [ / ] 切换章节。M 切换声音，C 切换字幕，D 切换航程与观测数据，L 打开航程总览，F 切换全屏。播放时可在右上角锁定操作区以免误触，点同一位置解锁。</p>
@@ -68,7 +74,7 @@ const zh=`
       <p>发射场的海岸远景使用 OpenAI 图像生成工具制作。配乐《Earthlight》与飞行音效为本片原创，太空段的声音用于叙事。三维渲染使用 Three.js，字体采用 Manrope、IBM Plex Mono 和 Noto Sans SC。</p>
 `
 const en=`
-      <p>Astra is a fictional deep space probe. Fly from Earth through the Solar System to Alpha Centauri, Barnard’s Star, Sirius, Arcturus and Cygnus X-1, then visit the neutron stars in Cassiopeia A and the Crab Nebula before entering the Pillars of Creation in the Eagle Nebula. Your browser renders the journey in real time.</p>
+      <p>Astra is a fictional deep space probe. Fly from Earth through the Solar System to Alpha Centauri, Barnard’s Star, Sirius, Arcturus and Cygnus X-1, then visit the neutron stars in Cassiopeia A and the Crab Nebula before flying through the Pillars of Creation to WR 104, the Pinwheel Nebula. Your browser renders the journey in real time.</p>
       <h3>Observations</h3>
       <p>A short tone signals each new observation. Pause to see all the readings at once. Press D to toggle observations, tones, altitude and flight charts. Press C to toggle captions independently.</p>
       <p>In the Solar System, the small number beside Mass compares each object with Earth. Arrokoth’s mass comes from a model. No spacecraft has measured it directly.</p>
@@ -116,6 +122,12 @@ const en=`
       <p>Dense globules at the tips of the fingers shield gas behind them from ultraviolet light. The seven globules in the close pass above the central pillar draw on shapes and sizes seen by Hubble. Their individual positions and outlines are illustrative.</p>
       <p>Young stars in NGC 6611 light the ridges. Near-infrared light penetrates more of the dust. Look for the red glow in the central pillar, a star at the tip of a finger on the left, and a diagonal jet higher up. These are three different objects. The jet’s source remains hidden.</p>
       <p>Gas motions are accelerated. The view inside the cloud, the disk, streams striking the star and the bow shock are artistic models. Disk statistics describe a sample of young stars across M16. M16ES-2 provides reference measurements near the tip. Its surface remains unresolved.</p>
+      <h3>How WR 104 makes a pinwheel</h3>
+      <p>The flight from the Pillars to WR 104 in Sagittarius spans about 2,350 light-years. We adopt an expansion distance of 2.58 kiloparsecs, about 8,400 light-years from Earth. The chart and range refer to the close pair’s center of mass. Skipping takes you to 2 light-years from that point, leaving 38 seconds of the approach.</p>
+      <p>The stars orbit in 241.5 days. Gold traces the carbon-rich Wolf–Rayet wind and blue traces the hydrogen-rich OB wind. The stronger momentum flux of the first wind pushes the shock toward the OB star. In a model with small grains, carbon dust begins to form about 25 to 30 AU downstream as the gas cools.</p>
+      <p>Each parcel keeps moving outward as the launch direction changes. At an assumed 1,220 km/s, it travels about 170 AU per orbit, matching the observed coil spacing. “One complete turn” follows the same dust clump for an entire orbit in 72 seconds. The readouts show its elapsed time and outward travel.</p>
+      <p>Near-infrared images resolve about five inner turns. The mid-infrared emission extends over the scale of thirty turns, or nearly twenty years of outflow. Star B lies about 2,500 AU from the pair in projection. Its depth is unknown.</p>
+      <p>The dust appears almost face-on, yet Keck spectra and later photometry point to a tilted orbit. A 40° inclination illustrates one possible projection of the curved shells. The orientation, stellar surfaces, shocks, grains and infrared colors are illustrative. Stellar parameters are model values. Whether this star will ever produce a gamma-ray burst remains unknown.</p>
       <details id="encounter-notes"><summary>Beyond the heliopause (spoilers)</summary>
       <p>Voyager 1 entered interstellar space on August 25, 2012. Its meeting with Astra is fictional. Voyager’s position and speed come from the JPL trajectory forecast for the same instant as the chart. As the probes approach, the camera passes between them.</p>
       <p>The real magnetometer boom is about 13 m long. Each plasma wave antenna is about 10 m long. We shortened these three components by 40% so both probes could fit in the frame. The dish retains its 3.7 m diameter.</p>
@@ -124,7 +136,7 @@ const en=`
       </details>
       <h3>Playback controls</h3>
       <p>Turn on Background playback in Playback settings to keep the soundtrack and flight running at your chosen speed while you switch apps or tabs. The picture catches up when you return. Locking your phone may pause playback.</p>
-      <p>Skip long crossings is off by default. The browser remembers your choice when storage is available. With it on, legs longer than one light-year begin 50 AU from the target. The Cassiopeia A approach begins 120 light-years out and the Crab Pulsar approach begins 100 light-years out. Classic flights use the same starting points.</p>
+      <p>Skip long crossings is off by default. The browser remembers your choice when storage is available. With it on, legs longer than one light-year normally begin 50 AU from the target. The three exceptions start 120 light-years from Cassiopeia A, 100 light-years from the Crab Pulsar and 2 light-years from WR 104. Single skips and classic flights use the same starting points.</p>
       <p>Flights to a new target that take more than 10 seconds show a countdown on the right. Choose Yes to jump to the final approach or No to dismiss the prompt for this leg. Playback continues if you do nothing. Automatic jumps bypass the prompt. At 00:15 you can jump straight to deployment at 01:16.</p>
       <p>On a phone, tap the landscape button next to the settings gear to keep the player wide, even with portrait lock on. Under Screen orientation, choose Reverse to flip the view. Tap the landscape button again for Auto.</p>
       <p>Space plays or pauses. The left and right arrows skip five seconds. Use [ and ] to change chapters, M for sound, C for captions, D for flight data, L for the flight plan and F for full screen. Lock the controls at the top right to prevent accidental taps. Select the same button to unlock.</p>

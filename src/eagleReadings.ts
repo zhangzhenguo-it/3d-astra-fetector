@@ -2,7 +2,7 @@ import {AU,eagleLY,lightYear,pillarsLegLY} from './astrometry.ts'
 import type {eagleStops} from './eagle.ts'
 import type {Language} from './language.ts'
 
-type Survey=Exclude<keyof typeof eagleStops,'eagleFlight'|'interstellar'>
+type Survey=Exclude<keyof typeof eagleStops,'eagleFlight'|'toWR104'>
 export function isEagle(id:string):id is Survey{
   return id.startsWith('eagle')&&id!=='eagleFlight'
 }

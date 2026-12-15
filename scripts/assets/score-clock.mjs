@@ -5,6 +5,8 @@ import {duration, clockSegments, voyagerStart} from '../../src/voyage.ts'
 import {barnardPlanets,barnardStops,barnardWorlds} from '../../src/barnard.ts'
 import {radio,radioPeak} from '../../src/crabData.ts'
 import {pulsar,spinAt,crabStops,radioWindows} from '../../src/crab.ts'
+import {turnsAt} from '../../src/wr104Flow.ts'
+import {wrStops} from '../../src/wr104.ts'
 import {eagleStops} from '../../src/eagle.ts'
 import {crabAxes,crabViews} from '../../src/crabView.ts'
 import {V,TAU} from '../../src/math.ts'
@@ -28,9 +30,21 @@ for(let i=1;i<166*180;i++){
     beamPasses.push('{'+t.toFixed(6)+'f,'+x.toFixed(7)+'f}')
   }
 }
-const nebulaCues=Object.entries({...crabStops,...eagleStops}).map(([name,t])=>'constexpr float '+name+'Time='+t+';')
+// Align the harp and celesta with every eighth of the on-screen orbit.
+const orbitBeats=Array.from({length:9},(_,i)=>{
+  let lo=wrStops.wrTurn,hi=wrStops.wrTilt
+  const goal=turnsAt(lo-wrStops.wr104)+i/8
+  for(let n=0;n<40;n++){
+    const time=(lo+hi)/2
+    if(turnsAt(time-wrStops.wr104)<goal)lo=time
+    else hi=time
+  }
+  return ((lo+hi)/2).toFixed(5)+'f'
+})
+const nebulaCues=Object.entries({...crabStops,...eagleStops,...wrStops}).map(([name,t])=>'constexpr float '+name+'Time='+t+';')
 writeFileSync('.work/voyage-clock.h', [
 ...nebulaCues,
+'constexpr float orbitBeats[]={'+orbitBeats.join(',')+'};',
 'constexpr double crabPeriod='+pulsar.period+';',
 'constexpr double radioWindows[][3]={'+radioWindows.map(([a,b])=>'{'+[a,b,spinAt(a).phase].join(',')+'}').join(',')+'};',
 'constexpr int radioPeak='+radioPeak+',radioBins='+radio.length+';',

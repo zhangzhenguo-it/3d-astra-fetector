@@ -50,11 +50,18 @@ const eagle:Track=[
   [76,3943],[82,3960],[91,3984],[100,4007],[107,4025],[115,4043],
   [122,4056],[128,4064],[134,4071],[140,4077],[144,4081]
 ]
+// M16 to WR 104. Compress open space, hold the distant chase for 20 s,
+// then return to 1:1 before reaching the dust. The last 38 s are the
+// same uninterrupted approach on a direct entry and a full crossing.
+const pinwheel:Track=[
+  [0,4591],[14,4605],[15,4606],[18,4614],[22,4630],[42,4691],
+  [45,4703],[46,4707],[47,4711],[48,4712],[86,4750]
+]
 // Resolve absolute player times once. Shortening an earlier crossing
 // shifts later chapters without editing their curves or their durations.
 const crossings:Track[]=[]
 let saved=0
-for(const leg of [centauri,barnard,sirius,arcturus,cygnus,cassiopeia,crab,eagle]){
+for(const leg of [centauri,barnard,sirius,arcturus,cygnus,cassiopeia,crab,eagle,pinwheel]){
   const start=leg[0][1]-saved
   const [duration,last]=leg.at(-1)!
   crossings.push(leg.map(([elapsed,cue])=>[start+elapsed,cue]))

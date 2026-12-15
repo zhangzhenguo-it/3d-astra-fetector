@@ -55,7 +55,7 @@ node scripts/assets/jupiter.mjs --weather-only
 
 ## 星历和配乐时钟
 
-[航程数据说明](../../docs/navigation.md)列出了 `epoch.py` 依赖的星历来源。太阳系配乐时钟从 `src/voyage.ts` 导出。飞向南门二、巴纳德星、天狼星、大角星和天鹅座 X-1 的五段时间映射都在 `src/stellarClock.ts` 中。`sh scripts/assets/score.sh` 会先通过 `score-clock.mjs` 生成本次合成使用的时间参数。改动飞行时长后再重制音乐，正常构建直接打包现有音轨。
+[航程数据说明](../../docs/navigation.md)列出了 `epoch.py` 依赖的星历来源。太阳系配乐时钟从 `src/voyage.ts` 导出。从飞向南门二到飞向 WR 104 的九段星际飞行，时间映射都在 `src/stellarClock.ts` 中。`sh scripts/assets/score.sh` 会先通过 `score-clock.mjs` 生成本次合成使用的时间参数。改动飞行时长后再重制音乐，正常构建直接打包现有音轨。
 
 ## 金色唱片问候录音
 
@@ -109,3 +109,7 @@ node scripts/assets/cassiopeia.mjs
 脚本使用固定随机种子。每条记录 16 字节，共 178,100 条。可指定 `RAW_DIR` 和 `OUTPUT_DIR` 读写其他已有目录。此版文件的 SHA-256 为 `135865e0ba0eafca784931d458d4d9e03fae86f1ca1fdb976cfc7a90b58fdb58`。光回声、激波、丝网和中子星由浏览器实时绘制。三维场景与时间表见 `src/cassiopeiaScene.ts`、`src/cassiopeiaView.ts` 和 `src/cassiopeia.ts`。
 
 第七乐章见 `cassiopeia-score.hpp`。星缘段的频率比从 `src/cassiopeia.ts` 读取。重制配乐后执行 `npm run test:greetings`、`npm run build` 和 `BROWSER=webkit npm test`，核对离线长音轨跨段播放和后段跳转。
+
+## WR 104
+
+第十乐章见 [wr104-score.hpp](wr104-score.hpp)。[score-clock.mjs](score-clock.mjs) 根据 [wr104Flow.ts](../../src/wr104Flow.ts) 里双星的公转相位反算每八分之一圈的时间。「一圈的诞生」目前用 72 秒展示一个周期。调整章节时长或变速曲线后，执行 `sh scripts/assets/score.sh` 同步重制音轨。星面、激波、尘带和粒子由程序生成，正常构建沿用已混音的音轨与内嵌字库。

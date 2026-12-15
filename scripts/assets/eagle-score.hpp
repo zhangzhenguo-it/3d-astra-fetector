@@ -4,7 +4,7 @@ void eagle(){
   const float t=eagleTime,k=eagleClusterTime,p=eaglePillarsTime,d=eagleDepthTime;
   const float r=eagleEdgeTime,g=eagleEggsTime,c=eagleCoreTime,a=eagleDiskTime;
   const float h=eagleIgnitionTime,f=eagleFactoryTime,y=eagleYoungTime,j=eagleJetsTime;
-  const float s=eagleShockTime,v=eagleVistaTime,z=interstellarTime;
+  const float s=eagleShockTime,v=eagleVistaTime,z=toWR104Time;
   const Cue bars[]={
     {toEagleTime+18,Bm,.45f},{t-117,G9,.41f},{t-108,Es,.38f},{t-100,Em,.29f},
     {t-91,D5,.26f},{t-81,C9,.33f},{t-71,G,.38f},{t-62,Bm,.42f},{t-53,Es,.53f},

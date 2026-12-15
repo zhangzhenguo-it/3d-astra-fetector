@@ -1,3 +1,6 @@
+import {isPinwheel,wrReading} from './wr104Readings.ts'
+import {carbon,ob,period as wrPeriod,pitch as wrPitch} from './wr104.ts'
+import {turnsAt} from './wr104Flow.ts'
 import {eagleReading,isEagle} from './eagleReadings.ts'
 // Physical measurements are independent of the lens, art-direction scales
 // and the fictional spacecraft. Provenance and rounding: docs/observations.md.
@@ -164,6 +167,22 @@ function stellarContents(id:typeof stellarWindows[number]['id'],language:Languag
     <dl class="reading-numbers">${values}</dl>
     <dl class="reading-numbers reading-periods">${more}</dl>
     <dl>${facts.map(row).join('')}</dl>`
+  if(id==='wrCarbon'||id==='wrOB'){
+    const wc=id==='wrCarbon',s=wc?carbon:ob
+    return panel(wc?tr('沃尔夫–拉叶星','Wolf–Rayet star'):tr('OB 型伴星','OB companion'),tr('模型参数','Model'),
+      pair(tr('质量','Mass'),powerOfTen(rounded(s.solarMass*solarMassKg)),'kg',comparison(s.solarMass,'sun',language))+
+      pair(tr('半径','Radius'),rounded(s.solarRadius*695700).toLocaleString('en-US'),'km',comparison(s.solarRadius,'sun',language)),
+      pair(tr('光度','Luminosity'),powerOfTen(rounded(s.solarPower*solarLuminosityW)),'W')+
+      pair(tr('有效温度','Temperature'),s.temperature.toLocaleString('en-US'),'K'),[
+        [tr('星风速度','Wind speed'),s.speed.toLocaleString('en-US')+' <small>km/s</small>'],
+        [tr('星风成分','Wind'),wc?tr('富碳','Carbon-rich'):tr('富氢','Hydrogen-rich')],
+        [tr('光谱型','Spectral type'),wc?'WC9d':'OB']
+      ])
+  }
+  if(isPinwheel(id)){
+    const [title,kind,a,b,c,d,...facts]=wrReading(id,language)
+    return panel(title,kind,pair(...a)+pair(...b),pair(...c)+pair(...d),facts)
+  }
   if(isEagle(id)){
     const [title,kind,a,b,c,d,...facts]=eagleReading(id,language,powerOfTen)
     return panel(title,kind,pair(...a)+pair(...b),pair(...c)+pair(...d),facts)
@@ -556,6 +575,7 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
   const instant=matchMedia('(prefers-reduced-motion: reduce)')
   let previous:ReturnType<typeof observationAt>,announced:NonNullable<typeof previous>['id']|undefined,rows:HTMLElement[]=[]
   let heads:SVGPathElement[]=[]
+  let elapsed:HTMLElement|null=null,drift:HTMLElement|null=null
   let previousLanguage:Language|undefined,spoken:HTMLElement|null=null
   return (t:number,visible:boolean,playing:boolean,language:Language='zh',advancedFrom=t)=>{
     const target=observationAt(t)
@@ -570,7 +590,7 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
     if(target!==previous||language!==previousLanguage){
       panel.dataset.body=id
       if(id in planets)panel.dataset.object='exoplanet'
-      else if(id in stars)panel.dataset.object='star'
+      else if(id in stars||id==='wrCarbon'||id==='wrOB')panel.dataset.object='star'
       else delete panel.dataset.object
       if(target.id==='voyager'){
         panel.dataset.focus=target.focus
@@ -580,6 +600,8 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
         panel.innerHTML='stellar' in target?stellarContents(target.id,language):contents(target.id,language)
       }
       rows=Array.from(panel.querySelectorAll<HTMLElement>('.reading-numbers,.reading-line'))
+      elapsed=panel.querySelector('.wr-elapsed')
+      drift=panel.querySelector('.wr-drift')
       spoken=panel.querySelector('.record-language')
       heads=Array.from(panel.querySelectorAll<SVGPathElement>('.pulse-head'))
       previous=target
@@ -591,6 +613,12 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
         head.style.opacity=String(1-fast)
         head.setAttribute('transform','translate('+160*((phase+radioPeak/radio.length)%1)+' 0)')
       }
+    }
+    if(elapsed&&drift){
+      const orbits=turnsAt(t-stops.wr104)-turnsAt(stops.wrTurn-stops.wr104)
+      const days=(orbits*wrPeriod).toFixed(1),au=(orbits*wrPitch).toFixed(1)
+      if(elapsed.textContent!==days)elapsed.textContent=days
+      if(drift.textContent!==au)drift.textContent=au
     }
     if(spoken){
       const current=greetingAt(t-voyagerStart,language)

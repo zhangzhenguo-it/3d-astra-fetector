@@ -2,6 +2,7 @@
 import {testApproachTimes} from './test-approach.mjs'
 import {testBarnardGeometry} from './test-barnard.mjs'
 import {testGiantGeometry} from './test-arcturus.mjs'
+import {testWRGeometry} from './test-wr104.mjs'
 import {testEagleGeometry} from './test-eagle.mjs'
 import {testCrabGeometry} from './test-crab.mjs'
 import {testCassiopeiaGeometry} from './test-cassiopeia.mjs'
@@ -30,10 +31,10 @@ function close(a,b,absolute=1e-5){
   assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<absolute,a+' vs '+b)
 }
 assert.equal(legs.length,20)
-assert.equal(flightPlan.length,39)
-assert.equal(chapters.length,92)
+assert.equal(flightPlan.length,40)
+assert.equal(chapters.length,105)
 assert.equal(solarDuration,810)
-assert.equal(duration,3835)
+assert.equal(duration,4621)
 const startOf=id=>chapters.find(c=>c.id===id).start
 assert.equal(startOf('toBarnard')-startOf('proxima'),255)
 assert.equal(startOf('toSirius')-startOf('barnard'),250)
@@ -46,7 +47,7 @@ const crossings=[
   ['crossing','proxima',20,785,850],['toBarnard','barnard',24,1105,1200],
   ['toSirius','siriusA',30,1450,1575],['toArcturus','arcturus',47.5,1755,1850],
   ['toCygnus','cygnus',87.5,1926,2113],['toCassiopeia','cassiopeia',92,2413,2607],
-  ['toCrab','crab',128,3027,3307],['toEagle','eagle',144,3769,4081]
+  ['toCrab','crab',128,3027,3307],['toEagle','eagle',144,3769,4081],['toWR104','wr104',86,4591,4750]
 ]
 for(const [from,to,seconds,first,last] of crossings){
   const lo=startOf(from),hi=startOf(to)
@@ -94,7 +95,8 @@ assert.deepEqual(chapters.slice(23).map(c=>c.id),['heliosphere','voyager','lookb
   'toCassiopeia','cassiopeia','casEcho','casShock','casEjecta','casWeb','neutron','neutronCarbon','neutronLens','casReturn',
   'toCrab','crab','crabSpin','crabBeam','crabSignal','crabWind','crabRing','crabWisps','crabJets',
   'crabSynchrotron','crabFilaments','crabGuest','toEagle','eagle','eagleCluster','eaglePillars','eagleDepth','eagleEdge',
-  'eagleEggs','eagleCore','eagleDisk','eagleIgnition','eagleFactory','eagleYoung','eagleJets','eagleShock','eagleVista','interstellar'])
+  'eagleEggs','eagleCore','eagleDisk','eagleIgnition','eagleFactory','eagleYoung','eagleJets','eagleShock','eagleVista',
+  'toWR104','wr104','wrSpiral','wrCompanion','wrShells','wrPair','wrCarbon','wrOB','wrShock','wrDust','wrTurn','wrTilt','wrVista','interstellar'])
 for(const l of [crossing,outer]){
   const chart=charts[l.i]
   assert.ok(chart.outer)
@@ -409,4 +411,5 @@ testCygnusGeometry()
 testCassiopeiaGeometry()
 testCrabGeometry()
 testEagleGeometry()
+testWRGeometry()
 testApproachTimes()

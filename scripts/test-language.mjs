@@ -15,6 +15,7 @@ import {testLock} from './test-lock.mjs'
 import {testCentauriUnits} from './test-centauri.mjs'
 import {testGiantLayout} from './test-arcturus.mjs'
 import {testCygnusLayout} from './test-cygnus.mjs'
+import {testWRLayout} from './test-wr104.mjs'
 import {testEagleLayout} from './test-eagle.mjs'
 import {testCrabLayout} from './test-crab.mjs'
 import {testCassiopeiaLayout} from './test-cassiopeia.mjs'
@@ -81,21 +82,27 @@ try{
     assert.equal(await cygnus.locator('[data-copy]').textContent(),key==='en'?'Cygnus X-1 Black Hole':'天鹅座 X-1 黑洞航程')
     assert.equal(await cygnus.getAttribute('aria-label'),key==='en'?'Play the Cygnus X-1 black hole flight':'播放天鹅座 X-1 黑洞航程')
     const skipLong=await p.evaluate(()=>astra.state.skipLong)
-    assert.equal(await cygnus.locator('.classic-length').textContent(),skipLong?'29:47':'34:50')
+    assert.equal(await cygnus.locator('.classic-length').textContent(),skipLong?'42:05':'47:56')
     const cas=p.locator('[data-classic="cassiopeia"]')
     assert.equal(await cas.locator('[data-copy]').textContent(),key==='en'?'Cassiopeia A Neutron Star':'仙后座 A 中子星航程')
     assert.equal(await cas.getAttribute('aria-label'),key==='en'?'Play the Cassiopeia A neutron star flight':'播放仙后座 A 中子星航程')
-    assert.equal(await cas.locator('.classic-length').textContent(),skipLong?'24:37':'28:12')
+    assert.equal(await cas.locator('.classic-length').textContent(),skipLong?'36:55':'41:18')
     const crab=p.locator('[data-classic="crab"]')
     assert.equal(await crab.locator('[data-copy]').textContent(),key==='en'?'Crab Pulsar':'蟹状星云脉冲星航程')
     assert.equal(await crab.getAttribute('aria-label'),key==='en'?'Play the Crab Pulsar flight':'播放蟹状星云脉冲星航程')
-    assert.equal(await crab.locator('.classic-length').textContent(),skipLong?'17:34':'19:48')
+    assert.equal(await crab.locator('.classic-length').textContent(),skipLong?'29:52':'32:54')
     const eagle=p.locator('[data-classic="eagle"]')
     assert.equal(await eagle.locator('[data-copy]').textContent(),key==='en'?'Pillars of Creation':'鹰状星云 · 创生之柱')
     assert.equal(await eagle.getAttribute('aria-label'),key==='en'?'Play the Eagle Nebula flight':'播放鹰状星云创生之柱航程')
-    assert.equal(await eagle.locator('.classic-length').textContent(),'09:04')
+    assert.equal(await eagle.locator('.classic-length').textContent(),skipLong?'21:22':'22:10')
+    const wr=p.locator('[data-classic="wr104"]')
+    assert.equal(await wr.locator('[data-copy]').textContent(),key==='en'?'WR 104 Pinwheel':'WR 104 · 风车星云')
+    assert.equal(await wr.getAttribute('aria-label'),key==='en'?'Play the WR 104 Pinwheel Nebula flight':'播放 WR 104 风车星云航程')
+    assert.equal(await wr.locator('.classic-length').textContent(),'12:42')
     const skip=p.getByRole('switch',{name:key==='en'?'Skip long crossings':'跨越光年级航行'})
-    assert.match(await skip.getAttribute('title'),key==='en'?/1 light-year.*50 AU.*120 light-years.*100 light-years.*Crab Pulsar/:/1 光年.*50 AU.*120 光年.*蟹状星云脉冲星.*100 光年/)
+    const hint=await skip.getAttribute('title')
+    assert.match(hint,key==='en'?/1 light-year.*50 AU.*120 light-years.*100 light-years.*Crab Pulsar.*2 light-years from WR 104/:/1 光年.*50 AU.*120 光年.*蟹状星云脉冲星.*100 光年.*WR 104 从 2 光年/)
+    assert.equal(await p.locator('#crossing-detail').textContent(),hint)
     assert.equal(await p.locator('#settings').getAttribute('title'),key==='en'?'Playback settings':'播放设置')
     assert.equal(await p.locator('#quality-label').textContent(),key==='en'?'Quality':'画质')
     assert.deepEqual(await p.locator('#quality-panel [data-quality] span').allTextContents(),
@@ -180,6 +187,8 @@ try{
   assert.match(await value('.crossing[data-leg="33"]'),/6,423 ly · Light time 6,423 yr/)
   assert.match(await value('.crossing[data-leg="34"]'),/36\.5 million km · Light time 2 min 2 s/)
   assert.match(await value('.crossing[data-leg="38"]'),/12,877 ly · Light time 12,877 yr/)
+  assert.match(await value('.crossing[data-leg="39"]'),/2,350 ly · Light time 2,350 yr/)
+  assert.equal(await page.locator('.stop.toWR104').getAttribute('title'),'WR 104 · 63:31')
   assert.equal(await page.locator('.stop.toEagle').getAttribute('title'),'Eagle Nebula · 52:37')
   assert.equal(await page.locator('.stop.toCygnus').getAttribute('title'),'Cygnus X-1 · 27:47')
   assert.equal(await page.locator('.stop.toArcturus').getAttribute('title'),'Arcturus · 25:44')
@@ -263,7 +272,9 @@ try{
   },[...observationWindows,...stellarWindows])
   assert.deepEqual(readings,[...observationWindows.map(w=>siteNames.en[w.id]),
     ...stellarWindows.map(w=>w.id==='triad'||w.id==='quartet'?'Orbital scales':w.id==='siriusPair'?'Binary orbit':
-      ({eagleCluster:'Young cluster',eaglePillars:'Pillars of Creation',eagleDepth:'Four clouds',eagleEdge:'Photoevaporation',
+      ({wr104:'Pinwheel Nebula',wrSpiral:'Dust spiral',wrCompanion:'Distant companion',wrShells:'Dust shells',
+        wrPair:'Close binary',wrCarbon:'Wolf–Rayet star',wrOB:'OB companion',wrShock:'Wind collision',
+        wrDust:'Carbon dust',wrTurn:'One revolution',wrTilt:'Orbit tilt',wrVista:'Pinwheel Nebula',eagleCluster:'Young cluster',eaglePillars:'Pillars of Creation',eagleDepth:'Four clouds',eagleEdge:'Photoevaporation',
         eagleEggs:'Globules',eagleCore:'Embedded source',eagleDisk:'Accretion disk',eagleIgnition:'Protostar',
         eagleFactory:'M16 survey',eagleYoung:'Irradiated rim',eagleJets:'Bipolar jets',eagleShock:'Bow shock',eagleVista:'Stellar nursery',
         crabSpin:'Polar pass',crabBeam:'Radiation beams',crabSignal:'Pulse profiles',crabWind:'Pulsar wind',
@@ -276,6 +287,7 @@ try{
   await testCassiopeiaLayout(page)
   await testCrabLayout(page)
   await testEagleLayout(page)
+  await testWRLayout(page)
   const chart=await page.evaluate(async times=>{
     let data=[],map=[]
     for(const [id,words] of [['navigation',data],['star-chart',map]]){
@@ -382,7 +394,7 @@ try{
     assert.ok(await page.locator('#fps').isVisible())
     assert.equal(await page.locator('#show-fps').getAttribute('aria-pressed'),'true')
     assert.equal(await page.locator('#skip-light-years').getAttribute('aria-checked'),'true')
-    assert.deepEqual(await page.locator('.classic-length').allTextContents(),['29:47','24:37','17:34','09:04'])
+    assert.deepEqual(await page.locator('.classic-length').allTextContents(),['42:05','36:55','29:52','21:22','12:42'])
     await click('.stop.centauri')
     await page.waitForFunction(()=>astra.state.time>800&&astra.state.audio)
     assert.ok(await page.locator('#crossing-prompt').isHidden())

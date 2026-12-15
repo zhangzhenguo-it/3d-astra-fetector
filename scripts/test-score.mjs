@@ -7,7 +7,7 @@ import {chromium,firefox,webkit} from 'playwright'
 import {servePagesDirectory} from './test-cloudflare.mjs'
 import {voyagerStart} from '../src/voyage.ts'
 import {flightEnd,stops} from '../src/centauri.ts'
-import {crabClassicStart,eagleClassicStart} from '../src/approach.ts'
+import {crabClassicStart,eagleClassicStart,wrClassicStart} from '../src/approach.ts'
 
 const engine=process.env.BROWSER||'chrome'
 const scoreBytes=statSync('public/media/score.mp3').size
@@ -76,6 +76,10 @@ const check=async (fallback=false)=>{
       await p.keyboard.press('k')
       await p.waitForFunction(()=>astra.state.audioTime>.1&&astra.state.time>.1)
       assert.equal(await p.evaluate(()=>score.src.startsWith('blob:')),true)
+      const loaded=site.requests.length
+      await p.evaluate(t=>astra.seek(t,true),wrClassicStart)
+      await p.waitForFunction(t=>astra.state.audioTime>t+.2&&Math.abs(astra.state.audioTime-astra.state.time)<.3,wrClassicStart)
+      assert.equal(site.requests.length,loaded,'Fallback downloaded the score again after a jump')
       assert.deepEqual(errors,[])
       console.log(engine,'Full-quality fallback passed with service workers disabled.')
       return
@@ -165,7 +169,7 @@ async function completeInBackground(mode){
     else if(mode==='paused')await p.keyboard.press('k')
     else if(mode==='muted')await p.keyboard.press('m')
     await p.waitForFunction(t=>astra.state.audio&&astra.state.audioTime>t+.15,initial.time)
-    for(const at of [crabClassicStart,eagleClassicStart,stops.eagleDisk,stops.eagleFactory+23,stops.eagleYoung,flightEnd-5]){
+    for(const at of [crabClassicStart,eagleClassicStart,stops.eagleDisk,stops.eagleFactory+23,stops.eagleYoung,wrClassicStart,stops.wrCarbon,stops.wrTurn+18,flightEnd-5]){
       await p.evaluate(t=>astra.seek(t,true),at)
       await p.waitForFunction(t=>astra.state.audioTime>t+.2&&Math.abs(astra.state.audioTime-astra.state.time)<.3,at)
     }
@@ -198,11 +202,16 @@ async function verifyTrack(){
         bytes.set(block,pos)
         pos+=block.length
       }
-      return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)))
+      const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)))
+      const ranged=await digest(bytes)
+      const entire=await fetch(track)
+      if(entire.status!==200||Number(entire.headers.get('Content-Length'))!==size)throw Error('Bad full MP3 response')
+      return [ranged,await digest(await entire.arrayBuffer())]
     },site.track)
     const original=readFileSync('public/media/score.mp3')
-    assert.deepEqual(Buffer.from(result),createHash('sha256').update(original).digest())
-    console.log(engine,'Browser range responses match the original MP3. All',original.length,'bytes verified.')
+    const expected=createHash('sha256').update(original).digest()
+    for(const hash of result)assert.deepEqual(Buffer.from(hash),expected)
+    console.log(engine,'Full and ranged responses match the original MP3. All',original.length,'bytes verified.')
   }finally{await p.close()}
 }
 try{

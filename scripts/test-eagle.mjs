@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {AU,crabPosition,eaglePosition,eagleLY,eagleBasis,eagleFront,eagleLegLY,lightYear,pillarsLegLY} from '../src/astrometry.ts'
 import {eagleClassicStart} from '../src/approach.ts'
-import {stellarLegs,stellarTransit,stops,flightEnd} from '../src/centauri.ts'
+import {stellarLegs,stellarTransit,stops} from '../src/centauri.ts'
 import {project} from '../src/cassiopeiaView.ts'
 import {crabFraming,crabViews} from '../src/crabView.ts'
 import {bow,bowRange,cluster,engine,globules,jetAxis,jetSpine,modelAU,modelLY,newborn,proto} from '../src/eagle.ts'
@@ -154,7 +154,7 @@ export function testEagleGeometry(){
     assert.deepEqual(crabFraming(first,ar,h),eagleFraming(first,ar,h))
     let wide=0,pan=0,inside=0,eye=Infinity,firstKnot=0,edgeTime=0
     const separation=[],survey=[]
-    for(let frame=1;frame<=(flightEnd-first)*60;frame++){
+    for(let frame=1;frame<=(stops.toWR104-first)*60;frame++){
       const sec=first+frame/60,v=eagleViews(sec,ar,a,h),t=v.t,ship=eagleFraming(sec,ar,h)
       const speed=v.q.angleTo(prev.q)*60/rad
       assert.ok(speed<19&&(frame===1||Math.abs(speed-pan)<.32),'Pan at '+sec+' on '+w)
@@ -252,7 +252,7 @@ export function testEagleGeometry(){
     assert.ok(eye>.055&&eye<.061)
     near(firstKnot,bowRange)
     assert.ok(separation[1]>5*Math.max(separation[0],separation[2]))
-    assert.ok(prev.r*modelLY>6000)
+    near(prev.r*modelLY,1300*modelLY)
   }
   console.log('M16. Four separate volumes, 37 s hold, clear tips, accretion and both jet lobes across '+sizes.length+' viewports.')
 }

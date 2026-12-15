@@ -90,6 +90,14 @@ export const eagleBasis={
 export const pillarsLegLY=crabPosition.distanceTo(eaglePosition)
 export const eagleLegLY=pillarsLegLY-eagleFront
 
+// WR 104, J2000 (PACWB). Expansion distance for a 1,220 km/s wind,
+// Soulain et al. 2018. Depart from the Pillars, not the M16 entry marker.
+const wrRA=15*(18+2/60+4.1/3600),wrDec=-(23+37/60+42/3600)
+export const wrLY=2580*pc/lightYear
+export const wrPosition=direction(wrRA,wrDec).multiplyScalar(wrLY)
+export const wrLegLY=eaglePosition.distanceTo(wrPosition)
+export const wrNorth=direction(wrRA,wrDec+90),wrWest=direction(wrRA+90,0).negate()
+
 export function eccentricAnomaly(mean:number,e:number){
   let E=mean
   for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E))

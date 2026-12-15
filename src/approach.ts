@@ -3,10 +3,11 @@ import {timeAtRange} from './math.ts'
 import {chapterAt,chapters} from './mission.ts'
 import {flightPlan,transitAt} from './voyage.ts'
 
-// Enter far enough out to see each remnant in full before going inside.
+// Enter far enough out to see extended targets before going inside.
 const entryRanges:Partial<Record<typeof flightPlan[number]['to'],number>>={
   cassiopeia:120*lightYear,
-  crab:100*lightYear
+  crab:100*lightYear,
+  wr104:2*lightYear
 }
 // Choose a reachable marker, leaving at least a quarter of the distance
 // to skip. A moon or close-in planet may be less than 1 AU away even at
@@ -36,6 +37,7 @@ export const longApproaches=approaches.filter(a=>a.long)
 export const centauriDeparture=longApproaches.find(a=>a.to==='proxima')!
 export const casClassicStart=longApproaches.find(a=>a.to==='cassiopeia')!.landing
 export const crabClassicStart=longApproaches.find(a=>a.to==='crab')!.landing
+export const wrClassicStart=longApproaches.find(a=>a.to==='wr104')!.landing
 export const eagleClassicStart=longApproaches.find(a=>a.to==='eagle')!.landing
 export const cygnusClassicStart=longApproaches.find(a=>a.to==='cygnus')!.landing
 

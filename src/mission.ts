@@ -1,6 +1,7 @@
 import type {Language} from './language.ts'
 import {chapterTime,duration,flightPlan,orbitStart,screenTime,voyagerStart,lookbackStart} from './voyage.ts'
 import {stops,stellarLegs} from './centauri.ts'
+import {wrChapters,wrCues} from './wr104Story.ts'
 import {eagleChapters,eagleCues} from './eagleStory.ts'
 import {windSpeed} from './arcturus.ts'
 import {smooth} from './math.ts'
@@ -250,9 +251,9 @@ function chapter([at,id,title,english,[brief,briefEn],[observation,observationEn
 }
 export const chapters=[
   ...itinerary.map(item=>chapter(item,Math.round(chapterTime(item[1],item[0])*1000)/1000)),
-  ...nextSystem.map(item=>chapter(item)),...eagleChapters,
+  ...nextSystem.map(item=>chapter(item)),...eagleChapters,...wrChapters,
   chapter([stops.interstellar,'interstellar','星际空间','Interstellar space',
-    ['鹰状星云渐渐远去。那些刚刚诞生的星，还在照亮尘埃。','The Eagle Nebula recedes. Its youngest stars still light the dust.'],
+    ['风车渐渐缩成一点，尘埃仍在向外飞。','The pinwheel shrinks to a point. Its dust keeps drifting outward.'],
     ['Astra 号继续飞向银河系深处。','Astra flies deeper into the Milky Way.']])
 ]
 export const chapterAt=(time:number)=>{
@@ -266,6 +267,7 @@ export const observationEnd=(i:number)=>{
   const id=chapters[i].id
   const leg=id==='crossing'?stellarLegs[0]:id==='toBarnard'?stellarLegs.find(l=>l.to==='barnard'):
     id==='toSirius'?stellarLegs.find(l=>l.to==='siriusA'):id==='toArcturus'?stellarLegs.find(l=>l.to==='arcturus'):
+    id==='toWR104'?stellarLegs.find(l=>l.to==='wr104'):
     id==='toEagle'?stellarLegs.find(l=>l.to==='eagle'):
     id==='toCrab'?stellarLegs.find(l=>l.to==='crab'):
     id==='toCassiopeia'?stellarLegs.find(l=>l.to==='cassiopeia'):
@@ -296,7 +298,7 @@ export const route:[id:string,zh:string,en:string,thumbnail?:string][]=[
   ['voyager',beyond.title,'Beyond',beyond.id],['crossing','南门二','α Centauri'],
   ['toBarnard','巴纳德星','Barnard’s Star'],['toSirius','天狼星','Sirius'],['toArcturus','大角星','Arcturus'],
   ['toCygnus','天鹅座 X-1','Cygnus X-1'],['toCassiopeia','仙后座 A','Cassiopeia A'],['toCrab','蟹状星云','Crab Pulsar'],
-  ['toEagle','鹰状星云','Eagle Nebula'],['interstellar','星际空间','Interstellar']
+  ['toEagle','鹰状星云','Eagle Nebula'],['toWR104','WR 104','WR 104'],['interstellar','星际空间','Interstellar']
 ]
 // Keep a single clock for both languages, including every timed launch cue.
 type Cue=[start:number,end:number,zh:string,en:string]
@@ -339,7 +341,7 @@ export const voyagerCues:Cue[]=encounterCues.map(([lo,hi,zh,en])=>[voyagerStart+
 function surveyCues(ch:Chapter):Cue[]{
   const {start,id,brief,briefEn,observation,observationEn}=ch
   const at=(a:number,b:number,zh=observation,en=observationEn):Cue=>[start+a,start+b,zh,en]
-  const study=eagleCues.get(id)
+  const study=eagleCues.get(id)??wrCues.get(id)
   if(study)return study
   const intro=at(0,6.5,brief,briefEn)
   switch(id){

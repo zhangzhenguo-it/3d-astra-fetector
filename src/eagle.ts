@@ -5,7 +5,7 @@ import {playbackStops} from './stellarClock.ts'
 export const eagleKeys={
   eagleFlight:3785,eagle:4081,eagleCluster:4112,eaglePillars:4146,eagleDepth:4183,
   eagleEdge:4221,eagleEggs:4258,eagleCore:4290,eagleDisk:4324,eagleIgnition:4365,
-  eagleFactory:4401,eagleYoung:4433,eagleJets:4471,eagleShock:4507,eagleVista:4545,interstellar:4591
+  eagleFactory:4401,eagleYoung:4433,eagleJets:4471,eagleShock:4507,eagleVista:4545,toWR104:4591
 }
 export const eagleStops=playbackStops(eagleKeys)
 // Independent of the angular magnification. The flight ends at a survey

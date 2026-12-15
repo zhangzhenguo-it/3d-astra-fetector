@@ -58,7 +58,9 @@ export function testCentauriGeometry(){
   assert.equal(stellarLegs[2].simulation,true)
   assert.ok(separationC>separationAB*600)
   for(const w of stellarWindows){
-    assert.equal(chapters[chapterAt(w.start)].id,w.id)
+    const owner=w.start<stops.galactic?w.id:w.start<stops.nuclear?'galactic':w.start<stops.minispiral?'nuclear':
+      w.start<stops.sStars?'minispiral':'sStars'
+    assert.equal(chapters[chapterAt(w.start)].id,owner)
     assert.equal(observationAt(w.start)?.id,w.id)
     assert.equal(observationAt(w.end-.0001)?.id,w.id)
     assert.notEqual(observationAt(w.end)?.id,w.id)

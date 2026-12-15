@@ -102,7 +102,7 @@ for(const [index,cue] of cues.entries()){
   const i=chapterAt(start)
   assert.equal(+number,index+1)
   assert.ok(start>=last&&end>start&&end<=endOf(i))
-  assert.equal(title,chapters[i].title+'  ·  '+caption(start+.03))
+  assert.equal(title,web.shotHeading(chapters[i],start).title+'  ·  '+caption(start+.03))
   if(!original){
     const [lo,hi]=expectedCues[index]
     assert.ok(Math.abs(lo-start)<.0011&&Math.abs(hi-end)<.0011,'Incorrect caption timing at '+title)

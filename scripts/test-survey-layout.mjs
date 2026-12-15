@@ -1,7 +1,12 @@
+import {observationAt} from '../src/observations.ts'
 import {chapters,titleTracks} from '../src/mission.ts'
 
 export async function testSurveyLayout(page,prefix,sizes){
-  const times=chapters.flatMap(({id},i)=>id.startsWith(prefix)?titleTracks[i].cues.map(([a,b])=>[id,(a+b)/2]):[])
+  const includes=id=>Array.isArray(prefix)?prefix.includes(id):id.startsWith(prefix)
+  const times=chapters.flatMap(({id},i)=>includes(id)?titleTracks[i].cues.map(([a,b])=>{
+    const t=(a+b)/2
+    return [id,t,Array.isArray(prefix)?observationAt(t)?.id:id]
+  }):[])
   const first=page.viewportSize()
   try{
     for(const [width,height] of sizes){
@@ -13,13 +18,13 @@ export async function testSurveyLayout(page,prefix,sizes){
         const fly=stage.fly
         stage.fly=()=>{}
         try{
-          for(const [id,t] of times){
+          for(const [id,t,reading] of times){
             await astra.frame(t)
             const panel=document.querySelector('#observation'),titles=document.querySelector('.titles')
             const fail=part=>{throw Error(id+' '+innerWidth+'×'+innerHeight+' '+part)}
             const b=titles.getBoundingClientRect(),r=panel.getBoundingClientRect()
-            if(!panel.hidden&&(panel.dataset.body!==id||r.top<0||r.bottom>innerHeight+.2||r.right>innerWidth+.2||
-              r.left<b.right-.3&&r.top<b.bottom-.3||panel.scrollWidth>panel.clientWidth+1))fail('panel')
+            if(!panel.hidden&&(panel.dataset.body!==reading||r.top<0||r.bottom>innerHeight+.2||r.right>innerWidth+.2||
+              r.left<b.right-.3&&r.top<b.bottom-.3||panel.scrollWidth>panel.clientWidth+1))fail('panel '+panel.dataset.body+' at '+t+' ('+panel.scrollWidth+' / '+panel.clientWidth+')')
             for(const item of [...panel.querySelectorAll('dd,dt,strong'),...titles.querySelectorAll('h2,.caption-lines span')]){
               const v=item.getBoundingClientRect()
               if(v.left<-.2||v.right>innerWidth+.2||v.top<0||v.bottom>innerHeight+.2||item.scrollWidth>item.clientWidth+2)fail(item.textContent)

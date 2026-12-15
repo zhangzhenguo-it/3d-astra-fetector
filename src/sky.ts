@@ -4,7 +4,7 @@ import { halfH, rng, TAU, V } from './math'
 
 const skyFrag=/* glsl */`
 uniform float aspect;
-uniform float field;
+uniform float field,rise;
 uniform mat3 attitude;
 uniform sampler2D galaxy;
 uniform sampler2D dawn;
@@ -19,7 +19,7 @@ uniform float colorDrift;
 varying vec2 q;
 void main(){
   vec2 p=q-.5;
-  vec3 dir=normalize(attitude*vec3(p*vec2(aspect,1.)*field*2.,-1.));
+  vec3 dir=normalize(attitude*vec3((p-vec2(0.,rise))*vec2(aspect,1.)*field*2.,-1.));
   vec2 uv=vec2(atan(dir.z,dir.x)*.159155+.5,asin(clamp(dir.y,-1.,1.))*.31831+.5);
   vec3 stars=texture2D(galaxy,uv).rgb;
   float dust=dot(stars,vec3(.3,.58,.12));
@@ -52,7 +52,7 @@ void main(){
 
 export class Sky {
   readonly u={
-    aspect:{value:1},field:{value:halfH},
+    aspect:{value:1},field:{value:halfH},rise:{value:0},
     attitude:{value:new T.Matrix3()},
     dawn:{value:null as T.Texture|null},galaxy:{value:null as T.Texture|null},
     air:{value:0},plate:{value:0},plateMove:{value:new T.Vector4(.5,.5,1,1)},
@@ -97,7 +97,7 @@ export class Sky {
       uniform vec3 baseline;
       uniform mat3 attitude;
       uniform float px;
-      uniform float field;
+      uniform float field,rise;
       uniform float air;
       uniform float clock;
       uniform float skyLight;
@@ -107,6 +107,7 @@ export class Sky {
         vec3 view=(position-offset)*attitude;
         gl_Position=projectionMatrix*vec4(normalize(view)*140000.,1.);
         gl_Position.xy/=field*projectionMatrix[1][1];
+        gl_Position.y+=2.*rise*gl_Position.w;
         float radius=(1.36+size.x*2.82)*px;
         gl_PointSize=max(1.3,radius);
         float t=clock*size.z+size.y*45.;
@@ -128,7 +129,8 @@ export class Sky {
     scene.add(starField)
     this.ready=Promise.all([loadMap('galaxy').then(t=>this.u.galaxy.value=t),loadMap('dawn').then(t=>this.u.dawn.value=t)]).then(()=>{})
   }
-  aim(aspect:number,height:number,t:number,yaw:number,pitch:number,roll:number){
+  aim(aspect:number,height:number,t:number,yaw:number,pitch:number,roll:number,rise=0){
+    this.u.rise.value=rise
     this.u.field.value=halfH
     this.u.aspect.value=aspect
     this.u.clock.value=t

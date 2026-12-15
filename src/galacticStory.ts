@@ -1,0 +1,97 @@
+import {stops} from './centauri.ts'
+import {centreActs} from './galactic.ts'
+
+type Cue=[number,number,string,string]
+type Act='toGalactic'|keyof typeof centreActs
+type Story=[Act,string,string,Cue,Cue,...Cue[]]
+// Times are seconds into each chapter, independent of language. Let
+// the scene carry the dark passage, the two close turns and the coda.
+const story:Story[]=[
+  ['toGalactic','飞向银河系中心','To the Galactic center',
+    [0,6.6,'拱门星团的光，最后一次照亮了天线。','The stars of the Arches light the antenna one last time.'],
+    [8,15.4,'Astra 号转向银河系中心，沿云带向内飞行。','Astra turns toward the center of the Milky Way and follows a band of clouds inward.']],
+  ['galactic','中央分子区','Central Molecular Zone',
+    [0,8.3,'从拱门星团出发时，我们就已经在这片云海里了。','Even at the Arches Cluster we were already inside this sea of clouds.'],
+    [14,22,'眼前的暗带，挡住了后方数不清的恒星。','A dark lane cuts across the light of countless stars.'],
+    [28,36,'ALMA 用毫米波绘出的这片区域，横跨六百五十多光年。','The region ALMA mapped in millimeter waves spans more than 650 light-years.'],
+    [44,52,'从这里看，暗带开始分成一层层高低起伏的云脊。','From here the dark lane resolves into ridges, one behind another.'],
+    [58,66,'近处的尘埃从两侧掠过，远方的云峰却几乎不动。','Dust sweeps by on either side. The distant peaks hardly move.'],
+    [72,80,'两片分子云之间，只留下一道狭窄的缝隙。','Only a narrow passage separates the two clouds.'],
+    [94,102,'这里的湍流在冷气体中挤出细长的丝。','Turbulence compresses the cold gas into long filaments.'],
+    [111,119,'云隙另一边，有星光从尘埃深处透出来。','On the far side of the gap, starlight filters through the dust.'],
+    [124,132,'在最密的云核中，引力能让气体向内坍缩。','In the densest knots, gravity can pull the gas inward.'],
+    [139,147,'新生恒星的紫外线，照亮了空腔的内壁。','Ultraviolet light from young stars illuminates the walls of a cavity.'],
+    [157,165,'身后的云层还在遮挡星光，前方的天空已经变了。','The clouds still hide the stars behind us. Ahead, the sky has changed.'],
+    [174,182,'那团金白色的光，正一点点散成星星。','The golden glow is beginning to break into individual stars.']],
+  ['nuclear','银心核星团','Nuclear Star Cluster',
+    [0,8.3,'银河系最密集的星团，包围着它的中心。','The densest star cluster in the Milky Way surrounds its center.'],
+    [13,21,'仅哈勃拍下的这一小片天空，就能分辨出五十多万颗恒星。','Hubble resolved more than half a million stars in a single mosaic of this region.'],
+    [27,35,'半径约十四光年的范围，汇聚了星团一半的光。','Half the cluster’s light falls within a projected radius of about fourteen light-years.'],
+    [42,50,'橙红色的光点中，有许多是古老的巨星。','Many of the orange and red points belong to aging giants.'],
+    [56,64,'其中一颗，已经可以看出弧形的边缘。','The curved edge of one of them is coming into view.'],
+    [69,77,'它的外层膨胀、冷却，表面泛着橙红的光。','Its outer layers have expanded and cooled to an orange-red glow.'],
+    [84,92,'炽热的气体翻涌上来，冷却后又沿暗沟下沉。','Hot gas wells up, cools and sinks along the darker lanes.'],
+    [103,111,'这颗星转到身后，星海又铺满了视野。','As the giant slips behind us, the star field fills the view again.'],
+    [122,130,'在这群老恒星之间，还有一代年轻的蓝白色恒星。','Among these old stars shines a younger generation of blue-white stars.'],
+    [140,148,'它们的表面温度可以达到几万开尔文。','Their surface temperatures can reach tens of thousands of kelvin.'],
+    [154,162,'有些大质量恒星已经在猛烈的星风中失去外层。','Some massive stars have shed their outer layers in fierce winds.'],
+    [167,175,'星风推开周围的气体，弓形的亮边迎面掠过。','Winds pile up the surrounding gas into bright, curved fronts.'],
+    [184,192,'在群星的光里，几条更长的弧线显露出来。','Beyond the stars, much longer arcs of light come into view.']],
+  ['minispiral','银心迷你旋臂','The Minispiral',
+    [0,8.6,'这片发光的气体有一个名字，人马座 A 西。','This glowing gas is known as Sagittarius A West.'],
+    [15,23,'三股气流绕着同一个中心，画出形状迥异的弧线。','Three streams trace different curves around a common center.'],
+    [30,38,'附近热星的紫外线，使氢原子失去电子。','Ultraviolet light from nearby hot stars strips electrons from hydrogen.'],
+    [44,52,'电子与质子重新结合时，气流就发出特定波长的光。','When electrons and protons recombine, the gas shines at distinct wavelengths.'],
+    [57,65,'西弧沿外围弯曲，贴近分子气体环的内缘。','The Western Arc follows the inner rim of a ring of molecular gas.'],
+    [71,79,'从侧面看，原先重叠的气流分开了。','Seen from the side, the overlapping streams separate.'],
+    [85,93,'它们的轨道平面朝着不同的方向倾斜。','Each orbital plane has its own tilt.'],
+    [103,111,'Astra 号转向狭长的北臂。','Astra turns alongside the narrow Northern Arm.'],
+    [118,126,'整片发光的边缘，散成了相互缠绕的细丝。','The bright edge resolves into a tangle of fine threads.'],
+    [133,141,'星风撞上气流，挤出一道道弯曲的激波。','Stellar winds striking the stream raise curved shock fronts.'],
+    [147,155,'韦布测得，北臂的气体比中央横带电离得更强。','Webb found the gas in the Northern Arm more highly ionized than gas in the Bar.'],
+    [166,174,'东臂从另一侧斜穿过来。','The Eastern Arm sweeps in at an angle from the other side.'],
+    [180,188,'在光谱里，同一条氢谱线有时偏红，有时偏蓝。','The same hydrogen line shifts to red in some places and blue in others.'],
+    [194,202,'沿着视线，一些气体每秒就能移动数百公里。','Some gas travels hundreds of kilometers per second along our line of sight.'],
+    [213,221,'两臂伸向中心的部分，在这里叠成明亮的横带。','The inner reaches of the arms overlap here in a bright bar.'],
+    [229,237,'穿过这道缝隙，离银心就不到一光年了。','Beyond this opening we are less than a light-year from the center.'],
+    [247,255,'前面有几颗星，正在极快地改变方向。','A few stars ahead are changing direction remarkably fast.']],
+  ['sStars','S 星群 · 银河之心','S stars at the Galactic center',
+    [0,8,'这几颗蓝白色的恒星，绕着一片看似空无一物的地方运行。','These blue-white stars orbit what looks like empty space.'],
+    [14,22,'时间在加快。短短几秒，星空中已经过去了好几年。','Time speeds up. In a few seconds, years pass among these stars.'],
+    [29,37,'S38 和 S55 从不同的方向掠过同一个焦点。','S38 and S55 swing around the same focus in different orbital planes.'],
+    [45,53,'跟着最明亮的那一点。它叫 S2。','Follow the brightest point of light. Its name is S2.'],
+    [58,66,'从轨道最远端开始，看它走完一圈。','We join it at the far end of its orbit for one full revolution.'],
+    [71,79,'距离越短，它的速度就越快。','The closer S2 falls toward the focus, the faster it moves.'],
+    [85,93,'此刻，S2 离焦点只有约一百二十个天文单位。','At closest approach, S2 comes within about 120 astronomical units of the focus.'],
+    [96,104,'S2 的光离开强引力区时，波长被拉长了。','Light from S2 shifts toward red as it climbs out of the gravitational field.'],
+    [107,115,'看右侧。另一颗恒星 S29 正掠过同一个焦点。','Look to the right. Another star, S29, is sweeping past the same focus.'],
+    [117,124,'十六年过去了。S2 绕完一圈，轨道向前转了约十二角分。','S2 completes its sixteen-year orbit. Its closest point has shifted forward by about twelve arcminutes.'],
+    [126,134,'刚才掠过的 S29，速度曾达到每秒约八千七百四十公里。','In 2021 astronomers measured S29 racing by at about 8,740 kilometers per second.'],
+    [136,143,'再看从下方升起的暗星 S301。它的轨道更小。','Look below. A faint star named S301 is rising into view on a tighter orbit.'],
+    [145,153,'推演到 2031 年，它以每秒约 2.5 万公里掠过，距焦点仅 12 个天文单位。','In this projection for 2031, S301 passes within 12 AU of the focus at about 25,000 kilometers per second.'],
+    [155,163,'从这些轨道算出的中心质量，约为太阳的四百三十万倍。','The orbits give a central mass of about 4.3 million Suns.'],
+    [171,179,'看那颗背景恒星。它的光正从两个方向传来。','Watch the star in the distance. Its light is reaching us from two directions.'],
+    [186,194,'两道弯曲的星光之间，出现了一片阴影。','Between the bent arcs of starlight, a shadow appears.'],
+    [200,209,'人马座 A*。银河系中心的超大质量黑洞。','Sagittarius A*. The supermassive black hole at the center of our galaxy.'],
+    [217,225,'这里的光，要走大约两万七千年才能抵达地球。','Light from here takes about 27,000 years to reach Earth.'],
+    [232,240,'越靠近阴影边缘，光线绕过的角度就越大。','The closer a ray comes to the edge of the shadow, the farther it bends.'],
+    [256,264,'光能绕过黑洞背面，甚至能兜上几圈才抵达我们。','Light can reach us from behind the black hole, sometimes after several turns.'],
+    [270,278,'事件视界藏在阴影更深处。越过它，光也无法返回。','The event horizon lies deeper inside the shadow. Beyond it even light cannot return.'],
+    [285,293,'眼前这圈光来自极其稀薄的高温等离子体。','The light around the shadow comes from a tenuous, intensely hot plasma.'],
+    [308,316,'人马座 A* 很安静。只有很少的气体能一路落到这里。','Sagittarius A* is quiet. Very little gas makes it all the way in.'],
+    [323,331,'朝我们运动的那一侧更亮。这是相对论性增亮。','The approaching side shines brighter through relativistic beaming.'],
+    [341,349,'绕行的气体把磁场一起卷了进来。','The orbiting gas carries magnetic fields with it.'],
+    [360,368,'韦布在红外光里，看到过这里接连不断的闪烁。','In infrared light, Webb saw almost continuous flickering here.'],
+    [374,382,'一道耀斑亮了起来。','A flare lights up.'],
+    [387,395,'磁场可能在重联时，把能量突然释放给了粒子。','Reconnecting magnetic fields may have transferred energy to particles in a sudden burst.'],
+    [402,410,'最后一缕亮光，被旋转的气体拉开了。','The rotating gas stretches the last bright knot into a thread.'],
+    [420,428,'事件视界望远镜在地球上，分辨出了这圈微弱的光。','From Earth, the Event Horizon Telescope resolved a faint ring of light.'],
+    [438,446,'从这里回望，太阳也只是银河里的一个光点。','From here, our Sun is one point of light among the stars of the Milky Way.']]
+]
+export const centreChapters=story.map(([id,title,english,[,,brief,briefEn],[,,observation,observationEn]])=>
+  ({id,title,english,brief,briefEn,observation,observationEn,start:stops[id]}))
+export const centreCues=new Map<string,Cue[]>(story.map(([id,,, ...lines])=>
+  [id,lines.map(([a,b,zh,en])=>[a+stops[id],b+stops[id],zh,en])]))
+// Keep the name of the central object out of the tracking shot.
+export const revealTime=stops.sagittarius
+export const centralObject={id:'sagittarius',title:'人马座 A*',english:'Sagittarius A*',start:revealTime}

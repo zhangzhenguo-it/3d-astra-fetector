@@ -6,7 +6,7 @@ import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {chromium,firefox,webkit} from 'playwright'
 import {systemLanguage} from '../src/language.ts'
-import {chapters,titleTracks,chapterAt,duration} from '../src/mission.ts'
+import {chapters,titleTracks,chapterAt,duration,stamp} from '../src/mission.ts'
 import {stellarWindows,targetNames} from '../src/centauri.ts'
 import {flightPlan,siteNames,voyagerStart} from '../src/voyage.ts'
 import {observationWindows} from '../src/observations.ts'
@@ -15,6 +15,7 @@ import {testLock} from './test-lock.mjs'
 import {testCentauriUnits} from './test-centauri.mjs'
 import {testGiantLayout} from './test-arcturus.mjs'
 import {testCygnusLayout} from './test-cygnus.mjs'
+import {testGalacticLayout} from './test-galactic.mjs'
 import {testArchesLayout} from './test-arches.mjs'
 import {testWRLayout} from './test-wr104.mjs'
 import {testEagleLayout} from './test-eagle.mjs'
@@ -80,33 +81,38 @@ try{
     assert.equal(await p.locator('#begin').textContent(),key==='en'?'Start journey':'开始旅程')
     assert.equal(await p.locator('#classic-heading').textContent(),key==='en'?'Classic flights':'经典航程')
     const cygnus=p.locator('[data-classic="cygnus"]')
-    assert.equal(await cygnus.locator('[data-copy]').textContent(),key==='en'?'Cygnus X-1 Black Hole':'天鹅座 X-1 黑洞航程')
+    assert.equal(await cygnus.locator(':scope > [data-copy]').textContent(),key==='en'?'Cygnus X-1 Black Hole':'天鹅座 X-1 黑洞航程')
     assert.equal(await cygnus.getAttribute('aria-label'),key==='en'?'Play the Cygnus X-1 black hole flight':'播放天鹅座 X-1 黑洞航程')
-    const skipLong=await p.evaluate(()=>astra.state.skipLong)
-    assert.equal(await cygnus.locator('.classic-length').textContent(),skipLong?'54:01':'62:24')
     const cas=p.locator('[data-classic="cassiopeia"]')
-    assert.equal(await cas.locator('[data-copy]').textContent(),key==='en'?'Cassiopeia A Neutron Star':'仙后座 A 中子星航程')
+    assert.equal(await cas.locator(':scope > [data-copy]').textContent(),key==='en'?'Cassiopeia A Neutron Star':'仙后座 A 中子星航程')
     assert.equal(await cas.getAttribute('aria-label'),key==='en'?'Play the Cassiopeia A neutron star flight':'播放仙后座 A 中子星航程')
-    assert.equal(await cas.locator('.classic-length').textContent(),skipLong?'48:51':'55:46')
     const crab=p.locator('[data-classic="crab"]')
-    assert.equal(await crab.locator('[data-copy]').textContent(),key==='en'?'Crab Pulsar':'蟹状星云脉冲星航程')
+    assert.equal(await crab.locator(':scope > [data-copy]').textContent(),key==='en'?'Crab Pulsar':'蟹状星云脉冲星航程')
     assert.equal(await crab.getAttribute('aria-label'),key==='en'?'Play the Crab Pulsar flight':'播放蟹状星云脉冲星航程')
-    assert.equal(await crab.locator('.classic-length').textContent(),skipLong?'41:48':'47:22')
     const eagle=p.locator('[data-classic="eagle"]')
-    assert.equal(await eagle.locator('[data-copy]').textContent(),key==='en'?'Pillars of Creation':'鹰状星云 · 创生之柱')
+    assert.equal(await eagle.locator(':scope > [data-copy]').textContent(),key==='en'?'Pillars of Creation':'鹰状星云 · 创生之柱')
     assert.equal(await eagle.getAttribute('aria-label'),key==='en'?'Play the Eagle Nebula flight':'播放鹰状星云创生之柱航程')
-    assert.equal(await eagle.locator('.classic-length').textContent(),skipLong?'33:18':'36:38')
     const wr=p.locator('[data-classic="wr104"]')
-    assert.equal(await wr.locator('[data-copy]').textContent(),key==='en'?'WR 104 Pinwheel':'WR 104 · 风车星云')
+    assert.equal(await wr.locator(':scope > [data-copy]').textContent(),key==='en'?'WR 104 Pinwheel':'WR 104 · 风车星云')
     assert.equal(await wr.getAttribute('aria-label'),key==='en'?'Play the WR 104 Pinwheel Nebula flight':'播放 WR 104 风车星云航程')
-    assert.equal(await wr.locator('.classic-length').textContent(),skipLong?'24:38':'27:10')
     const arches=p.locator('[data-classic="arches"]')
-    assert.equal(await arches.locator('[data-copy]').textContent(),key==='en'?'Arches Cluster':'拱门星团 · 群星汇聚')
+    assert.equal(await arches.locator(':scope > [data-copy]').textContent(),key==='en'?'Arches Cluster':'拱门星团 · 群星汇聚')
     assert.equal(await arches.getAttribute('aria-label'),key==='en'?'Play the Arches Cluster flight':'播放拱门星团航程')
-    assert.equal(await arches.locator('.classic-length').textContent(),'12:20')
+    const centre=p.locator('[data-classic="galactic"]')
+    assert.equal(await centre.locator(':scope > [data-copy]').textContent(),key==='en'?'Galactic Center':'银河系中心 · 终章')
+    assert.equal(await centre.getAttribute('aria-label'),key==='en'?'Play the Galactic center finale':'播放银河系中心航程')
+    const starts=await p.locator('.classic-flight').evaluateAll(cards=>cards.map(card=>({
+      start:Number(card.dataset.start),time:card.querySelector('.classic-time').textContent,
+      description:document.getElementById(card.getAttribute('aria-describedby')).textContent
+    })))
+    assert.equal(starts.length,7)
+    for(const {start,time,description} of starts){
+      assert.equal(time,stamp(start))
+      assert.equal(description,(key==='en'?'From ':'起播 ')+time)
+    }
     const skip=p.getByRole('switch',{name:key==='en'?'Skip long crossings':'跨越光年级航行'})
     const hint=await skip.getAttribute('title')
-    assert.match(hint,key==='en'?/1 light-year.*50 AU.*120 light-years.*100 light-years.*Crab Pulsar.*2 light-years from WR 104/:/1 光年.*50 AU.*120 光年.*蟹状星云脉冲星.*100 光年.*WR 104 从 2 光年/)
+    assert.match(hint,key==='en'?/1 light-year.*50 AU.*120 light-years.*100 light-years.*Crab Pulsar.*2 light-years from WR 104.*Galactic center.*30 light-years/:/1 光年.*50 AU.*120 光年.*蟹状星云脉冲星.*100 光年.*WR 104 从 2 光年.*银心.*30 光年/)
     assert.equal(await p.locator('#crossing-detail').textContent(),hint)
     assert.equal(await p.locator('#settings').getAttribute('title'),key==='en'?'Playback settings':'播放设置')
     assert.equal(await p.locator('#quality-label').textContent(),key==='en'?'Quality':'画质')
@@ -129,8 +135,9 @@ try{
   async function checkStations(p){
     const initial=p.viewportSize()
     try{
-      const sizes=mobile?[[320,568],[568,320],[375,667],[844,390],[390,844],[430,932]]:
-        [[920,580],[960,540],[961,600],[1024,660],[1024,768],[1101,660],[1211,690],[1280,720],[1366,768],[1440,600],[1920,560],[1920,1080]]
+      const sizes=mobile?[[320,568],[568,320],[375,667],[812,375],[844,390],[390,844],[430,932],[540,900],[768,1024]]:
+        [[920,580],[960,540],[961,600],[1024,660],[1024,768],[1101,660],[1211,690],[1280,720],[1366,768],
+          [1440,600],[1440,900],[1920,560],[1920,1080],[1920,1280],[1920,1281],[2048,1294],[2560,1440]]
       for(const [width,height] of sizes){
         await p.setViewportSize({width,height})
         const issues=await p.evaluate(async()=>{
@@ -143,15 +150,19 @@ try{
           if(box('#language').left<box('#sound').right||box('#language').right>box('#settings').left||
              !box('#language-value').width)issues.push('missing or overlapping language picker')
           if(box('.copy').top<box('.mast').bottom||heading.top<box('.actions').bottom)issues.push('opening controls overlap')
+          // Some planet icons extend beyond the station row and rise another 4px on hover.
+          const list=box('.classic-list')
+          const planets=[...rail.querySelectorAll('.planet')].map(el=>el.getBoundingClientRect().top)
+          if(list.bottom+4>Math.min(rail.getBoundingClientRect().top,...planets))issues.push('classic flights crowd the route')
           const cards=[]
           for(const button of document.querySelectorAll('.classic-flight')){
             const card=button.getBoundingClientRect(),part=s=>button.querySelector(s).getBoundingClientRect()
             const label=part('[data-copy]')
             const overlap=(a,b)=>a.top<b.bottom-.2&&a.bottom>b.top+.2&&a.left<b.right-.2&&a.right>b.left+.2
-            if(card.top<heading.bottom||card.bottom>rail.getBoundingClientRect().top||cards.some(c=>overlap(c,card)))issues.push('classic flight overlaps controls')
-            const length=part('.classic-length'),play=part('.classic-play')
-            if(card.left<0||card.right>innerWidth||card.height<40||[label,length,play].some(r=>r.left<card.left||r.right>card.right||r.top<card.top||r.bottom>card.bottom)||
-               overlap(label,length)||overlap(play,length)||overlap(play,label))issues.push('clipped '+button.dataset.classic)
+            if(card.top<heading.bottom||card.top<list.top-.2||card.bottom>list.bottom+.2||cards.some(c=>overlap(c,card)))issues.push('clipped or overlapping classic flight')
+            const startTime=part('.classic-start'),play=part('.classic-play')
+            if(card.left<0||card.right>innerWidth||card.height<40||[label,startTime,play].some(r=>r.left<card.left||r.right>card.right||r.top<card.top||r.bottom>card.bottom)||
+               overlap(label,startTime)||overlap(play,startTime)||overlap(play,label))issues.push('clipped '+button.dataset.classic)
             cards.push(card)
           }
           const stops=[...rail.querySelectorAll('.stop-name')]
@@ -194,6 +205,8 @@ try{
   assert.match(await value('.crossing[data-leg="38"]'),/12,877 ly · Light time 12,877 yr/)
   assert.match(await value('.crossing[data-leg="39"]'),/2,350 ly · Light time 2,350 yr/)
   assert.match(await value('.crossing[data-leg="40"]'),/16,653 ly · Light time 16,653 yr/)
+  assert.match(await value('.crossing[data-leg="41"]'),/Model 61\.10 ly · Light time 61\.10 yr/)
+  assert.equal(await page.locator('.stop.toGalactic').getAttribute('title'),'Galactic center · 91:05')
   assert.equal(await page.locator('.stop.toArches').getAttribute('title'),'Arches · 76:37')
   assert.equal(await page.locator('.stop.toWR104').getAttribute('title'),'WR 104 · 63:31')
   assert.equal(await page.locator('.stop.toEagle').getAttribute('title'),'Eagle Nebula · 52:37')
@@ -279,7 +292,11 @@ try{
   },[...observationWindows,...stellarWindows])
   assert.deepEqual(readings,[...observationWindows.map(w=>siteNames.en[w.id]),
     ...stellarWindows.map(w=>w.id==='triad'||w.id==='quartet'?'Orbital scales':w.id==='siriusPair'?'Binary orbit':
-      ({archesRim:'Stellar density',archesCore:'Cluster core',archesF2:'Eclipsing binary',archesWolf:'Wolf–Rayet star',
+      ({galactic:'Central Molecular Zone',cloudRidge:'Molecular filaments',cloudNursery:'Stellar nursery',nuclear:'Nuclear Star Cluster',
+        redGiant:'Red giant',youngStars:'Young hot stars',minispiral:'Minispiral',westernArc:'Western Arc',northernArm:'Northern Arm',
+        easternArm:'Eastern Arm',ionBar:'The Bar',sStars:'S stars',s2Orbit:'Star S2',s29Pass:'Star S29',s301Pass:'Star S301',
+        sagittarius:'Sagittarius A*',shadow:'The shadow',plasma:'Accretion flow',magnetic:'Magnetic flare',lightRing:'Emission ring',
+        archesRim:'Stellar density',archesCore:'Cluster core',archesF2:'Eclipsing binary',archesWolf:'Wolf–Rayet star',
         archesBlue:'Blue hypergiant',archesOrbit:'Binary orbit',archesFront:'Colliding winds',archesHot:'Cluster wind',
         archesChorus:'Hot envelope',archesArcs:'Arched Filaments',archesVista:'Arches Cluster',
         wr104:'Pinwheel Nebula',wrSpiral:'Dust spiral',wrCompanion:'Distant companion',wrShells:'Dust shells',
@@ -299,6 +316,7 @@ try{
   await testEagleLayout(page)
   await testWRLayout(page)
   await testArchesLayout(page)
+  await testGalacticLayout(page)
   const chart=await page.evaluate(async times=>{
     let data=[],map=[]
     for(const [id,words] of [['navigation',data],['star-chart',map]]){
@@ -344,7 +362,7 @@ try{
       const names=leg.stellar?targetNames.en:siteNames.en
       for(const id of [leg.from,leg.to]){
         const local=['proximaD','proximaB','barnardD','barnardB','barnardC','barnardE'].includes(leg.to)&&!['proxima','barnard'].includes(id)
-        assert.ok(words.includes(names[id])&&map.includes(local?id.at(-1).toLowerCase():names[id]),words+' / '+map)
+        assert.ok(words.includes(leg.to==='galactic'&&id==='arches'?'Arches vista':names[id])&&map.includes(local?id.at(-1).toLowerCase():names[id]),words+' / '+map)
       }
     }
   }
@@ -405,7 +423,7 @@ try{
     assert.ok(await page.locator('#fps').isVisible())
     assert.equal(await page.locator('#show-fps').getAttribute('aria-pressed'),'true')
     assert.equal(await page.locator('#skip-light-years').getAttribute('aria-checked'),'true')
-    assert.deepEqual(await page.locator('.classic-length').allTextContents(),['54:01','48:51','41:48','33:18','24:38','12:20'])
+    assert.deepEqual(await page.locator('.classic-time').allTextContents(),['29:04','35:43','44:07','54:51','64:19','79:09','91:35'])
     await click('.stop.centauri')
     await page.waitForFunction(()=>astra.state.time>800&&astra.state.audio)
     assert.ok(await page.locator('#crossing-prompt').isHidden())

@@ -1,0 +1,31 @@
+uniform float ion;
+centroid varying vec3 gas,normalRay,ray;
+centroid varying vec2 coords;
+flat varying vec3 tint;
+void main(){
+  float incidence=abs(dot(normalize(ray),normalize(normalRay)));
+  float r=coords.x;
+  float px=clamp(length(fwidth(gas)),.00005,1.);
+  vec4 a=eddy(gas*1.63,px*1.81);
+  vec4 b=eddy(rotateField*gas*3.23+1.23*a.xyw,px*3.84);
+  vec3 v=gas.yzx*6.94+1.54*b.zxy+1.11*a.xzw;
+  vec4 c=eddy(v,px*8.76);
+  vec4 d=eddy(rotateField*v*2.31+1.46*c.yzw,px*18.);
+  vec4 e=eddy(v.zxy*4.95+1.36*d.xyz,px*39.);
+  vec4 f=eddy(rotateField*v*11.3+e.yxw,px*88.);
+  float fil=.81*a.w+.77*b.z+.56*c.y+.349*d.y+.247*e.x+.15*f.w;
+  float n=b.y+.65*c.z+.32*d.z+.149*e.y+.084*f.y;
+  float trim=1.-smoothstep(1.21,3.41,r+.94*a.x+.71*b.z+.35*c.y);
+  float flank=exp(-2.8*max(r-1.62,0.));
+  float line=bell(n/(.047+.43*px))+.49*bell((n+.19)/(.041+.5*px));
+  float limb=bell(incidence*3.73);
+  float heat=exp2(3.71*fil)*(.21+1.16*smoothstep(-.26,.31,a.z*.73+b.x+.43*c.w));
+  float pulse=bell(6.1*(.74*a.x+.47*b.w+.26*c.y+.118*d.x));
+  float rim=limb*(.13+.89*line+.49*pulse);
+  float hot=sat(.56+2.9*fil);
+  vec3 col=mix(tint,vec3(1.29,1.03,.81),hot*.61);
+  float light=(rim+.091+.17*line)*heat*(.59*flank+.41);
+  float fade=ion*trim*coords.y*smoothstep(.09,.37,length(ray));
+  float alpha=.34*sat(heat)*(.13+limb+.32*pulse);
+  gl_FragColor=fade*vec4(col*light*.73,alpha);
+}

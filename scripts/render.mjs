@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 import {createWriteStream,mkdirSync,readFileSync,writeFileSync,renameSync,unlinkSync,existsSync,statSync,truncateSync} from 'node:fs'
 import {once} from 'node:events'
-import {chapters,chapterLabel,endOf,duration,titleTracks} from '../src/mission.ts'
+import {chapters,chapterLabel,shotHeading,endOf,duration,titleTracks} from '../src/mission.ts'
 import {prepareLayers,addCues} from './film-layers.mjs'
 import {markChineseChapters} from './chapter-language.mjs'
 const fps=Number(process.env.FPS||60)
@@ -37,7 +37,7 @@ function outputMetadata(){
     '其他观测、星历、模型及声音资料来自 NASA、Goddard SVS / Ernie Wright、JPL-Caltech、USGS、Space Science Institute 和 NASA / JPL 金色唱片问候录音。'
   ]
   const metadata=[';FFMETADATA1','title=Astra 号 · 星际远航',
-    'description=Astra 号从地球出发，穿越太阳系，探访南门二的三颗恒星和两颗系外行星。本片为三维模拟，飞行时间和空间尺度经过艺术处理。',
+    'description=Astra 号从地球出发，穿越太阳系，经南门二、拱门星团和中央分子区飞向银河系中心。本片为三维模拟，飞行时间和空间尺度经过艺术处理。',
     'comment='+credits.join('  ·  ')]
   const subtitles=[]
   let count=0
@@ -48,7 +48,7 @@ function outputMetadata(){
     for(const [lo,hi,text] of titleTracks[i].cues){
       const first=Math.max(0,lo-start),last=Math.min(length,hi-start)
       if(last-first<.05)continue
-      subtitles.push(String(++count),clock(first)+' --> '+clock(last),ch.title+'  ·  '+text,'')
+      subtitles.push(String(++count),clock(first)+' --> '+clock(last),shotHeading(ch,lo).title+'  ·  '+text,'')
     }
   }
   writeFileSync(base+'.meta',metadata.join('\n')+'\n')

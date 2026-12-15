@@ -6,6 +6,8 @@ import {barnardPlanets,barnardStops,barnardWorlds} from '../../src/barnard.ts'
 import {radio,radioPeak} from '../../src/crabData.ts'
 import {pulsar,spinAt,crabStops,radioWindows} from '../../src/crab.ts'
 import {turnsAt} from '../../src/wr104Flow.ts'
+import {starAt,orbitYear,s2,s301} from '../../src/galacticOrbits.ts'
+import {centreShots,centreDurations,centreStops,flarePeak,s301PeriTime} from '../../src/galactic.ts'
 import {archesStops,f2E} from '../../src/arches.ts'
 import {wrStops} from '../../src/wr104.ts'
 import {eagleStops} from '../../src/eagle.ts'
@@ -42,7 +44,21 @@ const orbitBeats=Array.from({length:9},(_,i)=>{
   }
   return ((lo+hi)/2).toFixed(5)+'f'
 })
-const nebulaCues=Object.entries({...crabStops,...eagleStops,...wrStops,...archesStops}).map(([name,t])=>'constexpr float '+name+'Time='+t+';')
+function orbitalAccents(star,first,last,start,sweep,steps){
+  return Array.from({length:steps+1},(_,i)=>{
+    let lo=first,hi=last
+    const angle=start+sweep*i/steps
+    for(let j=0;j<44;j++){
+      const mid=(lo+hi)/2
+      if(starAt(star,orbitYear(mid)).angle<angle)lo=mid
+      else hi=mid
+    }
+    return (centreStops.galactic+(lo+hi)/2).toFixed(6)+'f'
+  })
+}
+const s2Beats=orbitalAccents(s2,centreShots.s2Orbit,centreShots.s2Orbit+centreDurations.s2Orbit,-TAU/2,TAU,40)
+const s301Beats=orbitalAccents(s301,centreShots.s301Pass,s301PeriTime+10,TAU-2.52,5.04,14)
+const nebulaCues=Object.entries({...crabStops,...eagleStops,...wrStops,...archesStops,...centreStops}).map(([name,t])=>'constexpr float '+name+'Time='+t+';')
 // The two conjunctions of F2, in the same eccentric orbit as the camera.
 const conjunctions=[.25,1.25].map(n=>{
   const E=2*Math.atan2(Math.sqrt(1-f2E)*Math.sin(n*Math.PI/2),Math.sqrt(1+f2E)*Math.cos(n*Math.PI/2))
@@ -51,6 +67,9 @@ const conjunctions=[.25,1.25].map(n=>{
 writeFileSync('.work/voyage-clock.h', [
 'constexpr float conjunctions[]={'+conjunctions.join(',')+'};',
 ...nebulaCues,
+'constexpr float s2Beats[]={'+s2Beats.join(',')+'};',
+'constexpr float s301Beats[]={'+s301Beats.join(',')+'};',
+'constexpr float flarePeakTime='+ (centreStops.galactic+flarePeak)+';',
 'constexpr float orbitBeats[]={'+orbitBeats.join(',')+'};',
 'constexpr double crabPeriod='+pulsar.period+';',
 'constexpr double radioWindows[][3]={'+radioWindows.map(([a,b])=>'{'+[a,b,spinAt(a).phase].join(',')+'}').join(',')+'};',

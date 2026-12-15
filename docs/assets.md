@@ -162,3 +162,15 @@ Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依�
 弧形亮丝的形态参考[哈勃与 SOFIA 的合成观测](https://irsa.ipac.caltech.edu/data/SOFIA/docs/data/selected-highlights-data-archive/galactic-center/exploring-cmz-arches-cluster/index.html)。[云体模型](../src/shaders/archesMedium.frag.glsl)沿视线累积发射光和尘埃消光，[云缘模型](../src/shaders/archesRims.frag.glsl)单独绘制受照薄层与暗丝。接近和回望时，细丝与星点按主画面分辨率绘制。云体纵深、局部运动与冷暖配色均为艺术模拟。
 
 [《群星汇聚》](../scripts/assets/arches-score.hpp)是《Earthlight》第十一乐章。远景中只有一个声部回应低音，进入核心后旋律从不同方向交织。F2 两次交会附近的和声时刻取自同一套轨道参数。观测读数的短提示音由播放器独立合成。
+
+## 银河系中心
+
+四章都由 WebGL 实时绘制。观测影像提供结构、色彩与尺度参照。云壁、星面、星风、气流、星迹和黑洞影像均由程序生成，离线播放无需下载星图或视频。各区域的读数和文献见[银心观测依据](./observations.md#银河系中心)。
+
+- [中央分子区](../src/shaders/centreCloud.glsl)沿视线积分尘埃的消光与发射。全分辨率的[云缘](../src/shaders/centreFront.frag.glsl)与体积层共用同一组密度起伏。两侧云脊、恒星诞生区的空腔和从缝隙透出的星光随探测器移动而改变。
+- [核星团与背景](../src/galacticStars.ts)采用 536,000 个三维恒星样本，轻量模式采用 227,000 个。远处难以分辨的恒星按空间密度沿视线[累积成星光](../src/shaders/centreNucleus.glsl)。较亮的恒星单独成像，随距离显出视差。两道深度不同的尘带遮住后方星光，前方的恒星仍然清晰。星数、亮度和三维位置服务于画面构图。
+- 掠过恒星时，可看到[红巨星表面的对流](../src/shaders/centreGiant.frag.glsl)和年轻热星周围的弓形激波。
+- [迷你旋臂](../src/galacticPlasma.ts)为北臂、东臂和西弧分别计算发光体积与倾斜的电离前沿。相机绕到侧面时，遮挡顺序随视线改变。气流中另有 12 个模拟星风源，各有两层独立的[弓形激波](../src/shaders/minispiralBow.vert.glsl)。
+- [S 星群](../src/galacticOrbits.ts)按同一时刻求解 23 条轨道。短星迹由先前的三维位置重算。进入强引力区后，[光线积分](../src/cygnusGravity.ts)给出捕获、逃逸和绕行的光路。[透镜](../src/shaders/sagittarius.frag.glsl)沿出射方向读取核星团，沿途叠加[热等离子体](../src/shaders/sagittariusFlow.glsl)的辐射。不同半径的气体以不同速度旋转，耀斑随之拉长、变暗。
+
+《Earthlight》第十二乐章[《银河之心》](../scripts/assets/galactic-score.hpp)从云海中的持续低音开始。S2 和 S301 掠过近心点时，乐谱按[轨道角度](../scripts/assets/score-clock.mjs)安排音符，越靠近焦点，音符就越密。耀斑消退后，升空时的四音动机再次出现。

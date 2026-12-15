@@ -112,7 +112,7 @@ function project(leg:StellarLeg):Chart{
     labels.push({id:'sol',p:[a[0]+(156*along-72*normal)/span,a[1]-(72*along+156*normal)/span],dy:-17})
   }
   return {
-    kind:'long',a,b,scale,bar:leg.length>=1000*lightYear?1000*lightYear:leg.to==='arcturus'?5*lightYear:leg.length>=lightYear?lightYear:2000*AU,
+    kind:'long',a,b,scale,bar:leg.length>=1000*lightYear?1000*lightYear:leg.to==='galactic'?10*lightYear:leg.to==='arcturus'?5*lightYear:leg.length>=lightYear?lightYear:2000*AU,
     paths:[],labels
   }
 }

@@ -6,6 +6,7 @@ import {halfH, mix, rad, smooth, TAU, timeAtRange, track, V, type Track} from '.
 import type {Language} from './language.ts'
 
 import {AU,lightYear,binaryLY,proximaLY,barnardLegLY,siriusLegLY,arcturusLegLY,cygnusLegLY,casLegLY,crabLegLY,eagleLegLY,wrLegLY,archesLegLY,eccentricAnomaly} from './astrometry.ts'
+import {centreDeparture,centreDurations,centreLegLY,centreRanges,centreStops,centreWindows} from './galactic.ts'
 import {archesDeparture,archesRanges,archesStops} from './arches.ts'
 import {wrArrival,wrDeparture,wrRanges,wrStops} from './wr104.ts'
 import {eagleDeparture,eagleRanges,eagleStops} from './eagle.ts'
@@ -19,25 +20,25 @@ export {AU,C,lightYear,proximaLY,binaryLY,eccentricAnomaly} from './astrometry.t
 export const centauriKeys={
   crossing:785,deepSpace:798,proximaFlight:800,proxima:850,proximaD:895,proximaB:933,rigil:999,toliman:1043,triad:1067
 }
-export const stops={...playbackStops(centauriKeys),...barnardStops,...siriusStops,...giantStops,...cygnusStops,...casStops,...crabStops,...eagleStops,...wrStops,...archesStops}
+export const stops={...playbackStops(centauriKeys),...barnardStops,...siriusStops,...giantStops,...cygnusStops,...casStops,...crabStops,...eagleStops,...wrStops,...archesStops,...centreStops}
 export const horizon=stops.crossing
-export const flightEnd=stops.interstellar+24
+export const flightEnd=stops.finale
 export const starIds=['rigil','toliman','proxima'] as const
 export const worldIds=['proximaD','proximaB'] as const
 export type StarId=typeof starIds[number]
 export type ExoId=typeof worldIds[number]
 export type Target=StarId|ExoId
-export type StellarTarget=Target|BarnardTarget|SiriusId|'arcturus'|'cygnus'|'hde'|'x1'|'cassiopeia'|'neutron'|'crab'|'eagle'|'wr104'|'arches'
+export type StellarTarget=Target|BarnardTarget|SiriusId|'arcturus'|'cygnus'|'hde'|'x1'|'cassiopeia'|'neutron'|'crab'|'eagle'|'wr104'|'arches'|'galactic'
 export type Origin=StellarTarget|'sol'|'centauri'|'sirius'|'casWeb'
 export const targetNames:Record<Language,Record<Origin,string>>={
   zh:{sol:'太阳系',proxima:'比邻星',proximaD:'比邻星 d',proximaB:'比邻星 b',rigil:'南门二 A',toliman:'南门二 B',
     centauri:'南门二',barnard:'巴纳德星',barnardD:'巴纳德星 d',barnardB:'巴纳德星 b',barnardC:'巴纳德星 c',barnardE:'巴纳德星 e',
     siriusA:'天狼星 A',siriusB:'天狼星 B',sirius:'天狼星',arcturus:'大角星',
-    cygnus:'天鹅座 X-1',hde:'HDE 226868',x1:'黑洞',cassiopeia:'仙后座 A',casWeb:'内腔丝网',neutron:'中子星',crab:'蟹状星云脉冲星',eagle:'鹰状星云',wr104:'WR 104',arches:'拱门星团'},
+    cygnus:'天鹅座 X-1',hde:'HDE 226868',x1:'黑洞',cassiopeia:'仙后座 A',casWeb:'内腔丝网',neutron:'中子星',crab:'蟹状星云脉冲星',eagle:'鹰状星云',wr104:'WR 104',arches:'拱门星团',galactic:'银心云带'},
   en:{sol:'Sun',proxima:'Proxima',proximaD:'Proxima d',proximaB:'Proxima b',rigil:'α Cen A',toliman:'α Cen B',
     centauri:'α Centauri',barnard:'Barnard’s Star',barnardD:'Barnard d',barnardB:'Barnard b',barnardC:'Barnard c',barnardE:'Barnard e',
     siriusA:'Sirius A',siriusB:'Sirius B',sirius:'Sirius',arcturus:'Arcturus',
-    cygnus:'Cygnus X-1',hde:'HDE 226868',x1:'Black hole',cassiopeia:'Cassiopeia A',casWeb:'Inner web',neutron:'Neutron star',crab:'Crab Pulsar',eagle:'Eagle Nebula',wr104:'WR 104',arches:'Arches Cluster'}
+    cygnus:'Cygnus X-1',hde:'HDE 226868',x1:'Black hole',cassiopeia:'Cassiopeia A',casWeb:'Inner web',neutron:'Neutron star',crab:'Crab Pulsar',eagle:'Eagle Nebula',wr104:'WR 104',arches:'Arches Cluster',galactic:'CMZ'}
 }
 // Akeson et al. (2021), Tables 8 and 10. Eccentric anomaly from mean
 // anomaly. Both the plotted binary and the route use this same solution.
@@ -70,7 +71,7 @@ export const planets={
 }
 export const radii:Record<StellarTarget,number>={
   ...siriusRadius,arcturus:giantRadius,hde:hdeRadius,cygnus:hdeRadius,x1:shadowImpact,
-  cassiopeia:remnant.shell*lightYear,neutron:cco.impact,crab:pulsar.impact,eagle:0,wr104:0,arches:0,
+  cassiopeia:remnant.shell*lightYear,neutron:cco.impact,crab:pulsar.impact,eagle:0,wr104:0,arches:0,galactic:0,
   proxima:695700*stars.proxima.radius,rigil:695700*stars.rigil.radius,toliman:695700*stars.toliman.radius,
   proximaB:planets.proximaB.modelRadius,
   barnard:695700*stars.barnard.radius,barnardD:planets.barnardD.modelRadius,barnardB:planets.barnardB.modelRadius,
@@ -85,7 +86,7 @@ export const orbitPoints={
   proximaB:V(Math.cos(localAngle),Math.sin(localAngle),0).multiplyScalar(planets.proximaB.axis*AU)
 }
 export const localGap=orbitPoints.proximaB.distanceTo(orbitPoints.proximaD)
-const distanceForDisc=(id:StellarTarget,diameter:number)=>id==='wr104'?wrArrival:id==='eagle'||id==='arches'?AU:radii[id]*Math.hypot(1,1/(halfH*diameter))
+const distanceForDisc=(id:StellarTarget,diameter:number)=>id==='wr104'?wrArrival:id==='eagle'||id==='arches'||id==='galactic'?AU:radii[id]*Math.hypot(1,1/(halfH*diameter))
 export const discAtRange=(id:StellarTarget,km:number)=>1/(halfH*Math.sqrt(Math.max(1e-6,(km/radii[id])**2-1)))
 
 const pace:Partial<Record<Origin,{enter:number,leave:number}>>={...barnardPace,...siriusPace,arcturus:giantPace,...approachRates,...casPace,crab:crabPace}
@@ -101,7 +102,7 @@ export function logRangeRate(d:number,speed:number){
 // after the scale chart has receded.
 function leg(from:Origin,to:StellarTarget,start:number,length:number,exit:number,enter:number,simulation=false){
   const end=stops[to]
-  const departure=to==='arches'?archesDeparture:to==='wr104'?wrDeparture:to==='eagle'?eagleDeparture:to==='crab'?crabDeparture:null
+  const departure=to==='galactic'?centreDeparture:to==='arches'?archesDeparture:to==='wr104'?wrDeparture:to==='eagle'?eagleDeparture:to==='crab'?crabDeparture:null
   const first=departure?departure.advance*lightYear/length:from==='cygnus'?casDeparture.advance/casLegLY:from==='casWeb'?0:from==='sirius'?giantFirst:from==='arcturus'?.016/cygnusLegLY:from==='hde'?1-transferStart:
     (from==='sol'||from==='centauri'||!exit?173*AU:distanceForDisc(from,exit))/length
   const last=1-distanceForDisc(to,enter)/length
@@ -113,7 +114,7 @@ function leg(from:Origin,to:StellarTarget,start:number,length:number,exit:number
   // The odds domain keeps sub-AU targets continuous across light-years.
   // Hold a broad, almost linear middle on the longest leg. The first
   // turn and the final approach get their own decades of range.
-  const path:Track=to==='arches'?archesRanges:to==='wr104'?wrRanges:to==='eagle'?eagleRanges:to==='crab'?crabRanges:to==='cassiopeia'?[
+  const path:Track=to==='galactic'?centreRanges:to==='arches'?archesRanges:to==='wr104'?wrRanges:to==='eagle'?eagleRanges:to==='crab'?crabRanges:to==='cassiopeia'?[
     [0,lo],[.048,-9.6],[.105,-6.82],[.17,-4.27],[.26,logit(.096)],
     [.387,logit(.33)],[.513,logit(.618)],[.62,logit(.824)],
     [.737,logit(.929)],[.838,3.25],[.922,3.735],[.968,4.02],[1,hi]
@@ -166,17 +167,18 @@ export const stellarLegs=[
   leg('cassiopeia','crab',stops.crabFlight,crabLegLY*lightYear,0,crabArrival),
   leg('crab','eagle',stops.eagleFlight,eagleLegLY*lightYear,0,0),
   leg('eagle','wr104',stops.wrFlight,wrLegLY*lightYear,0,0),
-  leg('wr104','arches',stops.archesFlight,archesLegLY*lightYear,0,0)
+  leg('wr104','arches',stops.archesFlight,archesLegLY*lightYear,0,0),
+  leg('arches','galactic',stops.centreFlight,centreLegLY*lightYear,0,0,true)
 ]
 export type StellarLeg=typeof stellarLegs[number]
 const overview:Partial<Record<StellarTarget,number>>={
-  toliman:stops.triad,barnardE:stops.quartet,siriusB:stops.siriusPair,arcturus:stops.arcturus+58,eagle:stops.eagle+27,wr104:stops.wr104+39,arches:stops.arches+36,
+  toliman:stops.triad,barnardE:stops.quartet,siriusB:stops.siriusPair,arcturus:stops.arcturus+58,eagle:stops.eagle+27,wr104:stops.wr104+39,arches:stops.arches+36,galactic:stops.galactic+centreDurations.galactic,
   cygnus:stops.cygnus+25,x1:stops.x1+38,cassiopeia:stops.cassiopeia+31,neutron:stops.neutron+34,crab:stops.crab+31
 }
 const visits=stellarLegs.map((l,i)=>({
   id:l.to,start:l.end,end:overview[l.to]??stellarLegs[i+1].start,stellar:true as const
 }))
-export const stellarWindows=[...visits,
+export const stellarWindows=[...visits,...centreWindows,
   {id:'triad' as const,start:stops.triad,end:stops.triad+13.9,stellar:true as const},
   {id:'quartet' as const,start:stops.quartet,end:stops.quartet+13.9,stellar:true as const},
   {id:'hde' as const,start:stops.hde,end:stops.hde+39,stellar:true as const},
@@ -217,7 +219,7 @@ export function stellarTransit(sec:number){
   if(!leg)return null
   const u=(stellarKeyTime(sec)-leg.keyStart)/leg.seconds
   const odds=Math.exp(track(u,leg.path,leg.slopes)[0])
-  const radial=leg.to==='neutron'||leg.to==='crab'||leg.to==='eagle'||leg.to==='wr104'||leg.to==='arches'
+  const radial=leg.to==='neutron'||leg.to==='crab'||leg.to==='eagle'||leg.to==='wr104'||leg.to==='arches'||leg.to==='galactic'
   const f=radial?1-1/odds:odds/(1+odds)
   return {leg,u,f,fromKm:f*leg.length,toKm:leg.length/(radial?odds:1+odds),
     surge:smooth(0,.31,u)*smooth(1,.64,u)}

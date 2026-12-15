@@ -6,7 +6,7 @@ import {missionNotes} from './missionNotes'
 import {chapters,chapterLabel,chapterTitle,route,duration,stamp,two,type Chapter} from './mission'
 import {boundaryAU,flightPlan,siteNames} from './voyage'
 import {targetNames} from './centauri'
-import {archesClassicStart,casClassicStart,crabClassicStart,cygnusClassicStart,eagleClassicStart,wrClassicStart,longApproaches} from './approach'
+import {galacticClassicStart,archesClassicStart,casClassicStart,crabClassicStart,cygnusClassicStart,eagleClassicStart,wrClassicStart} from './approach'
 import {referenceDate} from './epoch'
 import {lengthText,lightText} from './navigation'
 
@@ -74,7 +74,44 @@ function planet(id:string):string{
   if(id==='crossing'||id==='triad')return '<span class="triple" aria-hidden="true"><i></i><i></i><i></i></span>'
   if(['rigil','toliman','proxima'].includes(id))return '<span class="star-icon '+id+'">'+planet('sun')+'</span>'
   if(id==='proximaD'||id==='proximaB')return '<img src="'+asset('planets/proxima-'+id.slice(-1).toLowerCase()+'.png')+'" alt="" draggable="false" />'
-  if(id==='interstellar')return '<span class="distant-star"><i></i></span>'
+  // Keep the central object out of the opening screen and chapter picker.
+  if(id==='toGalactic')return `<svg class="centre-icon" aria-hidden="true" viewBox="0 0 56 56">
+    <g transform="rotate(-34 28 28)" stroke-linecap="round">
+      <ellipse cx="28" cy="28" rx="29" ry="13" fill="#eda171" opacity=".22"/>
+      <path d="M2 29C5 13 46 8 46 23S13 41 13 29 37 20 36 26 25 35 25 29" fill="none" stroke="#ffc587" stroke-width="3.5"/>
+      <path d="M55 26C51 43 13 48 10 34S42 14 43 27 20 37 20 30 31 21 31 27" fill="none" stroke="#bae3ff" stroke-width="2.4"/>
+      <ellipse cx="28" cy="28" rx="9" ry="5" fill="#ffedd0"/>
+    </g><path d="m28 15 2 11 10 2-10 2-2 11-2-11-10-2 10-2Z" fill="#fff"/>
+  </svg>`
+  if(id==='galactic')return `<svg class="centre-icon" aria-hidden="true" viewBox="0 0 56 56">
+    <circle cx="28" cy="28" r="24" fill="#362f4d"/>
+    <path d="M5 28Q13 13 25 16L31 12 38 14 40 9Q49 14 51 22L42 34 20 42 7 38Z" fill="#8cb6de" opacity=".7"/>
+    <path d="M5 32 15 28 18 22 22 29 28 25 34 14 39 22 44 26 50 24Q52 47 28 51 10 49 5 32Z" fill="#632e2b"/>
+    <path d="M5 33 15 28 18 22 22 29 28 25 34 14 39 22 44 26 50 24M12 41 25 37 29 31 35 36 48 32" stroke="#ffbe7c" stroke-width="2.1" fill="none"/>
+    <path d="m25 6 1.5 7.5L34 15l-7.5 1.5L25 24l-1.5-7.5L16 15l7.5-1.5Z" fill="#fff4dc"/>
+  </svg>`
+  if(id==='nuclear')return `<svg class="centre-icon" aria-hidden="true" viewBox="0 0 56 56">
+    <g transform="rotate(-16 28 28)" fill="#ffaf60">
+      <ellipse cx="28" cy="28" rx="26" ry="18" opacity=".16"/><ellipse cx="28" cy="28" rx="18" ry="12" opacity=".34"/>
+      <path d="M6 30h0m5-9h0m8-6h0m20-1h0m8 6h0m3 8h0m-8 12h0m-13 4h0m-7-2h0m-9-7h0m13-16h0m9 1h0m-15 3h0m17 11h0m-7 2h0m-8-2h0" stroke="#ffcb90" stroke-linecap="round" stroke-width="3"/>
+    </g>
+    <path fill="#fff5dd" d="m28 12 2.4 13.5L43 28l-12.6 2.5L28 44l-2.4-13.5L13 28l12.6-2.5Z"/>
+    <path fill="#b3e4ff" d="m43 8 1.5 6.5L51 16l-6.5 1.5L43 24l-1.5-6.5L35 16l6.5-1.5ZM12 31l1 5 5 1-5 1-1 5-1-5-5-1 5-1Z"/>
+  </svg>`
+  if(id==='minispiral')return `<svg class="centre-icon" aria-hidden="true" viewBox="0 0 56 56" fill="none" stroke-linecap="round">
+    <path d="M20 5C15 20 32 15 29 30Q27 36 21 35" stroke="#77d6ff" stroke-width="4"/>
+    <path d="M4 23C14 31 22 24 29 30L33 37M31 6C48 12 55 39 38 46Q25 52 17 46" stroke="#f89d71" stroke-width="4"/>
+    <path d="M24 4C17 16 37 18 31 32M6 24Q11 28 25 29L32 32M35 7C57 23 48 48 28 46" stroke="#ffe9c5" stroke-width="1.45"/>
+  </svg>`
+  if(id==='sStars')return `<svg class="centre-icon" aria-hidden="true" viewBox="0 0 56 56">
+    <g fill="none" stroke-width="2">
+      <ellipse cx="22" cy="32" rx="20" ry="8" transform="rotate(-36 22 32)" stroke="#9fd9ff"/>
+      <ellipse cx="34" cy="21" rx="8" ry="18" transform="rotate(38 34 21)" stroke="#ffbd74"/>
+      <ellipse cx="34" cy="35" rx="18" ry="7" transform="rotate(54 34 35)" stroke="#698ad6"/>
+    </g>
+    <path fill="#e5f7ff" d="m12 26 1.8 9.2L23 37l-9.2 1.8L12 48l-1.8-9.2L1 37l9.2-1.8Z"/>
+    <circle cx="42" cy="9" r="3" fill="#fff2cc"/><circle cx="39" cy="48" r="2.6" fill="#99ceff"/>
+  </svg>`
   if(id==='heliosphere')return '<span class="bubble"></span>'
   if(id==='beyond')return `<svg class="voyager-mark" viewBox="0 0 48 48" aria-hidden="true">
     <g fill="#bacfe8"><circle cx="9" cy="27" r="1.3"/><circle cx="32" cy="10" r="1.2"/>
@@ -109,25 +146,21 @@ const classics=[
   {id:'crab',start:crabClassicStart,name:'crabFlight',play:'playCrab'},
   {id:'eagle',start:eagleClassicStart,name:'eagleFlight',play:'playEagle'},
   {id:'wr104',start:wrClassicStart,name:'wrFlight',play:'playWR'},
-  {id:'arches',start:archesClassicStart,name:'archesFlight',play:'playArches'}
+  {id:'arches',start:archesClassicStart,name:'archesFlight',play:'playArches'},
+  {id:'galactic',start:galacticClassicStart,name:'galacticFlight',play:'playGalactic'}
 ] as const
-function classicRuntime(start:number,skip:boolean){
-  let remaining=duration-start
-  if(skip)for(const leg of longApproaches)remaining-=Math.max(0,leg.landing-Math.max(start,leg.start))
-  return stamp(Math.round(remaining))
-}
+// Use the player's clock for the first frame, keeping the full-precision
+// seek position even when the route reaches its entry between seconds.
 const classicButtons=classics.map(({id,start,name,play})=>{
-  return `<button type="button" class="classic-flight" data-classic="${id}" data-start="${start}" ${label(play)}>
-    <span class="classic-mark" aria-hidden="true">${planet(id)}</span>
-    ${text(name)}<span class="classic-length">${classicRuntime(start,false)}</span>
+  return `<button type="button" class="classic-flight" data-classic="${id}" data-start="${start}" ${label(play)} aria-describedby="start-${id}">
+    <span class="classic-mark" aria-hidden="true">${planet(id==='galactic'?'toGalactic':id)}</span>
+    ${text(name)}
+    <span class="classic-start" id="start-${id}">${text('startAt')} <span class="classic-time">${stamp(start)}</span></span>
     <span class="classic-play" aria-hidden="true">${icon('play')}</span>
   </button>`
 }).join('')
 export function showSkipping(root:HTMLElement,skip:boolean){
   root.querySelector('#skip-light-years')!.setAttribute('aria-checked',String(skip))
-  root.querySelectorAll<HTMLElement>('[data-classic]').forEach(button=>{
-    button.querySelector('.classic-length')!.textContent=classicRuntime(Number(button.dataset.start),skip)
-  })
 }
 function control(id:string,name:string,key:Message,cls=''){
   return `<button type="button" id="${id}" class="control ${cls}" ${tip(key)}>${icon(name)}</button>`
@@ -160,12 +193,12 @@ export function updateEncounterEntry(now:number,language:Language){
 // each compact object, and only the region before the surprise encounter.
 type FlightLeg=typeof flightPlan[number]
 const promptNames:Record<Language,Partial<Record<FlightLeg['to'],string>>>={
-  zh:{voyager:'日球层外',wr104:'WR 104 风车星云',x1:'天鹅座 X-1 黑洞',neutron:'仙后座 A 中子星'},
+  zh:{galactic:'银河系中心',voyager:'日球层外',wr104:'WR 104 风车星云',x1:'天鹅座 X-1 黑洞',neutron:'仙后座 A 中子星'},
   en:{
     moon:'the Moon',sun:'the Sun',heliosphere:'the heliopause',voyager:'interstellar space',
     proxima:'Proxima Centauri',rigil:'Alpha Centauri A',toliman:'Alpha Centauri B',
     x1:'the Cygnus X-1 black hole',neutron:'the Cassiopeia A neutron star',
-    crab:'the Crab Pulsar',eagle:'the Eagle Nebula',wr104:'WR 104',arches:'the Arches Cluster'
+    crab:'the Crab Pulsar',eagle:'the Eagle Nebula',wr104:'WR 104',arches:'the Arches Cluster',galactic:'the Galactic center'
   }
 }
 export function flightQuestion(leg:FlightLeg,language:Language){
@@ -180,7 +213,7 @@ export function flightQuestion(leg:FlightLeg,language:Language){
 
 const markers=chapters.slice(1).map(c=>'<i style="left:'+c.start*100/duration+'%"></i>').join('')
 const listing=chapters.map((_,i)=>`<button class="entry" type="button" data-to="${i}"></button>`).join('')
-const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':l.to==='cygnus'?'<p class="cygnus-epoch epoch"></p>':l.to==='cassiopeia'?'<p class="cas-epoch epoch"></p>':l.to==='crab'?'<p class="crab-epoch epoch"></p>':l.to==='eagle'?'<p class="eagle-epoch epoch"></p>':l.to==='wr104'?'<p class="wr-epoch epoch"></p>':l.to==='arches'?'<p class="arches-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
+const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':l.to==='cygnus'?'<p class="cygnus-epoch epoch"></p>':l.to==='cassiopeia'?'<p class="cas-epoch epoch"></p>':l.to==='crab'?'<p class="crab-epoch epoch"></p>':l.to==='eagle'?'<p class="eagle-epoch epoch"></p>':l.to==='wr104'?'<p class="wr-epoch epoch"></p>':l.to==='arches'?'<p class="arches-epoch epoch"></p>':l.to==='galactic'?'<p class="centre-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
     <span class="seq">${two(i+1)}</span>
     <span class="dest"></span>
     <span class="chapter-time">${stamp(l.start)}</span>${icon('play')}
@@ -239,6 +272,7 @@ export function translateInterface(root:HTMLElement,language:Language,now:number
   root.querySelector('.arcturus-epoch')!.textContent=en?'Arcturus · Red giant in Boötes':'大角星 · 牧夫座的红巨星'
   root.querySelector('.cygnus-epoch')!.textContent=en?'Cygnus X-1 · X-ray binary':'天鹅座 X-1 · X 射线双星'
   root.querySelector('.crab-epoch')!.textContent=en?'Crab Nebula · Pulsar wind':'蟹状星云 · 脉冲星风'
+  root.querySelector('.centre-epoch')!.textContent=en?'Galactic center · The central clouds':'银河系中心 · 中央分子区'
   root.querySelector('.arches-epoch')!.textContent=en?'Arches Cluster · Near the Galactic center':'拱门星团 · 银心附近的年轻星团'
   root.querySelector('.wr-epoch')!.textContent=en?'WR 104 · Pinwheel Nebula':'WR 104 · 风车星云'
   root.querySelector('.eagle-epoch')!.textContent=en?'Eagle Nebula · Pillars of Creation':'鹰状星云 · 创生之柱'

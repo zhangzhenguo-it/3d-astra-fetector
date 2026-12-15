@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {wrClassicStart,skipInvitation} from '../src/approach.ts'
 import {AU,eaglePosition,lightYear,wrLegLY,wrLY,wrNorth,wrPosition,wrWest} from '../src/astrometry.ts'
-import {flightEnd,stellarLegs,stellarTransit,stops} from '../src/centauri.ts'
+import {stellarLegs,stellarTransit,stops} from '../src/centauri.ts'
 import {eagleFraming,eagleViews} from '../src/eagleView.ts'
 import {halfH,rad,TAU,V} from '../src/math.ts'
 import {testSurveyLayout} from './test-survey-layout.mjs'
@@ -23,7 +23,6 @@ export function testWRGeometry(){
   near(begin,3811)
   near(arrival-begin,86)
   near(stops.toArches-arrival,700)
-  near(flightEnd-stops.interstellar,24)
   near(arrival-wrClassicStart,38)
   near(wrLY,8414.8345,.001)
   near(eaglePosition.angleTo(wrPosition)/rad,10.56455,.0001)

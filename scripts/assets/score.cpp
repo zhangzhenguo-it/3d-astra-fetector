@@ -544,6 +544,7 @@ void voyager(){
 #include "eagle-score.hpp"
 #include "wr104-score.hpp"
 #include "arches-score.hpp"
+#include "galactic-score.hpp"
 
 // Eight delay lines coupled by a Householder reflection. Damping, slight
 // modulation and different prime-length paths give the score a long tail.
@@ -619,7 +620,7 @@ int main(){
   // Preserve the solo and Voyager noise streams when the solar coda changes.
   state=0x72687665;melody();
   state=0xcb9c56ec;voyager();centauri();
-  barnard();sirius();arcturus();cygnus();cassiopeia();crab();eagle();pinwheel();arches();
+  barnard();sirius();arcturus();cygnus();cassiopeia();crab();eagle();pinwheel();arches();galactic();
   fprintf(stderr,"Rendering hall...\n");hall();
   fprintf(stderr,"Mastering...\n");master();
 }

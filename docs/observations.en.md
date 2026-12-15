@@ -241,3 +241,29 @@ At 59:45 the reference source M16ES-2 comes from a [Chandra study](https://arxiv
 **86:15 to 89:09 · Colliding winds.** The primary’s terminal wind speed is about 1,325 km/s. The study assumed 2,200 km/s for the secondary. Subtracting the mean radii from the center-to-center distance gives the estimated gaps at periastron and apastron. Both winds may still be accelerating in the gap. The local shock geometry is illustrative. The roughly 60 million degrees refer to the [hot gas Chandra detected around the cluster](https://chandra.harvard.edu/photo/2001/arches/arches_hand.pdf). Blue represents X-ray emission in the composite.
 
 **89:09 to 91:05 · The Arched Filaments and the view back.** Ultraviolet radiation ionizes hydrogen on the molecular cloud surfaces and heats dust. The projected dimensions of an individual filament, about 16 × 3.2 pc or 52 × 10 light-years, come from the [infrared model by Hankins et al.](https://arxiv.org/abs/1702.04345). The depth of the clouds relative to the cluster remains uncertain.
+
+## The Galactic center
+
+### 92:05　Central Molecular Zone
+
+[ALMA’s ACES survey](https://www.eso.org/public/news/eso2603/) spans more than 650 light-years. Astra travels through a small part of this region. The [2026 composite image](https://www.eso.org/public/images/eso2603a/) lists SO at 3.019 mm, SiO at 3.452 mm, CS at 3.06 mm and HC₃N at 2.996 mm. These molecular lines trace cold filaments and dense knots. The film combines dust extinction and local illumination in representative colors. The gap and the stellar nursery have illustrative shapes.
+
+### 95:15　Nuclear Star Cluster
+
+[Hubble’s infrared mosaic](https://science.nasa.gov/asset/hubble/milky-way-nuclear-star-cluster/) resolves over half a million stars across a field about 50 light-years wide. Many fainter members remain unseen. [Schödel and colleagues](https://arxiv.org/abs/1403.6657) estimate a cluster mass of about 25 million Suns and a projected half-light radius of 4.2 ± 0.4 parsecs, or 13.7 ± 1.3 light-years. The flyby uses a model red giant to show convection. The assumed radius of 0.742 AU and effective temperature of 3,500 K determine its luminosity through the Stefan–Boltzmann law.
+
+### 98:35　Minispiral
+
+[ALMA hydrogen recombination lines](https://arxiv.org/abs/1608.08714) trace ionized streams in Sagittarius A West. The model uses orbital fits from [Zhao et al. (2009), Table 5](https://lweb.cfa.harvard.edu/~jzhao/pubs/apj_699_1_186.pdf). In order, the Northern Arm, Eastern Arm and Western Arc have fitted semimajor axes of 0.99, 1.40 and 1.11 parsecs and eccentricities of 0.83, 0.82 and 0.20. Node angles are measured from east on the sky. Only part of each orbit is visible. The inner reaches of the Northern and Eastern Arms overlap in projection to form the Bar. Pressure, magnetic fields and stellar winds also affect the gas.
+
+[Webb MIRI spectroscopy](https://arxiv.org/abs/2605.13995) separates the Northern Arm from the Bar in the central 0.1 parsec and finds higher ionization in the Northern Arm. Line-of-sight speeds can reach hundreds of kilometers per second. Colors, local density, shocks and the rate of flow illustrate the structure in three dimensions.
+
+### 102:55　S stars and Sagittarius A*
+
+The [joint GRAVITY solution](https://arxiv.org/abs/2112.07478) gives orbital elements for S2, S29, S38 and S55, a central mass of 4.297 million Suns and a distance of 8,277 parsecs. Eighteen other orbits come from [Gillessen et al. (2017), Table 3](https://iopscience.iop.org/article/10.3847/1538-4357/aa5c41). The [model](../src/galacticOrbits.ts) calculates periods in one potential, solves Kepler’s equation and adds first-order Schwarzschild precession. The redshift display isolates the central gravitational contribution for light received at infinity.
+
+- From 103:53 to 104:57 S2 completes a 16.04-year orbit. At 104:25 it passes within 119.5 AU of the focus at about 7,752 km/s. The model advances the pericenter by 12.2 arcminutes per orbit. The horizontal axis on the speed plot follows playback time.
+- S29 reaches pericenter at 104:47. Its panel quotes the [2021 ESO release](https://www.eso.org/public/news/eso2119/), about 90 AU at 8,740 km/s. The joint four-star fit used to animate the orbit gives about 101 AU and 8,621 km/s.
+- At 105:23 S301 passes the focus. The [2026 GRAVITY+ study](https://www.nature.com/articles/s41586-026-10894-w) gives two possible orbital orientations. The film adopts the second fit in Extended Data Table 2 to project a 2031 passage at about 12.1 AU and 25,000 km/s. See [ESO’s account](https://www.eso.org/public/news/eso2612/).
+- Sagittarius A* appears by name at 106:15. In the nonrotating model the Schwarzschild radius is about 12.7 million kilometers and the critical impact parameter is 3√3 GM/c². Light bending makes the shadow appear larger than the horizon. The [first Event Horizon Telescope image](https://www.eso.org/public/images/eso2208-eht-mwa/) uses 1.3 mm data from 2017 and gives an [emission ring diameter](https://doi.org/10.3847/2041-8213/ac6674) of 51.8 ± 2.3 microarcseconds.
+- A flare peaks at 109:10. [Webb’s NIRCam observations at 2.1 and 4.8 microns](https://science.nasa.gov/asset/webb/infrared-flickers-and-flares-from-sagittarius-a/) recorded frequent flickering and flares. Magnetic reconnection is one possible mechanism. The three-dimensional plasma, viewpoint, flow rate and evolution of the flare are artistic interpretations.

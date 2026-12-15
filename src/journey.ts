@@ -5,6 +5,8 @@ import { SiriusScene } from './siriusScene'
 import { ArcturusScene } from './arcturusScene'
 import { CrabScene } from './crabScene'
 import { crabStops } from './crab'
+import { GalacticScene } from './galacticScene'
+import { centreStops } from './galactic'
 import { ArchesScene } from './archesScene'
 import { archesStops } from './arches'
 import { WRScene } from './wr104Scene'
@@ -61,6 +63,7 @@ export class Journey {
   eagle?:EagleScene
   wr?:WRScene
   arches?:ArchesScene
+  galactic?:GalacticScene
   frontier?:Frontier
   voyager?:Voyager
   eruption:Eruption
@@ -83,6 +86,7 @@ export class Journey {
     return (t+ahead>=171&&t<230)||(t+ahead>=299&&t<311)||(t+ahead>=426&&t<461)
   }
   ready(sec:number){
+    if(sec>=archesStops.toGalactic)return !!this.galactic?.loaded&&(sec>=centreStops.centreFlight||!!this.arches?.loaded)
     if(sec>=wrStops.toArches)return !!this.arches?.loaded&&(sec>=archesStops.archesFlight||!!this.wr?.loaded)
     if(sec>=eagleStops.toWR104)return !!this.wr?.loaded&&(sec>=wrStops.wrFlight||!!this.eagle?.loaded)
     if(sec>=eagleStops.eagleFlight)return !!this.eagle?.loaded&&(sec>=eagleStops.eagleFlight+16||!!this.crab?.loaded)
@@ -172,9 +176,13 @@ export class Journey {
       this.wr??=new WRScene(this.stage,sec<eagleStops.toWR104)
       promises.push(this.wr.ready)
     }
-    if(sec+lookAhead>=wrStops.toArches){
+    if(sec+lookAhead>=wrStops.toArches&&sec<centreStops.centreFlight){
       this.arches??=new ArchesScene(this.stage,sec<wrStops.toArches)
       promises.push(this.arches.ready)
+    }
+    if(sec+lookAhead>=archesStops.toGalactic){
+      this.galactic??=new GalacticScene(this.stage,sec<archesStops.toGalactic)
+      promises.push(this.galactic.ready)
     }
     await Promise.all(promises)
   }
@@ -184,7 +192,8 @@ export class Journey {
     if(sec<crabStops.crabFlight-25||sec>eagleStops.eagleFlight+20)this.crab?.layers.release()
     if(sec<eagleStops.eagleFlight-25||sec>wrStops.wrFlight+5)this.eagle?.layers.release()
     if(sec<eagleStops.toWR104-25||sec>archesStops.archesFlight+5)this.wr?.layers.release()
-    if(sec<wrStops.toArches-25)this.arches?.layers.release()
+    if(sec<wrStops.toArches-25||sec>centreStops.centreFlight+5)this.arches?.layers.release()
+    if(sec<archesStops.toGalactic-25)this.galactic?.layers.release()
     const t=solarCameraTime(sec)
     // Keep meshes and compiled materials across seeks. Deleting programs while
     // the driver is linking them can invalidate an in-flight shader query.
@@ -198,6 +207,7 @@ export class Journey {
     }
   }
   hide(){
+    if(this.galactic)this.galactic.root.visible=false
     if(this.arches)this.arches.root.visible=false
     if(this.wr)this.wr.root.visible=false
     if(this.eagle)this.eagle.root.visible=false
@@ -222,6 +232,7 @@ export class Journey {
     return lightDir(az,el)
   }
   draw(sec:number){
+    if(sec>=archesStops.toGalactic)return this.galactic!.draw(sec)
     if(sec>=wrStops.toArches)return this.arches!.draw(sec)
     if(sec>=eagleStops.toWR104)return this.wr!.draw(sec)
     if(sec>=eagleStops.eagleFlight)return this.eagle!.draw(sec)

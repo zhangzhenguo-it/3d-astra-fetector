@@ -3,7 +3,7 @@
 void arches(){
   const float t=archesTime,r=archesRimTime,c=archesCoreTime,b=archesF2Time,
     o=archesBlueTime,w=archesWolfTime,e=archesOrbitTime,f=archesFrontTime,
-    h=archesHotTime,g=archesChorusTime,m=archesArcsTime,v=archesVistaTime,z=interstellarTime;
+    h=archesHotTime,g=archesChorusTime,m=archesArcsTime,v=archesVistaTime,z=toGalacticTime;
   const Cue bars[]={
     {toArchesTime+19,D5,.32f},{t-131,B9,.28f},{t-118,Bm,.29f},{t-104,Es,.26f},
     {t-91,Em,.32f},{t-78,C9,.34f},{t-66,G9,.4f},{t-55,Dg,.47f},

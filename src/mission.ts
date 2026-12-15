@@ -1,6 +1,7 @@
 import type {Language} from './language.ts'
 import {chapterTime,duration,flightPlan,orbitStart,screenTime,voyagerStart,lookbackStart} from './voyage.ts'
 import {stops,stellarLegs} from './centauri.ts'
+import {centralObject,centreChapters,centreCues,revealTime} from './galacticStory.ts'
 import {archesChapters,archesCues} from './archesStory.ts'
 import {wrChapters,wrCues} from './wr104Story.ts'
 import {eagleChapters,eagleCues} from './eagleStory.ts'
@@ -253,9 +254,7 @@ function chapter([at,id,title,english,[brief,briefEn],[observation,observationEn
 export const chapters=[
   ...itinerary.map(item=>chapter(item,Math.round(chapterTime(item[1],item[0])*1000)/1000)),
   ...nextSystem.map(item=>chapter(item)),...eagleChapters,...wrChapters,...archesChapters,
-  chapter([stops.interstellar,'interstellar','星际空间','Interstellar space',
-    ['拱门星团在身后渐渐隐入银河。','The Arches Cluster fades into the Milky Way behind us.'],
-    ['Astra 号继续飞向银河系深处。','Astra flies deeper into the Milky Way.']])
+  ...centreChapters
 ]
 export const chapterAt=(time:number)=>{
   let i=0
@@ -268,6 +267,7 @@ export const observationEnd=(i:number)=>{
   const id=chapters[i].id
   const leg=id==='crossing'?stellarLegs[0]:id==='toBarnard'?stellarLegs.find(l=>l.to==='barnard'):
     id==='toSirius'?stellarLegs.find(l=>l.to==='siriusA'):id==='toArcturus'?stellarLegs.find(l=>l.to==='arcturus'):
+    id==='toGalactic'?stellarLegs.find(l=>l.to==='galactic'):
     id==='toArches'?stellarLegs.find(l=>l.to==='arches'):
     id==='toWR104'?stellarLegs.find(l=>l.to==='wr104'):
     id==='toEagle'?stellarLegs.find(l=>l.to==='eagle'):
@@ -288,6 +288,11 @@ const beyond={id:'beyond',title:'日球层外',english:'Beyond the heliopause'}
 export function chapterLabel(ch:Chapter,now:number){
   return ch.id==='voyager'&&now<voyagerStart?beyond:ch
 }
+// The in-shot heading changes within the fourth chapter. The chapter
+// picker and rail retain the name of the opening S-star shot.
+export function shotHeading(ch:Chapter,time:number){
+  return ch.id==='sStars'&&time>=revealTime?centralObject:ch
+}
 export function chapterTitle(ch:Pick<Chapter,'title'|'english'>,language:Language){
   return language==='en'?ch.english:ch.title
 }
@@ -300,7 +305,7 @@ export const route:[id:string,zh:string,en:string,thumbnail?:string][]=[
   ['voyager',beyond.title,'Beyond',beyond.id],['crossing','南门二','α Centauri'],
   ['toBarnard','巴纳德星','Barnard’s Star'],['toSirius','天狼星','Sirius'],['toArcturus','大角星','Arcturus'],
   ['toCygnus','天鹅座 X-1','Cygnus X-1'],['toCassiopeia','仙后座 A','Cassiopeia A'],['toCrab','蟹状星云','Crab Pulsar'],
-  ['toEagle','鹰状星云','Eagle Nebula'],['toWR104','WR 104','WR 104'],['toArches','拱门星团','Arches'],['interstellar','星际空间','Interstellar']
+  ['toEagle','鹰状星云','Eagle Nebula'],['toWR104','WR 104','WR 104'],['toArches','拱门星团','Arches'],['toGalactic','银河系中心','Galactic center']
 ]
 // Keep a single clock for both languages, including every timed launch cue.
 type Cue=[start:number,end:number,zh:string,en:string]
@@ -343,7 +348,7 @@ export const voyagerCues:Cue[]=encounterCues.map(([lo,hi,zh,en])=>[voyagerStart+
 function surveyCues(ch:Chapter):Cue[]{
   const {start,id,brief,briefEn,observation,observationEn}=ch
   const at=(a:number,b:number,zh=observation,en=observationEn):Cue=>[start+a,start+b,zh,en]
-  const study=eagleCues.get(id)??wrCues.get(id)??archesCues.get(id)
+  const study=eagleCues.get(id)??wrCues.get(id)??archesCues.get(id)??centreCues.get(id)
   if(study)return study
   const intro=at(0,6.5,brief,briefEn)
   switch(id){
@@ -507,8 +512,12 @@ export function titleAt(i:number,time:number,data:boolean,instant:boolean){
   const start=data?track.afterChart:track.start,end=data?track.beforeChart:track.end
   const cue=cueIndex(track.cues,time)
   const [from,to]=track.cues[cue]
+  const reveal=revealTime
+  // Fade out the S-star heading before the light paths disclose the name.
+  const curtain=chapters[i].id!=='sStars'?1:instant?Number(time<reveal-5.5||time>=reveal):
+    smooth(reveal-5.1,reveal-5.65,time)+smooth(reveal,reveal+.54,time)
   const title=instant?Number(time>=start&&time<end):smooth(start,start+.54,time)*smooth(end,end-.42,time)
   const line=instant?Number(time>=from&&time<to):
     (cue===0?1:smooth(from,from+.32,time))*(to>=end?1:smooth(to,to-.23,time))
-  return {cue,title,line}
+  return {cue,title:title*curtain,line}
 }

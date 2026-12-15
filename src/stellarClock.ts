@@ -64,11 +64,17 @@ const arches:Track=[
   [84,5651],[93,5675],[105,5709],[117,5741],[129,5762],
   [137,5778],[144,5788],[145,5789],[162,5806]
 ]
+// From the Arches lookout to the first cloud gap. Keep the 16 s turn,
+// a 14 s distant hold and the final ten seconds at the native clock.
+const galactic:Track=[
+  [0,6512],[16,6528],[17,6529],[20,6535],[24,6547],[38,6599],
+  [42,6611],[46,6617],[49,6621],[50,6622],[60,6632]
+]
 // Resolve absolute player times once. Shortening an earlier crossing
 // shifts later chapters without editing their curves or their durations.
 const crossings:Track[]=[]
 let saved=0
-for(const leg of [centauri,barnard,sirius,arcturus,cygnus,cassiopeia,crab,eagle,pinwheel,arches]){
+for(const leg of [centauri,barnard,sirius,arcturus,cygnus,cassiopeia,crab,eagle,pinwheel,arches,galactic]){
   const start=leg[0][1]-saved
   const [duration,last]=leg.at(-1)!
   crossings.push(leg.map(([elapsed,cue])=>[start+elapsed,cue]))

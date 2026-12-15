@@ -1,7 +1,7 @@
 import {stops} from './centauri.ts'
 import type {archesCuesAt} from './arches.ts'
 type Cue=[number,number,string,string]
-type Name='toArches'|Exclude<keyof typeof archesCuesAt,'interstellar'>
+type Name='toArches'|Exclude<keyof typeof archesCuesAt,'toGalactic'>
 type Story=[Name,string,string,Cue,Cue,...Cue[]]
 const survey:Story[]=[
   ['toArches','飞向拱门星团','To the Arches Cluster',

@@ -1,3 +1,7 @@
+import {isCentre,centreReading} from './galacticReadings.ts'
+import {orbitYear,s2,s301,starAt} from './galacticOrbits.ts'
+import {centreShots,centreDurations} from './galactic.ts'
+import {centreRangeAU} from './galacticView.ts'
 import {isArches,archesReading} from './archesReadings.ts'
 import {f2A,f2B,f2At,f2Light,f2Period,orbitStart as f2Start,orbitDuration} from './arches.ts'
 import {isPinwheel,wrReading} from './wr104Readings.ts'
@@ -192,6 +196,16 @@ function stellarContents(id:typeof stellarWindows[number]['id'],language:Languag
         [wn?tr('星风终速','Terminal wind'):tr('假设星风终速','Assumed terminal wind'),s.speed.toLocaleString('en-US')+' <small>km/s</small>'],
         [tr('参数来源','Parameters'),tr('双星拟合模型','Binary model')]
       ])
+  }
+  if(isCentre(id)){
+    const [title,kind,a,b,c,d,...facts]=centreReading(id,language,powerOfTen,n=>comparison(n,'sun',language))
+    if(id==='s2Orbit'){
+      const count=256
+      const speed=Array.from({length:count+1},(_,i)=>starAt(s2,orbitYear(centreShots.s2Orbit+centreDurations.s2Orbit*i/count)).speed)
+      const peak=Math.max(...speed)
+      facts[2][1]=profileTrace(speed.map(s=>s/peak),'#9cd9ff',count)
+    }
+    return panel(title,kind,pair(...a)+pair(...b),pair(...c)+pair(...d),facts)
   }
   if(isArches(id)){
     const [title,kind,a,b,c,d,...facts]=archesReading(id,language)
@@ -599,7 +613,7 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
   const instant=matchMedia('(prefers-reduced-motion: reduce)')
   let previous:ReturnType<typeof observationAt>,announced:NonNullable<typeof previous>['id']|undefined,rows:HTMLElement[]=[]
   let heads:SVGPathElement[]=[]
-  let elapsed:HTMLElement|null=null,drift:HTMLElement|null=null
+  let elapsed:HTMLElement|null=null,drift:HTMLElement|null=null,range:HTMLElement|null=null,shift:HTMLElement|null=null
   let previousLanguage:Language|undefined,spoken:HTMLElement|null=null
   return (t:number,visible:boolean,playing:boolean,language:Language='zh',advancedFrom=t)=>{
     const target=observationAt(t)
@@ -624,8 +638,10 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
         panel.innerHTML='stellar' in target?stellarContents(target.id,language):contents(target.id,language)
       }
       rows=Array.from(panel.querySelectorAll<HTMLElement>('.reading-numbers,.reading-line'))
-      elapsed=panel.querySelector('.wr-elapsed,.f2-days')
-      drift=panel.querySelector('.wr-drift,.f2-range')
+      elapsed=panel.querySelector('.wr-elapsed,.f2-days,.s2-range,.orbit-range')
+      drift=panel.querySelector('.wr-drift,.f2-range,.s2-speed,.orbit-speed')
+      range=panel.querySelector('.centre-radius')
+      shift=panel.querySelector('.shift-gravity')
       spoken=panel.querySelector('.record-language')
       heads=Array.from(panel.querySelectorAll<SVGPathElement>('.pulse-head'))
       previous=target
@@ -638,7 +654,19 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
         head.setAttribute('transform','translate('+160*((phase+radioPeak/radio.length)%1)+' 0)')
       }
     }
-    if(id==='archesOrbit'&&elapsed&&drift){
+    if(range){
+      const au=centreRangeAU(t-stops.galactic).toFixed(3)
+      if(range.textContent!==au)range.textContent=au
+    }
+    if((id==='s2Orbit'||id==='s301Pass')&&elapsed&&drift){
+      const star=starAt(id==='s2Orbit'?s2:s301,orbitYear(t-stops.galactic))
+      const z='z = '+star.redshift.toFixed(6)
+      if(shift&&shift.textContent!==z)shift.textContent=z
+      const km=star.speed.toFixed(),au=star.radius.toFixed(1)
+      if(elapsed.textContent!==au)elapsed.textContent=au
+      if(drift.textContent!==km)drift.textContent=km
+      heads[0]?.setAttribute('transform','translate('+160*(t-start)/(end-start)+' 0)')
+    }else if(id==='archesOrbit'&&elapsed&&drift){
       const orbit=f2At(t-stops.arches)
       heads[0]?.setAttribute('transform','translate('+160*orbit.turns+' 0)')
       const days=(orbit.turns*f2Period).toFixed(2),au=orbit.separation.toFixed(3)

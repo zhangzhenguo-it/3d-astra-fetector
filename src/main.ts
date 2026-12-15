@@ -1,4 +1,5 @@
 import './style.css'
+import { isCentre } from './galacticReadings'
 import { Stage } from './stage'
 import { flightQuestion,layout,qualityOptions,showSkipping,translateInterface,updateEncounterEntry } from './interface'
 import { frameRateDisplay } from './frameRate'
@@ -10,7 +11,7 @@ import { icon } from './icons'
 import { observationAt, observationDisplay } from './observations'
 import { altitudeKm, liftoff } from './ascent'
 import { asset } from './files'
-import { chapters, chapterAt, chapterLabel, chapterTitle, cueText, duration, stamp, two, titleTracks, titleAt } from './mission'
+import { chapters, chapterAt, chapterLabel, chapterTitle, shotHeading, cueText, duration, stamp, two, titleTracks, titleAt } from './mission'
 import { Soundtrack } from './sound'
 import { navigationDisplay,paintNavigation } from './navigation'
 import { flightPlan, orbitStart } from './voyage'
@@ -195,7 +196,7 @@ function progress(){
   if(!scrubbing)slider.value=String(time)
   const stampNow=stamp(time)
   const index=chapterAt(time)
-  const chapter=chapters[index]
+  const chapter=shotHeading(chapters[index],time)
   const name=chapterTitle(chapter,language)
   const segmentName=two(index+1)+'　/　'+(language==='zh'?chapter.english:two(chapters.length))
   if(stampNow!==lastTime||index!==current){
@@ -203,10 +204,11 @@ function progress(){
     el('time').textContent=stampNow
     slider.setAttribute('aria-valuetext',name+' '+stampNow)
   }
-  if(index!==current){
+  if(index!==current||labels.dataset.chapter!==chapter.id){
     el('name').textContent=name
     el('segment').textContent=segmentName
     labels.dataset.chapter=chapter.id
+    labels.parentElement!.classList.toggle('galactic',isCentre(chapter.id))
     // Reserve the same space for every line in this chapter, including
     // wrapped lines on phones. No layout reads on the animation loop.
     lines.replaceChildren(...titleTracks[index].cues.map(cue=>{

@@ -1,6 +1,6 @@
 // This is bundled only for the offline movie export. Run the same data
 // components as the player and composite them after the camera exposure.
-import {chapters,chapterAt,titleAt,titleTracks,two} from '../src/mission.ts'
+import {chapters,chapterAt,shotHeading,titleAt,titleTracks,two} from '../src/mission.ts'
 import {orbitStart,voyagerStart} from '../src/voyage.ts'
 import {observationDisplay,observationAt} from '../src/observations.ts'
 import {altitudeKm,liftoff} from '../src/ascent.ts'
@@ -70,7 +70,7 @@ const sans='Manrope,"PingFang SC","Microsoft YaHei",Noto,sans-serif'
 const gold='#ffce96'
 const ink='#fcfdff'
 function title(ctx,t){
-  const index=chapterAt(t),ch=chapters[index]
+  const index=chapterAt(t),ch=shotHeading(chapters[index],t)
   const {cue,title:fade,line}=titleAt(index,t,true,false)
   if(fade===0)return
   let detail=''

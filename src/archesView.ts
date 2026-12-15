@@ -1,6 +1,6 @@
 import {Euler,Matrix4,Quaternion,type Vector3} from 'three'
 import {AU,archesFrontLY,archesNorth,archesPosition,archesWest,lightYear} from './astrometry.ts'
-import {archesDeparture,archesKeys,archesStops,f2At,f2Inclination,radiusA,radiusB} from './arches.ts'
+import {archesExit,archesDeparture,archesKeys,archesStops,f2At,f2Inclination,radiusA,radiusB} from './arches.ts'
 import {f2Centre} from './archesCatalogue.ts'
 import {project} from './cassiopeiaView.ts'
 import {stellarTransit} from './centauri.ts'
@@ -73,7 +73,7 @@ const path:Track=[
   [556,2.91*au,133,-3],[574,5.07*au,147,4],[590,8.82*au,161,8],
   [608,14.6*au,178,13],[625,22.4*au,198,14],[644,26.1*au,214,12],
   [656,22.3*au,222,9],[668,19.8*au,229,5],[680,24.7*au,235,3],
-  [692,37*au,241,1],[706,76*au,246,0],[718,201*au,249,1],[730,735*au,251,2]
+  [692,37*au,241,1],[706,archesExit.r*au,archesExit.az,archesExit.el],[718,201*au,249,1],[730,735*au,251,2]
 ].map(([t,r,a,b])=>[t,Math.log(r),a,b])
 // Optical magnification, off-axis framing and roll. Let the pair itself
 // move across the screen for one orbit with no tracking or lens changes.
@@ -124,7 +124,7 @@ export function archesViews(sec:number,ar:number,a=archesAxes(ar),height=860){
       .addScaledVector(stars.a,pulse(282,295,320,338,t))
       .addScaledVector(stars.shock,pulse(416,433,462,478,t))
     const offset=V(0,0,Math.exp(logR)).applyQuaternion(orientation).applyQuaternion(toBinary).add(focus)
-    const centre=f2Centre.clone().lerp(V(0,.57,0),smooth(517,560,t))
+    const centre=f2Centre.clone().lerp(V(0,archesExit.north,0),smooth(517,560,t))
     const local=offset.clone().applyQuaternion(binaryFrame).divideScalar(au).add(centre)
     const weight=smooth(131,156,t)
     eye.lerp(local,weight)

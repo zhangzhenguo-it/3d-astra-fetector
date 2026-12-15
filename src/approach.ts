@@ -7,7 +7,8 @@ import {flightPlan,transitAt} from './voyage.ts'
 const entryRanges:Partial<Record<typeof flightPlan[number]['to'],number>>={
   cassiopeia:120*lightYear,
   crab:100*lightYear,
-  wr104:2*lightYear
+  wr104:2*lightYear,
+  galactic:30*lightYear // Range to the first cloud gap on the Arches leg.
 }
 // Choose a reachable marker, leaving at least a quarter of the distance
 // to skip. A moon or close-in planet may be less than 1 AU away even at
@@ -37,6 +38,7 @@ export const longApproaches=approaches.filter(a=>a.long)
 export const centauriDeparture=longApproaches.find(a=>a.to==='proxima')!
 export const casClassicStart=longApproaches.find(a=>a.to==='cassiopeia')!.landing
 export const crabClassicStart=longApproaches.find(a=>a.to==='crab')!.landing
+export const galacticClassicStart=longApproaches.find(a=>a.to==='galactic')!.landing
 export const archesClassicStart=longApproaches.find(a=>a.to==='arches')!.landing
 export const wrClassicStart=longApproaches.find(a=>a.to==='wr104')!.landing
 export const eagleClassicStart=longApproaches.find(a=>a.to==='eagle')!.landing

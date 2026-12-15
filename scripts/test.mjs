@@ -11,6 +11,8 @@ import {testOrientation} from './test-orientation.mjs'
 import {testRouteScroll} from './test-route-scroll.mjs'
 import {testGiant,testGiantLayout} from './test-arcturus.mjs'
 import {testCygnus,testCygnusLayout} from './test-cygnus.mjs'
+import {testGalactic,testGalacticLayout} from './test-galactic.mjs'
+import {centralObject,revealTime} from '../src/galacticStory.ts'
 import {testArches,testArchesLayout} from './test-arches.mjs'
 import {testWR,testWRLayout} from './test-wr104.mjs'
 import {testEagle,testEagleLayout} from './test-eagle.mjs'
@@ -219,7 +221,7 @@ try{
     assert.equal((await read()).active,'end')
     assert.deepEqual(a.renderErrors,[])
     assert.deepEqual(errors,[])
-    assert.deepEqual(a.names,chapters.map(ch=>englishFlight?ch.english:ch.title))
+    assert.deepEqual(a.names,[...chapters,centralObject].map(ch=>englishFlight?ch.english:ch.title))
     const crossings=skipLongEnabled?longApproaches:[]
     assert.equal(a.prompts,skipLongEnabled?0:1)
     assert.deepEqual(a.landings,crossings.map(l=>l.landing))
@@ -229,7 +231,7 @@ try{
     })
     assert.deepEqual(a.invitations.map(t=>skipInvitation(t,skipLongEnabled)?.to),['deployment',...prompted.map(l=>l.to)])
     const retained=(start,end)=>!crossings.some(l=>start>=l.start&&end<=l.landing)
-    assert.deepEqual(a.titles,a.names.filter((_,i)=>retained(titleTracks[i].start,titleTracks[i].end)),
+    assert.deepEqual(a.titles,a.names.filter((_,i)=>i===chapters.length||retained(titleTracks[i].start,titleTracks[i].end)),
       'A title was skipped or appeared twice')
     assert.deepEqual(a.captions,titleTracks.flatMap(t=>t.cues.filter(([a,b])=>retained(a,b)).map(c=>c[englishFlight?3:2])))
     const announcements=[...observationWindows,encounterWindows[0],...stellarWindows]
@@ -245,8 +247,8 @@ try{
         ?[]:[{id,time,age,state,peak,seconds}]
     })
     assert.deepEqual(invalidSignals,[],'Observation tones at '+rate+'× (longest frame '+Math.round(a.longestFrame)+' ms)')
-    assert.deepEqual(Object.keys(a.wrFrames),chapters.slice(chapterAt(stops.toWR104)).map(c=>c.id))
-    console.log('WR 104 and Arches by chapter (fps / longest interval in ms)',Object.entries(a.wrFrames)
+    assert.deepEqual(Object.keys(a.wrFrames),[...chapters.slice(chapterAt(stops.toWR104)),centralObject].map(c=>c.id))
+    console.log('WR 104, Arches and Galactic center by chapter (fps / longest interval in ms)',Object.entries(a.wrFrames)
       .map(([id,s])=>id+' '+(1000*s.n/s.ms).toFixed(1)+'/'+s.peak.toFixed(1)).join(', '))
     console.log(engine,englishFlight?'English':'Chinese',rate+'×',a.landings.length,'automatic seeks,',a.invitations.length,'nonblocking prompts,',a.titles.length,'stable titles,',a.captions.length,'captions,',signals.length,'observation cues,',a.languages.length,'languages,',(1000*a.frames/a.elapsed).toFixed(1),
       'fps, longest frame',Math.round(a.longestFrame),'ms. No external requests or errors.')
@@ -529,7 +531,7 @@ try{
       }
       return results
     },{times:order,boundary:legs.at(-1).start,interstellar:stops.crossing})
-    assert.deepEqual(observed,order.map(t=>chapters[chapterAt(t)].title))
+    assert.deepEqual(observed,order.map(t=>t>=revealTime?centralObject.title:chapters[chapterAt(t)].title))
     await testLookback(p)
     await testJupiter(p)
     await testCentauri(p)
@@ -550,6 +552,8 @@ try{
     await testWRLayout(p)
     await testArches(p)
     await testArchesLayout(p)
+    await testGalactic(p)
+    await testGalacticLayout(p)
     const approach=await p.evaluate(async times=>{
       const samples=[]
       for(const t of times){
@@ -690,7 +694,7 @@ try{
       'eagleFactory','eagleYoung','eagleJets','eagleShock','eagleVista',
       'wr104','wrSpiral','wrCompanion','wrShells','wrPair','wrCarbon','wrOB','wrShock','wrDust','wrTurn','wrTilt','wrVista',
       'arches','archesRim','archesCore','archesF2','archesBlue','archesWolf','archesOrbit','archesFront',
-      'archesHot','archesChorus','archesArcs','archesVista']
+      'archesHot','archesChorus','archesArcs','archesVista',...stellarWindows.filter(w=>w.start>=stops.galactic).map(w=>w.id)]
     for(const id of extension)await visit(id)
     assert.deepEqual(await cues(),['earth','jupiter','proxima','proximaB','triad',...extension],'Pause, mute, hidden data or a seek replayed the cue')
     await p.evaluate(value=>astra.seek(value,true),duration-.55)
@@ -701,7 +705,7 @@ try{
     await key('k')
     await click('#home')
     assert.deepEqual(errors,[])
-    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length)+' observation windows, including the triple, quartet, binaries, black hole, Cas A, Crab Pulsar, Pillars of Creation, WR 104, Arches, Voyager, record, sound, controls, end and replay.')
+    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length)+' observation windows, including the triple, quartet, binaries, black hole, Cas A, Crab Pulsar, Pillars of Creation, WR 104, Arches, Galactic center, Voyager, record, sound, controls, end and replay.')
   }
   site?.check(flight)
 }finally{

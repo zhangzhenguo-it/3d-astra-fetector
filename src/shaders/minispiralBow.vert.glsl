@@ -1,0 +1,30 @@
+attribute vec4 origin,velocity;
+centroid varying vec3 gas,normalRay,ray;
+centroid varying vec2 coords;
+flat varying vec3 tint;
+void main(){
+  vec3 axis=velocity.xyz;
+  vec3 x=normalize(cross(axis,vec3(.74,.21,-.38)));
+  vec3 y=cross(axis,x);
+  float phi=6.2831853*uv.x;
+  float r=3.47*uv.y;
+  float j=step(3.,velocity.w),k=velocity.w-4.*j;
+  vec2 a=vec2(cos(phi),sin(phi));
+  vec3 crosswind=a.x*x+a.y*y;
+  float skew=sin(14.6*origin.x+38.*origin.z);
+  float u=(.54+.16*skew)*r*r-1.;
+  float ageFlow=(age-449.)*.043;
+  vec3 v=vec3(a*r*.98,u-ageFlow)+12.7*origin.xyz+vec3(7.171*j);
+  vec4 b=cloud(v*.96),c=cloud(rotateField*v*2.38+1.43*b.wyz);
+  float rough=(.31*b.x+.157*c.w)*(.53+u*.37+r*.31);
+  float spread=1.+.17*j+rough;
+  vec3 local=(crosswind*r+axis*u)*spread;
+  local+=y*r*r*(.15*skew+.095*b.w)+x*r*r*(.14*b.z-.21*skew);
+  local+=r*r*.033*(b.xzy+vec3(.42,.23,-.31));
+  ray=origin.xyz+origin.w*local-eye;
+  normalRay=crosswind*(.94*r)-axis;
+  gas=v+1.1*b.xyw;
+  coords=vec2(r,(1.-.72*j)*(.44+.49*smoothstep(.021,.088,origin.w)));
+  tint=mix(vec3(.17,.74,1.31),vec3(1.27,.411,.128),min(1.,k));
+  gl_Position=frame(ray);
+}

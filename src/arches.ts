@@ -7,11 +7,13 @@ import {playbackStops} from './stellarClock.ts'
 export const archesCuesAt={
   arches:0,archesRim:46,archesCore:100,archesF2:162,archesBlue:224,
   archesWolf:282,archesOrbit:344,archesFront:416,archesHot:470,
-  archesChorus:532,archesArcs:590,archesVista:644,interstellar:706
+  archesChorus:532,archesArcs:590,archesVista:644,toGalactic:706
 } as const
 const times=Object.fromEntries(Object.entries(archesCuesAt).map(([k,t])=>[k,5806+t])) as Record<keyof typeof archesCuesAt,number>
 export const archesKeys={archesFlight:5468,...times}
 export const archesStops=playbackStops(archesKeys)
+// Anchor the last outward dolly and the next leg to the same viewpoint.
+export const archesExit={r:76,az:246,el:0,north:.57}
 export const archesDeparture={advance:68,speed:19}
 const span=archesKeys.arches-archesKeys.archesFlight,au=AU/lightYear
 export const archesRanges=[

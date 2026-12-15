@@ -109,6 +109,14 @@ export const archesCentreLY=wrPosition.distanceTo(archesPosition)
 // This marker is a camera convention, not a physical tidal boundary.
 export const archesFrontLY=10,archesLegLY=archesCentreLY-archesFrontLY
 
+// Sgr A* (ICRS). Use the GRAVITY distance to convert the measured
+// angular offset, not the difference of two rounded public distances.
+// Depth between the Arches and the nucleus is uncertain. Assume zero
+// line-of-sight separation in the local model (axes west, north, near).
+export const centrePc=8277,centreLY=centrePc*pc/lightYear
+const sight=direction(15*(17+45/60+40.04/3600),-(29+28.1/3600))
+export const centreOffset=V(sight.dot(archesWest),sight.dot(archesNorth),0).multiplyScalar(centreLY)
+
 export function eccentricAnomaly(mean:number,e:number){
   let E=mean
   for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E))

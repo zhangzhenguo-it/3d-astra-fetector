@@ -2,6 +2,8 @@
 import {testApproachTimes} from './test-approach.mjs'
 import {testBarnardGeometry} from './test-barnard.mjs'
 import {testGiantGeometry} from './test-arcturus.mjs'
+import {testGalacticGeometry} from './test-galactic.mjs'
+import {revealTime} from '../src/galacticStory.ts'
 import {testArchesGeometry} from './test-arches.mjs'
 import {testWRGeometry} from './test-wr104.mjs'
 import {testEagleGeometry} from './test-eagle.mjs'
@@ -32,10 +34,10 @@ function close(a,b,absolute=1e-5){
   assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<absolute,a+' vs '+b)
 }
 assert.equal(legs.length,20)
-assert.equal(flightPlan.length,41)
-assert.equal(chapters.length,118)
+assert.equal(flightPlan.length,42)
+assert.equal(chapters.length,122)
 assert.equal(solarDuration,810)
-assert.equal(duration,5489)
+assert.equal(duration,6665)
 const startOf=id=>chapters.find(c=>c.id===id).start
 assert.equal(startOf('toBarnard')-startOf('proxima'),255)
 assert.equal(startOf('toSirius')-startOf('barnard'),250)
@@ -49,7 +51,7 @@ const crossings=[
   ['toSirius','siriusA',30,1450,1575],['toArcturus','arcturus',47.5,1755,1850],
   ['toCygnus','cygnus',87.5,1926,2113],['toCassiopeia','cassiopeia',92,2413,2607],
   ['toCrab','crab',128,3027,3307],['toEagle','eagle',144,3769,4081],['toWR104','wr104',86,4591,4750],
-  ['toArches','arches',162,5450,5806]
+  ['toArches','arches',162,5450,5806],['toGalactic','galactic',60,6512,6632]
 ]
 for(const [from,to,seconds,first,last] of crossings){
   const lo=startOf(from),hi=startOf(to)
@@ -100,7 +102,7 @@ assert.deepEqual(chapters.slice(23).map(c=>c.id),['heliosphere','voyager','lookb
   'eagleEggs','eagleCore','eagleDisk','eagleIgnition','eagleFactory','eagleYoung','eagleJets','eagleShock','eagleVista',
   'toWR104','wr104','wrSpiral','wrCompanion','wrShells','wrPair','wrCarbon','wrOB','wrShock','wrDust','wrTurn','wrTilt','wrVista',
   'toArches','arches','archesRim','archesCore','archesF2','archesBlue','archesWolf','archesOrbit','archesFront','archesHot',
-  'archesChorus','archesArcs','archesVista','interstellar'])
+  'archesChorus','archesArcs','archesVista','toGalactic','galactic','nuclear','minispiral','sStars'])
 for(const l of [crossing,outer]){
   const chart=charts[l.i]
   assert.ok(chart.outer)
@@ -199,6 +201,10 @@ for(const data of [true,false])for(const instant of [true,false]){
     let last=0,leaving=false
     for(let frame=Math.ceil(start*60);frame<endOf(i)*60;frame++){
       const time=frame/60,{cue,title,line}=titleAt(i,time,data,instant)
+      if(time===revealTime){
+        assert.equal(last,0,'The S stars must fade before the reveal')
+        leaving=false
+      }
       if(title<last)leaving=true
       if(leaving)assert.ok(title<=last,'Title reappeared: '+id+' at '+time)
       last=title
@@ -211,7 +217,7 @@ for(const data of [true,false])for(const instant of [true,false]){
     assert.deepEqual([...visible],titleTracks[i].cues.map((_,j)=>j),'Missing caption in '+id)
   }
 }
-console.log(chapters.length+' single title appearances, '+titleTracks.flatMap(t=>t.cues).length+' captions in both data and motion modes.')
+console.log(chapters.length+' chapters, one in-chapter reveal, '+titleTracks.flatMap(t=>t.cues).length+' captions in both data and motion modes.')
 for(const p of planets){
   const path=orbit(p)
   assert.ok(path.every(v=>Number.isFinite(v.length())&&v.length()>0))
@@ -417,4 +423,5 @@ testCrabGeometry()
 testEagleGeometry()
 testWRGeometry()
 testArchesGeometry()
+testGalacticGeometry()
 testApproachTimes()

@@ -203,6 +203,35 @@ export class ArchesScene {
     cinema.scene.environmentIntensity=.293+.31*bath-.35*near
     cinema.exposure=1.011-.122*bath-.088*near-.065*close
   }
+  // Continue the actual Arches sightlines as the camera turns off
+  // the final lookout. Keep the local field anchored to the old basis.
+  depart(sec:number,next:{q:T.Quaternion,sky:T.Vector3,zoom:number,hand:number}){
+    const {cinema,aspect:ar}=this.stage
+    if(this.aspect!==ar)this.orient(ar)
+    const h=cinema.resolution.y,v=archesViews(archesStops.toGalactic,ar,this.axes,viewport.height)
+    const inv=this.axes.frame.clone().invert()
+    v.eye.copy(next.sky).sub(this.axes.target).applyQuaternion(inv)
+    v.camera.copy(inv).multiply(next.q)
+    v.sky.copy(next.sky)
+    v.q.copy(next.q)
+    v.zoom=next.zoom
+    v.ambient*=1-next.hand
+    this.root.visible=true
+    this.glint.mesh.visible=this.pair.mesh.visible=this.primary.mesh.visible=this.secondary.mesh.visible=this.grains.visible=false
+    this.layers.update(v,ar,h)
+    this.layers.u.localLight.value*=1-next.hand
+    const u=this.field.material.uniforms
+    this.past.visible=false
+    this.field.visible=true
+    u.attitude.value.copy(this.stage.sky.u.attitude.value)
+    u.cruise.value.copy(next.sky).sub(this.axes.previous.target)
+    u.height.value=h
+    u.zoom.value=next.zoom
+    u.pulseTime.value=v.t+sec-archesStops.toGalactic
+    u.starPower.value=(1-next.hand)*Math.min(1,v.skyLight)
+    this.coverage.value=1
+    if(this.layers.image.visible)cinema.backdrop=this.layers.render
+  }
   draw(sec:number){
     const {stage}=this,{craft,cinema,journey,aspect:ar}=stage
     if(ar!==this.aspect)this.orient(ar)

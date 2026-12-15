@@ -7,7 +7,7 @@ import {archesCentreLY,archesFrontLY,archesLegLY,archesLY,archesPosition,wrPosit
 import {f2A,f2B,f2At,f2E,f2Light,f2Period,f2Semi,orbitStart,orbitDuration,radiusA,radiusB} from '../src/arches.ts'
 import {sightlines,f2Centre} from '../src/archesCatalogue.ts'
 import {archesAxes,archesViews,archesFraming,archesWide} from '../src/archesView.ts'
-import {flightEnd,stellarTransit,stellarLegs,stops} from '../src/centauri.ts'
+import {stellarTransit,stellarLegs,stops} from '../src/centauri.ts'
 import {halfH,rad} from '../src/math.ts'
 import {chapters,titleTracks,chapterAt} from '../src/mission.ts'
 import {observationAt} from '../src/observations.ts'
@@ -49,8 +49,7 @@ export function testArchesGeometry(){
     const lines=titleTracks[chapterAt(start)].cues
     assert.ok(lines.length>=4&&lines.every(([a,b,zh,en])=>a<b&&b<=chapters[chapterAt(start)+1].start&&zh&&en))
   }
-  near(stops.interstellar-arrival,706)
-  near(flightEnd-stops.interstellar,24)
+  near(stops.toGalactic-arrival,706)
   assert.equal(orbitDuration,72)
   const dips=[]
   for(let i=0;i<=720;i++){
@@ -74,7 +73,7 @@ export function testArchesGeometry(){
     assert.deepEqual(archesFraming(begin,ar,h),wrFraming(begin,ar,h))
     const rate=w===1920?30:5
     let last=v0
-    for(let i=1;i<=(flightEnd-begin)*rate;i++){
+    for(let i=1;i<(stops.toGalactic-begin)*rate;i++){
       const sec=begin+i/rate,t=sec-arrival,v=archesViews(sec,ar,a,h)
       const check=(ok,label)=>{if(!ok)throw Error(w+'×'+h+' '+label+' at '+sec)}
       check(v.q.angleTo(last.q)*rate<5*rad,'camera turn')

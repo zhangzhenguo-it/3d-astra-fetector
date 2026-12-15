@@ -2,9 +2,9 @@ import {archesCentreLY,archesFrontLY,archesLY,AU} from './astrometry.ts'
 import {f2A,f2B,f2E,f2Period,f2Semi,radiusA,radiusB,archesCuesAt} from './arches.ts'
 import type {Language} from './language.ts'
 
-type Survey=Exclude<keyof typeof archesCuesAt,'archesBlue'|'archesWolf'|'interstellar'>
+type Survey=Exclude<keyof typeof archesCuesAt,'archesBlue'|'archesWolf'|'toGalactic'>
 export function isArches(id:string):id is Survey{
-  return Object.hasOwn(archesCuesAt,id)&&id!=='archesBlue'&&id!=='archesWolf'&&id!=='interstellar'
+  return Object.hasOwn(archesCuesAt,id)&&id!=='archesBlue'&&id!=='archesWolf'&&id!=='toGalactic'
 }
 type Field=[string,string|number,string?]
 type Fact=[string,string]

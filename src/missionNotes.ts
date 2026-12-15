@@ -1,7 +1,7 @@
 import {referenceDate} from './epoch'
 
 const zh=`
-      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二、巴纳德星、天狼星、大角星和天鹅座 X-1，随后探访仙后座 A 和蟹状星云中的两颗中子星，穿过鹰状星云的创生之柱，追随人马座 WR 104 的尘埃螺旋，最后飞进银心附近的拱门星团。整个航程由浏览器实时渲染。</p>
+      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二、巴纳德星、天狼星、大角星和天鹅座 X-1，随后探访仙后座 A 和蟹状星云中的两颗中子星，穿过鹰状星云的创生之柱，追随人马座 WR 104 的尘埃螺旋，从拱门星团深入银河系中心。整个航程由浏览器实时渲染。</p>
       <h3>如何看观测数据</h3>
       <p>抵达天体时，短促的提示音响起，右下角逐项显示观测结果。暂停可阅读完整数据。按 D 切换观测数据、提示音、爬升高度和航程星图，按 C 单独切换左侧字幕。</p>
       <p>在太阳系内，「质量」旁的小字表示相当于多少个地球的质量。阿罗科斯的质量尚未直接测定，画面采用模型估算。</p>
@@ -60,6 +60,13 @@ const zh=`
       <p>哈勃用太阳到比邻星的距离打了个比方。以这段距离为半径，按拱门星团的密度，球内可以容纳十多万颗恒星。这个数字描述恒星有多密。模型依据 Clark 等人的星表布置 108 个亮星方向，沿视线的深度和暗星分布由模拟补足。</p>
       <p>星团西侧的 F2 是一对食双星。Lohr 等人的模型给出约 82 和 60 个太阳质量。72 秒内，两颗星走完约 10.48 天的轨道。右下方的曲线按两片均匀星盘互相遮挡的面积估计亮度变化，可以对照两次偏食。</p>
       <p>蓝色标出钱德拉在星团周围探测到的高温气体，温度可达约六千万度。退得更远，能看到被紫外光照亮的分子云边缘。星面、星风碰撞、气体的流动以及红外和 X 射线配色均为艺术模拟。</p>
+      <h3>从云海到银河之心</h3>
+      <p>拱门星团就在中央分子区内。两地沿视线方向的间隔还不确定。模型按它们在天空中的夹角估算横向距离，假设它们与地球等距。从回望拱门星团的位置出发，沿航线飞行约 61 光年，来到距银心约 66 光年的第一道云隙。经典航程和跳播都从距这道云隙 30 光年处开始。</p>
+      <p>云脊与暗带参考 ALMA 的 ACES 巡天。核星团的尺度参考红外观测，星点的分布和近处掠过的红巨星为模拟。迷你旋臂的三股气流沿不同方向倾斜，空间形态参考 Zhao 等人的轨道拟合。镜头绕到侧面时，可以看出北臂和东臂的前后关系。云层与气流用示意色区分不同波段的结构。</p>
+      <details><summary>最后的轨道和光线（含剧情）</summary>
+      <p>镜头在 23 颗绕银心运行的恒星中跟随 S2，用 64 秒走完约 16 年的轨道。曲线显示速度，短暂的星迹显示此前的位置。S2、S29、S38 和 S55 采用 GRAVITY 的四星联合拟合，叠加一阶史瓦西进动。S29 的观测面板引用 ESO 在 2021 年发布的近似值。S301 采用 2026 年 GRAVITY+ 研究的第二组轨道解，末次近心掠过是对 2031 年的推演。读数中的引力红移只计光从恒星所在位置传至无穷远时由中心质量引起的部分。</p>
+      <p>人马座 A* 距地球约 27,000 光年。模型按无自旋黑洞计算光路，实际自旋尚未确定。暗区的边缘是黑洞的阴影，事件视界更小。亮环读数来自事件视界望远镜的毫米波观测。吸积流、耀斑的形态与颜色是艺术重构，时间经过压缩。结尾配乐重现了从地球出发时的旋律。</p>
+      </details>
       <details id="encounter-notes"><summary>日球层外的镜头（含剧情）</summary>
       <p>旅行者 1 号于 2012 年 8 月 25 日进入星际空间。Astra 号与它的交会是虚构情节。飞行位置与速度取自同一时刻的 JPL 轨迹预报，临近时镜头从两艘探测器之间穿过。</p>
       <p>实物的磁强计伸展臂长约 13 米，两根等离子体波天线各长约 10 米。为让两艘探测器在同一画面里更容易辨认，模型将这三根长杆缩短了 40%，碟形天线保留 3.7 米的直径。</p>
@@ -68,7 +75,7 @@ const zh=`
       </details>
       <h3>播放操作</h3>
       <p>在「播放设置」中开启「后台播放」后，切到后台时配乐和航程会按当前倍速继续，返回时画面自动同步。手机锁屏时，系统可能会暂停播放。</p>
-      <p>右上角的「跨越光年级航行」初次打开时默认关闭，浏览器允许时会记住上次选择。开启后，超过 1 光年的航段默认从距目标 50 AU 处起播。仙后座 A、蟹状星云脉冲星和 WR 104 分别从 120 光年、100 光年和 2 光年外起播。单次跳过和片头的经典航程也使用这些起点。</p>
+      <p>右上角的「跨越光年级航行」初次打开时默认关闭，浏览器允许时会记住上次选择。开启后，超过 1 光年的航段默认从距目标 50 AU 处起播。仙后座 A、蟹状星云脉冲星和 WR 104 分别从 120 光年、100 光年和 2 光年外起播。飞往银心时，从距第一道云隙 30 光年处起播。单次跳过和片头的经典航程也使用这些起点。</p>
       <p>飞往下一个目标需要超过 10 秒时，右侧会显示距离抵达还剩多少视频时间。选「是」跳到接近目标时，选「否」只收起这次提示。不操作会继续播放。自动跨越的航段不重复提示。升空时，00:15 可直接跳到 01:16 释放探测器。</p>
       <p>手机上点齿轮旁的横屏按钮即可锁定横屏，手机的竖屏锁可以保持开启。换一边看时，在播放设置的「屏幕方向」里选「反向横屏」。再点横屏按钮可恢复自动方向。</p>
       <p>空格键播放或暂停，方向键 ← / → 快退或快进 5 秒，按 [ / ] 切换章节。M 切换声音，C 切换字幕，D 切换航程与观测数据，L 打开航程总览，F 切换全屏。播放时可在右上角锁定操作区以免误触，点同一位置解锁。</p>
@@ -79,7 +86,7 @@ const zh=`
       <p>发射场的海岸远景使用 OpenAI 图像生成工具制作。配乐《Earthlight》与飞行音效为本片原创，太空段的声音用于叙事。三维渲染使用 Three.js，字体采用 Manrope、IBM Plex Mono 和 Noto Sans SC。</p>
 `
 const en=`
-      <p>Astra is a fictional deep space probe. Fly from Earth through the Solar System to Alpha Centauri, Barnard’s Star, Sirius, Arcturus and Cygnus X-1, then visit the neutron stars in Cassiopeia A and the Crab Nebula before flying through the Pillars of Creation, past the pinwheel around WR 104 and into the Arches Cluster near the Galactic center. Your browser renders the journey in real time.</p>
+      <p>Astra is a fictional deep space probe. Fly from Earth through the Solar System to Alpha Centauri, Barnard’s Star, Sirius, Arcturus and Cygnus X-1, then visit the neutron stars in Cassiopeia A and the Crab Nebula before flying through the Pillars of Creation, past the pinwheel around WR 104 and through the Arches Cluster to the heart of the Milky Way. Your browser renders the journey in real time.</p>
       <h3>Observations</h3>
       <p>A short tone signals each new observation. Pause to see all the readings at once. Press D to toggle observations, tones, altitude and flight charts. Press C to toggle captions independently.</p>
       <p>In the Solar System, the small number beside Mass compares each object with Earth. Arrokoth’s mass comes from a model. No spacecraft has measured it directly.</p>
@@ -138,6 +145,13 @@ const en=`
       <p>Imagine a sphere with the Sun’s nearest neighbor on its surface. At the density Hubble describes, that sphere could hold over 100,000 stars. The model places bright stars along 108 sightlines from the catalogs of Clark and colleagues. Their depths and the distribution of fainter stars are simulated.</p>
       <p>Look west for F2, an eclipsing binary. In the model by Lohr and colleagues, the stars have about 82 and 60 solar masses. One orbit of about 10.48 days takes 72 seconds here. Watch the two partial eclipses alongside the light curve. It estimates the lost light from the overlap of two uniformly bright disks.</p>
       <p>Blue traces the hot gas detected by Chandra, which reaches some sixty million degrees. Farther out, ultraviolet radiation lights the edges of molecular clouds. The stellar surfaces, colliding winds, gas motions and infrared and X-ray colors are artistic simulations.</p>
+      <h3>From the clouds to the Galactic center</h3>
+      <p>The Arches Cluster is already inside the Central Molecular Zone. Its depth relative to the nucleus is uncertain. We use their angular separation on the sky and assume equal distances from Earth for this local model. From the last view of the Arches, Astra travels about 61 light-years to a gap in the clouds 66 light-years from the center. The shortcut and the skip control both start 30 light-years from that gap.</p>
+      <p>The cloud ridges draw on ALMA’s ACES survey. Infrared observations set the scale of the nuclear cluster. Its individual stars and the red giant are simulated. The three streams of the Minispiral follow orbital fits by Zhao and colleagues. Watch the Northern and Eastern Arms separate as the camera moves sideways. The colors distinguish structures seen at different wavelengths.</p>
+      <details><summary>The last orbits and the path of light (spoilers)</summary>
+      <p>Among 23 stars orbiting the center, follow S2 through a sixteen-year orbit in 64 seconds. The curve tracks its speed and short trails mark past positions. S2, S29, S38 and S55 use a joint GRAVITY fit with first-order Schwarzschild precession. S29’s panel quotes ESO’s 2021 estimates. S301 follows the second of two GRAVITY+ fits published in 2026. Its last close passage projects the orbit to 2031. The gravitational redshift reading isolates the effect of the central mass on light travelling from the star’s position to infinity.</p>
+      <p>Sagittarius A* is about 27,000 light-years from Earth. The model traces rays around a nonrotating black hole. The actual spin remains uncertain. The shadow is larger than the event horizon. The ring measurement comes from millimeter observations by the Event Horizon Telescope. The plasma and flares are artistic reconstructions in compressed time. The closing music returns to the melody of departure from Earth.</p>
+      </details>
       <details id="encounter-notes"><summary>Beyond the heliopause (spoilers)</summary>
       <p>Voyager 1 entered interstellar space on August 25, 2012. Its meeting with Astra is fictional. Voyager’s position and speed come from the JPL trajectory forecast for the same instant as the chart. As the probes approach, the camera passes between them.</p>
       <p>The real magnetometer boom is about 13 m long. Each plasma wave antenna is about 10 m long. We shortened these three components by 40% so both probes could fit in the frame. The dish retains its 3.7 m diameter.</p>
@@ -146,7 +160,7 @@ const en=`
       </details>
       <h3>Playback controls</h3>
       <p>Turn on Background playback in Playback settings to keep the soundtrack and flight running at your chosen speed while you switch apps or tabs. The picture catches up when you return. Locking your phone may pause playback.</p>
-      <p>Skip long crossings is off by default. The browser remembers your choice when storage is available. With it on, legs longer than one light-year normally begin 50 AU from the target. The three exceptions start 120 light-years from Cassiopeia A, 100 light-years from the Crab Pulsar and 2 light-years from WR 104. Single skips and classic flights use the same starting points.</p>
+      <p>Skip long crossings is off by default. The browser remembers your choice when storage is available. With it on, legs longer than one light-year normally begin 50 AU from the target. The exceptions are 120 light-years from Cassiopeia A, 100 light-years from the Crab Pulsar, 2 light-years from WR 104 and 30 light-years from the first cloud gap on the way to the Galactic center. Single skips and classic flights use the same starting points.</p>
       <p>Flights to a new target that take more than 10 seconds show a countdown on the right. Choose Yes to jump to the final approach or No to dismiss the prompt for this leg. Playback continues if you do nothing. Automatic jumps bypass the prompt. At 00:15 you can jump straight to deployment at 01:16.</p>
       <p>On a phone, tap the landscape button next to the settings gear to keep the player wide, even with portrait lock on. Under Screen orientation, choose Reverse to flip the view. Tap the landscape button again for Auto.</p>
       <p>Space plays or pauses. The left and right arrows skip five seconds. Use [ and ] to change chapters, M for sound, C for captions, D for flight data, L for the flight plan and F for full screen. Lock the controls at the top right to prevent accidental taps. Select the same button to unlock.</p>

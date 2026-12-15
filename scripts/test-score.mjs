@@ -8,7 +8,7 @@ import {chromium,firefox,webkit} from 'playwright'
 import {servePagesDirectory} from './test-cloudflare.mjs'
 import {voyagerStart} from '../src/voyage.ts'
 import {flightEnd,stops} from '../src/centauri.ts'
-import {archesClassicStart,crabClassicStart,eagleClassicStart,wrClassicStart} from '../src/approach.ts'
+import {galacticClassicStart,archesClassicStart,crabClassicStart,eagleClassicStart,wrClassicStart} from '../src/approach.ts'
 
 const engine=process.env.BROWSER||'chrome'
 const scoreBytes=statSync(scoreFile()).size
@@ -170,7 +170,7 @@ async function completeInBackground(mode){
     else if(mode==='paused')await p.keyboard.press('k')
     else if(mode==='muted')await p.keyboard.press('m')
     await p.waitForFunction(t=>astra.state.audio&&astra.state.audioTime>t+.15,initial.time)
-    for(const at of [crabClassicStart,eagleClassicStart,stops.eagleDisk,stops.eagleFactory+23,stops.eagleYoung,wrClassicStart,stops.wrCarbon,stops.wrTurn+18,archesClassicStart,stops.archesOrbit+8,stops.archesVista,flightEnd-5]){
+    for(const at of [crabClassicStart,eagleClassicStart,stops.eagleDisk,stops.eagleFactory+23,stops.eagleYoung,wrClassicStart,stops.wrCarbon,stops.wrTurn+18,archesClassicStart,stops.archesOrbit+8,stops.archesVista,galacticClassicStart,stops.minispiral,stops.s2Orbit+32,stops.sagittarius,stops.magnetic+13,flightEnd-5]){
       await p.evaluate(t=>astra.seek(t,true),at)
       await p.waitForFunction(t=>astra.state.audioTime>t+.2&&Math.abs(astra.state.audioTime-astra.state.time)<.3,at)
     }

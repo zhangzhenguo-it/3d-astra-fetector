@@ -20,6 +20,7 @@ With the switch on, the player seeks to the approach as soon as the departure ch
 | Eagle Nebula | 52:37 | 54:51 | 50 AU from the near-side survey point |
 | WR 104 · Pinwheel Nebula | 63:31 | 64:19 | 2 ly from the close pair’s center of mass |
 | Arches Cluster | 76:37 | 79:09 | 50 AU from the near-side survey point |
+| Galactic center | 91:05 | 91:35.25 | 30 ly from the first gap in the clouds |
 
 The [entry times](../src/approach.ts) come from the same range curve as the chart and readout. Each classic flight starts at the corresponding point in the table. At 120 light-years from Cassiopeia A the whole remnant and the light echo still lie ahead. At 100 light-years from the Crab Pulsar the entire nebula comes into view before the probe enters the cage of filaments and the pulsar wind. All legs of one light-year or less play in full, including the last 0.82 light-years from the inner web of Cassiopeia A to its neutron star.
 
@@ -27,7 +28,7 @@ The [entry times](../src/approach.ts) come from the same range curve as the char
 
 If a flight to a new target takes **more than 10 seconds** from departure to arrival, a prompt below the upper-right toolbar names the destination and counts down to arrival. The countdown follows the video timeline, so it stops on pause and runs twice as fast at 2×. Camera moves within a nebula, close-ups and views back at the same object do not trigger another prompt.
 
-Choose **Yes** to jump to the approach for this leg. The player keeps your speed, pause state and long-crossing setting. Choose **No** to dismiss the prompt for this leg. If you do nothing, the flight continues and the prompt disappears at the approach point. The ten automatic jumps above suppress the prompt. With the switch off, a single jump uses the same entry time listed in the table.
+Choose **Yes** to jump to the approach for this leg. The player keeps your speed, pause state and long-crossing setting. Choose **No** to dismiss the prompt for this leg. If you do nothing, the flight continues and the prompt disappears at the approach point. The eleven automatic jumps above suppress the prompt. With the switch off, a single jump uses the same entry time listed in the table.
 
 On shorter trips, the player uses a range of 50, 3 or 1 AU when that marker skips at least a quarter of the initial distance. Otherwise it keeps the last tenth of the distance to the flyby point. On the flight from Earth to the Moon, for instance, “Skip the flight to the Moon?” appears at 01:50.10 and **Yes** takes you to 01:59.71. The player calculates the exact timestamp from the route, leaving every shot available on the full timeline.
 
@@ -228,4 +229,12 @@ Both lie in Sagittarius. The [Hubble NICMOS field](https://science.nasa.gov/asse
 
 The cluster has no sharp outer wall. A [Hubble proper-motion survey](https://arxiv.org/abs/1509.04716) traced it to a radius of about 3 pc. We place a survey marker 10 light-years short of the center on our inbound heading, about 16,653 light-years from WR 104. The chart, readout, single skip, automatic skip and classic entry all use this point. As at the Eagle Nebula, arrival is within 1 AU of the marker.
 
-Astra leaves WR 104 at 76:37 and completes its turn at 76:55. From 77:18 to 78:01, a wide shot shows passing dust and the parallax of nearby stars. At 79:09 the marker is 50 AU ahead. Observations start at 79:19, 162 seconds after departure. The [camera](../src/archesView.ts) moves through the cluster in light-years, switches to AU near F2 and returns to light-years as it leaves the wind collision to survey hot gas and molecular clouds. The final look back starts at 90:03. Astra enters interstellar space at 91:05 and the journey ends at 91:29.
+Astra leaves WR 104 at 76:37 and completes its turn at 76:55. From 77:18 to 78:01, a wide shot shows passing dust and the parallax of nearby stars. At 79:09 the marker is 50 AU ahead. Observations start at 79:19, 162 seconds after departure. The [camera](../src/archesView.ts) moves through the cluster in light-years, switches to AU near F2 and returns to light-years as it leaves the wind collision to survey hot gas and molecular clouds. The final look back starts at 90:03. At 91:05 the camera begins to turn toward the Galactic center.
+
+## From the Arches Cluster to the Galactic center
+
+The Arches already lies inside the Central Molecular Zone. The flight begins at the lookout beyond the cluster and heads toward a gap in the clouds. At a [Galactic center distance](https://arxiv.org/abs/2112.07478) of 8,277 parsecs, the [angular separation](../src/astrometry.ts) corresponds to about 88 light-years in projection. The depth along the line of sight remains uncertain. The [local model](../src/galactic.ts) adopts equal depths, avoiding a spurious separation from subtracting independently rounded distances from Earth.
+
+The lookout lies about 127.1 light-years from the center and the gap lies 66 light-years out. This gives an illustrative flight of about 61.1 light-years. The turn starts at 91:05 and ends at 91:21. The camera holds a wide view from 91:29 to 91:43. At 91:35.25 the gap is 30 light-years ahead and the Galactic center is about 96 light-years away. Playback resumes during this wide view. The chart, range, automatic and one-off skips and the classic flight all use the [same range curve](../src/centauri.ts). The 60-second flight ends at 92:05.
+
+The four chapters begin at 92:05, 95:15, 98:35 and 102:55. They form one continuous survey. All flybys, views of the streams and stellar orbits play in full. The camera uses light-years inside the clouds and nuclear cluster, AU near the red giant and S stars, and gravitational radii GM/c² near Sagittarius A*. A flare peaks at 109:10. The last reading disappears at 110:22, leaving the final 43 seconds for the spacecraft, starlight and music. The journey ends at 111:05.

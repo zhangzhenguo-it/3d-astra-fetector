@@ -10,5 +10,6 @@ node scripts/assets/greetings.mjs
 if [ "${1:-}" = "--pcm" ]; then exit 0; fi
 ffmpeg -v error -f f32le -ar 44100 -ac 2 -i .work/score.f32 -c:a libmp3lame -b:a 160k \
   -metadata title='Astra • Earthlight' -metadata album='Astra / 星际远航' -y .work/score.mp3
-mv .work/score.mp3 public/media/score.mp3
+node --input-type=module -e "import {storeScore,scoreFile} from './scripts/assets/earthlight.mjs'; storeScore('.work/score.mp3'); scoreFile()"
+rm .work/score.mp3
 rm .work/score.f32

@@ -1,4 +1,6 @@
 import {defineConfig} from 'vite'
+import {scoreFile} from './scripts/assets/earthlight.mjs'
+scoreFile()
 export default defineConfig({
   base:'./',
   optimizeDeps:{ entries:['index.html'] },

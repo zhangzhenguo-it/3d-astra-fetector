@@ -6,7 +6,7 @@ import {missionNotes} from './missionNotes'
 import {chapters,chapterLabel,chapterTitle,route,duration,stamp,two,type Chapter} from './mission'
 import {boundaryAU,flightPlan,siteNames} from './voyage'
 import {targetNames} from './centauri'
-import {casClassicStart,crabClassicStart,cygnusClassicStart,eagleClassicStart,wrClassicStart,longApproaches} from './approach'
+import {archesClassicStart,casClassicStart,crabClassicStart,cygnusClassicStart,eagleClassicStart,wrClassicStart,longApproaches} from './approach'
 import {referenceDate} from './epoch'
 import {lengthText,lightText} from './navigation'
 
@@ -15,6 +15,12 @@ function planet(id:string):string{
   if(id==='kuiper')id='arrokoth'
   if(id==='lookback')id='sun'
   if(id==='hde')return '<span class="hde-icon" aria-hidden="true">'+planet('sun')+'</span>'
+  if(id==='toArches'||id.startsWith('arches'))return `<svg class="arches-icon" aria-hidden="true" viewBox="0 0 56 56">
+    <g fill="#648eff"><circle cx="28" cy="27" r="22" opacity=".11"/><circle cx="28" cy="27" r="15" opacity=".22"/><circle cx="27" cy="25" r="9" opacity=".42"/></g>
+    <path fill="none" stroke="#a4ceff" stroke-width="2.3" stroke-linecap="round" d="M9 20h0m8-11h0m13 3h0m14 10h0M6 34h0m13 9h0m7-9h0m11-16h0m10 15h0M29 47h0m6-16h0m-16-3h0m11-9h0m-9 3h0m11 3h0"/>
+    <path fill="#ffbc71" d="m13 27 1.2 4.8L19 33l-4.8 1.2L13 39l-1.2-4.8L7 33l4.8-1.2Z"/>
+    <path fill="#eaf6ff" d="m26 14 1.7 10.3L38 26l-10.3 1.7L26 38l-1.7-10.3L14 26l10.3-1.7ZM39 30l1.3 6.7L47 38l-6.7 1.3L39 46l-1.3-6.7L31 38l6.7-1.3ZM18 12l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
+  </svg>`
   if(id==='toWR104'||id.startsWith('wr'))return `<svg class="pinwheel-icon" aria-hidden="true" viewBox="0 0 56 56">
     <g transform="rotate(-20 28 28)" fill="none" stroke-linecap="round">
       <path d="M26 30C17 23 33 15 39 25S35 48 21 44C2 39 5 10 24 7S54 17 52 32" stroke="#c45941" stroke-width="6" opacity=".39"/>
@@ -102,7 +108,8 @@ const classics=[
   {id:'cassiopeia',start:casClassicStart,name:'casFlight',play:'playCas'},
   {id:'crab',start:crabClassicStart,name:'crabFlight',play:'playCrab'},
   {id:'eagle',start:eagleClassicStart,name:'eagleFlight',play:'playEagle'},
-  {id:'wr104',start:wrClassicStart,name:'wrFlight',play:'playWR'}
+  {id:'wr104',start:wrClassicStart,name:'wrFlight',play:'playWR'},
+  {id:'arches',start:archesClassicStart,name:'archesFlight',play:'playArches'}
 ] as const
 function classicRuntime(start:number,skip:boolean){
   let remaining=duration-start
@@ -158,7 +165,7 @@ const promptNames:Record<Language,Partial<Record<FlightLeg['to'],string>>>={
     moon:'the Moon',sun:'the Sun',heliosphere:'the heliopause',voyager:'interstellar space',
     proxima:'Proxima Centauri',rigil:'Alpha Centauri A',toliman:'Alpha Centauri B',
     x1:'the Cygnus X-1 black hole',neutron:'the Cassiopeia A neutron star',
-    crab:'the Crab Pulsar',eagle:'the Eagle Nebula',wr104:'WR 104'
+    crab:'the Crab Pulsar',eagle:'the Eagle Nebula',wr104:'WR 104',arches:'the Arches Cluster'
   }
 }
 export function flightQuestion(leg:FlightLeg,language:Language){
@@ -173,7 +180,7 @@ export function flightQuestion(leg:FlightLeg,language:Language){
 
 const markers=chapters.slice(1).map(c=>'<i style="left:'+c.start*100/duration+'%"></i>').join('')
 const listing=chapters.map((_,i)=>`<button class="entry" type="button" data-to="${i}"></button>`).join('')
-const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':l.to==='cygnus'?'<p class="cygnus-epoch epoch"></p>':l.to==='cassiopeia'?'<p class="cas-epoch epoch"></p>':l.to==='crab'?'<p class="crab-epoch epoch"></p>':l.to==='eagle'?'<p class="eagle-epoch epoch"></p>':l.to==='wr104'?'<p class="wr-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
+const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':l.to==='cygnus'?'<p class="cygnus-epoch epoch"></p>':l.to==='cassiopeia'?'<p class="cas-epoch epoch"></p>':l.to==='crab'?'<p class="crab-epoch epoch"></p>':l.to==='eagle'?'<p class="eagle-epoch epoch"></p>':l.to==='wr104'?'<p class="wr-epoch epoch"></p>':l.to==='arches'?'<p class="arches-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
     <span class="seq">${two(i+1)}</span>
     <span class="dest"></span>
     <span class="chapter-time">${stamp(l.start)}</span>${icon('play')}
@@ -232,6 +239,7 @@ export function translateInterface(root:HTMLElement,language:Language,now:number
   root.querySelector('.arcturus-epoch')!.textContent=en?'Arcturus · Red giant in Boötes':'大角星 · 牧夫座的红巨星'
   root.querySelector('.cygnus-epoch')!.textContent=en?'Cygnus X-1 · X-ray binary':'天鹅座 X-1 · X 射线双星'
   root.querySelector('.crab-epoch')!.textContent=en?'Crab Nebula · Pulsar wind':'蟹状星云 · 脉冲星风'
+  root.querySelector('.arches-epoch')!.textContent=en?'Arches Cluster · Near the Galactic center':'拱门星团 · 银心附近的年轻星团'
   root.querySelector('.wr-epoch')!.textContent=en?'WR 104 · Pinwheel Nebula':'WR 104 · 风车星云'
   root.querySelector('.eagle-epoch')!.textContent=en?'Eagle Nebula · Pillars of Creation':'鹰状星云 · 创生之柱'
   root.querySelector('.cas-epoch')!.textContent=en?'Cassiopeia A · Supernova remnant':'仙后座 A · 超新星遗迹'

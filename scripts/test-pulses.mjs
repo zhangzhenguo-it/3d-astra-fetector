@@ -1,12 +1,13 @@
 // Recover a folded pulse from the actual stereo mix. All three passages use
 // the measured radio profile at the same reference spin frequency.
 import assert from 'node:assert/strict'
+import {scoreFile} from './assets/earthlight.mjs'
 import {execFileSync} from 'node:child_process'
 import {crabStops,pulsar,radioWindows,spinAt} from '../src/crab.ts'
 import {radio,radioPeak} from '../src/crabData.ts'
 import {duration} from '../src/mission.ts'
 
-const track='public/media/score.mp3',rate=44100,bins=radio.length
+const track=scoreFile(),rate=44100,bins=radio.length
 const seconds=Number(execFileSync('ffprobe',['-v','error','-show_entries','format=duration',
   '-of','default=noprint_wrappers=1:nokey=1',track],{encoding:'utf8'}))
 assert.ok(Math.abs(seconds-duration)<.1,'Music and journey end at different times')

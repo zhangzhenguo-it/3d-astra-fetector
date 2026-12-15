@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {scoreFile} from './assets/earthlight.mjs'
 import {execFileSync} from 'node:child_process'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
@@ -45,7 +46,7 @@ async function serve(dir,paths,onBlock){
     assets.set('/'+path,{mime:mime[extname(path)],data})
   }
   const hash=data=>createHash('sha256').update(data).digest('hex').slice(0,16)
-  const source=readFileSync('public/media/score.mp3')
+  const source=readFileSync(scoreFile())
   const track='/assets/score/track-'+hash(source)+'.mp3'
   const js=assets.get('/'+paths.find(p=>/^assets\/index-.*\.js$/.test(p))).data.toString()
   assert.ok(js.includes(track))

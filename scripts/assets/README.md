@@ -24,7 +24,7 @@ npm install --prefix .work --no-save --package-lock=false sharp@0.35.6
 ## 烟云、声音和字体
 
 - `steam.cpp` 在体素中积分光线，四张烟云粒子图合用一张 640 × 640 的 RGBA 纹理。四个通道分别记录直射、散射、内部发光和不透明度。可用下面的命令重新烘焙。
-- `sh scripts/assets/score.sh` 会编译 `score.cpp`，合成《Earthlight》和同步音效，再由 `greetings.mjs` 混入金色唱片的十段原声，输出 `public/media/score.mp3`。需要 C++17、上面的 fnm 环境和带 libmp3lame 的 FFmpeg。
+- `sh scripts/assets/score.sh` 会编译 `score.cpp`，合成《Earthlight》和同步音效，再由 `greetings.mjs` 混入金色唱片的十段原声，将同一条连续的 160 kb/s MP3 写入 `scripts/assets/earthlight/`。`000.bin` 保存开头的 128 KiB（含定位表），后续每块最多 48 MiB。开发、构建和音频测试会按 `index.json` 的字节数与 SHA-256 校验，自动还原为本地的 `public/media/earthlight.mp3`。需要 C++17、上面的 fnm 环境和带 libmp3lame 的 FFmpeg。
 - 改动字幕、章节或界面用字后，可以执行 `sh scripts/fonts.sh /path/to/NotoSansSC.ttf`。脚本从项目源码收集字符，使用支持 WOFF2 的 FontTools `pyftsubset` 生成中文字体子集。当前字库使用 [Google Fonts 的 Noto Sans SC](https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/METADATA.pb) [可变字体文件](https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf)，版本为 2.004，原始文件的 SHA-256 为 `a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da`。
 
 ```sh
@@ -113,3 +113,7 @@ node scripts/assets/cassiopeia.mjs
 ## WR 104
 
 第十乐章见 [wr104-score.hpp](wr104-score.hpp)。[score-clock.mjs](score-clock.mjs) 根据 [wr104Flow.ts](../../src/wr104Flow.ts) 里双星的公转相位反算每八分之一圈的时间。「一圈的诞生」目前用 72 秒展示一个周期。调整章节时长或变速曲线后，执行 `sh scripts/assets/score.sh` 同步重制音轨。星面、激波、尘带和粒子由程序生成，正常构建沿用已混音的音轨与内嵌字库。
+
+## 拱门星团
+
+星表方向和 F2 的模型参数分别在 `src/archesCatalogue.ts` 与 `src/arches.ts`。来源见[素材说明](../../docs/assets.md#拱门星团)和[观测说明](../../docs/observations.md#拱门星团与食双星-f2)。改动公转时间时应核对两次偏食、光变曲线与 `score-clock.mjs` 写入的交会时刻。第十一乐章见 `arches-score.hpp`，重制仍使用 `sh scripts/assets/score.sh`。

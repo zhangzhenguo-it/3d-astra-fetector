@@ -152,3 +152,13 @@ Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依�
 [渲染器](../src/wr104Layers.ts)用主画面的分辨率绘制星面、激波、最亮的内圈和跟拍的尘团。较暗的外圈和弥散的微光分别在分辨率较低的缓冲区绘制。各层共用同一台相机和公转时钟，在线性光空间合成后再做色调映射。
 
 《Earthlight》第十乐章[《一圈的诞生》](../scripts/assets/wr104-score.hpp)从《初光》的尾声接入。低音铜管和玻璃泛音分别跟随两颗星，在星风碰撞处交织。73:37 起，键盘旋律的九个落点覆盖一次公转。[配乐时钟](../scripts/assets/score-clock.mjs)根据双星每转过 45° 的时刻安排这九个音，第一音和最后一音对应相同的轨道方位。
+
+## 拱门星团
+
+[恒星方向表](../src/archesCatalogue.ts)采用 Clark 等人的[表 A.1](https://arxiv.org/pdf/1803.09567#page=17)和[补充表 1](https://arxiv.org/pdf/1812.05436#page=8)。将 108 个信源的 J2000 方向投到哈勃视场中心的切平面，保留合并源，利用可用的 F205W 星等区分亮度。视线深度为模拟值。F2 的两颗星另用[食双星轨道](observations.md#拱门星团与食双星-f2)计算。
+
+[星群模型](../src/archesPopulation.ts)在核心与外围布置 118,700 个恒星采样点，另有模拟亮星和银心方向的背景星群。大质量恒星向中心集中。尚未分辨时，对暗星抽样并补偿亮度，随后按视角逐渐增加可见星点。镜头运动带来的视差、探测器上的光照和星风的出发方向来自同一批三维位置。[哈勃红外观测](https://science.nasa.gov/asset/hubble/arches-cluster/)提供构图和密度参考。画面中的恒星颜色、星面细节、风场、发光气体和尘埃褶皱由程序生成。
+
+弧形亮丝的形态参考[哈勃与 SOFIA 的合成观测](https://irsa.ipac.caltech.edu/data/SOFIA/docs/data/selected-highlights-data-archive/galactic-center/exploring-cmz-arches-cluster/index.html)。[云体模型](../src/shaders/archesMedium.frag.glsl)沿视线累积发射光和尘埃消光，[云缘模型](../src/shaders/archesRims.frag.glsl)单独绘制受照薄层与暗丝。接近和回望时，细丝与星点按主画面分辨率绘制。云体纵深、局部运动与冷暖配色均为艺术模拟。
+
+[《群星汇聚》](../scripts/assets/arches-score.hpp)是《Earthlight》第十一乐章。远景中只有一个声部回应低音，进入核心后旋律从不同方向交织。F2 两次交会附近的和声时刻取自同一套轨道参数。观测读数的短提示音由播放器独立合成。

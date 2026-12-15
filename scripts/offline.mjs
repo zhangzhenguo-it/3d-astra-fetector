@@ -45,7 +45,7 @@ const embedded=file=>{
   const type=mime[extname(file)]
   if(!type)throw new Error('Unknown format '+file)
   const bytes=readFileSync('dist/'+file)
-  if(file==='media/score.mp3')cue=scoreCue(bytes)
+  if(file==='media/earthlight.mp3')cue=scoreCue(bytes)
   return 'data:'+type+';base64,'+bytes.toString('base64')
 }
 const bundle={}
@@ -61,7 +61,7 @@ for(const dir of ['media','media/lite','planets']){
   }
 }
 for(const file of ['credits/Astra.txt','credits/Astra-en.txt'])bundle[file]=embedded(file)
-for(const name of ['media/score.mp3','media/cassiopeia.bin','media/crab.bin','media/eagle.bin','media/eagle-light.bin']){
+for(const name of ['media/earthlight.mp3','media/cassiopeia.bin','media/crab.bin','media/eagle.bin','media/eagle-light.bin']){
   if(!bundle[name])throw Error('Missing public/'+name)
 }
 let html=readFileSync('dist/index.html','utf8')

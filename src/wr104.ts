@@ -6,7 +6,7 @@ import {playbackStops} from './stellarClock.ts'
 export const wrCuesAt={
   wr104:0,wrSpiral:48,wrCompanion:98,wrShells:142,wrPair:224,
   wrCarbon:282,wrOB:346,wrShock:406,wrDust:460,wrTurn:520,
-  wrTilt:592,wrVista:638,interstellar:700
+  wrTilt:592,wrVista:638,toArches:700
 } as const
 const survey=Object.fromEntries(Object.entries(wrCuesAt).map(([id,sec])=>[id,4750+sec])) as Record<keyof typeof wrCuesAt,number>
 export const wrKeys={wrFlight:4605,...survey}

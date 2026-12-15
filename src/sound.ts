@@ -68,7 +68,7 @@ export class Soundtrack {
     while(next&&t>=next.start+1){cue=next;next=next.next}
     const offset=cue?.start??0
     if(this.touched&&this.offset===offset)return
-    const url=asset('media/score.mp3'),head=url.indexOf(',')+1
+    const url=asset('media/earthlight.mp3'),head=url.indexOf(',')+1
     // The full score exceeds WebKit's data URL limit. Give its
     // decoder overlapping windows on the same MP3; in offline mode
     // WebKit can refuse even a local blob URL. 1 MiB of base64 adds

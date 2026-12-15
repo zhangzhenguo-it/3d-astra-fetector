@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto'
 import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renameSync,rmSync,statSync,writeFileSync} from 'node:fs'
 import {dirname,extname,resolve} from 'node:path'
 import {build} from 'vite'
+import {scoreFile} from './assets/earthlight.mjs'
 
 const filename='Astra-Cloudflare-Pages.zip'
 const output=resolve('dist-pages')
@@ -20,7 +21,7 @@ const hash=data=>createHash('sha256').update(data).digest('hex').slice(0,16)
 // Only the transfer is split. Unchanged blocks survive additions to the score.
 const score={bytes:0,first:128*1024,chunk:256*1024,parts:[]}
 function packScore(data){
-  if(!data.length)throw Error('Empty public/media/score.mp3')
+  if(!data.length)throw Error('Empty public/media/earthlight.mp3')
   score.bytes=data.length
   for(let pos=0;pos<data.length;){
     const part=data.subarray(pos,pos+(pos?score.chunk:score.first))
@@ -30,7 +31,7 @@ function packScore(data){
     pos+=part.length
   }
   // The native player requests this virtual resource from score-worker.js.
-  manifest['media/score.mp3']='./assets/score/track-'+hash(data)+'.mp3'
+  manifest['media/earthlight.mp3']='./assets/score/track-'+hash(data)+'.mp3'
 }
 function collect(folder,pattern){
   for(const entry of readdirSync('public/'+folder,{withFileTypes:true})){
@@ -40,7 +41,7 @@ function collect(folder,pattern){
     let path=src
     if(folder!=='fonts'){
       const data=readFileSync('public/'+src)
-      if(src==='media/score.mp3'){
+      if(src==='media/earthlight.mp3'){
         packScore(data)
         continue
       }
@@ -52,12 +53,13 @@ function collect(folder,pattern){
   }
 }
 try{
+  scoreFile()
   collect('media',/^[\w-]+\.(jpg|png|mp3|bin)$/)
   collect('media/lite',/^[\w-]+\.jpg$/)
   collect('planets',/^[\w-]+\.(webp|png)$/)
   collect('fonts',/^[\w-]+\.woff2$/)
   collect('credits',/^Astra(?:-en)?\.txt$/) // includes the complete license texts
-  for(const key of ['media/score.mp3','media/vesta.bin','media/arrokoth.bin','media/cassiopeia.bin','media/crab.bin','media/eagle.bin','media/eagle-light.bin',
+  for(const key of ['media/earthlight.mp3','media/vesta.bin','media/arrokoth.bin','media/cassiopeia.bin','media/crab.bin','media/eagle.bin','media/eagle-light.bin',
     ...['proxima-b','proxima-d','barnard-d','barnard-b','barnard-c','barnard-e'].flatMap(id=>['media/'+id+'.jpg','planets/'+id+'.png']),
     'credits/Astra.txt','credits/Astra-en.txt']){
     if(!manifest[key])throw Error('Missing release asset: '+key)

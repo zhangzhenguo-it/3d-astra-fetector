@@ -1,3 +1,5 @@
+import {isArches,archesReading} from './archesReadings.ts'
+import {f2A,f2B,f2At,f2Light,f2Period,orbitStart as f2Start,orbitDuration} from './arches.ts'
 import {isPinwheel,wrReading} from './wr104Readings.ts'
 import {carbon,ob,period as wrPeriod,pitch as wrPitch} from './wr104.ts'
 import {turnsAt} from './wr104Flow.ts'
@@ -142,8 +144,8 @@ function scientific(r:Reading,language:Language){
 const row=([key,value]:[string,string])=>'<div class="reading-line"><dt>'+key+'</dt><dd>'+value+'</dd></div>'
 // A full measured cycle, starting slightly before the main radio peak.
 // Use separate vertical scales since the two detectors have different units.
-function profileTrace(data:number[],colour:string){
-  const points=data.map((v,i)=>(i*160/data.length).toFixed(2)+','+(19-17*v).toFixed(2)).join(' ')
+function profileTrace(data:number[],colour:string,span=data.length){
+  const points=data.map((v,i)=>(i*160/span).toFixed(2)+','+(19-17*v).toFixed(2)).join(' ')
   return '<svg class="pulse-trace" aria-hidden="true" viewBox="0 0 160 21" preserveAspectRatio="none">'+
     '<path d="M0 19H160" stroke="#b3cad74f"/><polyline fill="none" stroke="'+colour+'" stroke-width="1.3" points="'+points+'"/>'+
     '<path class="pulse-head" stroke="#ffedc5" stroke-width="1.4" d="M0 0V21"/></svg>'
@@ -178,6 +180,28 @@ function stellarContents(id:typeof stellarWindows[number]['id'],language:Languag
         [tr('星风成分','Wind'),wc?tr('富碳','Carbon-rich'):tr('富氢','Hydrogen-rich')],
         [tr('光谱型','Spectral type'),wc?'WC9d':'OB']
       ])
+  }
+  if(id==='archesBlue'||id==='archesWolf'){
+    const wn=id==='archesWolf',s=wn?f2A:f2B
+    return panel(wn?tr('沃尔夫–拉叶星','Wolf–Rayet star'):tr('蓝超巨星','Blue hypergiant'),wn?'F2 A':'F2 B',
+      pair(tr('质量','Mass'),powerOfTen(rounded(s.solarMass*solarMassKg)),'kg',comparison(s.solarMass,'sun',language))+
+      pair(tr('半径','Radius'),rounded(s.solarRadius*695700).toLocaleString('en-US'),'km',comparison(s.solarRadius,'sun',language)),
+      pair(tr('光度','Luminosity'),powerOfTen(rounded(s.solarPower*solarLuminosityW)),'W')+
+      pair(tr('有效温度','Temperature'),s.temperature.toLocaleString('en-US'),'K'),[
+        [tr('光谱型','Spectral type'),s.spectral],
+        [wn?tr('星风终速','Terminal wind'):tr('假设星风终速','Assumed terminal wind'),s.speed.toLocaleString('en-US')+' <small>km/s</small>'],
+        [tr('参数来源','Parameters'),tr('双星拟合模型','Binary model')]
+      ])
+  }
+  if(isArches(id)){
+    const [title,kind,a,b,c,d,...facts]=archesReading(id,language)
+    if(id==='archesOrbit'){
+      const n=240
+      const curve=Array.from({length:n+1},(_,i)=>f2Light(f2Start+i*orbitDuration/n))
+      const min=Math.min(...curve)
+      facts[2][1]=profileTrace(curve.map(flux=>(flux-min)/(1-min)),'#a5d6ff',n)
+    }
+    return panel(title,kind,pair(...a)+pair(...b),pair(...c)+pair(...d),facts)
   }
   if(isPinwheel(id)){
     const [title,kind,a,b,c,d,...facts]=wrReading(id,language)
@@ -590,7 +614,7 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
     if(target!==previous||language!==previousLanguage){
       panel.dataset.body=id
       if(id in planets)panel.dataset.object='exoplanet'
-      else if(id in stars||id==='wrCarbon'||id==='wrOB')panel.dataset.object='star'
+      else if(id in stars||id==='wrCarbon'||id==='wrOB'||id==='archesBlue'||id==='archesWolf')panel.dataset.object='star'
       else delete panel.dataset.object
       if(target.id==='voyager'){
         panel.dataset.focus=target.focus
@@ -600,21 +624,27 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
         panel.innerHTML='stellar' in target?stellarContents(target.id,language):contents(target.id,language)
       }
       rows=Array.from(panel.querySelectorAll<HTMLElement>('.reading-numbers,.reading-line'))
-      elapsed=panel.querySelector('.wr-elapsed')
-      drift=panel.querySelector('.wr-drift')
+      elapsed=panel.querySelector('.wr-elapsed,.f2-days')
+      drift=panel.querySelector('.wr-drift,.f2-range')
       spoken=panel.querySelector('.record-language')
       heads=Array.from(panel.querySelectorAll<SVGPathElement>('.pulse-head'))
       previous=target
       previousLanguage=language
     }
-    if(heads.length){
+    if(heads.length&&id==='crabSignal'){
       const {phase,fast}=spinAt(t-stops.crab)
       for(const head of heads){
         head.style.opacity=String(1-fast)
         head.setAttribute('transform','translate('+160*((phase+radioPeak/radio.length)%1)+' 0)')
       }
     }
-    if(elapsed&&drift){
+    if(id==='archesOrbit'&&elapsed&&drift){
+      const orbit=f2At(t-stops.arches)
+      heads[0]?.setAttribute('transform','translate('+160*orbit.turns+' 0)')
+      const days=(orbit.turns*f2Period).toFixed(2),au=orbit.separation.toFixed(3)
+      if(elapsed.textContent!==days)elapsed.textContent=days
+      if(drift.textContent!==au)drift.textContent=au
+    }else if(elapsed&&drift){
       const orbits=turnsAt(t-stops.wr104)-turnsAt(stops.wrTurn-stops.wr104)
       const days=(orbits*wrPeriod).toFixed(1),au=(orbits*wrPitch).toFixed(1)
       if(elapsed.textContent!==days)elapsed.textContent=days

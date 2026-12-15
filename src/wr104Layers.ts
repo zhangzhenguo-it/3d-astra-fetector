@@ -22,8 +22,8 @@ type Batch=()=>void
 function batches(queue:Batch[],n:number,chunk:number,fill:(start:number,end:number)=>void){
   for(let i=0;i<n;i+=chunk)queue.push(()=>fill(i,Math.min(n,i+chunk)))
 }
-function turbulence(queue:Batch[]){
-  const n=64,random=rng(104)
+export function turbulence(queue:Batch[],seed=104){
+  const n=64,random=rng(seed)
   const bytes=new Uint8Array(n*n*n*4)
   batches(queue,bytes.length,131072,(start,end)=>{
     for(let j=start;j<end;j++)bytes[j]=random()*256

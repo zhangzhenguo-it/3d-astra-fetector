@@ -6,7 +6,7 @@ import {AU,eaglePosition,lightYear,wrLegLY,wrLY,wrNorth,wrPosition,wrWest} from 
 import {flightEnd,stellarLegs,stellarTransit,stops} from '../src/centauri.ts'
 import {eagleFraming,eagleViews} from '../src/eagleView.ts'
 import {halfH,rad,TAU,V} from '../src/math.ts'
-import {chapters,titleTracks} from '../src/mission.ts'
+import {testSurveyLayout} from './test-survey-layout.mjs'
 import {stellarCharts} from '../src/stellarChart.ts'
 import {carbonRadius,extent,obRadius,period,pitch,projectedB,separation,shockGap} from '../src/wr104.ts'
 import {binaryAt,inclination,pole,sheetAt,third,trailDistance,turnsAt} from '../src/wr104Flow.ts'
@@ -22,7 +22,7 @@ export function testWRGeometry(){
   assert.equal(leg.start,stops.wrFlight)
   near(begin,3811)
   near(arrival-begin,86)
-  near(stops.interstellar-arrival,700)
+  near(stops.toArches-arrival,700)
   near(flightEnd-stops.interstellar,24)
   near(arrival-wrClassicStart,38)
   near(wrLY,8414.8345,.001)
@@ -79,7 +79,7 @@ export function testWRGeometry(){
     near(prev.sky.distanceTo(prior.sky),0)
     assert.deepEqual(wrFraming(begin,ar,h),eagleFraming(begin,ar,h))
     const span=(p,r=0)=>Math.max(Math.abs(p.x)+r/ar,Math.abs(p.y)+r)
-    for(let j=1;j<=(flightEnd-begin)*60;j++){
+    for(let j=1;j<=(stops.toArches-begin)*60;j++){
       const sec=begin+j/60
       const v=wrViews(sec,ar,axes,h),ship=wrFraming(sec,ar,h)
       const rate=v.q.angleTo(prev.q)*60/rad
@@ -110,7 +110,7 @@ export function testWRGeometry(){
       const {t}=v
       const wr=v.observer.distanceTo(v.stars.wr)/carbonRadius,ob=v.observer.distanceTo(v.stars.ob)/obRadius
       if(!(wr>2.8&&ob>2.7))fail('Inside stellar envelope')
-      if(t>0&&skipInvitation(sec,false))fail('False departure inside WR 104')
+      if(t>0&&sec<stops.toArches&&skipInvitation(sec,false))fail('False departure inside WR 104')
       // Bound perceived motion as well as single-frame continuity.
       // Rates are in degrees and natural log magnification per second.
       if(sec>=wrClassicStart){
@@ -154,7 +154,7 @@ export function testWRGeometry(){
     }
     assert.equal(wide,20*60)
     assert.ok(resolvedPair[0]>=12*60&&resolvedPair[1]>=20*60,'Too little time to see both stars')
-    assert.ok(prev.r>2e6)
+    near(prev.r,36000)
   }
   console.log('WR 104. 2,350 ly, 20 s distant hold, two wind sources, companion, moving dust and both viewing angles on '+sizes.length+' viewports.')
 }
@@ -304,37 +304,4 @@ export async function testWR(page){
   console.log('WR 104. Resolved '+result.join('/')+' radial intervals. Winds, light, tracer and deterministic replay passed.')
 }
 
-export async function testWRLayout(page){
-  const times=chapters.flatMap(({id},i)=>id.startsWith('wr')?titleTracks[i].cues.map(([a,b])=>[id,(a+b)/2]):[])
-  const first=page.viewportSize()
-  try{
-    for(const [width,height] of sizes){
-      await page.setViewportSize({width,height})
-      await page.waitForFunction(ar=>Math.abs(stage.cinema.camera.aspect-ar)<.0001,width/height)
-      await page.evaluate(async times=>{
-        // Only layout changes between captions. Use the real player
-        // clock and CSS, but avoid resubmitting hundreds of GPU frames.
-        const fly=stage.fly
-        stage.fly=()=>{}
-        try{
-          for(const [id,t] of times){
-            await astra.frame(t)
-            const panel=document.querySelector('#observation'),titles=document.querySelector('.titles')
-            const fail=part=>{throw Error(id+' '+innerWidth+'×'+innerHeight+' '+part)}
-            const b=titles.getBoundingClientRect(),r=panel.getBoundingClientRect()
-            if(!panel.hidden&&(panel.dataset.body!==id||r.top<0||r.bottom>innerHeight+.2||r.right>innerWidth+.2||
-              r.left<b.right-.3&&r.top<b.bottom-.3||panel.scrollWidth>panel.clientWidth+1))fail('panel')
-            for(const item of [...panel.querySelectorAll('dd,dt,strong'),...titles.querySelectorAll('h2,.caption-lines span')]){
-              const v=item.getBoundingClientRect()
-              if(v.left<-.2||v.right>innerWidth+.2||v.top<0||v.bottom>innerHeight+.2||item.scrollWidth>item.clientWidth+2)fail(item.textContent)
-            }
-          }
-        }finally{stage.fly=fly}
-      },times)
-    }
-  }finally{
-    await page.setViewportSize(first)
-    await page.waitForFunction(ar=>Math.abs(stage.cinema.camera.aspect-ar)<.0001,first.width/first.height)
-  }
-  console.log('WR 104. Captions and readings fit '+sizes.length+' viewports.')
-}
+export const testWRLayout=page=>testSurveyLayout(page,'wr',sizes)

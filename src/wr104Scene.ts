@@ -11,7 +11,7 @@ import {viewport} from './viewport'
 import {carbonRadius,obRadius,wrKeys,wrStops} from './wr104'
 import {third} from './wr104Flow'
 import {WRLayers} from './wr104Layers'
-import {wrAxes,wrFraming,wrLighting,wrViews,wrWide,type WRAxes,type WRView} from './wr104View'
+import {wrAxes,wrFraming,wrLighting,wrViews,wrWide,type WRAxes,type WRDeparture,type WRView} from './wr104View'
 
 const gold=new T.Color(0xffaf60),blue=new T.Color(0x91cbff)
 export class WRScene {
@@ -106,6 +106,17 @@ export class WRScene {
     flare(this.ob,3,ob,b,.91*flux,(.12+.089*near)*smooth(.54,.055,b),.32,.694,1.33)
     const thirdFlux=smooth(88000,11580,observer.distanceTo(third))*(.58+1.66*pulse(98,114,130,144,v.t))
     flare(this.companion,0,v.b,.0027+.01*pulse(95,114,130,144,v.t),thirdFlux,.169,.437,.704,1.22)
+  }
+  // Keep the pinwheel on its original sky bearing as the ship turns.
+  depart(sec:number,pose:WRDeparture){
+    const {aspect,cinema}=this.stage
+    if(aspect!==this.aspect)this.orient(aspect)
+    const v=wrViews(sec,aspect,this.axes,viewport.height,pose)
+    this.root.visible=true
+    this.past.visible=this.field.visible=false
+    this.layers.update(v,aspect,cinema.resolution.y)
+    if(this.layers.folds.image.visible||this.layers.haze.image.visible)cinema.backdrop=this.layers.render
+    this.lights(v,cinema.resolution.y)
   }
   draw(sec:number){
     const {stage}=this,{craft,cinema,journey,aspect:ar}=stage

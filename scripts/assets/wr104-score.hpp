@@ -3,7 +3,7 @@
 void pinwheel(){
   const float t=wr104Time,w=wrSpiralTime,b=wrCompanionTime,r=wrShellsTime;
   const float p=wrPairTime,a=wrCarbonTime,o=wrOBTime,s=wrShockTime;
-  const float d=wrDustTime,u=wrTurnTime,i=wrTiltTime,v=wrVistaTime,z=interstellarTime;
+  const float d=wrDustTime,u=wrTurnTime,i=wrTiltTime,v=wrVistaTime,z=toArchesTime;
   const Cue bars[]={
     {toWR104Time+18,D5,.34f},{t-59,B9,.31f},{t-50,Es,.27f},{t-43,Em,.35f},
     {t-38,C9,.41f},{t-30,A4,.48f},{t-22,Bm,.53f},{t-14,Es,.59f},{t-7,G9,.61f},

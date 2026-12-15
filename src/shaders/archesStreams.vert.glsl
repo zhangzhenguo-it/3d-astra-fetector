@@ -1,0 +1,34 @@
+attribute vec4 nozzle;
+attribute vec4 trail;
+centroid varying vec2 uvWind;
+centroid varying vec3 flux;
+void main(){
+  float wn=nozzle.w;
+  float radius=mix(radiusB,radiusA,wn);
+  float speed=mix(2200./1325.,1.,wn);
+  float seed=trail.x;
+  float phase=fract(trail.y+(age-255.)*.126*speed);
+  float along=position.y;
+  float u=phase+(.016+.051*trail.w)*along;
+  float s=max(0.,u)*(.84+trail.z*.94);
+  vec3 dir=nozzle.xyz;
+  vec3 normal=normalize(cross(dir,vec3(.019,.24,1.)));
+  vec3 turn=spin(dir,-.21*s+.02*sin(14.*s+11.*seed));
+  turn=normalize(turn+normal*.038*sin(seed*23.+s*29.)*s);
+  vec3 p=mix(originB,originA,wn)+(radius+s)*turn;
+  vec3 v=(p-observer)*orbit;
+  vec3 h=turn*orbit;
+  vec2 across=normalize(h.xy-v.xy*h.z/min(v.z,-.0001)+vec2(.00001));
+  float width=(radius+s)*(.0023+.028*trail.z*trail.z);
+  float cover=sat(width*focal/max(.0001,-v.z));
+  v.xy+=vec2(-across.y,across.x)*position.x*max(width,-v.z/focal);
+  vec3 offset=p-apex;
+  float a=dot(offset,axis),r=length(offset-axis*a);
+  float wall=a-.44*(sqrt(.0225+r*r)-.15);
+  float shut=smoothstep(-.021,.021,wall*(1.-2.*wn));
+  float envelope=smoothstep(0.,.051,phase)*smoothstep(0.,.024,u)*(1.-smoothstep(.62,1.,phase));
+  float gain=visibleGas(p)*shut*envelope*exp(-s*3.14)*nearPair*cover;
+  flux=mix(vec3(.088,.475,1.),vec3(.597,.454,1.),wn)*gain*(.014+.034*wn)*(.22+1.72*seed);
+  uvWind=position.xy;
+  gl_Position=vec4(v.xy/field,-v.z*.99964,-v.z);
+}

@@ -57,11 +57,18 @@ const pinwheel:Track=[
   [0,4591],[14,4605],[15,4606],[18,4614],[22,4630],[42,4691],
   [45,4703],[46,4707],[47,4711],[48,4712],[86,4750]
 ]
+// WR 104 to the Arches. 18 s to turn, 43 s in the distant chase.
+// Ease out of the cruise before the near-side survey marker.
+const arches:Track=[
+  [0,5450],[18,5468],[19,5469],[25,5479],[33,5501],[41,5528],
+  [84,5651],[93,5675],[105,5709],[117,5741],[129,5762],
+  [137,5778],[144,5788],[145,5789],[162,5806]
+]
 // Resolve absolute player times once. Shortening an earlier crossing
 // shifts later chapters without editing their curves or their durations.
 const crossings:Track[]=[]
 let saved=0
-for(const leg of [centauri,barnard,sirius,arcturus,cygnus,cassiopeia,crab,eagle,pinwheel]){
+for(const leg of [centauri,barnard,sirius,arcturus,cygnus,cassiopeia,crab,eagle,pinwheel,arches]){
   const start=leg[0][1]-saved
   const [duration,last]=leg.at(-1)!
   crossings.push(leg.map(([elapsed,cue])=>[start+elapsed,cue]))

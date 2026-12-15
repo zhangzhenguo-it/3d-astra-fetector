@@ -1,7 +1,7 @@
 import {referenceDate} from './epoch'
 
 const zh=`
-      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二、巴纳德星、天狼星、大角星和天鹅座 X-1，随后探访仙后座 A 和蟹状星云中的两颗中子星，穿过鹰状星云的创生之柱，再飞向人马座的 WR 104 风车星云。整个航程由浏览器实时渲染。</p>
+      <p>Astra 号是一艘虚构的深空探测器。它从地球启程，穿越太阳系，飞往南门二、巴纳德星、天狼星、大角星和天鹅座 X-1，随后探访仙后座 A 和蟹状星云中的两颗中子星，穿过鹰状星云的创生之柱，追随人马座 WR 104 的尘埃螺旋，最后飞进银心附近的拱门星团。整个航程由浏览器实时渲染。</p>
       <h3>如何看观测数据</h3>
       <p>抵达天体时，短促的提示音响起，右下角逐项显示观测结果。暂停可阅读完整数据。按 D 切换观测数据、提示音、爬升高度和航程星图，按 C 单独切换左侧字幕。</p>
       <p>在太阳系内，「质量」旁的小字表示相当于多少个地球的质量。阿罗科斯的质量尚未直接测定，画面采用模型估算。</p>
@@ -55,6 +55,11 @@ const zh=`
       <p>每团尘埃继续向外飞，新尘埃的出发方向却在改变。若按每秒 1,220 公里膨胀，一周走过约 170 AU，正好对应相邻两圈的间距。「一圈的诞生」把这段时间压缩成 72 秒，读数会跟着同一团尘埃变化。</p>
       <p>近红外图像可分辨内侧约五圈。中红外的覆盖范围相当于约三十圈，记录了近二十年的星风。第三颗星 B 与双星的投影间距约 2,500 AU，它在视线方向上的位置尚不明确。</p>
       <p>尘带看似接近正面，凯克光谱和后续测光却指向倾斜的轨道。画面采用 40° 倾角，展示弯曲薄壳的一种可能投影。轨道朝向、星面、激波、尘粒和红外配色均为模拟。恒星参数采用模型值。未来是否会伴随伽马射线暴仍未知。</p>
+      <h3>飞进拱门星团</h3>
+      <p>从 WR 104 向银心附近再飞约 16,700 光年，远处的一团微光逐渐分解成密密的星点。航线采用哈勃给出的地球距离约 25,000 光年。星图把星团近侧、距中心约 10 光年的位置设为观测起点。跳播从距这处标记 50 AU 开始。</p>
+      <p>哈勃用太阳到比邻星的距离打了个比方。以这段距离为半径，按拱门星团的密度，球内可以容纳十多万颗恒星。这个数字描述恒星有多密。模型依据 Clark 等人的星表布置 108 个亮星方向，沿视线的深度和暗星分布由模拟补足。</p>
+      <p>星团西侧的 F2 是一对食双星。Lohr 等人的模型给出约 82 和 60 个太阳质量。72 秒内，两颗星走完约 10.48 天的轨道。右下方的曲线按两片均匀星盘互相遮挡的面积估计亮度变化，可以对照两次偏食。</p>
+      <p>蓝色标出钱德拉在星团周围探测到的高温气体，温度可达约六千万度。退得更远，能看到被紫外光照亮的分子云边缘。星面、星风碰撞、气体的流动以及红外和 X 射线配色均为艺术模拟。</p>
       <details id="encounter-notes"><summary>日球层外的镜头（含剧情）</summary>
       <p>旅行者 1 号于 2012 年 8 月 25 日进入星际空间。Astra 号与它的交会是虚构情节。飞行位置与速度取自同一时刻的 JPL 轨迹预报，临近时镜头从两艘探测器之间穿过。</p>
       <p>实物的磁强计伸展臂长约 13 米，两根等离子体波天线各长约 10 米。为让两艘探测器在同一画面里更容易辨认，模型将这三根长杆缩短了 40%，碟形天线保留 3.7 米的直径。</p>
@@ -74,7 +79,7 @@ const zh=`
       <p>发射场的海岸远景使用 OpenAI 图像生成工具制作。配乐《Earthlight》与飞行音效为本片原创，太空段的声音用于叙事。三维渲染使用 Three.js，字体采用 Manrope、IBM Plex Mono 和 Noto Sans SC。</p>
 `
 const en=`
-      <p>Astra is a fictional deep space probe. Fly from Earth through the Solar System to Alpha Centauri, Barnard’s Star, Sirius, Arcturus and Cygnus X-1, then visit the neutron stars in Cassiopeia A and the Crab Nebula before flying through the Pillars of Creation to WR 104, the Pinwheel Nebula. Your browser renders the journey in real time.</p>
+      <p>Astra is a fictional deep space probe. Fly from Earth through the Solar System to Alpha Centauri, Barnard’s Star, Sirius, Arcturus and Cygnus X-1, then visit the neutron stars in Cassiopeia A and the Crab Nebula before flying through the Pillars of Creation, past the pinwheel around WR 104 and into the Arches Cluster near the Galactic center. Your browser renders the journey in real time.</p>
       <h3>Observations</h3>
       <p>A short tone signals each new observation. Pause to see all the readings at once. Press D to toggle observations, tones, altitude and flight charts. Press C to toggle captions independently.</p>
       <p>In the Solar System, the small number beside Mass compares each object with Earth. Arrokoth’s mass comes from a model. No spacecraft has measured it directly.</p>
@@ -128,6 +133,11 @@ const en=`
       <p>Each parcel keeps moving outward as the launch direction changes. At an assumed 1,220 km/s, it travels about 170 AU per orbit, matching the observed coil spacing. “One complete turn” follows the same dust clump for an entire orbit in 72 seconds. The readouts show its elapsed time and outward travel.</p>
       <p>Near-infrared images resolve about five inner turns. The mid-infrared emission extends over the scale of thirty turns, or nearly twenty years of outflow. Star B lies about 2,500 AU from the pair in projection. Its depth is unknown.</p>
       <p>The dust appears almost face-on, yet Keck spectra and later photometry point to a tilted orbit. A 40° inclination illustrates one possible projection of the curved shells. The orientation, stellar surfaces, shocks, grains and infrared colors are illustrative. Stellar parameters are model values. Whether this star will ever produce a gamma-ray burst remains unknown.</p>
+      <h3>Inside the Arches Cluster</h3>
+      <p>Some 16,700 light-years from WR 104, a patch of light breaks into individual stars near the Galactic center. The route adopts Hubble’s distance of about 25,000 light-years from Earth. Observations begin on the near side, about 10 light-years from the center of the cluster. Skipping brings you to 50 AU from that marker.</p>
+      <p>Imagine a sphere with the Sun’s nearest neighbor on its surface. At the density Hubble describes, that sphere could hold over 100,000 stars. The model places bright stars along 108 sightlines from the catalogs of Clark and colleagues. Their depths and the distribution of fainter stars are simulated.</p>
+      <p>Look west for F2, an eclipsing binary. In the model by Lohr and colleagues, the stars have about 82 and 60 solar masses. One orbit of about 10.48 days takes 72 seconds here. Watch the two partial eclipses alongside the light curve. It estimates the lost light from the overlap of two uniformly bright disks.</p>
+      <p>Blue traces the hot gas detected by Chandra, which reaches some sixty million degrees. Farther out, ultraviolet radiation lights the edges of molecular clouds. The stellar surfaces, colliding winds, gas motions and infrared and X-ray colors are artistic simulations.</p>
       <details id="encounter-notes"><summary>Beyond the heliopause (spoilers)</summary>
       <p>Voyager 1 entered interstellar space on August 25, 2012. Its meeting with Astra is fictional. Voyager’s position and speed come from the JPL trajectory forecast for the same instant as the chart. As the probes approach, the camera passes between them.</p>
       <p>The real magnetometer boom is about 13 m long. Each plasma wave antenna is about 10 m long. We shortened these three components by 40% so both probes could fit in the frame. The dish retains its 3.7 m diameter.</p>

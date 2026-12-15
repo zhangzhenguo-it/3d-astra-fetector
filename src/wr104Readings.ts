@@ -2,7 +2,7 @@ import {AU,C,lightYear,wrLegLY,wrLY} from './astrometry.ts'
 import type {Language} from './language.ts'
 import {carbon,extent,ob,period,pitch,projectedB,separation,shockGap,type wrStops} from './wr104.ts'
 
-type Survey=Exclude<keyof typeof wrStops,'wrFlight'|'interstellar'|'wrCarbon'|'wrOB'>
+type Survey=Exclude<keyof typeof wrStops,'wrFlight'|'toArches'|'wrCarbon'|'wrOB'>
 export function isPinwheel(id:string):id is Survey{
   return id.startsWith('wr')&&id!=='wrFlight'&&id!=='wrCarbon'&&id!=='wrOB'
 }

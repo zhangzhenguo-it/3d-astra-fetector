@@ -11,6 +11,7 @@ import {testOrientation} from './test-orientation.mjs'
 import {testRouteScroll} from './test-route-scroll.mjs'
 import {testGiant,testGiantLayout} from './test-arcturus.mjs'
 import {testCygnus,testCygnusLayout} from './test-cygnus.mjs'
+import {testArches,testArchesLayout} from './test-arches.mjs'
 import {testWR,testWRLayout} from './test-wr104.mjs'
 import {testEagle,testEagleLayout} from './test-eagle.mjs'
 import {testCrab,testCrabLayout} from './test-crab.mjs'
@@ -245,7 +246,7 @@ try{
     })
     assert.deepEqual(invalidSignals,[],'Observation tones at '+rate+'× (longest frame '+Math.round(a.longestFrame)+' ms)')
     assert.deepEqual(Object.keys(a.wrFrames),chapters.slice(chapterAt(stops.toWR104)).map(c=>c.id))
-    console.log('WR 104 by chapter (fps / longest interval in ms)',Object.entries(a.wrFrames)
+    console.log('WR 104 and Arches by chapter (fps / longest interval in ms)',Object.entries(a.wrFrames)
       .map(([id,s])=>id+' '+(1000*s.n/s.ms).toFixed(1)+'/'+s.peak.toFixed(1)).join(', '))
     console.log(engine,englishFlight?'English':'Chinese',rate+'×',a.landings.length,'automatic seeks,',a.invitations.length,'nonblocking prompts,',a.titles.length,'stable titles,',a.captions.length,'captions,',signals.length,'observation cues,',a.languages.length,'languages,',(1000*a.frames/a.elapsed).toFixed(1),
       'fps, longest frame',Math.round(a.longestFrame),'ms. No external requests or errors.')
@@ -547,6 +548,8 @@ try{
     await testEagleLayout(p)
     await testWR(p)
     await testWRLayout(p)
+    await testArches(p)
+    await testArchesLayout(p)
     const approach=await p.evaluate(async times=>{
       const samples=[]
       for(const t of times){
@@ -685,7 +688,9 @@ try{
       'crab','crabSpin','crabBeam','crabSignal','crabWind','crabRing','crabWisps','crabJets','crabSynchrotron','crabFilaments','crabGuest',
       'eagle','eagleCluster','eaglePillars','eagleDepth','eagleEdge','eagleEggs','eagleCore','eagleDisk','eagleIgnition',
       'eagleFactory','eagleYoung','eagleJets','eagleShock','eagleVista',
-      'wr104','wrSpiral','wrCompanion','wrShells','wrPair','wrCarbon','wrOB','wrShock','wrDust','wrTurn','wrTilt','wrVista']
+      'wr104','wrSpiral','wrCompanion','wrShells','wrPair','wrCarbon','wrOB','wrShock','wrDust','wrTurn','wrTilt','wrVista',
+      'arches','archesRim','archesCore','archesF2','archesBlue','archesWolf','archesOrbit','archesFront',
+      'archesHot','archesChorus','archesArcs','archesVista']
     for(const id of extension)await visit(id)
     assert.deepEqual(await cues(),['earth','jupiter','proxima','proximaB','triad',...extension],'Pause, mute, hidden data or a seek replayed the cue')
     await p.evaluate(value=>astra.seek(value,true),duration-.55)
@@ -696,7 +701,7 @@ try{
     await key('k')
     await click('#home')
     assert.deepEqual(errors,[])
-    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length)+' observation windows, including the triple, quartet, binaries, black hole, Cas A, Crab Pulsar, Pillars of Creation, WR 104, Voyager, record, sound, controls, end and replay.')
+    console.log(engine,mobile?'portrait':'desktop',site?'passed from Pages.':'passed offline.',chapters.length+' chapters, '+times.length+' checkpoints, '+(seen.length+stellarWindows.length)+' observation windows, including the triple, quartet, binaries, black hole, Cas A, Crab Pulsar, Pillars of Creation, WR 104, Arches, Voyager, record, sound, controls, end and replay.')
   }
   site?.check(flight)
 }finally{

@@ -37,6 +37,7 @@ export const longApproaches=approaches.filter(a=>a.long)
 export const centauriDeparture=longApproaches.find(a=>a.to==='proxima')!
 export const casClassicStart=longApproaches.find(a=>a.to==='cassiopeia')!.landing
 export const crabClassicStart=longApproaches.find(a=>a.to==='crab')!.landing
+export const archesClassicStart=longApproaches.find(a=>a.to==='arches')!.landing
 export const wrClassicStart=longApproaches.find(a=>a.to==='wr104')!.landing
 export const eagleClassicStart=longApproaches.find(a=>a.to==='eagle')!.landing
 export const cygnusClassicStart=longApproaches.find(a=>a.to==='cygnus')!.landing

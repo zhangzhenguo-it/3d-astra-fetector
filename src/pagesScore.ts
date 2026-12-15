@@ -7,7 +7,7 @@ type Index={bytes:number,first:number,chunk:number,parts:string[]}
 // byte-addressable view of the *original* MP3, with no audio joins or re-encoding.
 export class PagesScore {
   private readonly index:Index=import.meta.env.ASTRA_SCORE
-  private readonly track=new URL(asset('media/score.mp3'),location.href).href
+  private readonly track=new URL(asset('media/earthlight.mp3'),location.href).href
   private readonly blocks=new Map<number,Promise<ArrayBuffer>>()
   private filling?:Promise<void>
   private readonly ready:Promise<void>

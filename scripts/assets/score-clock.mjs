@@ -6,6 +6,7 @@ import {barnardPlanets,barnardStops,barnardWorlds} from '../../src/barnard.ts'
 import {radio,radioPeak} from '../../src/crabData.ts'
 import {pulsar,spinAt,crabStops,radioWindows} from '../../src/crab.ts'
 import {turnsAt} from '../../src/wr104Flow.ts'
+import {archesStops,f2E} from '../../src/arches.ts'
 import {wrStops} from '../../src/wr104.ts'
 import {eagleStops} from '../../src/eagle.ts'
 import {crabAxes,crabViews} from '../../src/crabView.ts'
@@ -41,8 +42,14 @@ const orbitBeats=Array.from({length:9},(_,i)=>{
   }
   return ((lo+hi)/2).toFixed(5)+'f'
 })
-const nebulaCues=Object.entries({...crabStops,...eagleStops,...wrStops}).map(([name,t])=>'constexpr float '+name+'Time='+t+';')
+const nebulaCues=Object.entries({...crabStops,...eagleStops,...wrStops,...archesStops}).map(([name,t])=>'constexpr float '+name+'Time='+t+';')
+// The two conjunctions of F2, in the same eccentric orbit as the camera.
+const conjunctions=[.25,1.25].map(n=>{
+  const E=2*Math.atan2(Math.sqrt(1-f2E)*Math.sin(n*Math.PI/2),Math.sqrt(1+f2E)*Math.cos(n*Math.PI/2))
+  return (archesStops.archesOrbit+(E-f2E*Math.sin(E))/TAU*(archesStops.archesFront-archesStops.archesOrbit)).toFixed(6)+'f'
+})
 writeFileSync('.work/voyage-clock.h', [
+'constexpr float conjunctions[]={'+conjunctions.join(',')+'};',
 ...nebulaCues,
 'constexpr float orbitBeats[]={'+orbitBeats.join(',')+'};',
 'constexpr double crabPeriod='+pulsar.period+';',

@@ -2,6 +2,7 @@
 // old music-only master, a swapped language, a shifted voice or a lost fade.
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
+import {scoreFile} from './assets/earthlight.mjs'
 import {greetings} from '../src/greetings.ts'
 import {voyagerStart,lookbackStart} from '../src/voyage.ts'
 
@@ -11,7 +12,7 @@ function decode(args,channels){
   return new Float32Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/4)
 }
 const source=decode(['-i','scripts/assets/greetings.flac'],1)
-const file=process.argv.includes('--video')?'Astra-4K.mp4':'public/media/score.mp3'
+const file=process.argv.includes('--video')?'Astra-4K.mp4':scoreFile()
 const master=decode(['-ss',String(voyagerStart),'-i',file,'-map','0:a:0','-t',String(lookbackStart-voyagerStart)],2)
 assert.equal(master.length,2*samples(lookbackStart-voyagerStart))
 assert.ok(master.every(x=>Math.abs(x)<.92))

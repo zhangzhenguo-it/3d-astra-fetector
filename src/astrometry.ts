@@ -98,6 +98,17 @@ export const wrPosition=direction(wrRA,wrDec).multiplyScalar(wrLY)
 export const wrLegLY=eaglePosition.distanceTo(wrPosition)
 export const wrNorth=direction(wrRA,wrDec+90),wrWest=direction(wrRA+90,0).negate()
 
+// J2000 HST/NICMOS field centre. Keep the adopted Hubble distance
+// independent of the less certain depth relative to the Galactic centre.
+const archesRA=15*(17+45/60+50.5/3600),archesDec=-(28+49/60+28/3600)
+export const archesLY=25000
+export const archesPosition=direction(archesRA,archesDec).multiplyScalar(archesLY)
+export const archesNorth=direction(archesRA,archesDec+90),archesWest=direction(archesRA+90,0).negate()
+export const archesCentreLY=wrPosition.distanceTo(archesPosition)
+// Survey starts on the near side of the ~3 pc field mapped by HST.
+// This marker is a camera convention, not a physical tidal boundary.
+export const archesFrontLY=10,archesLegLY=archesCentreLY-archesFrontLY
+
 export function eccentricAnomaly(mean:number,e:number){
   let E=mean
   for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E))

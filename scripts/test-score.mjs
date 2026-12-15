@@ -1,16 +1,17 @@
 // Exercise the native media decoder while the loopback origin deliberately
 // withholds bytes. No bitrate or timing assumptions about the test machine.
 import assert from 'node:assert/strict'
+import {scoreFile} from './assets/earthlight.mjs'
 import {createHash} from 'node:crypto'
 import {readFileSync,statSync} from 'node:fs'
 import {chromium,firefox,webkit} from 'playwright'
 import {servePagesDirectory} from './test-cloudflare.mjs'
 import {voyagerStart} from '../src/voyage.ts'
 import {flightEnd,stops} from '../src/centauri.ts'
-import {crabClassicStart,eagleClassicStart,wrClassicStart} from '../src/approach.ts'
+import {archesClassicStart,crabClassicStart,eagleClassicStart,wrClassicStart} from '../src/approach.ts'
 
 const engine=process.env.BROWSER||'chrome'
-const scoreBytes=statSync('public/media/score.mp3').size
+const scoreBytes=statSync(scoreFile()).size
 const browser=engine==='webkit'?await webkit.launch():engine==='firefox'?await firefox.launch():
   await chromium.launch({channel:'chrome',args:['--enable-gpu']}).catch(()=>chromium.launch({args:['--enable-gpu']}))
 let allow=0,tail=Infinity,truncate=true,damaged=false
@@ -169,7 +170,7 @@ async function completeInBackground(mode){
     else if(mode==='paused')await p.keyboard.press('k')
     else if(mode==='muted')await p.keyboard.press('m')
     await p.waitForFunction(t=>astra.state.audio&&astra.state.audioTime>t+.15,initial.time)
-    for(const at of [crabClassicStart,eagleClassicStart,stops.eagleDisk,stops.eagleFactory+23,stops.eagleYoung,wrClassicStart,stops.wrCarbon,stops.wrTurn+18,flightEnd-5]){
+    for(const at of [crabClassicStart,eagleClassicStart,stops.eagleDisk,stops.eagleFactory+23,stops.eagleYoung,wrClassicStart,stops.wrCarbon,stops.wrTurn+18,archesClassicStart,stops.archesOrbit+8,stops.archesVista,flightEnd-5]){
       await p.evaluate(t=>astra.seek(t,true),at)
       await p.waitForFunction(t=>astra.state.audioTime>t+.2&&Math.abs(astra.state.audioTime-astra.state.time)<.3,at)
     }
@@ -208,7 +209,7 @@ async function verifyTrack(){
       if(entire.status!==200||Number(entire.headers.get('Content-Length'))!==size)throw Error('Bad full MP3 response')
       return [ranged,await digest(await entire.arrayBuffer())]
     },site.track)
-    const original=readFileSync('public/media/score.mp3')
+    const original=readFileSync(scoreFile())
     const expected=createHash('sha256').update(original).digest()
     for(const hash of result)assert.deepEqual(Buffer.from(hash),expected)
     console.log(engine,'Full and ranged responses match the original MP3. All',original.length,'bytes verified.')

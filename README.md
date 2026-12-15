@@ -1,10 +1,10 @@
 # Astra 号 · 星际远航
 
-双击本地构建的 **`Astra.html`**，选择「开始旅程」进入中英双语实时三维版。Astra 号穿越太阳系，飞向南门二、巴纳德星、天狼星和大角星，经过天鹅座 X-1 的蓝超巨星与黑洞，深入仙后座 A 超新星遗迹，到金牛座聆听蟹状星云中心的脉冲，在鹰状星云的创生之柱里寻找新生恒星，最后飞往人马座，追踪 WR 104 双星吹出的尘埃螺旋。完整时间轴 77 分 1 秒，含 105 个章节和 40 段飞行。开启自动跨越后以 1× 播放约 68 分 10 秒。点火、分离与飞行画面跟随原创立体声配乐《Earthlight》展开。
+双击本地构建的 **`Astra.html`**，选择「开始旅程」进入中英双语实时三维版。Astra 号穿越太阳系，飞向南门二、巴纳德星、天狼星和大角星，经过天鹅座 X-1 的蓝超巨星与黑洞，深入仙后座 A 超新星遗迹，到金牛座聆听蟹状星云中心的脉冲，在鹰状星云的创生之柱里寻找新生恒星，追踪人马座 WR 104 双星吹出的尘埃螺旋，最后飞进银心附近的拱门星团。完整时间轴 91 分 29 秒，含 118 个章节和 41 段飞行。开启自动跨越后以 1× 播放约 80 分 6 秒。点火、分离与飞行画面跟随原创立体声配乐《Earthlight》展开。
 
 右上角的 **跨越光年级航行** 初次打开时默认关闭。准备飞往南门二时，如果开关仍关闭，播放器会暂停并询问是否开启。选「是，开启」立即跳播，选「否，完整播放」继续原航程。浏览器允许本地存储时，刷新或下次打开同一页面会恢复上一次的选择。
 
-开启后，超过 1 光年的航段默认跳到距目标 50 AU 处。三个目标有单独的起点。仙后座 A 从 **120 光年** 外开始，蟹状星云从距中心脉冲星 **100 光年** 处开始，WR 104 从距核心双星质心 **2 光年** 处开始。鹰状星云（M16）从距近侧观测点 **50 AU** 处开始，创生之柱还在约 35 光年外。1 光年及以内的飞行完整保留。画面、进度条和配乐一起跳转，播放速度与暂停状态不变。
+开启后，超过 1 光年的航段默认跳到距目标 50 AU 处。三个目标有单独的起点。仙后座 A 从 **120 光年** 外开始，蟹状星云从距中心脉冲星 **100 光年** 处开始，WR 104 从距核心双星质心 **2 光年** 处开始。鹰状星云（M16）从距近侧观测点 **50 AU** 处开始，创生之柱还在约 35 光年外。拱门星团也从距近侧观测点 50 AU 处起播，核心还在约 10 光年外。1 光年及以内的飞行完整保留。画面、进度条和配乐一起跳转，播放速度与暂停状态不变。
 
 **只跳过这一段**　飞往下一个目标需要超过 10 秒时，右上角工具栏下方会显示目的地和加速后的剩余视频时长，例如「跳过飞往火星的航程？」。点「是」或按回车跳到最后的接近过程，选「否」收起本次提示，不操作就照常飞行。选择只对这一段生效。自动跨越的航段不再询问。火箭升空时，00:15 会单独询问是否跳到 01:16「释放探测器」。
 
@@ -12,15 +12,16 @@
 
 | 经典航程 | 起播时刻 | 距目标 | 完整播放 | 开启跳播 |
 | --- | --- | --- | --- | --- |
-| 天鹅座 X-1 黑洞航程 | 29:04.90 | 50 AU | 47:56 | 42:05 |
-| 仙后座 A 中子星航程 | 35:43.26 | 120 光年 | 41:18 | 36:55 |
-| 蟹状星云脉冲星航程 | 44:07.44 | 100 光年 | 32:54 | 29:52 |
-| 鹰状星云 · 创生之柱 | 54:51 | 50 AU | 22:10 | 21:22 |
-| WR 104 · 风车星云 | 64:19 | 2 光年 | 12:42 | 12:42 |
+| 天鹅座 X-1 黑洞航程 | 29:04.90 | 50 AU | 62:24 | 54:01 |
+| 仙后座 A 中子星航程 | 35:43.26 | 120 光年 | 55:46 | 48:51 |
+| 蟹状星云脉冲星航程 | 44:07.44 | 100 光年 | 47:22 | 41:48 |
+| 鹰状星云 · 创生之柱 | 54:51 | 50 AU | 36:38 | 33:18 |
+| WR 104 · 风车星云 | 64:19 | 2 光年 | 27:10 | 24:38 |
+| 拱门星团 · 群星汇聚 | 79:09 | 距近侧观测点 50 AU | 12:20 | 12:20 |
 
-想看完整的离场、转向和巡航，关闭开关后点底部的「天鹅座 X-1」（27:47.5）、「仙后座 A」（34:15）、「蟹状星云」（42:47）、「鹰状星云」（52:37）或「WR 104」（63:31）。也可以按 L 选「仙后座 A 中子星」（39:43）、「星缘之外」（41:04）或「听见脉冲」（47:01）直接看片段。
+想看完整的离场、转向和巡航，关闭开关后点底部的「天鹅座 X-1」（27:47.5）、「仙后座 A」（34:15）、「蟹状星云」（42:47）、「鹰状星云」（52:37）、「WR 104」（63:31）或「拱门星团」（76:37）。也可以按 L 选「仙后座 A 中子星」（39:43）、「星缘之外」（41:04）或「听见脉冲」（47:01）直接看片段。
 
-**Interstellar Odyssey**　Fly from Earth to the Pinwheel Nebula around WR 104 via Alpha Centauri, Barnard’s Star, Sirius, Arcturus, Cygnus X-1, Cassiopeia A, the Crab Pulsar and the Pillars of Creation. The full timeline spans 77 minutes and 1 second. Playback at 1× with automatic skipping enabled takes about 68 minutes and 10 seconds. After `npm ci` and `npm run build`, open `Astra.html` and select **Start journey**. In the upper right, select **EN** or **中文** next to the settings gear to switch between English and Chinese. During playback, select the padlock to hide the controls and prevent accidental taps. Select the same button or press Esc to unlock. See [images and sound](./docs/assets.en.md), [flight data](./docs/navigation.en.md) and [observations](./docs/observations.en.md).
+**Interstellar Odyssey**　Fly from Earth to the Arches Cluster via Alpha Centauri, Barnard’s Star, Sirius, Arcturus, Cygnus X-1, Cassiopeia A, the Crab Pulsar, the Pillars of Creation and the WR 104 pinwheel. The full timeline spans 91 minutes and 29 seconds. Playback at 1× with automatic skipping enabled takes about 80 minutes and 6 seconds. After `npm ci` and `npm run build`, open `Astra.html` and select **Start journey**. In the upper right, select **EN** or **中文** next to the settings gear to switch between English and Chinese. During playback, select the padlock to hide the controls and prevent accidental taps. Select the same button or press Esc to unlock. See [images and sound](./docs/assets.en.md), [flight data](./docs/navigation.en.md) and [observations](./docs/observations.en.md).
 
 **Background playback** is off by default. Turn it on under **Playback settings** to keep the flight and soundtrack running when you switch tabs or minimize the window. The 3D view stops rendering until you return, then catches up with the flight. A manual pause stays in effect. Your browser may suspend playback when the device locks.
 
@@ -28,7 +29,9 @@
 
 **Skip a flight**　When a flight takes more than 10 seconds on the video timeline, a prompt below the upper-right toolbar names the destination, for example “Skip the flight to Mars?” The countdown shows the time to arrival. Choose **Yes** or press Enter to jump to the final approach. Choose **No** to dismiss the prompt. Playback continues if you do nothing. The choice applies only to this leg. Both buttons and Enter work while the controls are locked and leave them locked. Automatic jumps bypass the prompt. At 00:15, a separate prompt lets you jump to **Deployment** at 01:16.
 
-**Classic flights** use the same entry points. Select **WR 104 Pinwheel** at 64:19 for the last 12 minutes and 42 seconds. For the journey from the Eagle Nebula, choose **Pillars of Creation**. At 54:51 the probe is 50 AU from our survey point on the near side of M16, with about 35 light-years still to go to the Pillars. At 60:21, **A star factory inside the pillar** pulls back from a single disk to reveal a simulated population of forming stars along the dust filaments. Earlier entries include **Crab Pulsar** (44:07.44), **Cassiopeia A Neutron Star** (35:43.26) and **Cygnus X-1 Black Hole** (29:04.90). To include the departures, turn skipping off and select **Cygnus X-1** (27:47.5), **Cassiopeia A** (34:15), **Crab Pulsar** (42:47), **Eagle Nebula** (52:37) or **WR 104** (63:31) on the bottom rail.
+**Classic flights** use the same entry points. Select **Arches Cluster** at 79:09 for the last 12 minutes and 20 seconds, starting 50 AU from the near-side survey point. The core lies another 10 light-years ahead. **WR 104 Pinwheel** starts at 64:19. For the journey from the Eagle Nebula, choose **Pillars of Creation**. At 54:51 the probe is 50 AU from our survey point on the near side of M16, with about 35 light-years still to go to the Pillars. At 60:21, **A star factory inside the pillar** pulls back from a single disk to reveal a simulated population of forming stars along the dust filaments. Earlier entries include **Crab Pulsar** (44:07.44), **Cassiopeia A Neutron Star** (35:43.26) and **Cygnus X-1 Black Hole** (29:04.90). To include the departures, turn skipping off and select **Cygnus X-1** (27:47.5), **Cassiopeia A** (34:15), **Crab Pulsar** (42:47), **Eagle Nebula** (52:37), **WR 104** (63:31) or **Arches** (76:37) on the bottom rail.
+
+**Arches Cluster**　Watch the lights separate as you approach the core. At 82:01 a blue point on the western side resolves into F2. At 85:03, compare the two partial eclipses with the light curve over one complete orbit. Follow the wind collision out to the hot gas seen in X-rays, then look back from beyond the Arched Filaments at 90:03.
 
 **WR 104**　The spiral fills the view at 65:45. At 67:19 the camera settles alongside the dust shells and takes 82 seconds to approach the pair. At 71:43 follow the colliding winds out to the first carbon grains. Watch the bright clump at 73:37 as a new arc grows behind it over one orbit. At 75:35, look back along the sightline from Earth.
 
@@ -53,7 +56,7 @@ npm run dev
 
 ## 电影版
 
-- 从南门二到 WR 104 的航程已加入实时三维版。此前导出的 13 分 30 秒电影只包含太阳系航程。当前版本如需另行导出，见[导出和检查电影](#导出和检查电影)。
+- 从南门二到拱门星团的航程已加入实时三维版。此前导出的 13 分 30 秒电影只包含太阳系航程。当前版本如需另行导出，见[导出和检查电影](#导出和检查电影)。
 - 章节标题、中文字幕、航程星图和天体数据已绘入画面。视频没有网页播放控件。支持章节的播放器可直接选章。另附的内嵌中文文本轨默认关闭，若播放器自动叠加第二行字幕，可关闭其字幕选项。
 - 想在观看时隐藏文字或数据，可打开实时三维版。下文的快捷键和交互操作适用于网页版。
 
@@ -68,6 +71,8 @@ npm run dev
 **锁定操作区**　播放时点右上角的锁形按钮。锁定后保留解锁按钮，升空和航段的跳过提示仍会出现。按回车或点选「是」「否」后仍保持锁定。点击画面不会暂停，拖动原进度条区域不会跳转，播放快捷键也会暂停响应。字幕和观测数据保持原来的显示状态。点同一位置或按 Esc 解锁，到片尾自动解锁。
 
 **Cloudflare Pages**　支持用 Wrangler 发版或手动上传 ZIP。访问者在网页内实时观看和选章，无需下载 4K 电影。详见[发布步骤](#发布到-cloudflare-pages)。
+
+**拱门星团 · 群星汇聚**　想看星团从一个光点分解成群星，关闭跳播，按 L 选「飞向拱门星团」（76:37）。79:19 抵达近侧，留意亮星从太阳翼两侧交错掠过。82:01 锁定星团西侧的 F2。掠过蓝超巨星和富氢的沃尔夫–拉叶星后，85:03 起用 72 秒看完一次公转和两次偏食。86:15 探入两股星风之间，随后从双星退到整片 X 射线热气体和弧形亮丝之外，90:03 回望星团。参见[航线](./docs/navigation.md#从-wr-104-到拱门星团)和[观测依据](./docs/observations.md#拱门星团与食双星-f2)。
 
 **WR 104 · 风车星云**　关闭跳播，按 L 选「飞向 WR 104」（63:31），从创生之柱出发，飞越约 2,350 光年。片头的经典航程从 64:19 开始，此时距核心双星质心 2 光年。接下来的 38 秒里，远处的光点逐渐分成两颗星。65:45 从轨道上方看风车，67:19 降到尘带侧面，用 82 秒穿过薄壳，回到双星附近。镜头深入两颗恒星的星风，71:43 抵达碰撞面，72:37 跟着气体冷却成尘。73:37 留意那团亮尘，72 秒内它会向外移动约 170 AU，同时双星转过一周。75:35 从地球的方向回望。参见[航线与距离](./docs/navigation.md#从创生之柱到-wr-104)和[观测与模型](./docs/observations.md#wr-104-风车星云)。
 
@@ -120,7 +125,7 @@ npm run dev
 
 ## 离线观看
 
-- **实时三维版**只需要 `Astra.html` 这一个文件，约 285.5 MiB。可以单独复制到另一台电脑，断网后从本地磁盘打开。模型、地形、纹理、字体、配乐及许可说明都已内嵌。无需安装 Node.js、开启服务或下载其他素材。
+- **实时三维版**只需要 `Astra.html` 这一个文件，约 307.6 MiB。可以单独复制到另一台电脑，断网后从本地磁盘打开。模型、地形、纹理、字体、配乐及许可说明都已内嵌。无需安装 Node.js、开启服务或下载其他素材。
 - 推荐在支持 WebGL 2 且已开启硬件加速的桌面浏览器里横屏观看。首次打开需要解码纹理。若系统把文件当作文字或预览打开，请在浏览器中用 `⌘O` 或 `Ctrl+O` 选择该文件。源码目录的 `index.html` 是开发入口。
 - 原版 `original/Astra.html` 只在本机保留，方便对照。`docs/` 下的旧图仍对应 8 分 44 秒的原版。
 
@@ -254,7 +259,20 @@ npm run dev
 | 73:37 – 74:49 | 一圈的诞生 | 跟随一团亮尘，观察一个公转周期内的膨胀 |
 | 74:49 – 75:35 | 从地球望去 | 转到地球视线，观察倾斜轨道上的尘带投影 |
 | 75:35 – 76:37 | 回望风车星云 | 从炽热的内圈拉远到直径约一万个天文单位的全景 |
-| 76:37 – 77:01 | 星际空间 | 风车渐渐缩成一点，Astra 号继续飞行 |
+| 76:37 – 79:19 | 飞向拱门星团 | 离开 WR 104，跨越约 16,700 光年，远景停留 43 秒 |
+| 79:19 – 80:05 | 拱门星团 · 群星汇聚 | 从远处辨认密集的星光 |
+| 80:05 – 80:59 | 星团外围 | 近星在两侧掠过，背景星移动缓慢 |
+| 80:59 – 82:01 | 蓝白色的核心 | 从大质量恒星之间穿过，转向西侧的 F2 |
+| 82:01 – 83:03 | 一道光，两颗星 | F2 的两颗星逐渐分开 |
+| 83:03 – 84:01 | 蓝超巨星 | 从星缘看辐射驱动的星风 |
+| 84:01 – 85:03 | 富氢的沃尔夫–拉叶星 | 穿过团块状星风，转向地球视线 |
+| 85:03 – 86:15 | 两次星食 | 对照光变曲线，观测完整一圈中的两次偏食 |
+| 86:15 – 87:09 | 星风交锋 | 靠近双星间弯曲的激波面 |
+| 87:09 – 88:11 | 从双星到群星 | 镜头拉远，叠加 X 射线示意色 |
+| 88:11 – 89:09 | 六千万度的气体 | 沿着群星之间的高温气体飞离核心 |
+| 89:09 – 90:03 | 弧形亮丝 | 掠过紫外线照亮的云层边缘 |
+| 90:03 – 91:05 | 回望拱门星团 | 在银心附近的星海中回望整座星团 |
+| 91:05 – 91:29 | 星际空间 | 星团缩成一个光点，Astra 号继续飞行 |
 
 太阳系星图基于 2026 年 12 月 13 日 00:00 TDB 的星历快照。航段间距按三维位置计算，探测器的位置由模拟航线给出。影片压缩飞行时间，保留近景构图与艺术光照。回望镜头保留天体方位，分别调整轨道间距、卫星距离和天体大小，行星自转也经过加速。阴影按画面中的相对位置计算。日球层顶取约 120 AU 并采用伪彩色表现。天体影像与测高数据的出处、海岸远景的生成提示词和声音制作方法见[素材说明](./docs/assets.md)。离线时也可在网页的「设置 → 关于任务与影像来源」中保存完整来源及许可文本。
 
@@ -274,7 +292,7 @@ npm run dev
 
 ### 线上配乐
 
-`npm run deploy` 直接使用已有的 `public/media/score.mp3`，不会重新合成或转码。打开首页就开始分片下载配乐，无需点击「开始旅程」。停留在首页、播放、暂停、静音或返回片头时，下载都会继续到完成。下载不会触发自动播放。首次访问即使没有开始旅程，也可能下载约 92 MB 的配乐，共 354 个分片。
+`npm run deploy` 从 `scripts/assets/earthlight/` 的四块源码文件恢复并校验 `public/media/earthlight.mp3`，不会重新合成或转码。打开首页就开始分片下载配乐，无需点击「开始旅程」。停留在首页、播放、暂停、静音或返回片头时，下载都会继续到完成。下载不会触发自动播放。首次访问即使没有开始旅程，也可能下载约 110 MB 的配乐，共 420 个分片。
 
 首页无需等配乐下载完。先连续加载开头的 128 KiB 和下一块，再并行下载其余分块。慢速连接会集中带宽依次下载，应用不设速率上限，分块之间也不插入等待。播放和跳章可以优先请求当前位置所需的分块。已下载的部分会在本页保留，重播时直接复用。分块按内容命名，刷新或再次访问时可以复用浏览器缓存。
 
@@ -301,13 +319,13 @@ npm run dev
 | `npm run test:pages` | 用本机 HTTP 服务检查刚构建的 `dist-pages/`，逐字节校验分段音轨，测试跨段选章和声音同步，无需压缩包 |
 | `npm run test:score` | 检查首页、播放、暂停、静音和返回片头时能否下载整首配乐并复用分块，模拟首包延迟、播放中断、数据损坏和跳章，核对浏览器读取的整轨 SHA-256，并检查禁用 Service Worker 时的播放 |
 | `npm run test:cloudflare` | 在临时目录解压并用本机 HTTP 服务测试全部章节，模拟 Pages 返回各个完整静态文件的行为。可用 `RATE=8 npm run test:cloudflare -- --flight` 连播全片 |
-| `npm run test:navigation` | 检查四片柱状云的三维连通性、柱尖构图、喷流跟拍，核对 40 段飞行的距离、投影、转场、交会构图、木星风场与全片时钟。用 12 种画幅检查太阳系回望、星际远景、三星全景和巴纳德星四行星全景，用 14 种窗口尺寸检查天狼星双星的取景与遮挡，用 11 种画幅检查前往大角星的转向、远景和星缘近掠，用 12 种画幅核对天鹅座 X-1 航段、洛希等势面和黑洞光线积分，用 10 种画幅核对仙后座 A 的两段接近、交接位置和中子星星缘，另用独立积分校验光路。用 10 种画幅检查蟹状星云的 100 光年起点、32 秒远景、星面投影、磁极和双峰相位。用 11 种画幅核对 WR 104 的离场、相机转速、画面倾斜、三颗星的位置、星风碰撞面、公转相位和地球视线 |
+| `npm run test:navigation` | 检查四片柱状云的三维连通性、柱尖构图、喷流跟拍，核对 41 段飞行的距离、投影、转场、交会构图、木星风场与全片时钟。用 12 种画幅检查太阳系回望、星际远景、三星全景和巴纳德星四行星全景，用 14 种窗口尺寸检查天狼星双星的取景与遮挡，用 11 种画幅检查前往大角星的转向、远景和星缘近掠，用 12 种画幅核对天鹅座 X-1 航段、洛希等势面和黑洞光线积分，用 10 种画幅核对仙后座 A 的两段接近、交接位置和中子星星缘，另用独立积分校验光路。用 10 种画幅检查蟹状星云的 100 光年起点、32 秒远景、星面投影、磁极和双峰相位。用 11 种画幅核对 WR 104 的离场、相机转速、画面倾斜、三颗星的位置、星风碰撞面、公转相位和地球视线 |
 | `npm run test:language` | 从离线版检查首选语言、手动切换、偏好保存、存储受限、锁定与解锁、双语下载和英文字幕、星图、读数及问候提示。加 `-- --cloudflare` 检查上传包，也可指定 `MOBILE=1 BROWSER=webkit` |
 | `npm run test:greetings` | 使用 FFmpeg 解码混音和十段原声，核对每一句的时间、波形相关性和远近电平 |
 | `npm run test:pulses` | 使用 FFmpeg 和 FFprobe 核对音轨总时长，将接近时和两段近景中的三处原速脉冲声按自转周期折叠，与观测数据对照主峰、副峰及轮廓相关性 |
-| `npm test` | 复制单文件到独立临时目录，断网检查各章及航段中的关键时刻、太阳系、南门二、巴纳德星、天狼星、大角星、天鹅座 X-1、仙后座 A、蟹状星云脉冲星、鹰状星云和 WR 104 读数、恒星光晕亮度过渡、黑洞阴影、星风和双极喷流、光回声、激波、丝网、中子星热辐射和透镜成像、磁层、脉冲轮廓、赤道激波、移动亮纹、创生之柱的正面与侧面、云核进出的亮度连续性、吸积盘与星面的细纹闪烁、云核内原恒星群的分布与运动、双向喷流和弓形激波、风车螺旋对比度、两次穿过尘带时的亮度变化和尘团位移、双星长焦成像、固定镜头下的云纹运动、旅行者 1 号和唱片的特写、回望时的海卫一投影和土星环，以及字幕、透明面板、声音、选章、拖动与重播 |
+| `npm test` | 复制单文件到独立临时目录，断网检查各章及航段中的关键时刻、太阳系、南门二、巴纳德星、天狼星、大角星、天鹅座 X-1、仙后座 A、蟹状星云脉冲星、鹰状星云和 WR 104 读数、恒星光晕亮度过渡、黑洞阴影、星风和双极喷流、光回声、激波、丝网、中子星热辐射和透镜成像、磁层、脉冲轮廓、赤道激波、移动亮纹、创生之柱的正面与侧面、云核进出的亮度连续性、吸积盘与星面的细纹闪烁、云核内原恒星群的分布与运动、双向喷流和弓形激波、风车螺旋对比度、两次穿过尘带时的亮度变化和尘团位移、双星长焦成像、拱门星团的视差、偏食和星风、固定镜头下的云纹运动、旅行者 1 号和唱片的特写、回望时的海卫一投影和土星环，以及字幕、透明面板、声音、选章、拖动与重播 |
 | `MOBILE=1 BROWSER=webkit npm test` | 在 WebKit 中检查触控竖屏、锁定横屏、翻转、选章、拖动和恢复自动方向。另可选 `BROWSER=firefox` 或默认 Chrome |
-| `npm run test:flight` | 关闭跳播，从开场播到片尾，逐帧检查 105 个标题的出现次数和位置、356 条字幕、观测提示音和问候语顺序，记录全片帧率，以及 WR 104 各章的平均帧率和最长帧间隔。加 `SKIP_LONG=1` 开启自动跨越，检查九次自动跳播及保留的标题和字幕。另可加 `RATE=8` 加快测试，`LANGUAGE=en` 测试英文版 |
+| `npm run test:flight` | 关闭跳播，从开场播到片尾，逐帧检查 118 个标题的出现次数和位置、413 条字幕、观测提示音和问候语顺序，记录全片帧率，以及 WR 104 和拱门星团各章的平均帧率和最长帧间隔。加 `SKIP_LONG=1` 开启自动跨越，检查十次自动跳播及保留的标题和字幕。另可加 `RATE=8` 加快测试，`LANGUAGE=en` 测试英文版 |
 
 浏览器测试使用 Playwright，优先调用已安装的 Chrome。其他引擎需要对应的 Playwright 浏览器。以上命令不导出视频和预览图。需要重制网页配乐时，可使用 C++17 编译器和带有 libmp3lame 的 FFmpeg 执行 `sh scripts/assets/score.sh`，再重新构建。
 
@@ -332,7 +350,7 @@ npm run test:video -- --current --layers --decode
 
 巴纳德星的参数和时刻见 [barnard.ts](./src/barnard.ts)，星际航段的间距见 [astrometry.ts](./src/astrometry.ts)。[barnardView.ts](./src/barnardView.ts) 计算观测方向与取景，[barnardWorld.ts](./src/barnardWorld.ts) 负责地形和大气，[quartet.ts](./src/quartet.ts) 控制四行星全景。
 
-[stellarClock.ts](./src/stellarClock.ts) 将播放时间映射到九段星际飞行的原始镜头时间。从离场转向到开始观测，飞向南门二用时 20 秒，巴纳德星 24 秒，天狼星 30 秒，大角星 47.5 秒，天鹅座 X-1 87.5 秒，仙后座 A 92 秒，蟹状星云脉冲星 128 秒，鹰状星云 144 秒，WR 104 用时 86 秒。相机、探测器、星图和光照共用这条时间线。各段在离场和抵达时都与观测镜头等速衔接。
+[stellarClock.ts](./src/stellarClock.ts) 将播放时间映射到十段星际飞行的原始镜头时间。从离场转向到开始观测，飞向南门二用时 20 秒，巴纳德星 24 秒，天狼星 30 秒，大角星 47.5 秒，天鹅座 X-1 87.5 秒，仙后座 A 92 秒，蟹状星云脉冲星 128 秒，鹰状星云 144 秒，WR 104 用时 86 秒，拱门星团用时 162 秒。相机、探测器、星图和光照共用这条时间线。各段在离场和抵达时都与观测镜头等速衔接。
 
 [cygnus.ts](./src/cygnus.ts) 求解蓝超巨星的等势面，[cygnusView.ts](./src/cygnusView.ts) 在双星坐标系里安排视线、轨道和镜头。[cygnusGravity.ts](./src/cygnusGravity.ts) 数值积分史瓦西时空中的光线，[黑洞着色器](./src/shaders/blackHole.frag.glsl) 计算盘面多重像、日冕与背景光。配乐第六乐章见 [cygnus-score.hpp](./scripts/assets/cygnus-score.hpp)。
 
@@ -347,6 +365,8 @@ npm run test:video -- --current --layers --decode
 [eagleView.ts](./src/eagleView.ts) 控制从光年到 AU 的运镜。[eagleLayers.ts](./src/eagleLayers.ts) 分别计算星云弥散光和柱群体积，在主画面分辨率下合成暗尘、山脊与电离锋。柱顶的小气团各有[局部体积模型](./src/shaders/globule.frag.glsl)。设备支持的三维纹理边长小于 384 时，[数据加载器](./src/eagleData.ts) 将每两个相邻切面放在同一层，再沿深度方向插值，保留原始分辨率。
 
 [云核和吸积盘](./src/shaders/nursery.frag.glsl) 按视线穿过盘面的顺序计算散射和遮挡。星面热斑与沿磁场下落的气流共用落点和相位。[喷流的亮结](./src/eagle.ts) 与跟拍镜头沿同一条曲线到达弓形激波。第九乐章《初光》见 [eagle-score.hpp](./scripts/assets/eagle-score.hpp)。
+
+[拱门星团的亮星表](./src/archesCatalogue.ts)提供 108 个方向。[星群模型](./src/archesPopulation.ts)补足深度、低亮度成员和银心背景。[相机](./src/archesView.ts)在星团内用光年定位，在 F2 附近切换到双星质心坐标系，以 AU 跟踪两颗星和激波。星食、光变曲线与右下角的实时读数共用[同一条轨道](./src/arches.ts)。[局部检查](./scripts/test-arches.mjs)覆盖 WR 104 离场、50 AU 落点、星点视差、星面构图、风场和回放。
 
 [wr104.ts](./src/wr104.ts) 计算双星间距、激波顶位置和螺距。[wr104Flow.ts](./src/wr104Flow.ts) 控制公转和尘团外流，[wr104View.ts](./src/wr104View.ts) 控制摄像机，[wr104Layers.ts](./src/wr104Layers.ts) 绘制星面、风束、薄壳和颗粒。[字幕](./src/wr104Story.ts)、[读数](./src/wr104Readings.ts)和第十乐章[《一圈的诞生》](./scripts/assets/wr104-score.hpp)共用观测时间表。
 

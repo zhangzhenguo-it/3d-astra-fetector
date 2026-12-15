@@ -173,7 +173,8 @@ export function wrWide(sec:number){
   const t=clock(sec)
   return pulse(-139,-120,-59,-32,t)+smooth(704,722,t)
 }
-export function wrViews(sec:number,ar:number,axes=wrAxes(ar),height=860){
+export type WRDeparture={sky:Vector3,q:Quaternion,zoom:number}
+export function wrViews(sec:number,ar:number,axes=wrAxes(ar),height=860,departure?:WRDeparture){
   const t=clock(sec),{target,frame}=axes
   const turns=turnsAt(t),stars=binaryAt(turns),parcel=trailAt(turns)
   const [logR,a,b,roll,lens,x,y,along]=track(t,orbit)
@@ -218,6 +219,14 @@ export function wrViews(sec:number,ar:number,axes=wrAxes(ar),height=860){
     camera.copy(frame).invert().multiply(q)
     zoom=mix(previous.zoom,zoom,hand)
     skyLight=mix(previous.skyLight,skyLight,hand)
+  }
+  if(departure){
+    sky.copy(departure.sky)
+    q.copy(departure.q)
+    zoom=departure.zoom
+    camera.copy(frame).invert().multiply(q)
+    observer.copy(sky).sub(target).applyQuaternion(frame.clone().invert()).multiplyScalar(auPerLy)
+    r=observer.length()
   }
   const inverse=camera.clone().invert()
   const screenOf=(p:Vector3)=>project(p.clone().sub(observer).applyQuaternion(inverse),ar,zoom)

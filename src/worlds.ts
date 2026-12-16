@@ -42,8 +42,8 @@ export const worlds:Record<string,Description>={
 
 const geo=new T.SphereGeometry(1,224,128)
 const hGeo=new T.SphereGeometry(1,180,112)
-// Moon, Mercury and Mars displace this same mesh in the vertex shader.
-const terrainGeo=new T.SphereGeometry(1,compact?324:512,compact?204:320)
+// The rocky worlds and Betelgeuse displace the same mesh in their vertex shaders.
+export const terrainGeo=new T.SphereGeometry(1,compact?324:512,compact?204:320)
 const v=V()
 const currents=noiseMap(53971,256)
 const ringGeo=new T.RingGeometry(1.12,2.32,384,1).rotateX(-Math.PI/2)

@@ -2,7 +2,8 @@ import * as T from 'three'
 import {project} from './cassiopeiaView'
 import {Beacon} from './starlight'
 import {fit} from './choreography'
-import {centreStops,giantAU} from './galactic'
+import {propulsion} from './outboundView'
+import {centreStops,giantAU,farewell} from './galactic'
 import {GalacticLayers} from './galacticLayers'
 import {centreAxes,centreFraming,centreView,centreWide,type CentreAxes,type CentreView} from './galacticView'
 import {halfH,mix,pulse,screen,smooth,V} from './math'
@@ -44,7 +45,7 @@ export class GalacticScene {
     layers.queue.length=0
     cinema.queueTexture(this.root,layers.texture)
     cinema.queueTexture(this.root,layers.rays)
-    await cinema.primeShaders(this.root,layers.stars.shells,layers.cloudScene,layers.glowScene)
+    await cinema.primeShaders(this.root,layers.stars.shells,layers.cloudScene,layers.glowScene,layers.galaxy.distribution,layers.galaxy.medium)
     this.loaded=true
   }
   private lights(v:CentreView){
@@ -103,7 +104,11 @@ export class GalacticScene {
     const depth=fit(x,y,z,ar,rx,ry,rz),wide=centreWide(sec),ship=craft.root
     ship.position.copy(screen(x,y,depth,ar))
     ship.rotation.set(rx,ry,rz,'ZXY')
-    this.glimmer.show({x,y,d:.001,depth,flux:wide*1.78},ar,h)
+    const {thrust,burn,coast,departure,beacon}=propulsion(t)
+    // Below one optical resolution element, integrate the probe as a
+    // point. Remove the solid geometry too, even on a direct end seek.
+    ship.visible=t<farewell.gone&&depth<14500
+    this.glimmer.show({x,y,d:.001,depth,flux:wide*1.78+beacon*2.64},ar,h)
     this.red.mesh.visible=false
     const apparent=giantAU*v.zoom/(halfH*v.giantEye.length())
     if(t>158&&t<325&&v.giant.visible){
@@ -131,11 +136,39 @@ export class GalacticScene {
     craft.deploy(1)
     const drive=mix(.91*smooth(679,711,706),.94,v.hand)*smooth(-5,-21,t)+
       .26*pulse(6,34,142,172,t)+.36*pulse(180,215,239,260,t)+.22*pulse(293,317,366,400,t)+
-      .17*pulse(451,498,627,656,t)+.25*pulse(775,792,814,844,t)+.07*smooth(1104,1137,t)
-    craft.thrust(drive,age,wide*2*depth*halfH*Math.max(.0098,6/h))
+      .17*pulse(451,498,627,656,t)+.25*pulse(775,792,814,844,t)+thrust
+    craft.thrust(drive,age,(wide+beacon)*2*depth*halfH*Math.max(.0098,6/h))
     const dust=journey.dust
     dust.update(528,drive,h,age+this.axes.previous.previous.previous.dustOffset(age,v.sky),drive*.792)
     dust.u.level.value*=1-.76*wide
     this.lights(v)
+    if(t>1105){
+      const {sun,kicker,bounce}=stage
+      const w=smooth(1105,1125,t),escape=smooth(1150,1198,t)
+      const distant=smooth(1237,1318,t),turn=smooth(farewell.turn,farewell.aligned,t)
+      const key=V(.72,.51,-.48).lerp(V(-.79,.34,-.61),smooth(1130,1157,t))
+        .lerp(V(.6,.47,-.7),smooth(1195,1221,t)).lerp(V(-.61,.32,.79),turn)
+      const direction=sun.position.clone().sub(ship.position).normalize().lerp(key,w)
+      const fill=kicker.position.clone()
+      stage.lights(direction.normalize(),ship.position,7.3)
+      sun.color.lerp(white,escape).lerp(gold,.45*distant).lerp(ice,.69*turn)
+      sun.intensity+=w*(1.07+burn*3.05-1.74*distant)
+      const motor=V(0,0,-3.6).applyQuaternion(ship.quaternion)
+      const jet=burn+departure
+      kicker.position.copy(fill).lerp(ship.position.clone().add(motor),jet)
+      kicker.color.lerp(blue,w)
+      kicker.intensity+=w*(.76+4*jet+.58*distant)
+      bounce.intensity+=.116*w
+      cinema.scene.environmentIntensity+=.123*w
+      dust.u.level.value=.37*coast
+      dust.u.time.value=2*(1192-t)
+      dust.mesh.visible=coast>.001
+      if(jet>0){
+        const source=ship.position.clone().addScaledVector(motor,.64)
+        const p=project(source,ar,1)
+        cinema.flares[1].set(p.x,p.y,jet*(.038*burn+.08*departure))
+        cinema.glowColors[1].set(.24,.68,1.59)
+      }
+    }
   }
 }

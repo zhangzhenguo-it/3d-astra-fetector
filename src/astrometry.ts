@@ -49,6 +49,15 @@ export const skyPositions={
 export const siriusLegLY=end.distanceTo(skyPositions.sirius)
 export const arcturusLegLY=skyPositions.sirius.distanceTo(skyPositions.arcturus)
 
+// α Orionis (HIP 27989). ICRS J2000 direction, proper motion from
+// Harper et al. (2017). Use a rounded route distance, since astrometric
+// and asteroseismic estimates still differ substantially.
+const oriRA=15*(5+55/60+10.30536/3600),oriDec=7+24/60+25.4304/3600
+export const betelgeuseLY=700
+export const betelgeusePosition=direction(oriRA+16*26.42/(3.6e6*Math.cos(oriDec*rad)),
+  oriDec+16*9.60/3.6e6).multiplyScalar(betelgeuseLY)
+export const betelgeuseLegLY=skyPositions.arcturus.distanceTo(betelgeusePosition)
+
 // Adopted distance for this itinerary, separately from the VLBI estimate.
 // HDE 226868, SIMBAD ICRS J2000, proper motion from Reid et al. (2011).
 export const cygnusLY=6432
@@ -56,7 +65,7 @@ const cygDec=35+12/60+5.78451/3600
 const cygRA=15*(19+58/60+21.675736/3600)
 export const cygnusPosition=direction(cygRA-16*3.19/(3.6e6*Math.cos(cygDec*rad)),
   cygDec-16*6.35/3.6e6).multiplyScalar(cygnusLY)
-export const cygnusLegLY=skyPositions.arcturus.distanceTo(cygnusPosition)
+export const cygnusLegLY=betelgeusePosition.distanceTo(cygnusPosition)
 
 // CXOU J232327.9+584842. Its motion over the reference epoch is much
 // smaller than the precision of the adopted position and distance.

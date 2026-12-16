@@ -3,6 +3,7 @@ attribute vec2 lane;
 // their pixel centre lies far outside the triangle. Interpolate inside.
 centroid varying vec4 advected;
 centroid varying vec3 offset;
+centroid varying float expanse;
 flat varying vec2 indexArm;
 void main(){
   float k=lane.x,j=lane.y;
@@ -33,6 +34,9 @@ void main(){
   vec2 delta=p+.38*c.xy+.151*f.zw;
   vec2 h=obj.w*(scale*delta+bend);
   vec3 local=basis[id]*vec3(P+h.x*side,h.y);
+  // This source varies along the 704 segments of a stream, not across
+  // its width. Interpolate it on the same surface as the flow.
+  expanse=ionEnergy(x,t,k);
   offset=local-eye;
   advected=vec4(x,m,t,dot(delta,delta));
   indexArm=lane;

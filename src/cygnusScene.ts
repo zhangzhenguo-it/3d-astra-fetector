@@ -1,10 +1,11 @@
 import * as T from 'three'
-import {giantFirst} from './arcturus'
-import {arcturusLegLY,cygnusLegLY} from './astrometry'
+import {redFlux,redTint} from './betelgeuse'
+import {redWide} from './betelgeuseView'
+import {cygnusLegLY} from './astrometry'
 import {fit} from './choreography'
-import {cygnus,jetPitch,massFraction,orbitView,pairRadii,phaseAt} from './cygnus'
+import {cygnus,cygnusKeys,jetPitch,massFraction,orbitView,pairRadii,phaseAt} from './cygnus'
 import {crossingField,donorGeometry,jetGeometry,outflow} from './cygnusGas'
-import {buildRayTable,rayHeight,rayWidth} from './cygnusGravity'
+import {integrateRayColumns,rayHeight,rayWidth} from './cygnusGravity'
 import {cygnusAxes,cygnusFraming,cygnusViews,cygnusWide,type BinaryView} from './cygnusView'
 import {compact} from './files'
 import {convectionField} from './giantGas'
@@ -30,8 +31,8 @@ import source from './shaders/lensedSky.glsl?raw'
 import hole from './shaders/blackHole.frag.glsl?raw'
 
 const additive={transparent:true,depthWrite:false,blending:T.AdditiveBlending}
-const far=V(.399,.691,1.48),orange=V(1.369,.602,.247),gold=V(1.51,.664,.255)
-const white=new T.Color(0xd3eaff),blueWhite=new T.Color(0x9fc7ff),hot=new T.Color(0xffaf64)
+const far=V(.399,.691,1.48),orange=V(...redTint),gold=V(1.51,.664,.255)
+const white=new T.Color(0xc8e9ff),blueWhite=new T.Color(0x9fc7ff),hot=new T.Color(0xffaf64)
 const rim=V(.25,.85,.319)
 const plate=/*glsl*/`
   uniform vec2 field;
@@ -41,8 +42,14 @@ const plate=/*glsl*/`
     gl_Position=projectionMatrix*vec4(0.,0.,-7100.,1.);
     gl_Position.xy=position.xy*gl_Position.w;
   }`
-function rayTexture(){
-  const image=new T.DataTexture(buildRayTable(),rayWidth,rayHeight,T.RedFormat,T.FloatType)
+async function rayTexture(preload:boolean){
+  const data=new Float32Array(rayWidth*rayHeight)
+  const batch=preload?128:rayWidth
+  for(let i=1;i<rayWidth;i+=batch){
+    if(i>1)await new Promise(requestAnimationFrame)
+    integrateRayColumns(data,i,Math.min(i+batch,rayWidth))
+  }
+  const image=new T.DataTexture(data,rayWidth,rayHeight,T.RedFormat,T.FloatType)
   image.magFilter=image.minFilter=T.NearestFilter
   image.needsUpdate=true
   return image
@@ -134,17 +141,23 @@ export class CygnusScene {
     this.wind.geometry=outflow(false)
     this.captured.geometry=outflow(true)
     await pause()
-    const rays=u.rays.value=rayTexture()
+    const rays=u.rays.value=await rayTexture(preload)
     await pause()
+    const jobs:(()=>void)[]=[]
+    this.setAxes(this.stage.cinema.camera.aspect,preload?jobs:undefined)
+    for(const fill of jobs){
+      await pause()
+      fill()
+    }
     const gas=u.gasField.value=await convectionField(preload,226868)
     this.stage.cinema.preflight(this.root,[gas,surface,rays,u.grain.value])
     this.loaded=true
   }
-  private setAxes(ar:number){
+  private setAxes(ar:number,deferred?:(()=>void)[]){
     this.aspect=ar
     const {heading,toSky}=this.axes=cygnusAxes(ar)
     this.field.geometry.dispose()
-    this.field.geometry=crossingField(heading,cygnusLegLY)
+    this.field.geometry=crossingField(heading,cygnusLegLY,6432,deferred)
     // An illustrative background source lies in line with the lens at
     // the start of the close arc. Keep it fixed to the inertial sky.
     this.u.guide.value.copy(orbitView(194).eye).negate().applyAxisAngle(V(0,0,1),phaseAt(194)).applyQuaternion(toSky)
@@ -155,11 +168,9 @@ export class CygnusScene {
     const px=star.d*h
     this.beacon.mesh.visible=this.core.mesh.visible=this.giant.mesh.visible=false
     if(f.toward.z<0&&t< -146){
-      const lg=Math.log2(old.d)
-      const flux=.62+.393*smooth(-23,-14,lg)+.296*smooth(-14,-7,lg)
-      this.giant.show({...old,depth:15910,flux},ar,h)
-      const power=.04*smooth(-25,-15,lg)+.173*smooth(-14,-7,lg)
-      cinema.flares[2].set(old.x,old.y,power*flux*edge(old.x,old.y))
+      const {flux,glare}=redFlux(old.d/f.zoom)
+      this.giant.show({...old,depth:15500,flux},ar,h)
+      cinema.flares[2].set(old.x,old.y,glare*edge(old.x,old.y))
       cinema.glowColors[2].copy(orange)
     }
     if(f.donor.z<0&&Math.abs(star.x)<.84&&Math.abs(star.y)<.84&&star.d<1.4){
@@ -241,7 +252,7 @@ export class CygnusScene {
     const h=cinema.resolution.y
     const f=cygnusViews(sec,ar,this.axes,viewport.height)
     const {t,skyLight,hand,star,black}=f
-    const cue=t+2113
+    const cue=t+cygnusKeys.cygnus
     sky.aim(ar,h,cue,0,0,0)
     sky.u.attitude.value.setFromMatrix4(this.rotation.makeRotationFromQuaternion(f.q))
     sky.u.baseline.value.copy(f.sky)
@@ -255,17 +266,15 @@ export class CygnusScene {
     const ship=craft.root
     ship.position.copy(screen(x,y,depth,ar))
     ship.rotation.set(rx,ry,rz,'ZXY')
-    const wide=cygnusWide(sec)+smooth(1937,1949,cue)*smooth(-169,-156,t)
+    const wide=mix(redWide(sec),cygnusWide(sec),hand)
     const drive=mix(.89,.971,hand)*smooth(-2,-26,t)+.48*pulse(99,112,126,146,t)+
       .23*pulse(248,266,269,274,t)+.926*smooth(296,308,t)
     craft.deploy(1)
     craft.thrust(drive,cue,wide*2*depth*halfH*Math.max(.0098,6/h))
     const dust=journey.dust
-    const miles=arcturusLegLY*(1-giantFirst)+f.sky.distanceTo(this.axes.previous.target)
-    const drift=mix(this.axes.previous.dustStart+miles,
-      this.axes.previous.dustStart+arcturusLegLY*(1-giantFirst)+(t+169)*.37+f.sky.distanceTo(this.axes.last.sky)*.013,hand)
+    const drift=mix(this.axes.previous.dustOffset(cue,f.sky),this.axes.dustOffset(cue,f.sky),hand)
     dust.update(528,drive,h,cue+drift,drive*.792)
-    dust.u.level.value*=1-.78*wide
+    dust.u.level.value*=1-mix(.79,.78,hand)*wide
     if(t<0&&t> -148) dust.u.focus.value.set(star.x*ar,star.y).multiplyScalar(2*halfH*pulse(-148,-134,-24,-7,t))
     if(t>=106&&t<144)dust.u.focus.value.set(black.x*ar,black.y).multiplyScalar(2*halfH*pulse(106,113,132,144,t))
 
@@ -276,7 +285,7 @@ export class CygnusScene {
     const power=smooth(.018,.894,star.d)*(1-accretion)
     const key=f.toward.normalize().lerp(f.donor.clone().normalize(),blue)
       .lerp(f.hole.clone().normalize(),accretion)
-      .addScaledVector(rim,.15+.41*hand-.32*power+.23*near).normalize()
+      .addScaledVector(rim,mix(.42,.56,hand)-.32*power+.23*near).normalize()
     const {sun,kicker,bounce}=stage
     stage.lights(key,ship.position,7.3)
     sun.color.setHex(0xffba79).lerp(blueWhite,blue).lerp(hot,accretion)

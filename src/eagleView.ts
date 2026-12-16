@@ -1,6 +1,5 @@
 import {Euler,Matrix4,Quaternion,type Vector3} from 'three'
-import {arcturusLegLY,AU,eagleBasis,eagleFront,eaglePosition,lightYear} from './astrometry.ts'
-import {giantFirst} from './arcturus.ts'
+import {AU,eagleBasis,eagleFront,eaglePosition,lightYear} from './astrometry.ts'
 import {project} from './cassiopeiaView.ts'
 import {stellarTransit} from './centauri.ts'
 import {crabAxes,crabFraming,crabViews} from './crabView.ts'
@@ -26,8 +25,7 @@ export function eagleAxes(ar:number){
   const az=Math.atan2(inbound.x,inbound.z)/rad,el=Math.asin(inbound.y)/rad
   // Keep the nearby star and particle frames continuous after M16.
   const prior=previous.previous.previous
-  const dustStart=prior.previous.dustStart+arcturusLegLY*(1-giantFirst)
-  const dustOffset=(clock:number,position:Vector3)=>dustStart+(clock-1944)*.37+position.distanceTo(prior.last.sky)*.013
+  const dustOffset=prior.dustOffset
   return {previous,frame,heading,target,marker,lateral,drift,az,el,toSky:sky,dustOffset}
 }
 export type EagleAxes=ReturnType<typeof eagleAxes>

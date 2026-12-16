@@ -79,9 +79,15 @@ Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依�
 
 大角星使用程序生成的三维对流场。几何起伏、亮区和暗沟随时间共同演化。镜头沿视线累积外层气体的光，逐束绘制从星缘逸出的星风。配乐《Earthlight》第五乐章从天狼星尾声接入，持续的低音随模拟振荡周期起伏。数据依据见[观测说明](observations.md)。
 
+## 参宿四的星面与尘幕
+
+[星面](../src/shaders/betelgeuse.frag.glsl)与[轮廓](../src/shaders/betelgeuse.vert.glsl)取样同一个随时间演变的三维对流场。镜头贴近时，视线会越过隆起的气泡。喷发由[细束](../src/betelgeuseGas.ts)和[沿视线积分的气体](../src/shaders/redPlume.frag.glsl)共同构成。气团升高、展开、冷却，尘埃的消光逐渐增强。转到地球方向后，前方的尘云遮住南半球。形态与运动是根据[观测资料](observations.md#参宿四)创作的延时模拟。
+
+《Earthlight》[第六乐章](../scripts/assets/betelgeuse-score.hpp)用左右两组不同节奏的键盘声表现翻涌的对流泡。铜管在喷发时合流。大变暗时，高声部逐渐退去，复明后四音动机重新展开。喷发和最暗时刻由[同一组参数](../src/betelgeuse.ts)控制画面与配乐。
+
 ## 天鹅座 X-1
 
-蓝超巨星的几何、星风和喷流均由程序生成。盘面、伴星和背景星的多重像来自同一套光线积分。近景用伪彩色呈现高能辐射，喷流远景依据射电观测模型创作。详见[观测说明](observations.md)。《Earthlight》第六乐章中，两个声部随双星绕行在左右声道交错，内盘的复节奏在光子环前逐渐让位给泛音。
+蓝超巨星的几何、星风和喷流均由程序生成。盘面、伴星和背景星的多重像来自同一套光线积分。近景用伪彩色呈现高能辐射，喷流远景依据射电观测模型创作。详见[观测说明](observations.md)。《Earthlight》第七乐章中，两个声部随双星绕行在左右声道交错，内盘的复节奏在光子环前逐渐让位给泛音。
 
 ## 仙后座 A 的三维遗迹
 
@@ -96,7 +102,7 @@ Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依�
 
 中子星附近的镜头从探测器一侧追踪光线。落在星面上的光线显示模拟的热辐射，掠过星缘的光线则追溯到周围的遗迹和星空。两颗用于演示光线弯曲的背景星及其对齐时机由镜头设计决定。真实的中子星在观测中仍是一个光点。详见[观测说明](observations.md)。
 
-《Earthlight》第七乐章《回声》在尘埃、内腔和星缘三次引入同一组五个音。最后一次，第二声部按模型中引力红移的频率比降调。旋律与节奏由作曲设定，不代表中子星发出的脉冲。
+《Earthlight》第八乐章《回声》在尘埃、内腔和星缘三次引入同一组五个音。最后一次，第二声部按模型中引力红移的频率比降调。旋律与节奏由作曲设定，不代表中子星发出的脉冲。
 
 ## 蟹状星云与脉冲声
 
@@ -110,7 +116,7 @@ Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依�
 
 [费米大面积望远镜第三版伽马射线脉冲星表](https://fermi.gsfc.nasa.gov/ssc/data/access/lat/3rd_PSR_catalog/)发布了 PSR J0534+2200 的相位轮廓。配套 FITS 文件的 RADIO_PROFILE 表标明 JBO（焦德雷尔班克天文台）和 1,400 MHz。播放器取一个周期的 256 个射电采样和 400 个高于 100 MeV 的伽马射线采样，分别扣除基线、按峰值归一化，保留两个波段的相对相位。曲线可比较峰形和位置，不能直接比较两个波段的能量。
 
-《Earthlight》第八乐章《天关》在 44:39 至 44:57、45:06 至 45:16 和 47:18 至 47:29 留出空间，让射电轮廓按约 33.65 毫秒的周期重复。听到的是多次自转叠加后的平均脉冲轮廓的声化。它保留了观测到的主峰和副峰，无法还原每一发脉冲的变化。慢镜中，合成音按镜头与磁轴对齐的时刻响起。选择 1× 速度可听到设计的节律。静音会同时关闭配乐和信号。
+《Earthlight》第九乐章《天关》在 49:54 至 50:12、50:21 至 50:31 和 52:33 至 52:44 留出空间，让射电轮廓按约 33.65 毫秒的周期重复。听到的是多次自转叠加后的平均脉冲轮廓的声化。它保留了观测到的主峰和副峰，无法还原每一发脉冲的变化。慢镜中，合成音按镜头与磁轴对齐的时刻响起。选择 1× 速度可听到设计的节律。静音会同时关闭配乐和信号。
 
 ### 重新生成这部分素材
 
@@ -139,9 +145,9 @@ Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依�
 
 手动重建时将上述四份文件按所列名称放在 `.work/m16/`，在项目根目录按项目的 fnm 设置选好 Node.js 版本后运行 `node scripts/assets/eagle.mjs`。可用 `RAW_DIR` 指定原始资料和中间文件目录，`OUTPUT_DIR` 指定已有输出目录。需要 C++17 编译器和 FFmpeg。`public/media/eagle.bin` 保存两组三维网格、湍流、气流和光点，`public/media/eagle-light.bin` 保存两组光学数据。普通构建直接读取这两个文件，离线播放无需原始资料或网络。
 
-从 60:21 开始，镜头从一颗原恒星向外拉，沿中央柱内的十条尘带逐渐显出[周围的星群](../src/eagleFactory.ts)。程序在三维云柱内部模拟了另外 166 个原恒星系统，按视线穿过的尘埃计算遮挡。每个[吸积盘](../src/shaders/embryos.frag.glsl)都有自己的倾角、转速和尘埃包层。29 个较大的盘可见[气流从尘带卷入](../src/shaders/youngInfall.vert.glsl)，12 个系统有[短喷流](../src/shaders/youngJets.frag.glsl)。这些数量用于画面构图，观测数据的范围见[鹰状星云巡天](./observations.md)。从 60:29 起，玻璃泛音和琴声从左右两侧依次加入。
+从 65:36 开始，镜头从一颗原恒星向外拉，沿中央柱内的十条尘带逐渐显出[周围的星群](../src/eagleFactory.ts)。程序在三维云柱内部模拟了另外 166 个原恒星系统，按视线穿过的尘埃计算遮挡。每个[吸积盘](../src/shaders/embryos.frag.glsl)都有自己的倾角、转速和尘埃包层。29 个较大的盘可见[气流从尘带卷入](../src/shaders/youngInfall.vert.glsl)，12 个系统有[短喷流](../src/shaders/youngJets.frag.glsl)。这些数量用于画面构图，观测数据的范围见[鹰状星云巡天](./observations.md)。从 65:44 起，玻璃泛音和琴声从左右两侧依次加入。
 
-《Earthlight》第九乐章[《初光》](../scripts/assets/eagle-score.hpp)从第八乐章的尾音接入。四个声部随柱群分开而展开声像，靠近吸积盘时加快节奏，激波处的重音与跟拍的亮结同步。气流与撞击的声音用于叙事。三处恒星诞生景观的布局参考 [NASA 的哈勃与韦布联合可视化说明](https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/)。运镜、气流、吸积盘和配乐由本项目制作。
+《Earthlight》第十乐章[《初光》](../scripts/assets/eagle-score.hpp)从第九乐章的尾音接入。四个声部随柱群分开而展开声像，靠近吸积盘时加快节奏，激波处的重音与跟拍的亮结同步。气流与撞击的声音用于叙事。三处恒星诞生景观的布局参考 [NASA 的哈勃与韦布联合可视化说明](https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/)。运镜、气流、吸积盘和配乐由本项目制作。
 
 ## WR 104 的星风与尘埃
 
@@ -151,7 +157,7 @@ Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依�
 
 [渲染器](../src/wr104Layers.ts)用主画面的分辨率绘制星面、激波、最亮的内圈和跟拍的尘团。较暗的外圈和弥散的微光分别在分辨率较低的缓冲区绘制。各层共用同一台相机和公转时钟，在线性光空间合成后再做色调映射。
 
-《Earthlight》第十乐章[《一圈的诞生》](../scripts/assets/wr104-score.hpp)从《初光》的尾声接入。低音铜管和玻璃泛音分别跟随两颗星，在星风碰撞处交织。73:37 起，键盘旋律的九个落点覆盖一次公转。[配乐时钟](../scripts/assets/score-clock.mjs)根据双星每转过 45° 的时刻安排这九个音，第一音和最后一音对应相同的轨道方位。
+《Earthlight》第十一乐章[《一圈的诞生》](../scripts/assets/wr104-score.hpp)从《初光》的尾声接入。低音铜管和玻璃泛音分别跟随两颗星，在星风碰撞处交织。78:52 起，键盘旋律的九个落点覆盖一次公转。[配乐时钟](../scripts/assets/score-clock.mjs)根据双星每转过 45° 的时刻安排这九个音，第一音和最后一音对应相同的轨道方位。
 
 ## 拱门星团
 
@@ -161,7 +167,7 @@ Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依�
 
 弧形亮丝的形态参考[哈勃与 SOFIA 的合成观测](https://irsa.ipac.caltech.edu/data/SOFIA/docs/data/selected-highlights-data-archive/galactic-center/exploring-cmz-arches-cluster/index.html)。[云体模型](../src/shaders/archesMedium.frag.glsl)沿视线累积发射光和尘埃消光，[云缘模型](../src/shaders/archesRims.frag.glsl)单独绘制受照薄层与暗丝。接近和回望时，细丝与星点按主画面分辨率绘制。云体纵深、局部运动与冷暖配色均为艺术模拟。
 
-[《群星汇聚》](../scripts/assets/arches-score.hpp)是《Earthlight》第十一乐章。远景中只有一个声部回应低音，进入核心后旋律从不同方向交织。F2 两次交会附近的和声时刻取自同一套轨道参数。观测读数的短提示音由播放器独立合成。
+[《群星汇聚》](../scripts/assets/arches-score.hpp)是《Earthlight》第十二乐章。远景中只有一个声部回应低音，进入核心后旋律从不同方向交织。F2 两次交会附近的和声时刻取自同一套轨道参数。观测读数的短提示音由播放器独立合成。
 
 ## 银河系中心
 
@@ -173,4 +179,12 @@ Three.js 采用 MIT 许可。Manrope、IBM Plex Mono 与 Noto Sans SC 字体依�
 - [迷你旋臂](../src/galacticPlasma.ts)为北臂、东臂和西弧分别计算发光体积与倾斜的电离前沿。相机绕到侧面时，遮挡顺序随视线改变。气流中另有 12 个模拟星风源，各有两层独立的[弓形激波](../src/shaders/minispiralBow.vert.glsl)。
 - [S 星群](../src/galacticOrbits.ts)按同一时刻求解 23 条轨道。短星迹由先前的三维位置重算。进入强引力区后，[光线积分](../src/cygnusGravity.ts)给出捕获、逃逸和绕行的光路。[透镜](../src/shaders/sagittarius.frag.glsl)沿出射方向读取核星团，沿途叠加[热等离子体](../src/shaders/sagittariusFlow.glsl)的辐射。不同半径的气体以不同速度旋转，耀斑随之拉长、变暗。
 
-《Earthlight》第十二乐章[《银河之心》](../scripts/assets/galactic-score.hpp)从云海中的持续低音开始。S2 和 S301 掠过近心点时，乐谱按[轨道角度](../scripts/assets/score-clock.mjs)安排音符，越靠近焦点，音符就越密。耀斑消退后，升空时的四音动机再次出现。
+《Earthlight》第十三乐章[《银河之心》](../scripts/assets/galactic-score.hpp)从云海中的持续低音开始。S2 和 S301 掠过近心点时，乐谱按[轨道角度](../scripts/assets/score-clock.mjs)安排音符，越靠近焦点，音符就越密。耀斑消退后，升空时的四音动机再次出现。
+
+## 从核球到星系全景
+
+镜头飞出核球后，逐渐转到接近俯视的角度，沿金色中央棒的两端可以追踪两条主旋臂。构图参考[斯皮策的银河系示意图](https://science.nasa.gov/photojournal/our-milky-way-gets-a-makeover-artist-concept/)。[盖亚的重构图](https://www.esa.int/media/the-best-milky-way-map-by-gaia)展示了更多、对比度更低的旋臂。片中保留了断续的支臂，主臂的亮度和尘带形状经过艺术处理。
+
+[银河系模型](../src/milkyWay.ts)由程序实时绘制。[旋臂模型](../src/shaders/galaxyDensity.frag.glsl)分别计算老年恒星、年轻星群、尘埃和电离氢区的分布。[星群](../src/galaxyStars.ts)和旋臂一起转动，随观察位置改变视差。[光照模型](../src/shaders/galaxyLight.frag.glsl)沿视线穿过较厚的老年恒星盘，将年轻星群的光集中在较薄的一层，保留星团与尘带交界处的细节。离场时，[仙女星系](../src/shaders/andromeda.frag.glsl)采用独立的倾斜星盘、核球和尘环。
+
+《Earthlight》第十四乐章[《银河之外》](../scripts/assets/outbound-score.hpp)用逐渐紧密的音型伴随俯冲。银河系的两条主旋臂展开时，弦乐与铜管从两侧呼应。尾焰消失后，最后的和弦在星空中消散。

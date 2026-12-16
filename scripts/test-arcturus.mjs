@@ -40,7 +40,7 @@ export function testGiantGeometry(){
     const before=incoming.primary,after=outgoing.sirius
     assert.ok(Math.hypot(ar*(before.x+after.x-2*prev.sirius.x),
       before.y+after.y-2*prev.sirius.y)<.00005,'Sirius jumped during the turn')
-    for(let i=start*60+1;i<stops.cygnusFlight*60;i++){
+    for(let i=start*60+1;i<stops.betelgeuseFlight*60;i++){
       const t=i/60,v=view(t),{star,transit,km,sky,q}=v
       const {x,y,z}=giantFraming(t,ar,h)
       const speed=q.angleTo(prev.q)*60/rad
@@ -69,7 +69,7 @@ export function testGiantGeometry(){
       prev=v;spin=speed
     }
     assert.ok(held>=11*60)
-    for(const t of [stops.arcturus,stops.toCygnus]){
+    for(const t of [stops.arcturus,stops.toBetelgeuse]){
       const [a,b,c]=[-1,0,1].map(i=>view(t+i/60).star.d)
       close((b-a)*60,(c-b)*60,.002)
       assert.ok(Math.abs(b-a)*60>.012)
@@ -119,7 +119,7 @@ export async function testGiant(page){
     // while it can contribute light inside the gate.
     let last
     const optics={flare:0,step:0,disc:0,point:0}
-    for(let i=stops.arcturusFlight*60-1;i<stops.cygnusFlight*60;i++){
+    for(let i=stops.arcturusFlight*60-1;i<stops.betelgeuseFlight*60;i++){
       const t=i/60
       stage.start()
       j.draw(t)

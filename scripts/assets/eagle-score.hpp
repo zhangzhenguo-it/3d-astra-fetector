@@ -1,4 +1,4 @@
-// Earthlight IX • First Light. Four voices gather from opposite sides
+// Earthlight X • First Light. Four voices gather from opposite sides
 // of the hall, pass a rising fourth between them and separate again.
 void eagle(){
   const float t=eagleTime,k=eagleClusterTime,p=eaglePillarsTime,d=eagleDepthTime;

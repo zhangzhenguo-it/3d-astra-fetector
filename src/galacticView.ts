@@ -5,6 +5,8 @@ import {centreOffset,lightYear} from './astrometry.ts'
 import {project} from './cassiopeiaView.ts'
 import {stellarTransit} from './centauri.ts'
 import {auPerLy,centreDeparture,centreStops,entryDirection,flarePeak,rgAU,surveyRadius} from './galactic.ts'
+import {outboundRange} from './outbound.ts'
+import {outboundFraming,outboundView} from './outboundView.ts'
 import {orbitYear,s2Axis,s2Cross,s2Pole,stellarOrbits,starAt} from './galacticOrbits.ts'
 import {clamp,mix,pulse,rad,screen,smooth,track,V,type Track} from './math.ts'
 
@@ -88,7 +90,7 @@ const corePass:Track=[
     [1122,31,191,31],[1140,41,209,16]].map(([t,r,az,el])=>[t,r*rgAU,az,el,0])
 ].map(([t,r,...pose])=>[t,Math.log(r),...pose])
 // Once S2 is released the orbit is centred exactly on Sgr A*.
-export function centreRangeAU(t:number){return Math.exp(track(t,corePass)[0])}
+export function centreRangeAU(t:number){return outboundRange(t,Math.exp(track(t,corePass)[0]))}
 const optics:Track=[
   [-60,1,.12,.055,-1],[-44,.86,.093,.038,-2],[-36,.87,.071,.048,-3],[-22,.92,.06,.037,-2],
   [-10,.863,.071,.024,0],[0,.79,.091,.04,1],[28,.94,.066,.062,3],[52,.89,.089,.06,1],
@@ -165,13 +167,22 @@ export function centreView(sec:number,ar:number,a=centreAxes(ar),height=860){
   const tall=smooth(1.29,.55,ar),low=smooth(800,375,height)
   const scope=pulse(242,262,291,312,t)+pulse(362,392,472,508,t)+smooth(639,674,t)
   const fit=Math.min(1,ar/(.72+.44*scope))
-  const {rise,room,late}=composition(t,ar,height)
+  const layout=composition(t,ar,height),{room,late}=layout
+  let rise=layout.rise
   let zoom=glass*mix(1,fit,.71+.29*scope)*(1-.092*low)*room
   const across=pulse(232,262,288,306,t)+pulse(676,710,1090,1126,t)
   const sx=dx*(1-.67*tall)*(1-.81*across)+late*.091
   const sy=dy+(.096*low+.072*tall)*(1-.55*scope)*smooth(1121,1090,t)+late*.064
   camera.multiply(new Quaternion().setFromAxisAngle(forward,roll*rad))
     .multiply(new Quaternion().setFromUnitVectors(screen(sx/zoom,sy/zoom,1,ar).normalize(),forward))
+  if(t>1105){
+    const out=outboundView(t,ar,height),w=smooth(1105,1114,t)
+    const r=mix(eye.length(),out.eye.length(),w)
+    eye.lerp(out.eye,w).setLength(r)
+    camera.slerp(out.camera,w)
+    zoom=mix(zoom,out.zoom,w)
+    rise=mix(rise,out.rise,w)
+  }
   const q=a.frame.clone().multiply(camera)
   if(old){
     q.slerpQuaternions(old.q,q.clone(),hand)
@@ -239,6 +250,10 @@ export function centreFraming(sec:number,ar:number,height=860){
   if(sec<depart+7){
     const last=archesFraming(depart,ar,height),w=smooth(depart,depart+7,sec)
     for(const key of Object.keys(rig) as (keyof typeof rig)[])rig[key]=mix(last[key],rig[key],w)
+  }
+  if(t>1105){
+    const out=outboundFraming(t,ar,height),w=smooth(1105,1114,t)
+    for(const key of Object.keys(rig) as (keyof typeof rig)[])rig[key]=mix(rig[key],out[key],w)
   }
   return rig
 }

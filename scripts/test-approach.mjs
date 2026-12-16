@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {advanceWithSkips,cygnusClassicStart,galacticClassicStart,archesClassicStart,casClassicStart,crabClassicStart,eagleClassicStart,wrClassicStart,longApproaches,offersSkip,skipCrossing,skipInvitation} from '../src/approach.ts'
+import {advanceWithSkips,redClassicStart,cygnusClassicStart,galacticClassicStart,archesClassicStart,casClassicStart,crabClassicStart,eagleClassicStart,wrClassicStart,longApproaches,offersSkip,skipCrossing,skipInvitation} from '../src/approach.ts'
 import {casStops,remnant} from '../src/cassiopeia.ts'
 import {casViews} from '../src/cassiopeiaView.ts'
 import {AU,lightYear,stellarTransit} from '../src/centauri.ts'
@@ -19,11 +19,11 @@ export function testApproachTimes(){
     assert.equal(skipInvitation(deployment,enabled),undefined)
   }
   const long=flightPlan.filter(l=>l.length>lightYear)
-  assert.deepEqual(long.map(l=>l.to),['proxima','barnard','siriusA','arcturus','cygnus','cassiopeia','crab','eagle','wr104','arches','galactic'])
+  assert.deepEqual(long.map(l=>l.to),['proxima','barnard','siriusA','arcturus','betelgeuse','cygnus','cassiopeia','crab','eagle','wr104','arches','galactic'])
   assert.deepEqual(longApproaches.map(a=>a.to),long.map(l=>l.to))
   const skipped=longApproaches.reduce((sum,leg)=>sum+leg.landing-leg.start,0)
   close(advanceWithSkips(0,duration-skipped),duration)
-  assert.equal(stamp(Math.round(duration-skipped)),'99:12')
+  assert.equal(stamp(Math.round(duration-skipped)),'106:59')
   const lightYears={cassiopeia:120,crab:100,wr104:2,galactic:30}
   for(const [i,leg] of long.entries()){
     const {start,landing}=longApproaches[i]
@@ -41,27 +41,36 @@ export function testApproachTimes(){
     const unit=leg.to in lightYears?lightYear:AU,distance=lightYears[leg.to]??50
     close(stellarTransit(landing).toKm/unit,distance)
     assert.ok(stellarTransit(landing-.01).toKm>distance*unit&&stellarTransit(landing+.01).toKm<distance*unit)
+    if(leg.to==='betelgeuse'){
+      assert.equal(landing,redClassicStart)
+      close(landing,1733.350432962)
+      assert.equal(chapters[chapterAt(landing)].id,'toBetelgeuse')
+    }
+    if(leg.to==='cygnus'){
+      assert.equal(landing,cygnusClassicStart)
+      close(landing,2060.036515806)
+    }
     if(leg.to==='galactic'){
       assert.equal(landing,galacticClassicStart)
-      close(landing,5495.24691389)
-      assert.equal(stamp(landing),'91:35')
+      close(landing,5810.24691389)
+      assert.equal(stamp(landing),'96:50')
       assert.equal(chapters[chapterAt(landing)].id,'toGalactic')
       assert.equal(leg.end-start,60)
     }
     if(leg.to==='arches'){
       assert.equal(landing,archesClassicStart)
-      close(landing,4749)
+      close(landing,5064)
       assert.equal(chapters[chapterAt(landing)].id,'toArches')
     }
     if(leg.to==='wr104'){
       assert.equal(landing,wrClassicStart)
-      close(landing,3859)
+      close(landing,4174)
       assert.equal(chapters[chapterAt(landing)].id,'toWR104')
       assert.equal(leg.end-start,86)
     }
     if(leg.to==='eagle'){
       assert.equal(landing,eagleClassicStart)
-      close(landing,3291)
+      close(landing,3606)
       assert.equal(chapters[chapterAt(landing)].id,'toEagle')
     }
     if(leg.to==='crab'){
@@ -108,7 +117,7 @@ export function testApproachTimes(){
   }
   for(let t=previous;t<duration;t+=.25)assert.equal(skipInvitation(t,false),undefined)
   console.log('One-off skips verified against the launch clock, strict 10 s boundary and all target ranges.')
-  console.log('Seven 50 AU entries, Cas A at 120 ly, the Crab at 100 ly, WR 104 at 2 ly and the Galactic center approach at 30 ly verified. All shorter legs retained.')
+  console.log('Eight 50 AU entries, Cas A at 120 ly, the Crab at 100 ly, WR 104 at 2 ly and the Galactic center approach at 30 ly verified. All shorter legs retained.')
 }
 
 // Observe the very first rendered frame. At cruise speed a single
@@ -117,7 +126,7 @@ export async function testApproachPlayer(page,click,mobile){
   const toggle='#skip-light-years'
   const state=()=>page.evaluate(()=>astra.state)
   const startTimes=()=>page.locator('.classic-time').allTextContents()
-  const expectedStarts=[cygnusClassicStart,casClassicStart,crabClassicStart,eagleClassicStart,wrClassicStart,archesClassicStart,galacticClassicStart].map(stamp)
+  const expectedStarts=[redClassicStart,cygnusClassicStart,casClassicStart,crabClassicStart,eagleClassicStart,wrClassicStart,archesClassicStart,galacticClassicStart].map(stamp)
   const seek=async(t,play=false)=>{
     await page.evaluate(([t,play])=>astra.seek(t,play),[t,play])
     await page.waitForFunction(()=>!astra.state.waiting)
@@ -313,6 +322,8 @@ export async function testApproachPlayer(page,click,mobile){
   await page.focus('#play')
   await jumpOnce(first.landing,enterYes)
   for(const [landing,expected] of [
+    [redClassicStart,'跳过飞往参宿四的航程？'],
+    [cygnusClassicStart,'跳过飞往天鹅座 X-1 的航程？'],
     [casClassicStart,'跳过飞往仙后座 A 的航程？'],
     [crabClassicStart,'跳过飞往蟹状星云脉冲星的航程？'],
     [eagleClassicStart,'跳过飞往鹰状星云的航程？'],
@@ -323,6 +334,7 @@ export async function testApproachPlayer(page,click,mobile){
     const leg=longApproaches.find(a=>a.landing===landing)
     await seek(leg.start)
     assert.equal(await question(),expected)
+    if(landing===redClassicStart)assert.equal(await countdown(),'1 分 13 秒')
     if(landing===galacticClassicStart)assert.equal(await countdown(),'1 分')
     if(landing===wrClassicStart)assert.equal(await countdown(),'1 分 26 秒')
     if(landing===archesClassicStart)assert.equal(await countdown(),'2 分 42 秒')
@@ -345,6 +357,10 @@ export async function testApproachPlayer(page,click,mobile){
   await click(toggle)
   await home()
   console.log('Launch and flight prompts, toolbar alignment, lock, click, Enter, decline, rate, language and live audio passed.')
+  await arm(0)
+  await click('[data-classic="betelgeuse"]')
+  await check(redClassicStart)
+  await home()
   await arm(0)
   await click('[data-classic="cassiopeia"]')
   await check(casClassicStart)
@@ -400,6 +416,10 @@ export async function testApproachPlayer(page,click,mobile){
   await arm(0)
   await click('.stop.toEagle')
   await check(eagleClassicStart)
+  await home()
+  await arm(0)
+  await click('.stop.toBetelgeuse')
+  await check(redClassicStart)
   await home()
   await arm(0)
   await click('.stop.toCrab')

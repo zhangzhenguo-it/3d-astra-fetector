@@ -1,6 +1,7 @@
 // Numeric tests. No image capture, network or external ephemeris files.
 import {testApproachTimes} from './test-approach.mjs'
 import {testBarnardGeometry} from './test-barnard.mjs'
+import {testRedGeometry} from './test-betelgeuse.mjs'
 import {testGiantGeometry} from './test-arcturus.mjs'
 import {testGalacticGeometry} from './test-galactic.mjs'
 import {revealTime} from '../src/galacticStory.ts'
@@ -34,24 +35,25 @@ function close(a,b,absolute=1e-5){
   assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<absolute,a+' vs '+b)
 }
 assert.equal(legs.length,20)
-assert.equal(flightPlan.length,42)
-assert.equal(chapters.length,122)
+assert.equal(flightPlan.length,43)
+assert.equal(chapters.length,133)
 assert.equal(solarDuration,810)
-assert.equal(duration,6665)
+assert.equal(duration,7200)
 const startOf=id=>chapters.find(c=>c.id===id).start
 assert.equal(startOf('toBarnard')-startOf('proxima'),255)
 assert.equal(startOf('toSirius')-startOf('barnard'),250)
 assert.equal(startOf('siriusB')-startOf('siriusA'),90)
 assert.equal(startOf('toArcturus')-startOf('siriusLookback'),33)
-assert.equal(startOf('toCygnus')-startOf('arcturus'),76)
+assert.equal(startOf('toBetelgeuse')-startOf('arcturus'),76)
 // Retiming must traverse the entire original shot in order. The neighbouring
 // close passes keep their original speed right through the edit points.
 const crossings=[
   ['crossing','proxima',20,785,850],['toBarnard','barnard',24,1105,1200],
   ['toSirius','siriusA',30,1450,1575],['toArcturus','arcturus',47.5,1755,1850],
-  ['toCygnus','cygnus',87.5,1926,2113],['toCassiopeia','cassiopeia',92,2413,2607],
-  ['toCrab','crab',128,3027,3307],['toEagle','eagle',144,3769,4081],['toWR104','wr104',86,4591,4750],
-  ['toArches','arches',162,5450,5806],['toGalactic','galactic',60,6512,6632]
+  ['toBetelgeuse','betelgeuse',73,1926,2086],['toCygnus','cygnus',89.5,2326,2513],
+  ['toCassiopeia','cassiopeia',92,2813,3007],['toCrab','crab',128,3427,3707],
+  ['toEagle','eagle',144,4169,4481],['toWR104','wr104',86,4991,5150],
+  ['toArches','arches',162,5850,6206],['toGalactic','galactic',60,6912,7032]
 ]
 for(const [from,to,seconds,first,last] of crossings){
   const lo=startOf(from),hi=startOf(to)
@@ -95,6 +97,7 @@ assert.ok(crossing.end<outer.start&&outer.start<voyagerStart)
 assert.deepEqual(chapters.slice(23).map(c=>c.id),['heliosphere','voyager','lookback','crossing',
   'proxima','proximaD','proximaB','rigil','toliman','triad','toBarnard',
   'barnard','barnardD','barnardB','barnardC','barnardE','quartet','toSirius','siriusA','siriusB','siriusPair','siriusLookback','toArcturus','arcturus',
+  'toBetelgeuse','betelgeuse','betelgeuseCells','betelgeuseBurst','betelgeuseDust','betelgeuseDimming','betelgeuseReturn',
   'toCygnus','cygnus','hde','cygnusWind','x1','cygnusLens','cygnusJets',
   'toCassiopeia','cassiopeia','casEcho','casShock','casEjecta','casWeb','neutron','neutronCarbon','neutronLens','casReturn',
   'toCrab','crab','crabSpin','crabBeam','crabSignal','crabWind','crabRing','crabWisps','crabJets',
@@ -102,7 +105,7 @@ assert.deepEqual(chapters.slice(23).map(c=>c.id),['heliosphere','voyager','lookb
   'eagleEggs','eagleCore','eagleDisk','eagleIgnition','eagleFactory','eagleYoung','eagleJets','eagleShock','eagleVista',
   'toWR104','wr104','wrSpiral','wrCompanion','wrShells','wrPair','wrCarbon','wrOB','wrShock','wrDust','wrTurn','wrTilt','wrVista',
   'toArches','arches','archesRim','archesCore','archesF2','archesBlue','archesWolf','archesOrbit','archesFront','archesHot',
-  'archesChorus','archesArcs','archesVista','toGalactic','galactic','nuclear','minispiral','sStars'])
+  'archesChorus','archesArcs','archesVista','toGalactic','galactic','nuclear','minispiral','sStars','slingshot','escape','milkyWay','onward'])
 for(const l of [crossing,outer]){
   const chart=charts[l.i]
   assert.ok(chart.outer)
@@ -417,6 +420,7 @@ testCentauriGeometry()
 testBarnardGeometry()
 testSiriusGeometry()
 testGiantGeometry()
+testRedGeometry()
 testCygnusGeometry()
 testCassiopeiaGeometry()
 testCrabGeometry()

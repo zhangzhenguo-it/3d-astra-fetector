@@ -208,7 +208,7 @@ function progress(){
     el('name').textContent=name
     el('segment').textContent=segmentName
     labels.dataset.chapter=chapter.id
-    labels.parentElement!.classList.toggle('galactic',isCentre(chapter.id))
+    labels.parentElement!.classList.toggle('galactic',isCentre(chapter.id)||chapter.id==='onward')
     // Reserve the same space for every line in this chapter, including
     // wrapped lines on phones. No layout reads on the animation loop.
     lines.replaceChildren(...titleTracks[index].cues.map(cue=>{

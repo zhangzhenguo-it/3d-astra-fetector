@@ -1,11 +1,11 @@
-// Earthlight VI. Slow canon on the long coast. Two voices cross the
+// Earthlight VII. Slow canon on the long coast. Two voices cross the
 // stereo field once in the binary panorama. In the inner flow a quicker
 // answer slips ahead of the bass. Leave one last open fifth for Astra.
 void cygnus(){
   const float a=binaryTime,b=blueTime,w=windTime,f=diskTurn;
   const float d=diskTime,l=lensTime,j=jetTime,e=outwardTime;
   const Cue bars[]={
-    {giantDeparture+22,D5,.36f},{a-59,B9,.44f},{a-53,G9,.30f},
+    {redDeparture+24,D5,.36f},{a-59,B9,.44f},{a-53,G9,.30f},
     {a-45,Es,.26f},{a-37,Em,.29f},{a-30,Fm,.347f},{a-23,Bm,.46f},
     {a-17,G9,.54f},{a-11,Es,.67f},{a-5,A4,.8f},
     {a,D,.87f,1},{a+6,Df,.76f},{a+12,G,.81f},{a+18,Em,.66f},

@@ -14,13 +14,14 @@ With the switch on, the player seeks to the approach as soon as the departure ch
 | Barnard’s Star | 17:40 | 17:59.53 | 50 AU |
 | Sirius A | 22:14 | 22:39.33 | 50 AU |
 | Arcturus | 25:44 | 26:26.19 | 50 AU |
-| Cygnus X-1 | 27:47.5 | 29:04.90 | 50 AU |
-| Cassiopeia A | 34:15 | 35:43.26 | 120 ly |
-| Crab Pulsar | 42:47 | 44:07.44 | 100 ly |
-| Eagle Nebula | 52:37 | 54:51 | 50 AU from the near-side survey point |
-| WR 104 · Pinwheel Nebula | 63:31 | 64:19 | 2 ly from the close pair’s center of mass |
-| Arches Cluster | 76:37 | 79:09 | 50 AU from the near-side survey point |
-| Galactic center | 91:05 | 91:35.25 | 30 ly from the first gap in the clouds |
+| Betelgeuse | 27:47.5 | 28:53.35 | 50 AU |
+| Cygnus X-1 | 33:00.5 | 34:20.04 | 50 AU |
+| Cassiopeia A | 39:30 | 40:58.26 | 120 ly |
+| Crab Pulsar | 48:02 | 49:22.44 | 100 ly |
+| Eagle Nebula | 57:52 | 60:06 | 50 AU from the near-side survey point |
+| WR 104 · Pinwheel Nebula | 68:46 | 69:34 | 2 ly from the close pair’s center of mass |
+| Arches Cluster | 81:52 | 84:24 | 50 AU from the near-side survey point |
+| Galactic center | 96:20 | 96:50.25 | 30 ly from the first gap in the clouds |
 
 The [entry times](../src/approach.ts) come from the same range curve as the chart and readout. Each classic flight starts at the corresponding point in the table. At 120 light-years from Cassiopeia A the whole remnant and the light echo still lie ahead. At 100 light-years from the Crab Pulsar the entire nebula comes into view before the probe enters the cage of filaments and the pulsar wind. All legs of one light-year or less play in full, including the last 0.82 light-years from the inner web of Cassiopeia A to its neutron star.
 
@@ -28,7 +29,7 @@ The [entry times](../src/approach.ts) come from the same range curve as the char
 
 If a flight to a new target takes **more than 10 seconds** from departure to arrival, a prompt below the upper-right toolbar names the destination and counts down to arrival. The countdown follows the video timeline, so it stops on pause and runs twice as fast at 2×. Camera moves within a nebula, close-ups and views back at the same object do not trigger another prompt.
 
-Choose **Yes** to jump to the approach for this leg. The player keeps your speed, pause state and long-crossing setting. Choose **No** to dismiss the prompt for this leg. If you do nothing, the flight continues and the prompt disappears at the approach point. The eleven automatic jumps above suppress the prompt. With the switch off, a single jump uses the same entry time listed in the table.
+Choose **Yes** to jump to the approach for this leg. The player keeps your speed, pause state and long-crossing setting. Choose **No** to dismiss the prompt for this leg. If you do nothing, the flight continues and the prompt disappears at the approach point. The twelve automatic jumps above suppress the prompt. With the switch off, a single jump uses the same entry time listed in the table.
 
 On shorter trips, the player uses a range of 50, 3 or 1 AU when that marker skips at least a quarter of the initial distance. Otherwise it keeps the last tenth of the distance to the flyby point. On the flight from Earth to the Moon, for instance, “Skip the flight to the Moon?” appears at 01:50.10 and **Yes** takes you to 01:59.71. The player calculates the exact timestamp from the route, leaving every shot available on the full timeline.
 
@@ -169,59 +170,65 @@ Astra continues on its outgoing arc after the telescopic view of Sirius. At 25:5
 
 [Hipparcos astrometry for Arcturus](https://simbad.cds.unistra.fr/simbad/sim-basic?Ident=HIP69673) gives a parallax of 88.83 ± 0.54 mas and a solar distance of about 36.72 light-years. Proper motions of −1,093.39 and −2,000.06 mas/yr carry the J2000 coordinates to the common J2016 epoch. The angle at the Sun is about 116.26°, giving a spatial separation of 41.25 light-years from Sirius. The chart shows the plane of the three stars with ticks every five light-years. Two decimal places keep the model consistent. The distance uncertainty is about 0.2 light-years.
 
-## From Arcturus to Cygnus X-1
+## From Arcturus to Betelgeuse
 
-Astra leaves Arcturus at 27:47.5 and starts turning at 28:00.5. From 28:21.5 to 28:45.5 the probe recedes to a glint. Nearby stars drift while the Milky Way stays nearly still. The binary survey begins at 29:15. The 87.5-second crossing includes departure, the turn, a 24-second wide shot and the final approach.
+Astra leaves Arcturus at 27:47.5 and turns toward Orion at 28:00.5. The camera pulls back until the probe is a glint and holds the wide shot for 18.5 seconds, from 28:15.5 to 28:34. As the camera catches up, a red point grows into a disk. The probe passes 50 AU from the star’s center at 28:53.35. The 73-second crossing ends at 29:00.5.
 
-This itinerary places Cygnus X-1 **6,432 light-years from the Sun**. The model propagates the [SIMBAD direction](https://simbad.harvard.edu/simbad/sim-id?Ident=Cygnus+X-1) to J2016 with [Reid et al.’s proper motion](https://iopscience.iop.org/article/10.1088/0004-637X/742/2/83). Subtracting the position of Arcturus gives a separation of about **6,423 light-years**. Ticks mark 1,000 light-years. The [2021 VLBI study](https://www.astronomie.nl/upload/files/2021/Miller-Jones-Science2021.pdf) reports a different solar distance of 2.22 kpc, about 7,240 light-years. The chart and light travel times use the adopted itinerary.
+Distance estimates for Betelgeuse vary. The route uses [NASA’s rounded distance of 700 light-years](https://science.nasa.gov/universe/what-is-betelgeuse-inside-the-strange-volatile-star/). We propagate the [SIMBAD J2000 direction](https://simbad.harvard.edu/simbad/sim-basic?Ident=Betelgeuse) to J2016 using [Harper et al.’s proper motion](https://doi.org/10.3847/1538-3881/aa6ff9). The separation from Arcturus is about 719 light-years. The chart uses 100-light-year intervals. During the four-minute survey the camera reaches Earth’s line of sight at 32:07.5 for comparison with [observations of the Great Dimming](./observations.en.md#betelgeuse).
+
+## From Betelgeuse to Cygnus X-1
+
+Astra leaves Betelgeuse at 33:00.5 and starts turning at 33:13.5. From 33:35.5 to 34:00.5 the probe recedes to a glint. Nearby stars drift while the Milky Way stays nearly still. The probe is 50 AU from the binary’s center of mass at 34:20.04. The survey begins at 34:30. The 89.5-second crossing includes departure, the turn, a 25-second wide shot and the final approach.
+
+This itinerary places Cygnus X-1 **6,432 light-years from the Sun**. The model propagates the [SIMBAD direction](https://simbad.harvard.edu/simbad/sim-id?Ident=Cygnus+X-1) to J2016 with [Reid et al.’s proper motion](https://iopscience.iop.org/article/10.1088/0004-637X/742/2/83). Subtracting the position of Betelgeuse gives a separation of about **6,889 light-years**. Ticks mark 1,000 light-years. The [2021 VLBI study](https://www.astronomie.nl/upload/files/2021/Miller-Jones-Science2021.pdf) reports a different solar distance of 2.22 kpc, about 7,240 light-years. The chart and light travel times use the adopted itinerary.
 
 ## From HDE 226868 to the black hole
 
-Kepler’s third law gives a center-to-center separation of about 36.5 million km and a light time of 122 seconds for the modeled circular orbit. At 31:07 Astra leaves the focused stellar wind for the last 39 seconds of the approach. The chart rotates around the line joining the two centers to keep Astra and both centers in the same plane. The gold marker follows the curved path. Range is measured to the black hole’s center. The inner disk survey begins at 31:46.
+Kepler’s third law gives a center-to-center separation of about 36.5 million km and a light time of 122 seconds for the modeled circular orbit. At 36:22 Astra leaves the focused stellar wind for the last 39 seconds of the approach. The chart rotates around the line joining the two centers to keep Astra and both centers in the same plane. The gold marker follows the curved path. Range is measured to the black hole’s center. The inner disk survey begins at 37:01.
 
 ## From Cygnus X-1 to Cassiopeia A
 
-Astra leaves Cygnus X-1 at 34:15. The chart leg starts at 34:30 and the survey at 35:47. The 92 seconds include the turn, the approach and a distant view lasting 26 seconds from 34:50 to 35:16. The chart has marks every 1,000 light-years. At first the probe retains a component of velocity across the new course. The marker shows progress toward the destination. Range is the three-dimensional distance to it.
+Astra leaves Cygnus X-1 at 39:30. The chart leg starts at 39:45 and the survey at 41:02. The 92 seconds include the turn, the approach and a distant view lasting 26 seconds from 40:05 to 40:31. The chart has marks every 1,000 light-years. At first the probe retains a component of velocity across the new course. The marker shows progress toward the destination. Range is the three-dimensional distance to it.
 
 The [neutron star’s identifier](https://www.chandra.harvard.edu/photo/2009/cassio/index.html) gives an approximate right ascension of 23h 23m 27.9s and declination of +58°48′42″. We adopt 11,000 light-years from Earth and keep Cygnus X-1 at 6,432 light-years from the Sun. The length of the difference between their position vectors is about **7,425 light-years**, rounded to 7,400 in the captions. Earth’s displacement from the Sun and small proper motions are negligible at this precision. The route uses present-day directions and distances without predicting the sky thousands of years from now.
 
-The sight line from Cygnus X-1 differs from Earth’s by about 34°. The camera rounds the shell toward its Earth-facing side. At 36:27 a long lens picks out a [light echo](https://science.nasa.gov/asset/webb/cassiopeia-a-close-ups-nircam-image/) about 170 light-years behind the remnant. The probe stays outside the shell. It approaches the shock at 36:57, the ejecta at 37:37 and the interior web at 38:22.
+The sight line from Cygnus X-1 differs from Earth’s by about 34°. The camera rounds the shell toward its Earth-facing side. At 41:42 a long lens picks out a [light echo](https://science.nasa.gov/asset/webb/cassiopeia-a-close-ups-nircam-image/) about 170 light-years behind the remnant. The probe stays outside the shell. It approaches the shock at 42:12, the ejecta at 42:52 and the interior web at 43:37.
 
 ## From the inner web to the neutron star
 
-The final 45-second approach begins at 38:58 at an illustrative point in the web 0.82 light-years from the star. The chart scale bar spans 10,000 AU. The marker’s distance from the star matches the range readout. Logarithmic interpolation carries the camera continuously across ten orders of magnitude. At 39:43 the survey begins. At 40:22 the camera skims the limb, then pulls back for a full view of the disk at 41:04.
+The final 45-second approach begins at 44:13 at an illustrative point in the web 0.82 light-years from the star. The chart scale bar spans 10,000 AU. The marker’s distance from the star matches the range readout. Logarithmic interpolation carries the camera continuously across ten orders of magnitude. At 44:58 the survey begins. At 45:37 the camera skims the limb, then pulls back for a full view of the disk at 46:19.
 
-At 41:52 the probe flies back out through the same structures, now seen from the other side.
+At 47:07 the probe flies back out through the same structures, now seen from the other side.
 
 ## From Cassiopeia A to the Crab Pulsar
 
-Astra leaves Cassiopeia A at 42:47. The chart leg begins at 43:03. From 43:23 to 43:55 the camera hangs back as the probe dwindles to a speck, then catches up to follow it through the nebula. The stellar disc comes into focus last. The survey begins at 44:55, a total of 128 seconds after departure.
+Astra leaves Cassiopeia A at 48:02. The chart leg begins at 48:18. From 48:38 to 49:10 the camera hangs back as the probe dwindles to a speck, then catches up to follow it through the nebula. The stellar disc comes into focus last. The survey begins at 50:10, a total of 128 seconds after departure.
 
 The [third Fermi LAT pulsar catalog](https://fermi.gsfc.nasa.gov/ssc/data/access/lat/3rd_PSR_catalog/3PC_HTML/J0534%2B2200.html) gives a J2000 right ascension of 05h 34m 31.94s and a declination of +22°00′52.1″. We use the approximate distance of 6,500 light-years in [Hubble’s guide to M1](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/). The two neutron stars are 72.69° apart on our sky. At an adopted distance of 11,000 light-years for Cassiopeia A this puts them about **10,987 light-years** apart in space. The chart marks every 1,000 light-years. The captions round the separation to 11,000 light-years to reflect the uncertainty in both distances.
 
-At 44:07.44 the camera is 100 light-years from the center of the pulsar, with about 48 seconds left in the approach. The camera, chart and range display share a logarithmic distance curve. This preserves precision over the last few hundred kilometers by avoiding subtraction of two positions thousands of light-years from the Sun.
+At 49:22.44 the camera is 100 light-years from the center of the pulsar, with about 48 seconds left in the approach. The camera, chart and range display share a logarithmic distance curve. This preserves precision over the last few hundred kilometers by avoiding subtraction of two positions thousands of light-years from the Sun.
 
-The camera passes a magnetic pole, then follows the wind out from kilometer scales to the equatorial shock at 48:14 and the polar jets at 49:39. At 51:49 the view swings toward the side facing Earth. At 52:37 Astra turns toward the Eagle Nebula. Time is compressed. The fictional trajectory neglects tidal forces, intense radiation and the requirements of a real orbit.
+The camera passes a magnetic pole, then follows the wind out from kilometer scales to the equatorial shock at 53:29 and the polar jets at 54:54. At 57:04 the view swings toward the side facing Earth. At 57:52 Astra turns toward the Eagle Nebula. Time is compressed. The fictional trajectory neglects tidal forces, intense radiation and the requirements of a real orbit.
 
 ## From the Crab Pulsar to the Eagle Nebula
 
-With skipping off, the turn starts at 52:37. The chart opens at 52:53. A 37-second distant view from 53:16 to 53:53 leaves the probe visible as a glint against the moving foreground stars. The survey starts at 55:01, 144 seconds after departure. The [clock](../src/stellarClock.ts) compresses cruise and preserves the camera speed at both ends. Automatic skipping and the **Pillars of Creation** shortcut enter at 54:51, keeping the wide view, local passes and departure.
+With skipping off, the turn starts at 57:52. The chart opens at 58:08. A 37-second distant view from 58:31 to 59:08 leaves the probe visible as a glint against the moving foreground stars. The survey starts at 60:16, 144 seconds after departure. The [clock](../src/stellarClock.ts) compresses cruise and preserves the camera speed at both ends. Automatic skipping and the **Pillars of Creation** shortcut enter at 60:06, keeping the wide view, local passes and departure.
 
 We use the center of the [Hubble WFC3 field](https://esahubble.org/images/heic1501a/) at RA 18ʰ18ᵐ52.72ˢ, Dec −13°50′21.97″ and an [adopted distance of 6,500 light-years](https://science.nasa.gov/missions/hubble/embryonic-stars-emerge-from-interstellar-eggs/). Scale each of the two unit sightlines by its adopted distance from the Solar System, then take the length of their difference. This gives 12,912 light-years to the Pillars, rounded to about 12,900 for the observation. The inset marks the Sun in the common plane of the two sightlines. Each tick represents 1,000 light-years. See [astrometry.ts](../src/astrometry.ts).
 
 Glowing gas has no sharp edge. Given the nebula’s [approximate 70 by 55 light-year span](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-16/), the survey point lies 35 light-years short of the Pillars along the line of approach. The chart uses the 12,877 light-years to this point for the leg length and light time. At the 50 AU entry the Pillars are still roughly 35 light-years away, leaving room to see the nebula before flying into it.
 
-The three peaks face the camera at 56:06. The side pass starts at 56:43. Astra follows the ionization front past the spires and turns to near-infrared at 58:30. Inside the central cloud the local origin moves to the protostar and distances switch to AU to retain fine detail. At 60:21, the camera follows the accretion disk out to a view of many forming stars. It arcs across the filaments, keeping the first disk in sight. At 60:53, Astra climbs out of the central pillar toward the left pillar. The outflow at 61:31 belongs to a different object high on the left. The camera follows one knot to the shock at about 62:27. The look back starts at 62:45. At 63:31 Astra turns toward Sagittarius. See [camera paths](../src/eagleView.ts).
+The three peaks face the camera at 61:21. The side pass starts at 61:58. Astra follows the ionization front past the spires and turns to near-infrared at 63:45. Inside the central cloud the local origin moves to the protostar and distances switch to AU to retain fine detail. At 65:36, the camera follows the accretion disk out to a view of many forming stars. It arcs across the filaments, keeping the first disk in sight. At 66:08, Astra climbs out of the central pillar toward the left pillar. The outflow at 66:46 belongs to a different object high on the left. The camera follows one knot to the shock at about 67:42. The look back starts at 68:00. At 68:46 Astra turns toward Sagittarius. See [camera paths](../src/eagleView.ts).
 
 ## From the Pillars of Creation to WR 104
 
 From Earth the [Pillars](https://esawebb.org/images/pillarsofcreation_composite/) and [WR 104](https://www.astro.uliege.be/~debecker/pacwb/wr104.html) lie about 10.56° apart. The J2000 position of WR 104 is RA 18ʰ02ᵐ04.1ˢ, Dec −23°37′42″. [Section 4.1 of the SPHERE study](https://arxiv.org/pdf/1806.08525#page=9) gives an expansion distance of 2.58 ± 0.12 kpc for an assumed speed of 1,220 km/s. Using the central value of about 8,415 light-years and the adopted 6,500 light-years to the Pillars gives a [straight-line separation](../src/astrometry.ts) of about 2,350 light-years. This estimate depends on both distances.
 
-The 86-second crossing begins at 63:31 as the camera follows Astra away from M16. At 63:45 the chart opens with marks every 1,000 light-years. From 63:53 to 64:13 the probe is a glint against the moving foreground stars. The pair ahead still looks like a single point. The survey begins at 64:57, 15 AU from the binary’s center of mass.
+The 86-second crossing begins at 68:46 as the camera follows Astra away from M16. At 69:00 the chart opens with marks every 1,000 light-years. From 69:08 to 69:28 the probe is a glint against the moving foreground stars. The pair ahead still looks like a single point. The survey begins at 70:12, 15 AU from the binary’s center of mass.
 
-Automatic skipping, the single-flight shortcut and the classic entry all start at **64:19**, **2 light-years** from the close pair’s center of mass. Over the next 38 seconds, Astra flies in from outside the dust plume and the single point of light resolves into two stars.
+Automatic skipping, the single-flight shortcut and the classic entry all start at **69:34**, **2 light-years** from the close pair’s center of mass. Over the next 38 seconds, Astra flies in from outside the dust plume and the single point of light resolves into two stars.
 
-The [camera](../src/wr104View.ts) pulls back from the pair and looks down on the spiral at 65:45. At 67:19 we see the shells overlap in profile. The camera holds a steady horizon as it approaches the binary, reaching it at 68:41. At 72:37 we follow gas flowing away from the shock, then measure how far the dust travels in one orbit from 73:37 to 74:49. Astra looks back at WR 104 at 75:35 and turns toward the Arches Cluster at 76:37.
+The [camera](../src/wr104View.ts) pulls back from the pair and looks down on the spiral at 71:00. At 72:34 we see the shells overlap in profile. The camera holds a steady horizon as it approaches the binary, reaching it at 73:56. At 77:52 we follow gas flowing away from the shock, then measure how far the dust travels in one orbit from 78:52 to 80:04. Astra looks back at WR 104 at 80:50 and turns toward the Arches Cluster at 81:52.
 
 ## From WR 104 to the Arches Cluster
 
@@ -229,12 +236,18 @@ Both lie in Sagittarius. The [Hubble NICMOS field](https://science.nasa.gov/asse
 
 The cluster has no sharp outer wall. A [Hubble proper-motion survey](https://arxiv.org/abs/1509.04716) traced it to a radius of about 3 pc. We place a survey marker 10 light-years short of the center on our inbound heading, about 16,653 light-years from WR 104. The chart, readout, single skip, automatic skip and classic entry all use this point. As at the Eagle Nebula, arrival is within 1 AU of the marker.
 
-Astra leaves WR 104 at 76:37 and completes its turn at 76:55. From 77:18 to 78:01, a wide shot shows passing dust and the parallax of nearby stars. At 79:09 the marker is 50 AU ahead. Observations start at 79:19, 162 seconds after departure. The [camera](../src/archesView.ts) moves through the cluster in light-years, switches to AU near F2 and returns to light-years as it leaves the wind collision to survey hot gas and molecular clouds. The final look back starts at 90:03. At 91:05 the camera begins to turn toward the Galactic center.
+Astra leaves WR 104 at 81:52 and completes its turn at 82:10. From 82:33 to 83:16, a wide shot shows passing dust and the parallax of nearby stars. At 84:24 the marker is 50 AU ahead. Observations start at 84:34, 162 seconds after departure. The [camera](../src/archesView.ts) moves through the cluster in light-years, switches to AU near F2 and returns to light-years as it leaves the wind collision to survey hot gas and molecular clouds. The final look back starts at 95:18. At 96:20 the camera begins to turn toward the Galactic center.
 
 ## From the Arches Cluster to the Galactic center
 
 The Arches already lies inside the Central Molecular Zone. The flight begins at the lookout beyond the cluster and heads toward a gap in the clouds. At a [Galactic center distance](https://arxiv.org/abs/2112.07478) of 8,277 parsecs, the [angular separation](../src/astrometry.ts) corresponds to about 88 light-years in projection. The depth along the line of sight remains uncertain. The [local model](../src/galactic.ts) adopts equal depths, avoiding a spurious separation from subtracting independently rounded distances from Earth.
 
-The lookout lies about 127.1 light-years from the center and the gap lies 66 light-years out. This gives an illustrative flight of about 61.1 light-years. The turn starts at 91:05 and ends at 91:21. The camera holds a wide view from 91:29 to 91:43. At 91:35.25 the gap is 30 light-years ahead and the Galactic center is about 96 light-years away. Playback resumes during this wide view. The chart, range, automatic and one-off skips and the classic flight all use the [same range curve](../src/centauri.ts). The 60-second flight ends at 92:05.
+The lookout lies about 127.1 light-years from the center and the gap lies 66 light-years out. This gives an illustrative flight of about 61.1 light-years. The turn starts at 96:20 and ends at 96:36. The camera holds a wide view from 96:44 to 96:58. At 96:50.25 the gap is 30 light-years ahead and the Galactic center is about 96 light-years away. Playback resumes during this wide view. The chart, range, automatic and one-off skips and the classic flight all use the [same range curve](../src/centauri.ts). The 60-second flight ends at 97:20.
 
-The four chapters begin at 92:05, 95:15, 98:35 and 102:55. They form one continuous survey. All flybys, views of the streams and stellar orbits play in full. The camera uses light-years inside the clouds and nuclear cluster, AU near the red giant and S stars, and gravitational radii GM/c² near Sagittarius A*. A flare peaks at 109:10. The last reading disappears at 110:22, leaving the final 43 seconds for the spacecraft, starlight and music. The journey ends at 111:05.
+The four chapters begin at 97:20, 100:30, 103:50 and 108:10. They form one continuous survey. All flybys, views of the streams and stellar orbits play in full. The camera uses light-years inside the clouds and nuclear cluster, AU near the red giant and S stars, and gravitational radii GM/c² near Sagittarius A*. A flare peaks at 114:25. The emission ring reading ends at 115:37.
+
+## From the center to beyond the disk
+
+At 115:45 Astra falls toward Sagittarius A* once more. Gravity bends the path. The engine fires along the direction of travel near closest approach at 116:21. The two [model conics](../src/outbound.ts) share a tangent there at 13.6 GM/c², about 0.577 AU from the center. Farther out the camera and range display use the same logarithmic distance curve. The flight clock compresses the journey.
+
+Astra leaves the nucleus at 116:55. At 118:05 the camera begins an 88-second look back at the Milky Way. The turn toward Andromeda starts at 119:33. The engine lights at 119:44 and the last point of light disappears at 119:56. Replay becomes available at 120:00. The story ends on departure, with no arrival at M31. Both skip settings preserve this entire sequence.

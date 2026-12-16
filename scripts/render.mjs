@@ -37,7 +37,7 @@ function outputMetadata(){
     '其他观测、星历、模型及声音资料来自 NASA、Goddard SVS / Ernie Wright、JPL-Caltech、USGS、Space Science Institute 和 NASA / JPL 金色唱片问候录音。'
   ]
   const metadata=[';FFMETADATA1','title=Astra 号 · 星际远航',
-    'description=Astra 号从地球出发，穿越太阳系，经南门二、拱门星团和中央分子区飞向银河系中心。本片为三维模拟，飞行时间和空间尺度经过艺术处理。',
+    'description=Astra 号从地球出发，穿越太阳系，经南门二飞往参宿四和天鹅座 X-1，随后穿过拱门星团和中央分子区飞向银河系中心，借引力弹弓飞出银盘，回望银河系后启程飞向仙女星系。本片为三维模拟，飞行时间和空间尺度经过艺术处理。',
     'comment='+credits.join('  ·  ')]
   const subtitles=[]
   let count=0

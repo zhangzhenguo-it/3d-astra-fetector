@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {arcturusLegLY,casLegLY,crabLegLY} from './astrometry'
-import {giantFirst} from './arcturus'
+import {casLegLY,crabLegLY} from './astrometry'
+import {casKeys} from './cassiopeia'
 import {fit} from './choreography'
 import {CrabLayers} from './crabLayers'
 import {crabKeys,crabNebula,pulsar} from './crab'
@@ -150,7 +150,7 @@ export class CrabScene {
   }
   private backdrop(v:CrabView,h:number){
     const sky=this.stage.sky,{t,hand,zoom}=v
-    const old=t+crabKeys.crab-2607
+    const old=t+crabKeys.crab-casKeys.cassiopeia
     sky.aim(this.aspect,h,t+crabKeys.crab,0,0,0)
     sky.u.attitude.value.setFromMatrix4(this.rotation.makeRotationFromQuaternion(v.q))
     sky.u.baseline.value.copy(v.sky)
@@ -314,8 +314,7 @@ export class CrabScene {
     craft.deploy(1)
     craft.thrust(drive,clock,wide*2*depth*halfH*Math.max(.0098,6/h))
     const dust=journey.dust,prior=this.axes.previous.previous
-    const offset=prior.previous.dustStart+arcturusLegLY*(1-giantFirst)+(clock-1944)*.37+
-      v.sky.distanceTo(prior.last.sky)*.013
+    const offset=prior.dustOffset(clock,v.sky)
     dust.update(528,drive,h,clock+offset,drive*.792)
     dust.u.level.value*=1-.76*wide
     if(star.visible)dust.u.focus.value.set(star.x*ar,star.y).multiplyScalar(2*halfH*pulse(-241,-215,-21,-9,t))

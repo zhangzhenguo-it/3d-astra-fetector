@@ -2,11 +2,11 @@
 // measure the live shader's contribution to the graded framebuffer.
 import assert from 'node:assert/strict'
 import {cygnusLegLY,cygnusLY,cygnusPosition,lightYear} from '../src/astrometry.ts'
-import {giantFraming,giantViews} from '../src/arcturusView.ts'
+import {redFraming,redViews} from '../src/betelgeuseView.ts'
 import {AU,stellarLegs,stellarTimeAtRange,stellarTransit,stops} from '../src/centauri.ts'
 import {cygnus,donorSurface,gravityNormal,gravityRadius,hdeRadius,innerLagrange,jetPitch,
   jetSpeed,massFraction,pairGap,pairRadii,phaseAt,rochePotential} from '../src/cygnus.ts'
-import {buildRayTable,captureSamples,criticalImpact,impactAt,impactColumn,rayWidth,stepsPerRadian} from '../src/cygnusGravity.ts'
+import {buildRayTable,captureSamples,criticalImpact,impactAt,impactColumn,integrateRayColumns,rayWidth,stepsPerRadian} from '../src/cygnusGravity.ts'
 import {cygnusAxes,cygnusViews,cygnusFraming,cygnusWide} from '../src/cygnusView.ts'
 import {halfH,rad,screen,TAU,V} from '../src/math.ts'
 import {stellarCharts} from '../src/stellarChart.ts'
@@ -18,6 +18,9 @@ const sizes=[[320,568],[360,900],[390,844],[568,320],[844,390],[768,1024],[800,8
 function checkRays(){
   const a=buildRayTable()
   assert.ok(a.every(Number.isFinite))
+  const staged=new Float32Array(a.length)
+  for(let i=1;i<rayWidth;i+=128)integrateRayColumns(staged,i,Math.min(i+128,rayWidth))
+  assert.deepEqual(staged,a)
   // At infinity the orbit starts radially at q=0. It either reaches
   // q=b/2 at the horizon or exits symmetrically at q=0. Check the
   // first integral (q')²+q²(1−2q/b)=1 at intermediate angles as well.
@@ -44,7 +47,7 @@ function checkRays(){
 export function testCygnusGeometry(){
   checkRays()
   close(cygnusPosition.length(),cygnusLY)
-  close(cygnusLegLY,6423.013,.001)
+  close(cygnusLegLY,6889.061,.001)
   close(gravityRadius,31.3,.01)
   close(jetSpeed,203859,.2)
   close(jetPitch*pairGap/jetSpeed,cygnus.period*86400)
@@ -65,12 +68,13 @@ export function testCygnusGeometry(){
     assert.ok(gravityNormal(p.x,p.y,p.z).dot(p)>0)
   }
   close(Math.cbrt(volume/4096),hdeRadius/pairGap,.00002)
-  const [voyage,local]=stellarLegs.slice(13,15)
-  const [sky,map]=stellarCharts.slice(13,15)
+  const index=stellarLegs.findIndex(l=>l.to==='cygnus')
+  const [voyage,local]=stellarLegs.slice(index,index+2)
+  const [sky,map]=stellarCharts.slice(index,index+2)
   close(voyage.length/lightYear,cygnusLegLY)
   close(sky.bar/lightYear,1000)
   close(local.length,pairGap)
-  assert.deepEqual([voyage.from,voyage.to,local.from,local.to],['arcturus','cygnus','hde','x1'])
+  assert.deepEqual([voyage.from,voyage.to,local.from,local.to],['betelgeuse','cygnus','hde','x1'])
   const start=stops.cygnusFlight,arrival=stops.cygnus
   const classic=stellarTimeAtRange('cygnus',50*AU)
   close(stellarTransit(classic).toKm/AU,50,1e-8)
@@ -80,8 +84,8 @@ export function testCygnusGeometry(){
   for(const [w,h] of sizes){
     const ar=w/h,axes=cygnusAxes(ar)
     close(cygnusViews(classic,ar,axes,h).range*pairGap/AU,50,1e-8)
-    const old=giantViews(start,ar,axes.previous,h)
-    const earlier=giantFraming(start,ar,h),next=cygnusFraming(start,ar,h)
+    const old=redViews(start,ar,axes.previous,h)
+    const earlier=redFraming(start,ar,h),next=cygnusFraming(start,ar,h)
     for(const key in earlier)close(earlier[key],next[key])
     let prev=cygnusViews(start,ar,axes,h),spin=null,held=0,near=Infinity
     close(prev.sky.distanceTo(old.sky),0)
@@ -120,7 +124,7 @@ export function testCygnusGeometry(){
       }
       if(sec>=stops.toCygnus+26&&t<0){
         assert.ok(ship.angleTo(screen(star.x,star.y,1,ar))>wing+Math.atan(halfH*star.d))
-        if(sec>=stops.toCygnus+34&&sec<stops.toCygnus+58){
+        if(sec>=stops.toCygnus+35&&sec<stops.toCygnus+60){
           assert.ok(z>1180&&speed<.66&&star.d<1e-7&&cygnusWide(sec)>.999)
           held++
         }
@@ -143,9 +147,9 @@ export function testCygnusGeometry(){
       spin=speed
     }
     close(near,22.8)
-    assert.ok(held===24*60&&prev.range*pairGap>1.6*lightYear)
+    assert.ok(held===25*60&&prev.range*pairGap>1.6*lightYear)
   }
-  console.log('Cygnus X-1. Roche volume, orbit, 1,535 rays, two approaches, 24 s hold and complete shadow on',sizes.length,'viewports.')
+  console.log('Cygnus X-1. Roche volume, orbit, 1,535 rays, two approaches, 25 s hold and complete shadow on',sizes.length,'viewports.')
 }
 
 export async function testCygnus(page){
@@ -183,7 +187,7 @@ export async function testCygnus(page){
     const sample=async t=>{
       time=start+t
       await astra.frame(time)
-      if(!g.root.visible||j.arcturus?.root.visible)throw Error('Double exposure')
+      if(!g.root.visible||j.betelgeuse?.root.visible||j.arcturus?.root.visible)throw Error('Double exposure')
       base=pixels(time)
     }
     const hidden=obj=>{

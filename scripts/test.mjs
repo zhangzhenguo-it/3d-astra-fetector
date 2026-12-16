@@ -9,10 +9,11 @@ import {testJupiter} from './test-jupiter.mjs'
 import {testEncounter} from './test-encounter.mjs'
 import {testOrientation} from './test-orientation.mjs'
 import {testRouteScroll} from './test-route-scroll.mjs'
+import {testRed,testRedLayout} from './test-betelgeuse.mjs'
 import {testGiant,testGiantLayout} from './test-arcturus.mjs'
 import {testCygnus,testCygnusLayout} from './test-cygnus.mjs'
 import {testGalactic,testGalacticLayout} from './test-galactic.mjs'
-import {centralObject,revealTime} from '../src/galacticStory.ts'
+import {centralObject} from '../src/galacticStory.ts'
 import {testArches,testArchesLayout} from './test-arches.mjs'
 import {testWR,testWRLayout} from './test-wr104.mjs'
 import {testEagle,testEagleLayout} from './test-eagle.mjs'
@@ -26,7 +27,7 @@ import {resolve} from 'node:path'
 import {tmpdir} from 'node:os'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
-import {chapters,chapterAt,duration,titleTracks} from '../src/mission.ts'
+import {chapters,chapterAt,duration,shotHeading,titleTracks} from '../src/mission.ts'
 import {greetings} from '../src/greetings.ts'
 import {AU,stellarTransit,stellarWindows,stops} from '../src/centauri.ts'
 import {legs,flightPlan,screenTime,beltTime,orbitStart,parentBody,names,voyagerStart,lookbackStart} from '../src/voyage.ts'
@@ -221,7 +222,9 @@ try{
     assert.equal((await read()).active,'end')
     assert.deepEqual(a.renderErrors,[])
     assert.deepEqual(errors,[])
-    assert.deepEqual(a.names,[...chapters,centralObject].map(ch=>englishFlight?ch.english:ch.title))
+    const shots=chapters.flatMap(ch=>ch.id==='sStars'?[ch,centralObject]:[ch])
+    const nameOf=ch=>englishFlight?ch.english:ch.title
+    assert.deepEqual(a.names,shots.map(nameOf))
     const crossings=skipLongEnabled?longApproaches:[]
     assert.equal(a.prompts,skipLongEnabled?0:1)
     assert.deepEqual(a.landings,crossings.map(l=>l.landing))
@@ -231,7 +234,10 @@ try{
     })
     assert.deepEqual(a.invitations.map(t=>skipInvitation(t,skipLongEnabled)?.to),['deployment',...prompted.map(l=>l.to)])
     const retained=(start,end)=>!crossings.some(l=>start>=l.start&&end<=l.landing)
-    assert.deepEqual(a.titles,a.names.filter((_,i)=>i===chapters.length||retained(titleTracks[i].start,titleTracks[i].end)),
+    assert.deepEqual(a.titles,shots.filter(ch=>{
+      const track=titleTracks[chapterAt(ch.start)]
+      return retained(ch.start,track.end)
+    }).map(nameOf),
       'A title was skipped or appeared twice')
     assert.deepEqual(a.captions,titleTracks.flatMap(t=>t.cues.filter(([a,b])=>retained(a,b)).map(c=>c[englishFlight?3:2])))
     const announcements=[...observationWindows,encounterWindows[0],...stellarWindows]
@@ -247,7 +253,7 @@ try{
         ?[]:[{id,time,age,state,peak,seconds}]
     })
     assert.deepEqual(invalidSignals,[],'Observation tones at '+rate+'× (longest frame '+Math.round(a.longestFrame)+' ms)')
-    assert.deepEqual(Object.keys(a.wrFrames),[...chapters.slice(chapterAt(stops.toWR104)),centralObject].map(c=>c.id))
+    assert.deepEqual(Object.keys(a.wrFrames),shots.filter(c=>c.start>=stops.toWR104).map(c=>c.id))
     console.log('WR 104, Arches and Galactic center by chapter (fps / longest interval in ms)',Object.entries(a.wrFrames)
       .map(([id,s])=>id+' '+(1000*s.n/s.ms).toFixed(1)+'/'+s.peak.toFixed(1)).join(', '))
     console.log(engine,englishFlight?'English':'Chinese',rate+'×',a.landings.length,'automatic seeks,',a.invitations.length,'nonblocking prompts,',a.titles.length,'stable titles,',a.captions.length,'captions,',signals.length,'observation cues,',a.languages.length,'languages,',(1000*a.frames/a.elapsed).toFixed(1),
@@ -425,10 +431,10 @@ try{
     await click('.stop.toCygnus')
     await p.waitForFunction(t=>astra.state.playing&&!astra.state.waiting&&astra.state.audioTime>t&&
       document.querySelector('#name').textContent==='飞向天鹅座 X-1',stops.toCygnus)
-    assert.ok((await read()).time<stops.cygnusFlight,'Skipped the departure from Arcturus')
+    assert.ok((await read()).time<stops.cygnusFlight,'Skipped the departure from Betelgeuse')
     await click('#playlist')
     await click('#by-leg')
-    for(const [i,time] of [[33,stops.cygnusFlight],[34,stops.x1Flight]]){
+    for(const [i,time] of [[33,stops.betelgeuseFlight],[34,stops.cygnusFlight],[35,stops.x1Flight]]){
       await click('[data-leg="'+i+'"]')
       await p.waitForFunction(t=>astra.state.navDrawn&&astra.state.time>t&&astra.state.audioTime>t,time)
       await click('#playlist')
@@ -446,7 +452,7 @@ try{
     assert.ok((await read()).time<stops.casFlight,'Skipped the departure from Cygnus X-1')
     await click('#playlist')
     await click('#by-leg')
-    for(const [i,time] of [[35,stops.casFlight],[36,stops.neutronFlight]]){
+    for(const [i,time] of [[36,stops.casFlight],[37,stops.neutronFlight]]){
       await click('[data-leg="'+i+'"]')
       await p.waitForFunction(t=>astra.state.navDrawn&&astra.state.time>t&&astra.state.audioTime>t,time)
       await click('#playlist')
@@ -531,7 +537,7 @@ try{
       }
       return results
     },{times:order,boundary:legs.at(-1).start,interstellar:stops.crossing})
-    assert.deepEqual(observed,order.map(t=>t>=revealTime?centralObject.title:chapters[chapterAt(t)].title))
+    assert.deepEqual(observed,order.map(t=>shotHeading(chapters[chapterAt(t)],t).title))
     await testLookback(p)
     await testJupiter(p)
     await testCentauri(p)
@@ -540,6 +546,8 @@ try{
     await testSiriusLayout(p)
     await testGiant(p)
     await testGiantLayout(p)
+    await testRed(p)
+    await testRedLayout(p)
     await testCygnus(p)
     await testCygnusLayout(p)
     await testCassiopeia(p)
@@ -687,6 +695,7 @@ try{
     await visit('proximaB')
     await visit('triad')
     const extension=['barnard','barnardD','barnardB','barnardC','barnardE','quartet','siriusA','siriusB','siriusPair','arcturus',
+      'betelgeuse','betelgeuseCells','betelgeuseBurst','betelgeuseDust','betelgeuseDimming','betelgeuseReturn',
       'cygnus','hde','cygnusWind','x1','cygnusLens','cygnusJets',
       'cassiopeia','casEcho','casShock','casEjecta','casWeb','neutron','neutronCarbon','neutronLens',
       'crab','crabSpin','crabBeam','crabSignal','crabWind','crabRing','crabWisps','crabJets','crabSynchrotron','crabFilaments','crabGuest',

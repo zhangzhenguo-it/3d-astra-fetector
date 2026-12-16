@@ -2,8 +2,8 @@
 // binary frame. Keep the last few thousand km in double precision here,
 // before passing the *relative* position of the observer to the GPU.
 import {Matrix4,Quaternion,type Vector3} from 'three'
-import {giantAxes,giantViews,giantFraming} from './arcturusView.ts'
-import {giantRadius} from './arcturus.ts'
+import {redAxes,redViews,redFraming} from './betelgeuseView.ts'
+import {redRadius} from './betelgeuse.ts'
 import {casLegLY,casPosition,cygnusPosition,lightYear} from './astrometry.ts'
 import {casDeparture,casKeys} from './cassiopeia.ts'
 import {stellarKeyTime} from './stellarClock.ts'
@@ -20,15 +20,17 @@ function orbitBasis(t:number){
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(right,up,eye))
 }
 export function cygnusAxes(ar:number){
-  const previous=giantAxes(ar)
-  const last=giantViews(cygnusStops.cygnusFlight,ar,previous)
+  const previous=redAxes(ar)
+  const last=redViews(cygnusStops.cygnusFlight,ar,previous)
   const target=cygnusPosition.clone().applyQuaternion(previous.previous.toSky)
   const heading=target.clone().sub(last.sky).normalize()
   const intercept=new Quaternion().setFromUnitVectors(forward.clone().applyQuaternion(last.q),heading)
     .multiply(last.q)
   const toSky=intercept.multiply(orbitBasis(0).invert())
   const outbound=casPosition.clone().applyQuaternion(previous.previous.toSky).sub(target).normalize()
-  return {previous,last,target,heading,toSky,outbound}
+  const dustStart=previous.dustOffset(cygnusKeys.cygnusFlight,last.sky)
+  const dustOffset=(cue:number,p:Vector3)=>dustStart+(cue-cygnusKeys.cygnusFlight)*.37+p.distanceTo(last.sky)*.013
+  return {previous,last,target,heading,toSky,outbound,dustOffset}
 }
 type Axes=ReturnType<typeof cygnusAxes>
 
@@ -105,7 +107,8 @@ export function cygnusFraming(sec:number,ar:number,height=860){
     rx:pitch*rad,ry:yaw*rad,rz:bank*rad
   }
   if(t< -163){
-    const old=giantFraming(sec,ar,height),f=smooth(-169,-163,t)
+    rig.ry+=10*Math.PI // unwrap the five extra turns during the red supergiant pass
+    const old=redFraming(sec,ar,height),f=smooth(-169,-163,t)
     for(const k of Object.keys(rig) as (keyof typeof rig)[])rig[k]=mix(old[k],rig[k],f)
   }
   return rig
@@ -215,18 +218,18 @@ export function cygnusViews(sec:number,ar:number,axes=cygnusAxes(ar),height=860)
   const camera=local.multiply(orbitRotation(-roll*rad)).multiply(new Quaternion().setFromUnitVectors(aim,forward))
   const q=frame.clone().multiply(camera)
   const delta=observer.clone().sub(V(massFraction)).applyQuaternion(frame).multiplyScalar(pairGap/lightYear)
-  const hand=smooth(-169,-148,t)
+  const elapsed=sec-cygnusStops.cygnusFlight,hand=smooth(0,11,elapsed)
   let skyLight=light
   if(hand<1){
-    const old=giantViews(sec,ar,previous,height)
+    const old=redViews(cygnusStops.cygnusFlight+elapsed/(1+elapsed),ar,previous,height)
     q.copy(old.q.slerp(q,hand))
     camera.copy(frame).invert().multiply(q)
     skyLight=mix(old.skyLight,light,hand)
     // Retain the departure velocity while leaving the tangent of the
-    // Arcturus pass. Once on course, distance comes from navigation.
+    // Betelgeuse pass. Once on course, distance comes from navigation.
     if(t< -163){
       const outgoing=old.sky.sub(target)
-      delta.lerp(outgoing,smooth(-163,-169,t))
+      delta.lerp(outgoing,smooth(-163,-169,t)).setLength(range*pairGap/lightYear)
     }
   }
   const sky=target.clone().add(delta)
@@ -239,7 +242,7 @@ export function cygnusViews(sec:number,ar:number,axes=cygnusAxes(ar),height=860)
   const black={...project(hole,ar,zoom),R:hole.length()*pairRadii}
   const toward=previous.target.clone().sub(sky).applyQuaternion(q.clone().invert())
   const behind=project(toward,ar,zoom)
-  const orangeD=zoom/(halfH*Math.sqrt(Math.max(.01,(toward.length()*lightYear/giantRadius)**2-1)))
+  const orangeD=zoom/(halfH*Math.sqrt(Math.max(.01,(toward.length()*lightYear/redRadius)**2-1)))
   const tilt=cygnus.jetTilt*rad,az=472*rad-phase
   const pole=V(Math.sin(tilt)*Math.cos(az),Math.sin(tilt)*Math.sin(az),Math.cos(tilt))
   return {t,range,phase,star,black,pole,observer,frame,camera,q,sky,skyLight,zoom,hand,

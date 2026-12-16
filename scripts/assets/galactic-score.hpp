@@ -1,4 +1,4 @@
-// Earthlight XII • The heart of the Milky Way.
+// Earthlight XIII • The heart of the Milky Way.
 // A low pedal inside the clouds. The same four notes that accompanied
 // Earth come back in the last orbit, after the flare has subsided.
 void galactic(){
@@ -6,7 +6,7 @@ void galactic(){
     o=redGiantTime,b=youngStarsTime,m=minispiralTime,w=westernArcTime,
     a=northernArmTime,e=easternArmTime,h=ionBarTime,s=sStarsTime,
     p=s2OrbitTime,q=s29PassTime,x=sagittariusTime,u=shadowTime,
-    v=plasmaTime,f=flarePeakTime,l=lightRingTime,z=finaleTime;
+    v=plasmaTime,f=flarePeakTime,l=lightRingTime,z=periapsisTime-1;
   const Cue bars[]={
     {toGalacticTime+20,D5,.31f},{c-27,B9,.36f},{c-16,Es,.49f},{c-10,Em,.58f},
     {c,C2,.59f},{c+13,Am,.63f},{c+25,Em,.52f},{c+39,Es,.61f},

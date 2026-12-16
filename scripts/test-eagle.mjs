@@ -107,7 +107,7 @@ function densityModel(){
 }
 export function testEagleGeometry(){
   const {distance,clouds,sources}=densityModel()
-  assert.equal(stops.eagleFactory,3621)
+  assert.equal(stops.eagleFactory,3936)
   assert.equal(stops.eagleYoung-stops.eagleFactory,32)
   assert.equal(sources.length,166)
   assert.equal(sources.filter(s=>s.jet>0).length,12)

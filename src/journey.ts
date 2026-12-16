@@ -2,6 +2,8 @@ import {stellarKeyTime} from './stellarClock.ts'
 import { viewport } from './viewport'
 import * as T from 'three'
 import { SiriusScene } from './siriusScene'
+import { BetelgeuseScene } from './betelgeuseScene'
+import { redStops } from './betelgeuse'
 import { ArcturusScene } from './arcturusScene'
 import { CrabScene } from './crabScene'
 import { crabStops } from './crab'
@@ -57,6 +59,7 @@ export class Journey {
   barnard?:BarnardScene
   sirius?:SiriusScene
   arcturus?:ArcturusScene
+  betelgeuse?:BetelgeuseScene
   cygnus?:CygnusScene
   cassiopeia?:CassiopeiaScene
   crab?:CrabScene
@@ -93,6 +96,7 @@ export class Journey {
     if(sec>=crabStops.crabFlight)return !!this.crab?.loaded&&(sec>=crabStops.crabFlight+16||!!this.cassiopeia?.loaded)
     if(sec>=casStops.casFlight)return !!this.cassiopeia?.loaded
     if(sec>=cygnusStops.cygnusFlight)return !!this.cygnus?.loaded
+    if(sec>=redStops.betelgeuseFlight)return !!this.betelgeuse?.loaded
     if(sec>=siriusStops.arcturusFlight)return !!this.arcturus?.loaded
     if(sec>=siriusStops.siriusFlight)return !!this.sirius
     if(sec>=barnardStops.transfer)return !!this.barnard?.ready(sec)
@@ -152,9 +156,13 @@ export class Journey {
       promises.push(this.barnard.prepare(sec,lookAhead))
     }
     if(sec+lookAhead>=siriusStops.siriusFlight&&sec<siriusStops.arcturusFlight)this.sirius??=new SiriusScene(this.stage)
-    if(sec+lookAhead>=siriusStops.arcturusFlight&&sec<cygnusStops.cygnusFlight){
+    if(sec+lookAhead>=siriusStops.arcturusFlight&&sec<redStops.betelgeuseFlight){
       this.arcturus??=new ArcturusScene(this.stage,sec<siriusStops.arcturusFlight)
       promises.push(this.arcturus.ready)
+    }
+    if(sec+lookAhead>=redStops.betelgeuseFlight&&sec<cygnusStops.cygnusFlight){
+      this.betelgeuse??=new BetelgeuseScene(this.stage,sec<redStops.betelgeuseFlight)
+      promises.push(this.betelgeuse.ready)
     }
     if(sec+lookAhead>=cygnusStops.cygnusFlight&&sec<casStops.casFlight){
       this.cygnus??=new CygnusScene(this.stage,sec<cygnusStops.cygnusFlight)
@@ -188,6 +196,7 @@ export class Journey {
   }
   prune(sec:number){
     this.barnard?.prune(sec)
+    if(sec<redStops.betelgeuseFlight-25||sec>cygnusStops.cygnusFlight+5)this.betelgeuse?.release()
     if(sec<casStops.casFlight-25||sec>crabStops.crabFlight+20)this.cassiopeia?.emission.release()
     if(sec<crabStops.crabFlight-25||sec>eagleStops.eagleFlight+20)this.crab?.layers.release()
     if(sec<eagleStops.eagleFlight-25||sec>wrStops.wrFlight+5)this.eagle?.layers.release()
@@ -214,6 +223,7 @@ export class Journey {
     if(this.crab)this.crab.root.visible=false
     if(this.cassiopeia)this.cassiopeia.root.visible=false
     if(this.cygnus)this.cygnus.root.visible=false
+    if(this.betelgeuse)this.betelgeuse.root.visible=false
     if(this.arcturus)this.arcturus.root.visible=false
     if(this.sirius)this.sirius.root.visible=false
     if(this.centauri)this.centauri.root.visible=false
@@ -239,6 +249,7 @@ export class Journey {
     if(sec>=crabStops.crabFlight)return this.crab!.draw(sec)
     if(sec>=casStops.casFlight)return this.cassiopeia!.draw(sec)
     if(sec>=cygnusStops.cygnusFlight)return this.cygnus!.draw(sec)
+    if(sec>=redStops.betelgeuseFlight)return this.betelgeuse!.draw(sec)
     if(sec>=siriusStops.arcturusFlight)return this.arcturus!.draw(sec)
     if(sec>=siriusStops.siriusFlight)return this.sirius!.draw(sec)
     if(sec>=barnardStops.transfer)return this.barnard!.draw(sec)

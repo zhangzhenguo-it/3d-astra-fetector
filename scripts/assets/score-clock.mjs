@@ -7,7 +7,7 @@ import {radio,radioPeak} from '../../src/crabData.ts'
 import {pulsar,spinAt,crabStops,radioWindows} from '../../src/crab.ts'
 import {turnsAt} from '../../src/wr104Flow.ts'
 import {starAt,orbitYear,s2,s301} from '../../src/galacticOrbits.ts'
-import {centreShots,centreDurations,centreStops,flarePeak,s301PeriTime} from '../../src/galactic.ts'
+import {centreShots,centreDurations,centreStops,flarePeak,s301PeriTime,periapsis,farewell} from '../../src/galactic.ts'
 import {archesStops,f2E} from '../../src/arches.ts'
 import {wrStops} from '../../src/wr104.ts'
 import {eagleStops} from '../../src/eagle.ts'
@@ -17,6 +17,7 @@ import {cco} from '../../src/cassiopeia.ts'
 import {stops} from '../../src/centauri.ts'
 import {siriusStops} from '../../src/sirius.ts'
 import {giantStops,giantDayRate,periodDays} from '../../src/arcturus.ts'
+import {redStops,burstPeak,minimumLight} from '../../src/betelgeuse.ts'
 import {passTimes} from '../../src/belt.ts'
 // Closest passes of the rotating beam, computed once from the exact
 // visual clock. The relative direction is independent of screen framing.
@@ -67,6 +68,9 @@ const conjunctions=[.25,1.25].map(n=>{
 writeFileSync('.work/voyage-clock.h', [
 'constexpr float conjunctions[]={'+conjunctions.join(',')+'};',
 ...nebulaCues,
+'constexpr float periapsisTime='+(centreStops.galactic+periapsis)+';',
+'constexpr float leaveTime='+(centreStops.galactic+farewell.burn)+';',
+'constexpr float lostTime='+(centreStops.galactic+farewell.gone)+';',
 'constexpr float s2Beats[]={'+s2Beats.join(',')+'};',
 'constexpr float s301Beats[]={'+s301Beats.join(',')+'};',
 'constexpr float flarePeakTime='+ (centreStops.galactic+flarePeak)+';',
@@ -84,7 +88,10 @@ writeFileSync('.work/voyage-clock.h', [
 'constexpr double duration='+duration+';',
 'constexpr float siriusStart='+siriusStops.toSirius+',siriusTurn='+siriusStops.siriusFlight+',dwarfTransfer='+siriusStops.toDwarf+',binaryView='+siriusStops.siriusPair+';',
 'constexpr float giantStart='+siriusStops.toArcturus+',giantTurn='+siriusStops.arcturusFlight+';',
-'constexpr float giantTime='+giantStops.arcturus+',giantDeparture='+giantStops.toCygnus+',giantBeat='+periodDays/giantDayRate+'f;',
+'constexpr float giantTime='+giantStops.arcturus+',giantDeparture='+giantStops.toBetelgeuse+',giantBeat='+periodDays/giantDayRate+'f;',
+'constexpr float redTime='+redStops.betelgeuse+',cellTime='+redStops.betelgeuseCells+',burstTime='+redStops.betelgeuseBurst+';',
+'constexpr float burstPeakTime='+(redStops.betelgeuse+burstPeak)+',dustTime='+redStops.betelgeuseDust+',dimTime='+redStops.betelgeuseDimming+';',
+'constexpr float dimMinimum='+(redStops.betelgeuse+minimumLight)+',recoverTime='+redStops.betelgeuseReturn+',redDeparture='+redStops.toCygnus+';',
 'constexpr float binaryTime='+stops.cygnus+',blueTime='+stops.hde+',windTime='+stops.cygnusWind+',diskTurn='+stops.x1Flight+';',
 'constexpr float diskTime='+stops.x1+',lensTime='+stops.cygnusLens+',jetTime='+stops.cygnusJets+',outwardTime='+stops.toCassiopeia+';',
 'constexpr float shellTime='+stops.cassiopeia+',echoTime='+stops.casEcho+',shockTime='+stops.casShock+',ejectaTime='+stops.casEjecta+';',

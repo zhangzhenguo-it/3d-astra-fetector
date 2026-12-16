@@ -9,8 +9,8 @@ export const archesCuesAt={
   archesWolf:282,archesOrbit:344,archesFront:416,archesHot:470,
   archesChorus:532,archesArcs:590,archesVista:644,toGalactic:706
 } as const
-const times=Object.fromEntries(Object.entries(archesCuesAt).map(([k,t])=>[k,5806+t])) as Record<keyof typeof archesCuesAt,number>
-export const archesKeys={archesFlight:5468,...times}
+const times=Object.fromEntries(Object.entries(archesCuesAt).map(([k,t])=>[k,6206+t])) as Record<keyof typeof archesCuesAt,number>
+export const archesKeys={archesFlight:5868,...times}
 export const archesStops=playbackStops(archesKeys)
 // Anchor the last outward dolly and the next leg to the same viewpoint.
 export const archesExit={r:76,az:246,el:0,north:.57}

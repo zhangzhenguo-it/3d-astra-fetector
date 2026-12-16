@@ -29,7 +29,7 @@ export function testCrabGeometry(){
   near(spinAt(100).rate,1/120)
   near(spinAt(103).turns-spinAt(100).turns,3*pulsar.frequency/120)
   near(spinAt(64).turns-spinAt(43).turns,21*pulsar.frequency/360)
-  assert.deepEqual(radioWindows.slice(1).map(pair=>pair.map(t=>t+stops.crab)),[[2706,2716],[2838,2849]])
+  assert.deepEqual(radioWindows.slice(1).map(pair=>pair.map(t=>t+stops.crab)),[[3021,3031],[3153,3164]])
   for(const [a,b] of radioWindows.slice(1)){
     const first=spinAt(a)
     assert.ok(spinAt(a-.1).rate<1&&spinAt(b+.1).rate<1)

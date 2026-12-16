@@ -8,8 +8,8 @@ export const wrCuesAt={
   wrCarbon:282,wrOB:346,wrShock:406,wrDust:460,wrTurn:520,
   wrTilt:592,wrVista:638,toArches:700
 } as const
-const survey=Object.fromEntries(Object.entries(wrCuesAt).map(([id,sec])=>[id,4750+sec])) as Record<keyof typeof wrCuesAt,number>
-export const wrKeys={wrFlight:4605,...survey}
+const survey=Object.fromEntries(Object.entries(wrCuesAt).map(([id,sec])=>[id,5150+sec])) as Record<keyof typeof wrCuesAt,number>
+export const wrKeys={wrFlight:5005,...survey}
 export const wrStops=playbackStops(wrKeys)
 const span=wrKeys.wr104-wrKeys.wrFlight,au=AU/lightYear
 export const wrDeparture={advance:wrLegLY-2220,speed:21}

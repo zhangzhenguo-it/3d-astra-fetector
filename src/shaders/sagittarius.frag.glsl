@@ -1,3 +1,4 @@
+uniform sampler2D gasMap;
 varying vec2 q;
 uniform vec3 guide;
 uniform vec4 sources[STAR_COUNT];
@@ -30,12 +31,8 @@ vec3 distant(vec3 ray,float pixel,float warp){
   return light;
 }
 void main(){
-  vec3 dir=sight(q);
-  float c=dot(-observerUnit,dir);
-  vec3 side=dir+c*observerUnit;
-  float s=length(side);
-  vec3 tangent=side/max(1.e-8,s);
-  Orbit ray=nullRay(c,s);
+  vec3 tangent;
+  Orbit ray=trace(q,tangent);
   float pixel=1./focal;
   float beam=observerR*pixel;
   float gap=abs(ray.b-bc);
@@ -45,10 +42,10 @@ void main(){
     vec3 source=observerUnit*cos(ray.end)+tangent*sin(ray.end);
     light=distant(source,pixel,warp);
   }
-  if(c>0.&&ray.b<73.){
+  if(ray.inward&&ray.b<73.){
     vec3 p=equator*observerUnit,v=equator*tangent;
     vec3 gas=sheets(ray,p,v,beam,warp);
-    if(ray.b<57.)gas+=envelope(ray,p,v,beam);
+    if(ray.b<57.)gas+=texture2D(gasMap,q).rgb;
     if(flare>.0001&&ray.b<10.3)gas+=flareLight(ray,p,v,beam,warp);
     float dark=smoothstep(2.46,5.23,ray.b);
     float k=cross(p,v).z;

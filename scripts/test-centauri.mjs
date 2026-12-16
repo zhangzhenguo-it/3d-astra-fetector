@@ -59,7 +59,8 @@ export function testCentauriGeometry(){
   assert.ok(separationC>separationAB*600)
   for(const w of stellarWindows){
     const owner=w.start<stops.galactic?w.id:w.start<stops.nuclear?'galactic':w.start<stops.minispiral?'nuclear':
-      w.start<stops.sStars?'minispiral':'sStars'
+      w.start<stops.sStars?'minispiral':w.start<stops.slingshot?'sStars':w.start<stops.escape?'slingshot':
+        w.start<stops.milkyWay?'escape':'milkyWay'
     assert.equal(chapters[chapterAt(w.start)].id,owner)
     assert.equal(observationAt(w.start)?.id,w.id)
     assert.equal(observationAt(w.end-.0001)?.id,w.id)
@@ -164,7 +165,7 @@ export async function testCentauriUnits(page,language){
     const earth=n=>en?'≈ '+n+' Earths':'约 '+n+' 个地球'
     const fields=star?[
       [en?'Mass':'质量',solar(star.mass),star.mass*readings.sun.mass,'kg'],
-      [en?'Radius':'半径',solar(star.radius),star.radius*readings.sun.diameter/2,'km'],
+      [en?'Radius':'半径',solar(id==='betelgeuse'?983:star.radius),star.radius*readings.sun.diameter/2,'km'],
       [en?'Luminosity':'光度','',star.luminosity*3.828e26,'W']
     ]:[[en?'Minimum mass':'最小质量',earth(planet.minimum),planet.minimum*readings.earth.mass,'kg']]
     return {id,time:start+3,fields}

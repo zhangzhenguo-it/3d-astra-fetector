@@ -27,54 +27,62 @@ const arcturus:Track=[
   [37.45,1826.5],[41.1,1836.2],[43,1839.65],[45.05,1843.5],[45.95,1845.63],
   [47.11,1849.61],[47.35,1849.85],[47.5,1850]
 ]
-const cygnus:Track=[
+// The discovery of the red supergiant gets an 18.5 s wide hold. The
+// lens returns to normal speed before the last 50 AU. Cygnus lies
+// farther from Orion than from Boötes, with a 25 s wide hold of its own.
+const betelgeuse:Track=[
   [0,1926],[.9,1926.9],[4,1931.5],[9.5,1939],[12,1943],[13,1944],[14,1945],
-  [18,1951],[22,1960],[26,1971],[30,1983],[34,1994],[58,2054],
-  [62,2063],[68,2077],[74,2090],[78,2098],[82,2106],[85.5,2111],[87.5,2113]
+  [19,1956],[24,1974],[28,1987],[46.5,2034],[51,2047],[55,2058],
+  [59,2068],[62,2074],[64,2077],[67,2080],[70,2083],[73,2086]
+]
+const cygnus:Track=[
+  [0,2326],[.9,2326.9],[4,2331.5],[9.5,2339],[12,2343],[13,2344],[14,2345],
+  [18,2351],[22,2360],[26,2371],[31,2383],[35,2394],[60,2454],
+  [64,2463],[70,2477],[76,2490],[80,2498],[84,2506],[87.5,2511],[89.5,2513]
 ]
 const cassiopeia:Track=[
-  [0,2413],[15,2428],[16,2429],[20,2435],[26,2447],[30,2459],
-  [35,2475],[61,2541],[65,2552],[72,2571],[78,2584],[84,2596],[89,2604],[92,2607]
+  [0,2813],[15,2828],[16,2829],[20,2835],[26,2847],[30,2859],
+  [35,2875],[61,2941],[65,2952],[72,2971],[78,2984],[84,2996],[89,3004],[92,3007]
 ]
 // Keep the wide shot for 32 s. Slow again for the last few thousand
 // kilometres so the beam gradually resolves around the star.
 const crab:Track=[
-  [0,3027],[16,3043],[18,3045],[24,3058],[30,3076],[36,3092],[68,3180],
-  [74,3196],[80,3213],[87,3230],[93,3246],[98,3257],[102,3265],
-  [106,3272],[111,3279],[117,3288],[122,3299],[126,3305],[128,3307]
+  [0,3427],[16,3443],[18,3445],[24,3458],[30,3476],[36,3492],[68,3580],
+  [74,3596],[80,3613],[87,3630],[93,3646],[98,3657],[102,3665],
+  [106,3672],[111,3679],[117,3688],[122,3699],[126,3705],[128,3707]
 ]
 // The Eagle crossing has a 37 s distant hold. Release the throttle
 // before the 50 AU survey marker so its last approach plays in full.
 const eagle:Track=[
-  [0,3769],[16,3785],[18,3787],[24,3798],[31,3817],[39,3840],
-  [76,3943],[82,3960],[91,3984],[100,4007],[107,4025],[115,4043],
-  [122,4056],[128,4064],[134,4071],[140,4077],[144,4081]
+  [0,4169],[16,4185],[18,4187],[24,4198],[31,4217],[39,4240],
+  [76,4343],[82,4360],[91,4384],[100,4407],[107,4425],[115,4443],
+  [122,4456],[128,4464],[134,4471],[140,4477],[144,4481]
 ]
 // M16 to WR 104. Compress open space, hold the distant chase for 20 s,
 // then return to 1:1 before reaching the dust. The last 38 s are the
 // same uninterrupted approach on a direct entry and a full crossing.
 const pinwheel:Track=[
-  [0,4591],[14,4605],[15,4606],[18,4614],[22,4630],[42,4691],
-  [45,4703],[46,4707],[47,4711],[48,4712],[86,4750]
+  [0,4991],[14,5005],[15,5006],[18,5014],[22,5030],[42,5091],
+  [45,5103],[46,5107],[47,5111],[48,5112],[86,5150]
 ]
 // WR 104 to the Arches. 18 s to turn, 43 s in the distant chase.
 // Ease out of the cruise before the near-side survey marker.
 const arches:Track=[
-  [0,5450],[18,5468],[19,5469],[25,5479],[33,5501],[41,5528],
-  [84,5651],[93,5675],[105,5709],[117,5741],[129,5762],
-  [137,5778],[144,5788],[145,5789],[162,5806]
+  [0,5850],[18,5868],[19,5869],[25,5879],[33,5901],[41,5928],
+  [84,6051],[93,6075],[105,6109],[117,6141],[129,6162],
+  [137,6178],[144,6188],[145,6189],[162,6206]
 ]
 // From the Arches lookout to the first cloud gap. Keep the 16 s turn,
 // a 14 s distant hold and the final ten seconds at the native clock.
 const galactic:Track=[
-  [0,6512],[16,6528],[17,6529],[20,6535],[24,6547],[38,6599],
-  [42,6611],[46,6617],[49,6621],[50,6622],[60,6632]
+  [0,6912],[16,6928],[17,6929],[20,6935],[24,6947],[38,6999],
+  [42,7011],[46,7017],[49,7021],[50,7022],[60,7032]
 ]
 // Resolve absolute player times once. Shortening an earlier crossing
 // shifts later chapters without editing their curves or their durations.
 const crossings:Track[]=[]
 let saved=0
-for(const leg of [centauri,barnard,sirius,arcturus,cygnus,cassiopeia,crab,eagle,pinwheel,arches,galactic]){
+for(const leg of [centauri,barnard,sirius,arcturus,betelgeuse,cygnus,cassiopeia,crab,eagle,pinwheel,arches,galactic]){
   const start=leg[0][1]-saved
   const [duration,last]=leg.at(-1)!
   crossings.push(leg.map(([elapsed,cue])=>[start+elapsed,cue]))

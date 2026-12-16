@@ -1,7 +1,6 @@
 import * as T from 'three'
-import {arcturusLegLY,casLegLY,cygnusLegLY,lightYear} from './astrometry'
-import {giantFirst} from './arcturus'
-import {cco,echoCentre,kick,remnant} from './cassiopeia'
+import {casLegLY,cygnusLegLY,lightYear} from './astrometry'
+import {casKeys,cco,echoCentre,kick,remnant} from './cassiopeia'
 import {curtain,echoLayers,fibres,opening,shockFront} from './cassiopeiaGas'
 import {EjectaLayers} from './cassiopeiaLayers'
 import {casAxes,casFraming,casViews,casWide,localEye,type CasAxes,type CasView} from './cassiopeiaView'
@@ -157,7 +156,7 @@ export class CassiopeiaScene {
   }
   private backdrop(v:CasView,h:number){
     const {sky}=this.stage
-    sky.aim(this.aspect,h,v.t+2607,0,0,0)
+    sky.aim(this.aspect,h,v.t+casKeys.cassiopeia,0,0,0)
     sky.u.attitude.value.setFromMatrix4(this.rotation.makeRotationFromQuaternion(v.q))
     sky.u.baseline.value.copy(v.sky)
     sky.u.field.value=halfH/v.zoom
@@ -305,7 +304,7 @@ export class CassiopeiaScene {
     this.root.visible=true
     const h=cinema.resolution.y
     const v=casViews(sec,ar,this.axes,viewport.height)
-    const {t,hand,star}=v,cue=t+2607
+    const {t,hand,star}=v,cue=t+casKeys.cassiopeia
     this.backdrop(v,h)
     this.lights(v,h)
     this.survey(v,h)
@@ -321,8 +320,7 @@ export class CassiopeiaScene {
     craft.deploy(1)
     craft.thrust(drive,cue,wide*2*depth*halfH*Math.max(.0098,6/h))
     const dust=journey.dust,prev=this.axes.previous
-    const drift=prev.previous.dustStart+arcturusLegLY*(1-giantFirst)+
-      (t+663)*.37+v.sky.distanceTo(prev.last.sky)*.013
+    const drift=prev.dustOffset(cue,v.sky)
     dust.update(528,drive,h,cue+drift,drive*.792)
     dust.u.level.value*=1-.78*wide
     if(star.visible) dust.u.focus.value.set(star.x*ar,star.y).multiplyScalar(2*halfH*

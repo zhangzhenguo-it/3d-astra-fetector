@@ -1,4 +1,4 @@
-// Earthlight VII • Echoes. The same five notes reach us at different
+// Earthlight VIII • Echoes. The same five notes reach us at different
 // intervals in the dust, the inner web and the gravitational redshift.
 // This is a score. No pulse frequency has been assigned to the CCO.
 void cassiopeia(){

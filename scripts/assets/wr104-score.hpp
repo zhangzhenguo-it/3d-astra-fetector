@@ -1,4 +1,4 @@
-// Earthlight X · One revolution. The two lines start a fifth apart on
+// Earthlight XI · One revolution. The two lines start a fifth apart on
 // opposite sides of the hall. Their echoes intertwine at the bow shock.
 void pinwheel(){
   const float t=wr104Time,w=wrSpiralTime,b=wrCompanionTime,r=wrShellsTime;

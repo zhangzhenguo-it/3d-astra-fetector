@@ -13,6 +13,7 @@ import {observationWindows} from '../src/observations.ts'
 import {greetings} from '../src/greetings.ts'
 import {testLock} from './test-lock.mjs'
 import {testCentauriUnits} from './test-centauri.mjs'
+import {testRedLayout} from './test-betelgeuse.mjs'
 import {testGiantLayout} from './test-arcturus.mjs'
 import {testCygnusLayout} from './test-cygnus.mjs'
 import {testGalacticLayout} from './test-galactic.mjs'
@@ -80,6 +81,9 @@ try{
     assert.equal(await p.locator('#settings-panel [data-language]').count(),0)
     assert.equal(await p.locator('#begin').textContent(),key==='en'?'Start journey':'开始旅程')
     assert.equal(await p.locator('#classic-heading').textContent(),key==='en'?'Classic flights':'经典航程')
+    const red=p.locator('[data-classic="betelgeuse"]')
+    assert.equal(await red.locator(':scope > [data-copy]').textContent(),key==='en'?'Betelgeuse':'参宿四红超巨星航程')
+    assert.equal(await red.getAttribute('aria-label'),key==='en'?'Play the Betelgeuse red supergiant flight':'播放参宿四红超巨星航程')
     const cygnus=p.locator('[data-classic="cygnus"]')
     assert.equal(await cygnus.locator(':scope > [data-copy]').textContent(),key==='en'?'Cygnus X-1 Black Hole':'天鹅座 X-1 黑洞航程')
     assert.equal(await cygnus.getAttribute('aria-label'),key==='en'?'Play the Cygnus X-1 black hole flight':'播放天鹅座 X-1 黑洞航程')
@@ -105,7 +109,7 @@ try{
       start:Number(card.dataset.start),time:card.querySelector('.classic-time').textContent,
       description:document.getElementById(card.getAttribute('aria-describedby')).textContent
     })))
-    assert.equal(starts.length,7)
+    assert.equal(starts.length,8)
     for(const {start,time,description} of starts){
       assert.equal(time,stamp(start))
       assert.equal(description,(key==='en'?'From ':'起播 ')+time)
@@ -137,7 +141,7 @@ try{
     try{
       const sizes=mobile?[[320,568],[568,320],[375,667],[812,375],[844,390],[390,844],[430,932],[540,900],[768,1024]]:
         [[920,580],[960,540],[961,600],[1024,660],[1024,768],[1101,660],[1211,690],[1280,720],[1366,768],
-          [1440,600],[1440,900],[1920,560],[1920,1080],[1920,1280],[1920,1281],[2048,1294],[2560,1440]]
+          [1440,600],[1440,900],[1441,810],[1600,900],[1920,560],[1920,1080],[1920,1280],[1920,1281],[2048,1294],[2560,1440]]
       for(const [width,height] of sizes){
         await p.setViewportSize({width,height})
         const issues=await p.evaluate(async()=>{
@@ -200,17 +204,19 @@ try{
   assert.match(await value('.crossing[data-leg="29"]'),/Model 5\.9 million km/)
   assert.match(await value('.crossing[data-leg="30"]'),/14\.42 ly · Light time 14\.42 yr/)
   assert.match(await value('.crossing[data-leg="32"]'),/41\.25 ly · Light time 41\.25 yr/)
-  assert.match(await value('.crossing[data-leg="33"]'),/6,423 ly · Light time 6,423 yr/)
-  assert.match(await value('.crossing[data-leg="34"]'),/36\.5 million km · Light time 2 min 2 s/)
-  assert.match(await value('.crossing[data-leg="38"]'),/12,877 ly · Light time 12,877 yr/)
-  assert.match(await value('.crossing[data-leg="39"]'),/2,350 ly · Light time 2,350 yr/)
-  assert.match(await value('.crossing[data-leg="40"]'),/16,653 ly · Light time 16,653 yr/)
-  assert.match(await value('.crossing[data-leg="41"]'),/Model 61\.10 ly · Light time 61\.10 yr/)
-  assert.equal(await page.locator('.stop.toGalactic').getAttribute('title'),'Galactic center · 91:05')
-  assert.equal(await page.locator('.stop.toArches').getAttribute('title'),'Arches · 76:37')
-  assert.equal(await page.locator('.stop.toWR104').getAttribute('title'),'WR 104 · 63:31')
-  assert.equal(await page.locator('.stop.toEagle').getAttribute('title'),'Eagle Nebula · 52:37')
-  assert.equal(await page.locator('.stop.toCygnus').getAttribute('title'),'Cygnus X-1 · 27:47')
+  assert.match(await value('.crossing[data-leg="33"]'),/719 ly · Light time 719 yr/)
+  assert.match(await value('.crossing[data-leg="34"]'),/6,889 ly · Light time 6,889 yr/)
+  assert.match(await value('.crossing[data-leg="35"]'),/36\.5 million km · Light time 2 min 2 s/)
+  assert.match(await value('.crossing[data-leg="39"]'),/12,877 ly · Light time 12,877 yr/)
+  assert.match(await value('.crossing[data-leg="40"]'),/2,350 ly · Light time 2,350 yr/)
+  assert.match(await value('.crossing[data-leg="41"]'),/16,653 ly · Light time 16,653 yr/)
+  assert.match(await value('.crossing[data-leg="42"]'),/Model 61\.10 ly · Light time 61\.10 yr/)
+  assert.equal(await page.locator('.stop.toGalactic').getAttribute('title'),'Galactic center · 96:20')
+  assert.equal(await page.locator('.stop.toArches').getAttribute('title'),'Arches · 81:52')
+  assert.equal(await page.locator('.stop.toWR104').getAttribute('title'),'WR 104 · 68:46')
+  assert.equal(await page.locator('.stop.toEagle').getAttribute('title'),'Eagle Nebula · 57:52')
+  assert.equal(await page.locator('.stop.toCygnus').getAttribute('title'),'Cygnus X-1 · 33:00')
+  assert.equal(await page.locator('.stop.toBetelgeuse').getAttribute('title'),'Betelgeuse · 27:47')
   assert.equal(await page.locator('.stop.toArcturus').getAttribute('title'),'Arcturus · 25:44')
   assert.equal(await page.locator('.stop.toSirius').getAttribute('title'),'Sirius · 22:14')
   assert.equal(await page.locator('.stop.toBarnard').getAttribute('title'),'Barnard’s Star · 17:40')
@@ -292,10 +298,13 @@ try{
   },[...observationWindows,...stellarWindows])
   assert.deepEqual(readings,[...observationWindows.map(w=>siteNames.en[w.id]),
     ...stellarWindows.map(w=>w.id==='triad'||w.id==='quartet'?'Orbital scales':w.id==='siriusPair'?'Binary orbit':
-      ({galactic:'Central Molecular Zone',cloudRidge:'Molecular filaments',cloudNursery:'Stellar nursery',nuclear:'Nuclear Star Cluster',
+      ({betelgeuseCells:'Convection',betelgeuseBurst:'Mass ejection',betelgeuseDust:'Outer atmosphere',
+        betelgeuseDimming:'Great Dimming',betelgeuseReturn:'Recovery',
+        galactic:'Central Molecular Zone',cloudRidge:'Molecular filaments',cloudNursery:'Stellar nursery',nuclear:'Nuclear Star Cluster',
         redGiant:'Red giant',youngStars:'Young hot stars',minispiral:'Minispiral',westernArc:'Western Arc',northernArm:'Northern Arm',
         easternArm:'Eastern Arm',ionBar:'The Bar',sStars:'S stars',s2Orbit:'Star S2',s29Pass:'Star S29',s301Pass:'Star S301',
         sagittarius:'Sagittarius A*',shadow:'The shadow',plasma:'Accretion flow',magnetic:'Magnetic flare',lightRing:'Emission ring',
+        slingshot:'Powered flyby',escape:'Leaving the center',bulge:'Galactic bulge',milkyWay:'Milky Way',spiralArms:'Spiral arms',
         archesRim:'Stellar density',archesCore:'Cluster core',archesF2:'Eclipsing binary',archesWolf:'Wolf–Rayet star',
         archesBlue:'Blue hypergiant',archesOrbit:'Binary orbit',archesFront:'Colliding winds',archesHot:'Cluster wind',
         archesChorus:'Hot envelope',archesArcs:'Arched Filaments',archesVista:'Arches Cluster',
@@ -310,6 +319,7 @@ try{
   await testCentauriUnits(page,'en')
   await testSiriusLayout(page)
   await testGiantLayout(page)
+  await testRedLayout(page)
   await testCygnusLayout(page)
   await testCassiopeiaLayout(page)
   await testCrabLayout(page)
@@ -423,7 +433,7 @@ try{
     assert.ok(await page.locator('#fps').isVisible())
     assert.equal(await page.locator('#show-fps').getAttribute('aria-pressed'),'true')
     assert.equal(await page.locator('#skip-light-years').getAttribute('aria-checked'),'true')
-    assert.deepEqual(await page.locator('.classic-time').allTextContents(),['29:04','35:43','44:07','54:51','64:19','79:09','91:35'])
+    assert.deepEqual(await page.locator('.classic-time').allTextContents(),['28:53','34:20','40:58','49:22','60:06','69:34','84:24','96:50'])
     await click('.stop.centauri')
     await page.waitForFunction(()=>astra.state.time>800&&astra.state.audio)
     assert.ok(await page.locator('#crossing-prompt').isHidden())

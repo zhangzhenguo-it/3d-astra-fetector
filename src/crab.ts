@@ -25,9 +25,9 @@ const x=V().crossVectors(y,earth).normalize()
 export const spinBasis={x,y,z:V().crossVectors(x,y)}
 
 export const crabKeys={
-  crabFlight:3043,crab:3307,crabSpin:3343,crabBeam:3385,crabSignal:3433,
-  crabWind:3472,crabRing:3506,crabWisps:3551,crabJets:3591,crabSynchrotron:3639,
-  crabFilaments:3678,crabGuest:3721,toEagle:3769
+  crabFlight:3443,crab:3707,crabSpin:3743,crabBeam:3785,crabSignal:3833,
+  crabWind:3872,crabRing:3906,crabWisps:3951,crabJets:3991,crabSynchrotron:4039,
+  crabFilaments:4078,crabGuest:4121,toEagle:4169
 }
 export const crabStops=playbackStops(crabKeys)
 export const crabArrival=.146

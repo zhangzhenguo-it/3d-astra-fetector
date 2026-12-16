@@ -20,9 +20,9 @@ export const remnant={age:350,shell:6.5,shock:8.4,shockSpeed:5000,echo:170}
 export const kick=V(-.33,-.183,0)
 export const echoCentre=V(10,-5.9,-remnant.echo)
 export const casKeys={
-  casFlight:2428,cassiopeia:2607,casEcho:2647,casShock:2677,casEjecta:2717,
-  casWeb:2762,neutronFlight:2798,neutron:2843,neutronCarbon:2882,
-  neutronLens:2924,casReturn:2972,toCrab:3027
+  casFlight:2828,cassiopeia:3007,casEcho:3047,casShock:3077,casEjecta:3117,
+  casWeb:3162,neutronFlight:3198,neutron:3243,neutronCarbon:3282,
+  neutronLens:3324,casReturn:3372,toCrab:3427
 }
 export const casStops=playbackStops(casKeys)
 // At the end of the turn, range has closed by 0.05 ly. Most of the

@@ -25,8 +25,8 @@ export const shadowImpact=criticalImpact*gravityRadius
 // Times relative to acquisition of the whole binary. Only the long
 // crossing is compressed. Each local survey keeps its own time scale.
 export const cygnusKeys={
-  cygnusFlight:1944,cygnus:2113,hde:2149,cygnusWind:2199,x1Flight:2225,
-  x1:2264,cygnusLens:2307,cygnusJets:2357,toCassiopeia:2413
+  cygnusFlight:2344,cygnus:2513,hde:2549,cygnusWind:2599,x1Flight:2625,
+  x1:2664,cygnusLens:2707,cygnusJets:2757,toCassiopeia:2813
 }
 export const cygnusStops=playbackStops(cygnusKeys)
 export const pairDiameter=.176

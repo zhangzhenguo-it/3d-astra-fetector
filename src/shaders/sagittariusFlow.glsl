@@ -1,9 +1,6 @@
 // Sagittarius A*: optically thin, geometrically thick, differentially
 // rotating flow. All lengths here are GM/c². The two interleaved clocks
 // let the shear pull a filament apart before its replacement is visible.
-uniform vec3 observerUnit;
-uniform float flare,phaseTime;
-uniform mat3 equator;
 vec3 plasma(vec3 d,float r,float dt,float width){
   float z=log(max(2.,r)*.125);
   float spin=dt*(.153*exp(-1.5*z)+.018);
@@ -123,17 +120,6 @@ vec3 flareLight(Orbit ray,vec3 cam,vec3 tangent,float beam,float warp){
   }
   return flare*light*1.34;
 }
-vec3 redshifted(vec3 d,float r,float h,float textureHeat){
-  // Circular speed outside 6M with a continuous taper into the plunge.
-  // h is the signed axial angular momentum of the back-traced ray.
-  float shift=sqrt(max(.107,1.-3./r)/(1.-2./observerR))/max(.46,1.+h*inversesqrt(r*r*r));
-  shift=clamp(shift,.36,1.71);
-  float temp=clamp(shift*pow(6.4/r,.43)+.13*textureHeat,0.,1.48);
-  vec3 gold=mix(vec3(.285,.021,.033),vec3(1.71,.311,.046),smoothstep(.25,.77,temp));
-  gold=mix(gold,vec3(1.69,.86,.259),smoothstep(.78,1.22,temp));
-  gold=mix(gold,vec3(1.23,1.34,1.39),smoothstep(1.17,1.52,temp));
-  return gold*pow(shift,2.47);
-}
 // Trace primary and higher-order images of the corrugated bright layers
 // on the same null orbit. Saturate path lengths at a grazing incidence.
 vec3 sheets(Orbit ray,vec3 cam,vec3 tangent,float beam,float warp){
@@ -162,41 +148,4 @@ vec3 sheets(Orbit ray,vec3 cam,vec3 tangent,float beam,float warp){
     if(flare>.0001)light+=outburst(p,r,width)*mix(1.,.37,float(j>0));
   }
   return light;
-}
-// Integrate emission through a volume above and below the midplane.
-// Sample in polar angle along the geodesic. A path approaching b_crit
-// naturally spends longer in the inner volume and forms multiple images.
-vec3 envelope(Orbit ray,vec3 cam,vec3 tangent,float beam){
-  float h=ray.b*cross(cam,tangent).z;
-  float span=min(ray.end,6.28);
-  float da=span/float(GAS_STEPS);
-  vec3 sum=vec3(0.);
-  for(int i=0;i<GAS_STEPS;i++){
-    float a=(float(i)+.5)*da;
-    float r=ray.b/max(.00001,geodesicQ(ray,a));
-    if(r>57.||r<2.52)continue;
-    vec3 p=cam*cos(a)+tangent*sin(a);
-    float d=log(r/8.);
-    float width=beam/max(r,3.);
-    float flow=phaseTime*.143-d*1.68;
-    vec2 xy=mat2(cos(flow),-sin(flow),sin(flow),cos(flow))*p.xy;
-    vec3 loc=vec3(xy*2.46,d*3.7+p.z*3.84+.012*phaseTime);
-    vec4 f=eddy(loc,width*8.);
-    vec4 g=eddy(rotateField*loc*2.73+1.73*f.zxy,width*24.);
-    float v=p.z+.137*f.w+.069*g.y;
-    float thick=exp(-35.6*v*v);
-    vec4 folds=eddy(rotateField*loc.zxy*6.1+g.xzy*1.34,focal>500.?width*63.:width*78.);
-    float heat=1.15*f.x+.81*g.z+.72*g.w+.64*folds.x;
-    float clumps=exp2(3.76*heat);
-    float shell=exp(-abs(d)*1.91)*smoothstep(2.76,5.06,r)*(1.-smoothstep(28.,57.,r));
-    float ds=min(6.,da*r*r/max(.05,ray.b));
-    vec3 color=redshifted(p,r,h,heat);
-    vec3 smoke=mix(vec3(.029,.025,.091),vec3(.216,.045,.014),thick);
-    vec3 source=smoke*.009+color*thick*.0063;
-    float boundary=bell((abs(v)-.314-.108*f.y-.021*g.w)*24.);
-    source+=vec3(.0031,.0075,.018)*boundary*sat(.39-g.x+folds.y);
-    sum+=source*shell*clumps*ds;
-
-  }
-  return sum;
 }

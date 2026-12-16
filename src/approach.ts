@@ -42,6 +42,7 @@ export const galacticClassicStart=longApproaches.find(a=>a.to==='galactic')!.lan
 export const archesClassicStart=longApproaches.find(a=>a.to==='arches')!.landing
 export const wrClassicStart=longApproaches.find(a=>a.to==='wr104')!.landing
 export const eagleClassicStart=longApproaches.find(a=>a.to==='eagle')!.landing
+export const redClassicStart=longApproaches.find(a=>a.to==='betelgeuse')!.landing
 export const cygnusClassicStart=longApproaches.find(a=>a.to==='cygnus')!.landing
 
 export function skipCrossing(t:number){

@@ -103,6 +103,15 @@ export class Sky {
       uniform float skyLight;
       varying vec3 color;
       void main(){
+        // Outside the Milky Way the local catalogue has zero flux, but
+        // its 61,500 points project onto an ever smaller patch of sky.
+        // Clip them before rasterization to avoid blending into that patch.
+        if(skyLight==0.){
+          gl_Position=vec4(0.,0.,2.,1.);
+          gl_PointSize=1.;
+          color=vec3(0.);
+          return;
+        }
         vec3 offset=baseline*inverseRange;
         vec3 view=(position-offset)*attitude;
         gl_Position=projectionMatrix*vec4(normalize(view)*140000.,1.);

@@ -27,8 +27,15 @@ export function impactColumn(b:number){
 // through the point of closest approach needs no root choice or sign flip.
 export function buildRayTable(){
   const data=new Float32Array(rayWidth*rayHeight)
+  integrateRayColumns(data,1,rayWidth)
+  return data
+}
+
+// Each impact parameter is independent. A preload can integrate sets of
+// columns on separate frames without changing the resulting table.
+export function integrateRayColumns(data:Float32Array,start:number,end:number){
   const h=1/stepsPerRadian
-  for(let i=1;i<rayWidth;i++){
+  for(let i=start;i<end;i++){
     const b=impactAt(i),k=3/b
     const captured=i<captureSamples
     let q=0,v=1
@@ -54,5 +61,4 @@ export function buildRayTable(){
       v+=h*(a+2*c+2*d+f)/6
     }
   }
-  return data
 }

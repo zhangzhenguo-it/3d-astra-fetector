@@ -46,7 +46,9 @@ void main(){
   }
   bool member=spectrum.w==0.||association;
   vec3 extinction=vec3(1.);
+  float crowded=age>1198.?smoothstep(.041,.63,length(eye)/focal)*smoothstep(78.,410.,length(eye)):0.;
   if(member&&cluster>0.){
+    gain*=1.-crowded;
     float light=cluster*(1.-.75*smoothstep(212.,246.,age));
     if(!association){
       float bright=.021+1.82*m*m+.84*pow(spectrum.z,19.)*(.14+1.41*m);
@@ -81,6 +83,7 @@ void main(){
     wind+=detail*bright*.59;
     col=mix(col,mix(vec3(1.69,.36,.074),vec3(.211,.611,1.78),smoothstep(.22,.89,k)),.23*detail);
   }
+  if(member)radius=mix(radius,5.*spread,crowded);
   if(tracking&&!companion){
     float s2=step(1.,m);
     float s301=(1.-step(.2,m))*smoothstep(779.,795.,age);

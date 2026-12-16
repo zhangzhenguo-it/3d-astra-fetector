@@ -160,15 +160,36 @@ const nextSystem:Itinerary=[
   [stops.arcturus,'arcturus','大角星','Arcturus',
     ['这颗红巨星的直径约为太阳的 25.4 倍。','This red giant spans about 25.4 times the diameter of the Sun.'],
     ['它的体积约为太阳的 1.6 万倍，质量却与太阳相近。','It fills the volume of 16,000 Suns with little more than the mass of one.']],
-  [stops.toCygnus,'toCygnus','飞向天鹅座 X-1','To Cygnus X-1',
+  [stops.toBetelgeuse,'toBetelgeuse','飞向参宿四','To Betelgeuse',
     ['恒星风把大角星的物质带入星际空间。','The wind carries matter from Arcturus into interstellar space.'],
-    ['沿这条航线，光也要走约 6,423 年。','Even light takes about 6,423 years to cover this distance.']],
+    ['从大角星到猎户座的肩头，光也要走约 719 年。','Light takes about 719 years to get from Arcturus to the shoulder of Orion.']],
+  [stops.betelgeuse,'betelgeuse','参宿四','Betelgeuse',
+    ['猎户座肩头的红光，来自一颗直径约 14 亿公里的红超巨星。','The red light on Orion’s shoulder comes from a supergiant about 1.4 billion km across.'],
+    ['刚才的大角星，沿它的直径能排下近 39 颗。','Nearly 39 stars the size of Arcturus would fit across its face.']],
+  [stops.betelgeuseCells,'betelgeuseCells','巨型对流泡','Giant convection cells',
+    ['从这里望去，连星缘也在起伏。','From here, even the edge of the star heaves.'],
+    ['极热的气体从深处升起，在星面上向四周翻卷。','Hot gas wells up from deep within the star and rolls out across the surface.']],
+  [stops.betelgeuseBurst,'betelgeuseBurst','星面物质喷发','Surface mass ejection',
+    ['2019 年，参宿四南半球涌出一大团炽热的气体。','In 2019 a great mass of hot gas erupted from the southern hemisphere.'],
+    ['这段延时模拟把几个月的变化浓缩到眼前。','This time-lapse reconstruction compresses months of activity.']],
+  [stops.betelgeuseDust,'betelgeuseDust','星尘凝结','Stardust forms',
+    ['沿着喷出的气体向外飞，脚下的星面渐渐冷却。','As Astra follows the gas outward, the patch of surface below it cools.'],
+    ['气体在远离星面时膨胀、降温，细小的固体颗粒开始凝结。','The expanding gas cools enough for tiny solid grains to form.']],
+  [stops.betelgeuseDimming,'betelgeuseDimming','参宿四大变暗','The Great Dimming',
+    ['转向地球所见的角度，尘云挡住了南半球的星光。','From Earth’s line of sight, the cloud blocks light from the southern hemisphere.'],
+    ['2020 年 2 月，参宿四暗到肉眼也能看出变化。','By February 2020, the change was obvious to the naked eye.']],
+  [stops.betelgeuseReturn,'betelgeuseReturn','重现的星光','The light returns',
+    ['尘幕渐渐散开。到了 2020 年 4 月，参宿四已恢复往常的亮度。','The veil thinned. By April 2020, Betelgeuse was back to its usual brightness.'],
+    ['星风会把一部分尘埃带向星际空间。','The stellar wind carries some of this dust into interstellar space.']],
+  [stops.toCygnus,'toCygnus','飞向天鹅座 X-1','To Cygnus X-1',
+    ['参宿四的红光退到身后，Astra 号转向天鹅座。','As the glow of Betelgeuse recedes, Astra turns toward Cygnus.'],
+    ['沿这条航线，光也要走约 6,889 年。','Even light takes about 6,889 years to cover this distance.']],
   [stops.cygnus,'cygnus','天鹅座 X-1','Cygnus X-1',
     ['蓝超巨星与一颗恒星级黑洞，绕着共同的质心运行。','A blue supergiant and a stellar black hole circle their common center of mass.'],
     ['两者中心相距约 3,650 万公里，比水星到太阳还近。','Just 36.5 million km separate them. Mercury orbits farther from the Sun.']],
   [stops.hde,'hde','蓝超巨星 HDE 226868','HDE 226868',
-    ['这颗蓝白色超巨星，直径只比大角星小一点。','This blue supergiant is almost as wide as Arcturus.'],
-    ['它的表面温度却有 31,100 K，超过大角星的七倍。','At 31,100 K, its surface is over seven times as hot.']],
+    ['这颗蓝超巨星的直径约为参宿四的四十四分之一。','This blue supergiant is about one forty-fourth as wide as Betelgeuse.'],
+    ['它的表面温度却有 31,100 K，超过参宿四的八倍。','At 31,100 K, its surface is more than eight times as hot.']],
   [stops.cygnusWind,'cygnusWind','星风汇流','The stellar wind',
     ['恒星的辐射把气体推向太空。','Radiation drives gas away from the star.'],
     ['黑洞的引力让一部分星风改变方向。','The black hole pulls some of the wind off course.']],
@@ -273,6 +294,7 @@ export const observationEnd=(i:number)=>{
     id==='toEagle'?stellarLegs.find(l=>l.to==='eagle'):
     id==='toCrab'?stellarLegs.find(l=>l.to==='crab'):
     id==='toCassiopeia'?stellarLegs.find(l=>l.to==='cassiopeia'):
+    id==='toBetelgeuse'?stellarLegs.find(l=>l.to==='betelgeuse'):
     id==='toCygnus'?stellarLegs.find(l=>l.to==='cygnus'):id==='cygnusWind'?stellarLegs.find(l=>l.to==='x1'):
       flightPlan.find(l=>l.from===(id==='kuiper'?'arrokoth':id))
   return leg?Math.min(endOf(i),leg.start+1):endOf(i)
@@ -304,7 +326,7 @@ export const route:[id:string,zh:string,en:string,thumbnail?:string][]=[
   ['kuiper','柯伊伯带','Kuiper belt'],['heliosphere','日球层','Heliosphere'],
   ['voyager',beyond.title,'Beyond',beyond.id],['crossing','南门二','α Centauri'],
   ['toBarnard','巴纳德星','Barnard’s Star'],['toSirius','天狼星','Sirius'],['toArcturus','大角星','Arcturus'],
-  ['toCygnus','天鹅座 X-1','Cygnus X-1'],['toCassiopeia','仙后座 A','Cassiopeia A'],['toCrab','蟹状星云','Crab Pulsar'],
+  ['toBetelgeuse','参宿四','Betelgeuse'],['toCygnus','天鹅座 X-1','Cygnus X-1'],['toCassiopeia','仙后座 A','Cassiopeia A'],['toCrab','蟹状星云','Crab Pulsar'],
   ['toEagle','鹰状星云','Eagle Nebula'],['toWR104','WR 104','WR 104'],['toArches','拱门星团','Arches'],['toGalactic','银河系中心','Galactic center']
 ]
 // Keep a single clock for both languages, including every timed launch cue.
@@ -455,6 +477,22 @@ function surveyCues(ch:Chapter):Cue[]{
     case 'casReturn':return [intro,at(8.2,15.3),at(21.1,28.1,
       '这点微光，曾是整颗恒星的中心。','That speck of light was once the heart of a star.'),
       at(36.3,44.3,'从另一侧回望，爆炸的碎片仍在向外飞散。','From the other side, the debris is still rushing outward.')]
+    case 'betelgeuse':return [intro,at(8,15.2),
+      at(17.9,25.4,'如果把它放在太阳的位置，火星轨道也会埋进星体。','Put it in place of the Sun and even the orbit of Mars would lie inside the star.'),
+      at(27.5,34.4,'就连光，横跨这颗星也要约 76 分钟。','Even light takes about 76 minutes to cross that span.')]
+    case 'betelgeuseCells':return [intro,at(8.2,15.7),
+      at(18.2,25.7,'一片亮区就可能占去星面很大一块。','A single bright cell can cover a large part of the visible face.'),
+      at(28,35.2,'气体失去热量，又沿着暗色的沟壑沉下去。','As it loses heat, the gas sinks back down through dark lanes.')]
+    case 'betelgeuseBurst':return [intro,at(8,15.4),
+      at(29.6,37.2,'哈勃在紫外光下看到，南半球上空的气体一度格外明亮。','In ultraviolet light, Hubble saw gas flare up above the southern hemisphere.')]
+    case 'betelgeuseDust':return [intro,at(9,16.5),
+      at(20.3,28.2,'那些逆光显出的暗纹，是越来越浓的尘埃。','The dark threads against the star are growing concentrations of dust.')]
+    case 'betelgeuseDimming':return [intro,at(8.8,16.1),
+      at(18.6,26.1,'在可见光下，南半球的亮度只剩平时的十分之一左右。','In visible light the southern half shone at about a tenth of its usual brightness.'),
+      at(29.4,36.6,'北边仍在发光，勾勒出尘云弯曲的边缘。','Light from the north still picks out the curved edge of the cloud.')]
+    case 'betelgeuseReturn':return [intro,at(8.9,16.2),
+      at(19,26.1,'有一天，这些微粒也许会成为一颗岩石行星的一部分。','One day, grains like these may become part of a rocky planet.')]
+    case 'toBetelgeuse':
     case 'toCygnus':return [at(0,5.8,brief,briefEn),at(6.1,12.8)]
     case 'cygnus':return [intro,at(7.6,14.8),at(16.3,23.5,
       '这对双星每隔约 5.6 天就绕行一周。','The pair completes an orbit every 5.6 days.'),

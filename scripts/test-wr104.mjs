@@ -20,7 +20,7 @@ export function testWRGeometry(){
   const leg=stellarLegs[i],map=stellarCharts[i]
   assert.equal(leg.from,'eagle')
   assert.equal(leg.start,stops.wrFlight)
-  near(begin,3811)
+  near(begin,4126)
   near(arrival-begin,86)
   near(stops.toArches-arrival,700)
   near(arrival-wrClassicStart,38)

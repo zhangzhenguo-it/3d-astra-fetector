@@ -3,24 +3,31 @@ import {AU,C,centreOffset,lightYear} from './astrometry.ts'
 import {rad,V} from './math.ts'
 import {playbackStops} from './stellarClock.ts'
 
-// One continuous survey within the central molecular zone. Four chapter
-// starts, with shorter observation windows and a quiet final orbit.
-export const centreActs={galactic:0,nuclear:190,minispiral:390,sStars:650} as const
+// The last 27 seconds include the turn, departure and empty field.
+// There is no arrival at M31 and therefore no new skippable crossing.
+export const farewell={turn:1333,aligned:1343,burn:1344,gone:1356,hold:4} as const
+export const periapsis=1141
+const surveyActs={
+  galactic:0,nuclear:190,minispiral:390,sStars:650,
+  slingshot:1105,escape:1175,milkyWay:1245
+} as const
+export const centreActs={...surveyActs,onward:farewell.turn} as const
 export const centreShots={
-  ...centreActs,cloudRidge:52,cloudNursery:112,redGiant:246,youngStars:330,
+  ...surveyActs,cloudRidge:52,cloudNursery:112,redGiant:246,youngStars:330,
   westernArc:446,northernArm:504,easternArm:556,ionBar:605,
   s2Orbit:708,s29Pass:772,s301Pass:786,sagittarius:850,shadow:906,plasma:958,
-  magnetic:1012,lightRing:1070
+  magnetic:1012,lightRing:1070,bulge:1213,spiralArms:1280
 } as const
-export const finaleLength=1140
+export const finaleLength=farewell.gone+farewell.hold
 export const centreDurations:Record<keyof typeof centreShots,number>={
   galactic:36,cloudRidge:36,cloudNursery:42,nuclear:39,redGiant:43,youngStars:39,
   minispiral:39,westernArc:36,northernArm:37,easternArm:35,ionBar:30,
-  sStars:35,s2Orbit:64,s29Pass:14,s301Pass:27,sagittarius:39,shadow:35,plasma:36,magnetic:36,lightRing:27
+  sStars:35,s2Orbit:64,s29Pass:14,s301Pass:27,sagittarius:39,shadow:35,plasma:36,magnetic:36,lightRing:27,
+  slingshot:28,escape:30,bulge:26,milkyWay:27,spiralArms:12
 }
-const arrival=6632
+const arrival=7032
 const times=Object.fromEntries(Object.entries(centreShots).map(([id,t])=>[id,arrival+t])) as Record<keyof typeof centreShots,number>
-export const centreKeys={centreFlight:6528,...times,finale:arrival+finaleLength}
+export const centreKeys={centreFlight:6928,...times,onward:arrival+farewell.turn,finale:arrival+finaleLength}
 export const centreStops=playbackStops(centreKeys)
 export const centreWindows=(Object.keys(centreShots) as (keyof typeof centreShots)[]).filter(id=>id!=='galactic')
   .map(id=>({id,stellar:true as const,start:centreStops[id],end:centreStops[id]+centreDurations[id]}))

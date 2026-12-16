@@ -1,5 +1,6 @@
 import {AU,centreLY,lightYear} from './astrometry.ts'
 import {centreLegLY,centreShots,giantAU,rg,surveyRadius} from './galactic.ts'
+import {diskRadius,periRG} from './outbound.ts'
 import {currents} from './galacticFlows.ts'
 import {s2,s301,stellarOrbits} from './galacticOrbits.ts'
 import type {Language} from './language.ts'
@@ -18,6 +19,7 @@ export function centreReading(id:Shot,language:Language,scientific:(v:number)=>s
   const span:Field=[tr('巡天跨度','Survey span'),'> 650',ly]
   const density:Field=[tr('哈勃分辨恒星','Stars resolved'),'> 500,000',tr('颗','')]
   const radius:Field=[tr('半光半径','Half-light radius'),'13.7 ± 1.3',ly]
+  const clusterRadius:Field=[tr('核星团半光半径','NSC half-light radius'),radius[1],ly]
   const model:Fact=[tr('空间结构','Geometry'),tr('三维重构示意','Illustrative 3D model')]
   const colour:Fact=[tr('色彩','Palette'),tr('多波段示意色','False color')]
   const infrared:Fact=[tr('观测波段','Band'),tr('红外','Infrared')]
@@ -37,7 +39,26 @@ export function centreReading(id:Shot,language:Language,scientific:(v:number)=>s
   const clock:Fact=[tr('时间','Time'),tr('变速演示','Variable time-lapse')]
   const label=tr('银心','Galactic center')
   const probe:Field=[tr('模型距银心','Model range'),'<span class="centre-radius"></span>','AU']
+  const outward:Field=[tr('模型距银心','Model range'),'<span class="centre-radius"></span>',ly]
+  const across:Field=[tr('银盘直径','Disk diameter'),near(diskRadius*2),ly]
+  const sun:Field=[tr('太阳距银心','Sun to center'),near(centreLY),ly]
+  const family:Fact=[tr('类型','Type'),tr('棒旋星系','Barred spiral')]
   switch(id){
+    case 'slingshot':return [tr('近心点机动','Powered flyby'),'Sgr A*',probe,
+      [tr('模型近心距','Pericenter'),near(periRG*rg/AU),'AU'],mass(4.3e6),
+      [tr('模型视界半径','Horizon radius'),scientific(Number((2*rg).toPrecision(3))),'km'],
+      [tr('变轨','Maneuver'),tr('近心点顺向点火','Prograde burn')],clock,model]
+    case 'escape':return [tr('飞离银心','Leaving the center'),'Astra',probe,closest,clusterRadius,sun,
+      [tr('航向','Course'),tr('银盘外','Out of the disk')],clock,model]
+    case 'bulge':return [tr('银河系核球','Galactic bulge'),label,outward,
+      [tr('核球跨度','Bulge span'),near(13000),ly],sun,across,
+      [tr('中心','Center'),'Sgr A*'],colour,model]
+    case 'milkyWay':return [tr('银河系','Milky Way'),tr('银盘','Disk'),outward,across,sun,
+      [tr('光横越银盘','Light crossing'),near(diskRadius*2),years],family,
+      [tr('棒的成分','Bar'),tr('恒星','Stars')],model]
+    case 'spiralArms':return [tr('银河系旋臂','Spiral arms'),tr('银河系','Milky Way'),outward,across,sun,
+      [tr('主旋臂模型','Major arms'),2,tr('条','')],family,
+      [tr('太阳所在处','Sun’s location'),tr('猎户支臂','Orion Spur')],model]
     case 'galactic':return [tr('中央分子区','Central Molecular Zone'),'CMZ',span,at,
       [tr('本段模型航程','Model flight'),near(centreLegLY),ly],earth,
       [tr('巡天项目','Survey'),'ALMA · ACES'],[tr('主要成分','Material'),tr('冷分子气体与尘埃','Cold gas and dust')],model]

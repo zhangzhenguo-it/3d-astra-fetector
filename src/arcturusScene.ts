@@ -2,7 +2,7 @@ import {stellarKeyTime} from './stellarClock.ts'
 import { viewport } from './viewport'
 import * as T from 'three'
 import {giantDays,giantFirst,molecularRadii,oscillation} from './arcturus'
-import {giantAxes,giantFraming,giantViews,giantWide,type GiantView} from './arcturusView'
+import {giantAxes,giantFraming,giantViews,giantWide,giantPullback,type GiantView} from './arcturusView'
 import {arcturusLegLY,lightYear} from './astrometry'
 import {fit} from './choreography'
 import {convectionField,windGeometry} from './giantGas'
@@ -135,7 +135,7 @@ export class ArcturusScene{
     const depth=fit(x,y,z,ar,rx,ry,rz)
     ship.position.copy(screen(x,y,depth,ar))
     ship.rotation.set(rx,ry,rz,'ZXY')
-    const wide=giantWide(sec)+smooth(1937,1949,t)
+    const wide=giantWide(sec)+giantPullback(t)
     const coast=mix(.986*smooth(1785,1777,t),.96,smooth(1778,1784,t))
     const drive=coast*smooth(1848,1823,t)+.89*smooth(1923,1933,t)
     craft.deploy(1)

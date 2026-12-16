@@ -2,6 +2,7 @@
 // their pixel centre lies far outside the triangle. Interpolate inside.
 centroid varying vec4 advected;
 centroid varying vec3 offset;
+centroid varying float expanse;
 flat varying vec2 indexArm;
 void main(){
   float k=indexArm.x,j=indexArm.y;
@@ -9,7 +10,6 @@ void main(){
   float edge=envelopeAt(t,k)*smoothstep(.041,.31,d)*(1.-smoothstep(.53,1.,abs(m)));
   float px=clamp(fwidth(m)+fwidth(x)*2.,.00005,.22);
   float drift=(age-480.)*.0081;
-  float expanse=ionEnergy(x,t,k);
   vec3 p=vec3(x*8.45,m*2.16,k*17.79+j*4.861+drift);
   // Recirculation along torn edges. Twist an off-axis parcel before
   // sampling the smaller scales so it has a trailing wake.

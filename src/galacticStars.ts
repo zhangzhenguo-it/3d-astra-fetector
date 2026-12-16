@@ -214,7 +214,7 @@ export function galacticStars(u:Uniforms,queue:Work){
   function update(v:CentreView){
     nursery.visible=v.t>=-58&&v.t<163
     infants.mesh.visible=v.t>89&&v.t<158
-    const active=v.t>625&&v.t<834
+    const active=v.t>625&&v.t<834||v.t>1173&&v.t<1201
     group.mesh.visible=active
     tails.mesh.visible=active&&v.t<814
     if(!active)return

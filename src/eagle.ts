@@ -3,9 +3,9 @@ import {V} from './math.ts'
 import {playbackStops} from './stellarClock.ts'
 
 export const eagleKeys={
-  eagleFlight:3785,eagle:4081,eagleCluster:4112,eaglePillars:4146,eagleDepth:4183,
-  eagleEdge:4221,eagleEggs:4258,eagleCore:4290,eagleDisk:4324,eagleIgnition:4365,
-  eagleFactory:4401,eagleYoung:4433,eagleJets:4471,eagleShock:4507,eagleVista:4545,toWR104:4591
+  eagleFlight:4185,eagle:4481,eagleCluster:4512,eaglePillars:4546,eagleDepth:4583,
+  eagleEdge:4621,eagleEggs:4658,eagleCore:4690,eagleDisk:4724,eagleIgnition:4765,
+  eagleFactory:4801,eagleYoung:4833,eagleJets:4871,eagleShock:4907,eagleVista:4945,toWR104:4991
 }
 export const eagleStops=playbackStops(eagleKeys)
 // Independent of the angular magnification. The flight ends at a survey

@@ -35,11 +35,18 @@ void main(){
   }
   #if !defined(ATLAS) && !defined(NURSERY)
     if(cluster>0.){
-      float farView=smoothstep(14.,78.,length(eye));
+      float range=length(eye);
+      float farView=smoothstep(14.,78.,range);
       float pin=.026+.135*m*m+.69*pow(m,16.);
       fall*=mix(1.,pin*(1.+.69*farView),cluster);
       // The faint population is integrated along the ray. Fade its
       // point response below the noise floor before any dust lookups.
+      if(age>1198.&&spectrum.w>.5){
+        // At low angular separations the integrated cusp takes over.
+        // The extended population stays individually visible for longer.
+        float pixel=range/focal;
+        fall*=1.-smoothstep(.04,.53,pixel)*smoothstep(71.,316.,range);
+      }
       float contrast=fall*level*localLight;
       float resolved=smoothstep(.00072,.0036,contrast);
       fall*=mix(1.,resolved,cluster);

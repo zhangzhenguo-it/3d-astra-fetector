@@ -6,7 +6,7 @@ import {missionNotes} from './missionNotes'
 import {chapters,chapterLabel,chapterTitle,route,duration,stamp,two,type Chapter} from './mission'
 import {boundaryAU,flightPlan,siteNames} from './voyage'
 import {targetNames} from './centauri'
-import {galacticClassicStart,archesClassicStart,casClassicStart,crabClassicStart,cygnusClassicStart,eagleClassicStart,wrClassicStart} from './approach'
+import {galacticClassicStart,archesClassicStart,casClassicStart,crabClassicStart,redClassicStart,cygnusClassicStart,eagleClassicStart,wrClassicStart} from './approach'
 import {referenceDate} from './epoch'
 import {lengthText,lightText} from './navigation'
 
@@ -67,6 +67,7 @@ function planet(id:string):string{
       <path d="M2 26Q14 33 28 29T50 26Q29 36 2 26" fill="#fff1c2"/>
       <path d="M9 28Q12 12 27 14Q38 15 41 25" fill="none" stroke="#fff9d4" stroke-width="1.5"/>
     </g></svg>`
+  if(id==='toBetelgeuse'||id.startsWith('betelgeuse'))return '<span class="orion-icon" aria-hidden="true"><i></i></span>'
   if(id==='toArcturus'||id==='arcturus')return '<span class="giant-icon" aria-hidden="true">'+planet('sun')+'</span>'
   if(id==='toSirius'||id.startsWith('sirius'))return '<span class="dog-star '+id+'" aria-hidden="true"><i></i><i></i></span>'
   if(id==='toBarnard'||id==='barnard'||id==='quartet')return '<span class="star-icon barnard">'+planet('sun')+'</span>'
@@ -112,6 +113,37 @@ function planet(id:string):string{
     <path fill="#e5f7ff" d="m12 26 1.8 9.2L23 37l-9.2 1.8L12 48l-1.8-9.2L1 37l9.2-1.8Z"/>
     <circle cx="42" cy="9" r="3" fill="#fff2cc"/><circle cx="39" cy="48" r="2.6" fill="#99ceff"/>
   </svg>`
+  if(id==='slingshot')return `<svg class="centre-icon" aria-hidden="true" viewBox="0 0 56 56">
+    <circle cx="20" cy="32" r="15" fill="#ffac6a" opacity=".2"/>
+    <circle cx="20" cy="32" r="8" fill="#ffc282" opacity=".6"/>
+    <circle cx="20" cy="32" r="4" fill="#fff6e1"/>
+    <path d="M5 49C29 54 38 43 38 28Q38 14 49 7" stroke="#badfff" fill="none" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M37 7 53 3 48 19 46 10Z" fill="#f1fbff"/>
+  </svg>`
+  if(id==='escape')return `<svg class="centre-icon" aria-hidden="true" viewBox="0 0 56 56">
+    <g transform="rotate(-17 28 32)">
+      <ellipse cx="28" cy="32" rx="28" ry="8" fill="#7597f5" opacity=".44"/>
+      <ellipse cx="28" cy="32" rx="13" ry="10" fill="#ffb277" opacity=".56"/>
+      <ellipse cx="28" cy="32" rx="9" ry="6" fill="#fff0c2"/>
+      <path d="M1 32Q27 39 55 32" stroke="#e9d8ca" stroke-width="2.4" fill="none"/>
+    </g>
+    <path d="M30 28 22 11 25 29Z" fill="#a1dfff"/><path d="m21 2 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#f3fbff"/>
+  </svg>`
+  if(id==='milkyWay')return `<svg class="centre-icon" aria-hidden="true" viewBox="0 0 56 56">
+    <g transform="rotate(-25 28 28)" stroke-linecap="round">
+      <ellipse cx="28" cy="28" rx="28" ry="19" fill="#8fa5ff" opacity=".29"/>
+      <path d="M34 28C44 27 41 19 28 18S4 23 3 32C2 43 26 51 43 43M22 28C12 29 15 37 28 38S52 33 53 24C54 13 30 5 13 13" stroke="#a0d4ff" stroke-width="3.5" fill="none"/>
+      <ellipse cx="28" cy="28" rx="11" ry="6" fill="#ffb880" opacity=".66"/>
+      <path d="M21 28H35" stroke="#fff2cb" stroke-width="4"/>
+    </g>
+  </svg>`
+  if(id==='onward')return `<svg class="centre-icon" aria-hidden="true" viewBox="0 0 56 56">
+    <path d="M5 48 39 14 12 50Z" fill="#8bc7ff" opacity=".52"/>
+    <path d="M10 46 39 14" stroke="#c8ecff" stroke-width="2"/>
+    <circle cx="39" cy="14" r="10" fill="#81baff" opacity=".29"/>
+    <path d="m39 0 2.2 11.8L53 14l-11.8 2.2L39 28l-2.2-11.8L25 14l11.8-2.2Z" fill="#fff4d4"/>
+    <circle cx="11" cy="20" r="2.3" fill="#a6d3ff"/><circle cx="43" cy="40" r="1.7" fill="#f3d3ad"/>
+  </svg>`
   if(id==='heliosphere')return '<span class="bubble"></span>'
   if(id==='beyond')return `<svg class="voyager-mark" viewBox="0 0 48 48" aria-hidden="true">
     <g fill="#bacfe8"><circle cx="9" cy="27" r="1.3"/><circle cx="32" cy="10" r="1.2"/>
@@ -141,6 +173,7 @@ const tip=(key:Message)=>`data-tip="${key}"`
 export const qualityOptions=['auto','balanced','ultra'] as const
 // Classic flights enter mid-chapter and play to the end of the journey.
 const classics=[
+  {id:'betelgeuse',start:redClassicStart,name:'redFlight',play:'playRed'},
   {id:'cygnus',start:cygnusClassicStart,name:'cygnusFlight',play:'playCygnus'},
   {id:'cassiopeia',start:casClassicStart,name:'casFlight',play:'playCas'},
   {id:'crab',start:crabClassicStart,name:'crabFlight',play:'playCrab'},
@@ -213,7 +246,7 @@ export function flightQuestion(leg:FlightLeg,language:Language){
 
 const markers=chapters.slice(1).map(c=>'<i style="left:'+c.start*100/duration+'%"></i>').join('')
 const listing=chapters.map((_,i)=>`<button class="entry" type="button" data-to="${i}"></button>`).join('')
-const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':l.to==='cygnus'?'<p class="cygnus-epoch epoch"></p>':l.to==='cassiopeia'?'<p class="cas-epoch epoch"></p>':l.to==='crab'?'<p class="crab-epoch epoch"></p>':l.to==='eagle'?'<p class="eagle-epoch epoch"></p>':l.to==='wr104'?'<p class="wr-epoch epoch"></p>':l.to==='arches'?'<p class="arches-epoch epoch"></p>':l.to==='galactic'?'<p class="centre-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
+const crossings=flightPlan.map((l,i)=>`${l.from==='sol'?'<p class="stellar-epoch epoch"></p>':l.from==='centauri'?'<p class="barnard-epoch epoch"></p>':l.to==='siriusA'?'<p class="sirius-epoch epoch"></p>':l.to==='arcturus'?'<p class="arcturus-epoch epoch"></p>':l.to==='betelgeuse'?'<p class="orion-epoch epoch"></p>':l.to==='cygnus'?'<p class="cygnus-epoch epoch"></p>':l.to==='cassiopeia'?'<p class="cas-epoch epoch"></p>':l.to==='crab'?'<p class="crab-epoch epoch"></p>':l.to==='eagle'?'<p class="eagle-epoch epoch"></p>':l.to==='wr104'?'<p class="wr-epoch epoch"></p>':l.to==='arches'?'<p class="arches-epoch epoch"></p>':l.to==='galactic'?'<p class="centre-epoch epoch"></p>':''}<button class="crossing" type="button" data-leg="${i}">
     <span class="seq">${two(i+1)}</span>
     <span class="dest"></span>
     <span class="chapter-time">${stamp(l.start)}</span>${icon('play')}
@@ -270,6 +303,7 @@ export function translateInterface(root:HTMLElement,language:Language,now:number
   root.querySelector('.barnard-epoch')!.textContent=en?'Barnard’s Star · Four confirmed planets':'巴纳德星 · 四颗已确认行星'
   root.querySelector('.sirius-epoch')!.textContent=en?'Sirius · Binary orbit at '+date:'天狼星 · '+date+' 双星轨道'
   root.querySelector('.arcturus-epoch')!.textContent=en?'Arcturus · Red giant in Boötes':'大角星 · 牧夫座的红巨星'
+  root.querySelector('.orion-epoch')!.textContent=en?'Betelgeuse · Red supergiant in Orion':'参宿四 · 猎户座的红超巨星'
   root.querySelector('.cygnus-epoch')!.textContent=en?'Cygnus X-1 · X-ray binary':'天鹅座 X-1 · X 射线双星'
   root.querySelector('.crab-epoch')!.textContent=en?'Crab Nebula · Pulsar wind':'蟹状星云 · 脉冲星风'
   root.querySelector('.centre-epoch')!.textContent=en?'Galactic center · The central clouds':'银河系中心 · 中央分子区'

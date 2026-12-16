@@ -1,6 +1,6 @@
 import {isCentre,centreReading} from './galacticReadings.ts'
 import {orbitYear,s2,s301,starAt} from './galacticOrbits.ts'
-import {centreShots,centreDurations} from './galactic.ts'
+import {auPerLy,centreShots,centreDurations} from './galactic.ts'
 import {centreRangeAU} from './galacticView.ts'
 import {isArches,archesReading} from './archesReadings.ts'
 import {f2A,f2B,f2At,f2Light,f2Period,orbitStart as f2Start,orbitDuration} from './arches.ts'
@@ -17,12 +17,13 @@ import { chapters } from './mission.ts'
 import { greetingAt,greetingEnd } from './greetings.ts'
 import { legs, siteNames, parentBody, screenTime, voyagerStart, lookbackStart, voyagerSpeed, voyagerAU } from './voyage.ts'
 import {binary,binaryLY,planets,proximaLY,radii,separationAB,separationC,stars,stellarWindows,stops,targetNames} from './centauri.ts'
-import {AU,C,barnardLY,barnardProperMotion,siriusLY,arcturusLY,cygnusLY,casLegLY,casLY,crabLegLY,crabLY} from './astrometry.ts'
+import {AU,C,barnardLY,barnardProperMotion,siriusLY,arcturusLY,betelgeuseLY,cygnusLY,casLegLY,casLY,crabLegLY,crabLY} from './astrometry.ts'
 import {radio,radioPeak,gamma} from './crabData.ts'
 import {pulsar,crabNebula,spinAt} from './crab.ts'
 import {cco,remnant} from './cassiopeia.ts'
 import {capAtInfinity} from './neutronGravity.ts'
 import {cygnus,gravityRadius,hde,hdeRadius,jetSpeed,pairGap,shadowImpact} from './cygnus.ts'
+import {isRedDetail,redReading} from './betelgeuseReadings.ts'
 import {periodDays} from './arcturus.ts'
 import {dwarfDensity,dwarfRedshift,siriusOrbit,siriusGap,siriusStars} from './sirius.ts'
 import {rad,smooth} from './math.ts'
@@ -196,6 +197,10 @@ function stellarContents(id:typeof stellarWindows[number]['id'],language:Languag
         [wn?tr('星风终速','Terminal wind'):tr('假设星风终速','Assumed terminal wind'),s.speed.toLocaleString('en-US')+' <small>km/s</small>'],
         [tr('参数来源','Parameters'),tr('双星拟合模型','Binary model')]
       ])
+  }
+  if(isRedDetail(id)){
+    const [title,kind,a,b,c,d,...facts]=redReading(id,language)
+    return panel(title,kind,pair(...a)+pair(...b),pair(...c)+pair(...d),facts)
   }
   if(isCentre(id)){
     const [title,kind,a,b,c,d,...facts]=centreReading(id,language,powerOfTen,n=>comparison(n,'sun',language))
@@ -510,18 +515,22 @@ function stellarContents(id:typeof stellarWindows[number]['id'],language:Languag
       ])
   }
   const star=stars[id],red=id==='proxima'
-  const kind=id==='hde'?tr('O 型蓝超巨星','Blue supergiant'):id==='arcturus'?tr('红巨星 · 牧夫座 α','Red giant · α Boo'):
+  const kind=id==='betelgeuse'?tr('红超巨星 · 猎户座 α','Red supergiant · α Ori'):id==='hde'?tr('O 型蓝超巨星','Blue supergiant'):id==='arcturus'?tr('红巨星 · 牧夫座 α','Red giant · α Boo'):
     id==='siriusA'?tr('蓝白色主序星','Blue-white star'):
     id==='siriusB'?tr('白矮星','White dwarf'):
     id==='barnard'?tr('红矮星 · GJ 699','Red dwarf · GJ 699'):red?tr('红矮星 · 南门二 C','Red dwarf · α Cen C'):tr('主序星','Main-sequence star')
   return panel(name,kind,
     pair(tr('质量','Mass'),powerOfTen(rounded(star.mass*solarMassKg)),'kg',comparison(star.mass,'sun',language))+
-    pair(tr('半径','Radius'),rounded(radii[id]).toLocaleString('en-US'),'km',comparison(star.radius,'sun',language)),
+    pair(tr('半径','Radius'),rounded(radii[id]).toLocaleString('en-US'),'km',comparison(id==='betelgeuse'?Math.round(star.radius):star.radius,'sun',language)),
     pair(tr('光度','Luminosity'),powerOfTen(rounded(star.luminosity*solarLuminosityW)),'W')+
     pair(tr('光谱型','Spectral type'),star.spectral),id==='hde'?[
       [tr('有效温度','Effective temperature'),hde.temperature.toLocaleString('en-US')+' <small>K</small>'],
       [tr('等效直径','Mean diameter'),km(2*hdeRadius)+' <small>km</small>'],
       [tr('轨道周期','Orbital period'),cygnus.period.toFixed(1)+' <small>'+days+'</small>']
+    ]:id==='betelgeuse'?[
+      [tr('有效温度','Effective temperature'),stars.betelgeuse.temperature.toLocaleString('en-US')+' <small>K</small>'],
+      [tr('距太阳','From the Sun'),'≈ '+betelgeuseLY+' <small>'+tr('光年','ly')+'</small>'],
+      [tr('参数来源','Parameters'),tr('观测与模型估算','Observations and models')]
     ]:id==='arcturus'?[
       [tr('有效温度','Effective temperature'),stars.arcturus.temperature.toLocaleString('en-US')+' <small>K</small>'],
       [tr('距太阳','From the Sun'),arcturusLY.toFixed(2)+' <small>'+tr('光年','ly')+'</small>'],
@@ -655,8 +664,10 @@ export function observationDisplay(panel:HTMLElement,onReveal:()=>void){
       }
     }
     if(range){
-      const au=centreRangeAU(t-stops.galactic).toFixed(3)
-      if(range.textContent!==au)range.textContent=au
+      const ly=id==='bulge'||id==='milkyWay'||id==='spiralArms'
+      const distance=centreRangeAU(t-stops.galactic)/(ly?auPerLy:1)
+      const value=ly||id==='escape'?Math.round(distance).toLocaleString('en-US'):distance.toFixed(3)
+      if(range.textContent!==value)range.textContent=value
     }
     if((id==='s2Orbit'||id==='s301Pass')&&elapsed&&drift){
       const star=starAt(id==='s2Orbit'?s2:s301,orbitYear(t-stops.galactic))

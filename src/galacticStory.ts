@@ -86,7 +86,30 @@ const story:Story[]=[
     [387,395,'磁场可能在重联时，把能量突然释放给了粒子。','Reconnecting magnetic fields may have transferred energy to particles in a sudden burst.'],
     [402,410,'最后一缕亮光，被旋转的气体拉开了。','The rotating gas stretches the last bright knot into a thread.'],
     [420,428,'事件视界望远镜在地球上，分辨出了这圈微弱的光。','From Earth, the Event Horizon Telescope resolved a faint ring of light.'],
-    [438,446,'从这里回望，太阳也只是银河里的一个光点。','From here, our Sun is one point of light among the stars of the Milky Way.']]
+    [438,446,'从这里回望，太阳也只是银河里的一个光点。','From here, our Sun is one point of light among the stars of the Milky Way.']],
+  ['slingshot','引力弹弓','Gravitational slingshot',
+    [0,7,'Astra 号转过身，朝黑洞再靠近一次。','Astra banks toward the black hole for one last pass.'],
+    [12,20,'引力让航迹弯成一道弧。越往下落，速度越快。','Gravity bends the flight path into an arc. The deeper Astra falls, the faster it moves.'],
+    [24,30,'再过几秒，就到最近点了。','Just seconds to closest approach.'],
+    [34,38,'点火。','Ignition.'],
+    [45,53,'速度越快，同样一次点火，增加的轨道能量就越多。','At peak speed, the same push from the engine adds more energy to the orbit.'],
+    [59,66,'这一次，航迹向外敞开了。','This time the orbit opens into an escape path.']],
+  ['escape','飞出银盘','Out of the Galactic disk',
+    [0,7,'时间加快了。刚才那圈光，已经小得看不见了。','Time accelerates. The ring of light is already too small to see.'],
+    [12,20,'我们从这群恒星之间，向外飞去。','We fly out between the stars that orbit the black hole.'],
+    [26,33,'几道发光的气流，又在身后聚成了迷你旋臂。','Behind us the glowing streams come together again as the Minispiral.'],
+    [39,47,'银心核星团里，一颗颗恒星的光已经融在一起。','Individual stars blend into the glow of the nuclear cluster.'],
+    [54,62,'它们周围，还有更大的一团金色星光。那是银河系的核球。','A much larger mass of golden starlight surrounds them. This is the Galactic bulge.']],
+  ['milkyWay','回望银河系','The Milky Way',
+    [0,8,'飞离银盘，才看得出银心两边伸出了一道长棒。','As we climb away from the disk, a bar of stars emerges on either side of the center.'],
+    [13,21,'沿着棒的两端，年轻的蓝色恒星勾出了旋臂。','From the ends of the bar, young blue stars trace out spiral arms.'],
+    [26,34,'亮带之间，尘埃挡住了更远的星光。','Between the bright ridges, dust hides the stars behind it.'],
+    [37,45,'从一端到另一端，光也要走大约十万年。','Even light takes about a hundred thousand years to cross the disk.'],
+    [60,67,'太阳就在离银心约两万七千光年的一小段旋臂里。','Our Sun lies in a short spur about 27,000 light-years from the center.'],
+    [70,78,'从地球到刚才的黑洞，整段航程都在这片光里。','From Earth to the black hole, our entire journey fits inside this light.']],
+  ['onward','下一程','Onward',
+    [0,5.5,'Astra 号调转航向。','Astra changes course.'],
+    [8.2,15.8,'向着仙女星系。它的光，走了约两百五十万年才抵达地球。','On toward Andromeda. Its light takes about 2.5 million years to reach Earth.']]
 ]
 export const centreChapters=story.map(([id,title,english,[,,brief,briefEn],[,,observation,observationEn]])=>
   ({id,title,english,brief,briefEn,observation,observationEn,start:stops[id]}))

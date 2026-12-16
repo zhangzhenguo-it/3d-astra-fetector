@@ -1,4 +1,4 @@
-// Earthlight VIII • Tianguan. A paired accent, separated by the measured
+// Earthlight IX • Tianguan. A paired accent, separated by the measured
 // interval between the main radio peak and the interpulse. The first phrase
 // is almost inaudible under the receiver. It returns in the outer nebula.
 void receiver(double start,double end,double phase,float volume){

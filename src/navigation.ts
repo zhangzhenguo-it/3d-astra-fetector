@@ -216,7 +216,7 @@ function drawStellarChart(g:Ink,f:StellarTransit,language:Language){
     const {id,p,dy}=label
     const planet=kind==='local'&&id!=='proxima'&&id!=='barnard'
     const name=id==='sol'&&f.leg.from!=='sol'&&!en?'太阳':planet?id.slice(-1).toLowerCase():names[id]
-    const color=id==='proxima'||id==='barnard'?'#ff8672':id==='arcturus'?'#ff9447':
+    const color=id==='proxima'||id==='barnard'?'#ff8672':id==='arcturus'?'#ff9447':id==='betelgeuse'?'#ff623f':
       id==='toliman'||id==='sol'?'#ffcf8d':id==='siriusA'||id==='sirius'||id==='hde'||id==='cygnus'?'#9fceff':id==='x1'?'#020308':white
     dot(g,p,planet?2.8:3.6,color)
     type(g,name,p[0],p[1]+dy,en?14.4:15,white,'center')
@@ -259,6 +259,7 @@ function stellarReadout(g:Ink,f:StellarTransit,language:Language){
     l.from==='centauri'?(en?'From the center of mass of Alpha Cen AB':'从南门二双星质心算起'):
     l.to==='siriusA'?(en?'Sirius is 8.61 ly from the Sun':'天狼星距太阳约 8.61 光年'):
     l.to==='arcturus'?(en?'Arcturus is 36.72 ly from the Sun':'大角星距太阳约 36.72 光年'):
+    l.to==='betelgeuse'?(en?'Adopted range from the Sun · 700 ly':'距太阳约 700 光年 · 航线采用值'):
     l.to==='cygnus'?(en?'Adopted range from the Sun · 6,432 ly':'距太阳约 6,432 光年 · 航线采用值'):
     l.to==='cassiopeia'?(en?'About 11,000 ly from Earth':'距地球约 11,000 光年'):
     l.to==='crab'?(en?'Crab Nebula · 6,500 ly from the Sun':'蟹状星云 · 距太阳系约 6,500 光年'):
@@ -286,7 +287,7 @@ function layout(w:number,h:number,leg:Passage['leg'],interactive:boolean){
   if(interactive&&portrait&&h<550)s=Math.min(s,(w-pad-110)/331)
   // Keep the scale and range visible throughout both transfers. A rises
   // on the right, and Astra crosses to that side after rounding the limb.
-  const binary=portrait&&(leg.to==='siriusA'||leg.to==='siriusB'||leg.to==='arcturus'||leg.to==='cygnus'||leg.to==='x1'||leg.to==='cassiopeia'||leg.to==='neutron'||leg.to==='crab'||leg.to==='eagle'||leg.to==='wr104'||leg.to==='arches'||leg.to==='galactic')
+  const binary=portrait&&(leg.to==='siriusA'||leg.to==='siriusB'||leg.to==='arcturus'||leg.to==='betelgeuse'||leg.to==='cygnus'||leg.to==='x1'||leg.to==='cassiopeia'||leg.to==='neutron'||leg.to==='crab'||leg.to==='eagle'||leg.to==='wr104'||leg.to==='arches'||leg.to==='galactic')
   let q=s*(binary?.707:portrait?.772:.95)
   // Keep the centre of the shot clear on short phones. On wide screens
   // the two high dials sit opposite the prompt, above the distance scale.

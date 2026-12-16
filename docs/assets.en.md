@@ -79,9 +79,15 @@ Three.js uses the MIT license. Manrope, IBM Plex Mono and Noto Sans SC use the S
 
 A procedural three-dimensional convection field drives the relief, bright cells and cool lanes. The renderer integrates the light from atmospheric gas along the line of sight and draws individual bundles of outflow. The fifth movement of Earthlight grows out of the Sirius cadence. Its low register follows the simulated oscillation. See [observations](observations.en.md) for the measurements.
 
+## Betelgeuse and its dust cloud
+
+The [photosphere](../src/shaders/betelgeuse.frag.glsl) and [silhouette](../src/shaders/betelgeuse.vert.glsl) sample the same evolving 3D convection field. Seen edge-on, the rising cells break up the horizon. [Fine filaments](../src/betelgeuseGas.ts) rise inside a [volume of gas](../src/shaders/redPlume.frag.glsl). We integrate light and extinction along each line of sight as the gas expands and cools. From Earth’s direction the dust obscures the southern hemisphere. This time-lapse model draws on [observations of the Great Dimming](observations.en.md#betelgeuse).
+
+In [The Red Shoulder](../scripts/assets/betelgeuse-score.hpp), the sixth movement of *Earthlight*, two keyboard rhythms follow the rolling cells. Horns converge as the plume rises. High voices fade at minimum light and the four-note figure returns as the star brightens. The score and camera share [the timing of the eruption and minimum light](../src/betelgeuse.ts).
+
 ## Cygnus X-1
 
-The supergiant, its wind and the jets are procedural. The same ray integral produces multiple images of the disk, companion and background stars. Close views use false color for high-energy emission. Radio observations inform the wide shot of the jets. See the [observations](observations.en.md). In the sixth movement of *Earthlight*, two voices exchange places in stereo during the orbit. Cross-rhythms in the inner flow give way to harmonics at the photon ring.
+The supergiant, its wind and the jets are procedural. The same ray integral produces multiple images of the disk, companion and background stars. Close views use false color for high-energy emission. Radio observations inform the wide shot of the jets. See the [observations](observations.en.md). In the seventh movement of *Earthlight*, two voices exchange places in stereo during the orbit. Cross-rhythms in the inner flow give way to harmonics at the photon ring.
 
 ## Reconstructing Cassiopeia A
 
@@ -96,7 +102,7 @@ We registered the mosaics, sampled the emission and estimated depths from the ne
 
 Near the neutron star, the renderer follows rays back from the camera. Rays that hit the star reveal a simulated pattern of thermal emission. Other rays trace back to the surrounding remnant and sky. Two background stars and their alignments are staged to reveal light bending. The actual star remains unresolved. See the [observation notes](observations.en.md).
 
-In the seventh movement of Earthlight, Echoes, the same five notes return in the dust, the inner web and the view of the stellar limb. The final answer to that phrase shifts down in pitch by the gravitational frequency ratio of the model. The rhythm is a musical choice. No pulse period has been assigned to the star.
+In the eighth movement of Earthlight, Echoes, the same five notes return in the dust, the inner web and the view of the stellar limb. The final answer to that phrase shifts down in pitch by the gravitational frequency ratio of the model. The rhythm is a musical choice. No pulse period has been assigned to the star.
 
 ## The Crab Nebula and the sound of its pulsar
 
@@ -110,7 +116,7 @@ The script registers the two images, then samples 119,000 visible and 101,000 in
 
 The [third Fermi LAT catalog of gamma-ray pulsars](https://fermi.gsfc.nasa.gov/ssc/data/access/lat/3rd_PSR_catalog/) provides phase-aligned profiles for PSR J0534+2200. The RADIO_PROFILE extension of the companion FITS file identifies JBO (Jodrell Bank Observatory) and 1,400 MHz. For one turn the player uses 256 radio samples and 400 gamma-ray samples above 100 MeV. It subtracts a baseline and normalizes each profile to its own peak while keeping the relative phase. Compare the positions and shapes of the peaks. The two heights do not measure the relative energies of the bands.
 
-Tianguan, the eighth movement of Earthlight, makes room for the radio signal at 44:39–44:57, 45:06–45:16 and 47:18–47:29. The sound repeats the measured average profile every 33.65 milliseconds. It preserves the main pulse and the interpulse. Averaging many rotations removes changes between individual pulses. In slow motion, a synthesized note marks close alignments between the camera and the magnetic axis. Listen at 1× for the original rhythm. Muting the player silences both music and pulses.
+Tianguan, the ninth movement of Earthlight, makes room for the radio signal at 49:54–50:12, 50:21–50:31 and 52:33–52:44. The sound repeats the measured average profile every 33.65 milliseconds. It preserves the main pulse and the interpulse. Averaging many rotations removes changes between individual pulses. In slow motion, a synthesized note marks close alignments between the camera and the magnetic axis. Listen at 1× for the original rhythm. Muting the player silences both music and pulses.
 
 ### Rebuilding the Crab assets
 
@@ -139,9 +145,9 @@ The rendered field combines 11,940 peaks from the ESO image, 11,200 from the Web
 
 To rebuild, place the four files under the names above in `.work/m16/`, select the project’s Node.js version with fnm and run `node scripts/assets/eagle.mjs` from the project root. Set `RAW_DIR` to change the input and scratch directory and `OUTPUT_DIR` to select an existing output directory. The builder requires a C++17 compiler and FFmpeg. The two grids, turbulence, streams and stars go into `public/media/eagle.bin`. Both optical fields go into `public/media/eagle-light.bin`. Normal builds use these two bundled files. Offline playback requires neither the source images nor a network connection.
 
-At 60:21 the camera pulls back from one protostar to reveal [its neighbors](../src/eagleFactory.ts) along ten filaments in Pillar 2. The simulation places 166 additional systems inside the 3D cloud and calculates how much dust lies in front of each one. Each [disk](../src/shaders/embryos.frag.glsl) has its own orientation, spin and envelope. [Streams of gas](../src/shaders/youngInfall.vert.glsl) wind down onto 29 of the larger disks, and 12 systems have [short jets](../src/shaders/youngJets.frag.glsl). These counts are artistic choices. The [observation notes](./observations.en.md) explain the extent of the M16 survey. At 60:29 glass harmonics and keyboard phrases enter from alternate sides of the stereo field.
+At 65:36 the camera pulls back from one protostar to reveal [its neighbors](../src/eagleFactory.ts) along ten filaments in Pillar 2. The simulation places 166 additional systems inside the 3D cloud and calculates how much dust lies in front of each one. Each [disk](../src/shaders/embryos.frag.glsl) has its own orientation, spin and envelope. [Streams of gas](../src/shaders/youngInfall.vert.glsl) wind down onto 29 of the larger disks, and 12 systems have [short jets](../src/shaders/youngJets.frag.glsl). These counts are artistic choices. The [observation notes](./observations.en.md) explain the extent of the M16 survey. At 65:44 glass harmonics and keyboard phrases enter from alternate sides of the stereo field.
 
-[First Light](../scripts/assets/eagle-score.hpp), movement IX of *Earthlight*, continues the final notes of movement VIII. Four parts spread across the stereo field as the clouds separate. The pace rises near the disk and a musical accent meets the tracked knot at the shock. Flow and impact sounds serve the story. The placement of three young objects follows [NASA’s description of the joint Hubble and Webb visualization](https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/). The camera paths, gas animation, accretion model and music were made for Astra.
+[First Light](../scripts/assets/eagle-score.hpp), movement X of *Earthlight*, continues the final notes of movement IX. Four parts spread across the stereo field as the clouds separate. The pace rises near the disk and a musical accent meets the tracked knot at the shock. Flow and impact sounds serve the story. The placement of three young objects follows [NASA’s description of the joint Hubble and Webb visualization](https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/). The camera paths, gas animation, accretion model and music were made for Astra.
 
 ## The winds and dust of WR 104
 
@@ -151,7 +157,7 @@ The [binary model](../src/wr104.ts) uses the orbital period, masses, wind speeds
 
 The [renderer](../src/wr104Layers.ts) draws the stars, shock, bright inner coils and tracked dust knot at the main image resolution. The fainter outer coils and diffuse glow use separate, lower-resolution buffers. All layers share the same camera and orbital clock and are combined in linear light before tone mapping.
 
-[One Revolution](../scripts/assets/wr104-score.hpp), movement X of *Earthlight*, enters over the last notes of *First Light*. Low brass and glass harmonics follow the two stars and intertwine at the shock. Starting at 73:37 a keyboard line spans one orbit in nine notes. The [score clock](../scripts/assets/score-clock.mjs) places a note every 45° of orbital motion, so the first and last notes fall at the same orientation.
+[One Revolution](../scripts/assets/wr104-score.hpp), movement XI of *Earthlight*, enters over the last notes of *First Light*. Low brass and glass harmonics follow the two stars and intertwine at the shock. Starting at 78:52 a keyboard line spans one orbit in nine notes. The [score clock](../scripts/assets/score-clock.mjs) places a note every 45° of orbital motion, so the first and last notes fall at the same orientation.
 
 ## The Arches Cluster
 
@@ -161,7 +167,7 @@ The [population model](../src/archesPopulation.ts) distributes 118,700 stellar s
 
 The Arched Filaments draw on [combined Hubble and SOFIA observations](https://irsa.ipac.caltech.edu/data/SOFIA/docs/data/selected-highlights-data-archive/galactic-center/exploring-cmz-arches-cluster/index.html). The [cloud model](../src/shaders/archesMedium.frag.glsl) integrates emission and dust extinction along each line of sight. A [separate pass](../src/shaders/archesRims.frag.glsl) resolves the illuminated edges and dark strands at the same resolution as the stars on approach and departure. Depth, local motion and color are artistic interpretations.
 
-[A Sky Full of Suns](../scripts/assets/arches-score.hpp) is movement XI of *Earthlight*. A single voice answers a low sustained note in the distant shot. As Astra enters the core, melodies intertwine from different directions. F2’s orbital parameters set the harmonic cues near both conjunctions. The player synthesizes each short observation tone separately.
+[A Sky Full of Suns](../scripts/assets/arches-score.hpp) is movement XII of *Earthlight*. A single voice answers a low sustained note in the distant shot. As Astra enters the core, melodies intertwine from different directions. F2’s orbital parameters set the harmonic cues near both conjunctions. The player synthesizes each short observation tone separately.
 
 ## The Galactic center
 
@@ -173,4 +179,12 @@ WebGL draws all four chapters in real time. Observations guide structure, color 
 - The [Minispiral](../src/galacticPlasma.ts) has separate volumes and tilted ionization fronts for the Northern Arm, Eastern Arm and Western Arc. Their projected overlaps change as the camera moves. Twelve illustrative wind sources each have a pair of [bow shock surfaces](../src/shaders/minispiralBow.vert.glsl).
 - The [S stars](../src/galacticOrbits.ts) follow 23 orbits on a common clock. Earlier 3D positions form the short trails. In the strong field, a [ray integrator](../src/cygnusGravity.ts) accounts for capture, escape and multiple turns. The [lens](../src/shaders/sagittarius.frag.glsl) samples the nuclear cluster along each escaping direction and collects [plasma emission](../src/shaders/sagittariusFlow.glsl) along the path. Differential rotation shears a bright flare as it fades.
 
-[The Heart of the Milky Way](../scripts/assets/galactic-score.hpp), movement XII of *Earthlight*, begins with a sustained bass note in the clouds. The [score clock](../scripts/assets/score-clock.mjs) uses equal angles on the orbits of S2 and S301 to place notes closer together near pericenter. As the flare subsides the four-note figure from liftoff returns.
+[The Heart of the Milky Way](../scripts/assets/galactic-score.hpp), movement XIII of *Earthlight*, begins with a sustained bass note in the clouds. The [score clock](../scripts/assets/score-clock.mjs) uses equal angles on the orbits of S2 and S301 to place notes closer together near pericenter. As the flare subsides the four-note figure from liftoff returns.
+
+## From the bulge to the whole galaxy
+
+As the camera leaves the bulge, it turns to a nearly face-on view. Two major arms extend from the ends of a golden bar, following [Spitzer’s illustration of the Milky Way](https://science.nasa.gov/photojournal/our-milky-way-gets-a-makeover-artist-concept/). [Gaia’s reconstruction](https://www.esa.int/media/the-best-milky-way-map-by-gaia) shows more arms with lower contrast. The film retains broken spurs and takes artistic liberties with the brightness of the main arms and the shapes of the dust lanes.
+
+The [Milky Way](../src/milkyWay.ts) is a real-time 3D model. The [arm model](../src/shaders/galaxyDensity.frag.glsl) separates old stars, young associations, dust and ionized hydrogen. [Stars](../src/galaxyStars.ts) rotate with the arms and show parallax as Astra climbs. The [lighting model](../src/shaders/galaxyLight.frag.glsl) integrates light from older stars through a thick disk and concentrates the young associations in a thinner layer, preserving fine structure where clusters meet dust lanes. [Andromeda](../src/shaders/andromeda.frag.glsl) has an independent inclined disk, bulge and dust rings.
+
+[Beyond the Milky Way](../scripts/assets/outbound-score.hpp), movement XIV of *Earthlight*, brings the notes closer together during the dive. Strings and brass answer across the stereo field as the spiral arms unfold. The last chord decays after the probe vanishes.

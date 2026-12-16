@@ -3,7 +3,8 @@ import {stellarKeyTime} from './stellarClock.ts'
 // swings away from the unresolved pair, coasts, then orbits the giant.
 import {Quaternion,type Vector3} from 'three'
 import {exitPosition,giantDiameter,giantPace,giantRadius,giantKeys as s} from './arcturus.ts'
-import {lightYear,skyPositions} from './astrometry.ts'
+import {bendCourse,orionTurn,redKeys} from './betelgeuse.ts'
+import {betelgeuseLegLY,betelgeusePosition,lightYear,skyPositions} from './astrometry.ts'
 import {discAtRange,stellarTransit} from './centauri.ts'
 import type {View} from './centauriView.ts'
 import {halfH,horizonY,mix,pulse,rad,screen,smooth,track,V,type Track} from './math.ts'
@@ -23,7 +24,8 @@ export function giantAxes(ar:number){
   heading.premultiply(new Quaternion().setFromUnitVectors(forward.clone().applyQuaternion(heading),path))
   // A sloping orbital plane presents both a polar and an equatorial view.
   const axis=V(.343,.886,-.31).normalize().applyQuaternion(heading)
-  return {previous,target,path,heading,axis,dustStart}
+  const outbound=betelgeusePosition.clone().applyQuaternion(previous.toSky).sub(target).normalize()
+  return {previous,target,path,heading,axis,dustStart,toSky:previous.toSky,outbound}
 }
 type Axes=ReturnType<typeof giantAxes>
 
@@ -47,6 +49,7 @@ const chase:Track=[
 ]
 const tall=(ar:number)=>smooth(1.08,.72,ar)
 const short=(height:number)=>smooth(866,395,height)
+export const giantPullback=(cue:number)=>smooth(1937,1949,cue)
 export const giantWide=(sec:number)=>pulse(turn,1787,1816,1828,stellarKeyTime(sec))
 export function giantFraming(sec:number,ar:number,height=860){
   const t=stellarKeyTime(sec)
@@ -83,7 +86,7 @@ const away:Track=[
   [1926,.37],[1931,.146],[1936,.024],[1941,.00116],[1946,.000038],[1950,.000002]
 ].map(([t,d])=>[t,Math.log(d)])
 function angularSize(t:number){
-  if(t>s.toCygnus)return Math.exp(track(t,away,{start:[giantPace.leave/.37]})[0])
+  if(t>s.toBetelgeuse)return Math.exp(track(t,away,{start:[giantPace.leave/.37]})[0])
   return track(t,pass,{start:[giantPace.enter],end:[giantPace.leave]})[0]
 }
 // Offset of centre, height of exposed limb, roll, orbit and sky exposure.
@@ -143,6 +146,11 @@ export function giantViews(sec:number,ar:number,axes=giantAxes(ar),height=860){
     // Keep the transverse velocity of the outgoing arc while steering.
     // Reproject onto the measured range so the chart stays in sync.
     if(t<1785)offset.lerp(target.clone().sub(old.sky),smooth(1785,turn,t)).setLength(km/lightYear)
+  }
+  if(t>redKeys.betelgeuseFlight-8){
+    const turn=bendCourse(offset.clone().negate(),axes.outbound,betelgeuseLegLY,orionTurn,t-redKeys.betelgeuseFlight)
+    q.premultiply(turn)
+    offset.applyQuaternion(turn)
   }
   const inverse=q.clone().invert()
   const sky=target.clone().sub(offset)

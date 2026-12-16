@@ -1,4 +1,4 @@
-// Earthlight XI • A sky full of suns. The far crossing is one voice
+// Earthlight XII • A sky full of suns. The far crossing is one voice
 // over a pedal. Each new register answers it from a different bearing.
 void arches(){
   const float t=archesTime,r=archesRimTime,c=archesCoreTime,b=archesF2Time,

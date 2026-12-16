@@ -7,20 +7,45 @@ import {compact} from './files'
 // optical surface itself is displaced geometry. All three use the same
 // equipotential, including the much lower gravity at the inner nose.
 export async function donorGeometry(preload:boolean){
+  if(preload)await new Promise(requestAnimationFrame)
+  const w=compact?256:384,h=w/2,stride=w+1,count=stride*(h+1)
   const radius=donorSurface()
-  const w=compact?256:384,h=w/2
-  const mesh=new T.SphereGeometry(1,w,h).rotateX(Math.PI/2)
-  const pos=mesh.getAttribute('position'),norm=mesh.getAttribute('normal')
-  const acceleration=new Float32Array(pos.count)
+  const mesh=new T.BufferGeometry()
+  const pos=new T.BufferAttribute(new Float32Array(count*3),3)
+  const norm=new T.BufferAttribute(new Float32Array(count*3),3)
+  const triangles=new (count>65535?Uint32Array:Uint16Array)(6*w*(h-1))
+  const acceleration=new Float32Array(count)
   const map=new Uint8Array(w*h*4)
-  const p=V()
-  let start=performance.now()
-  for(let i=0;i<pos.count;i++){
+  const p=V(),cosine=Math.cos(Math.PI/2)
+  // Construct the polar grid along with the displaced surface. Avoid
+  // allocating, rotating and then rewriting a temporary sphere in a
+  // single frame of the preceding shot.
+  let next=0,start=0
+  for(let i=0;i<count;i++){
     if(preload&&i%2048===0&&performance.now()-start>3){
       await new Promise(requestAnimationFrame)
       start=performance.now()
     }
-    p.fromBufferAttribute(pos,i).normalize()
+    const x=i%stride,row=Math.floor(i/stride),y=h-row
+    if(x<w&&row<h){
+      const below=i+stride
+      if(row>0){
+        triangles[next++]=i+1
+        triangles[next++]=i
+        triangles[next++]=below+1
+      }
+      if(row<h-1){
+        triangles[next++]=i
+        triangles[next++]=below
+        triangles[next++]=below+1
+      }
+    }
+    // The first meridian starts at -X and winds via -Y.
+    const theta=row/h*Math.PI,phi=x/w*TAU,s=Math.sin(theta)
+    // Round the unit sphere and its quarter turn as the original two
+    // Float32 position buffers did, including the polar texels.
+    const pole=Math.fround(Math.cos(theta)),equator=Math.fround(Math.sin(phi)*s)
+    p.set(Math.fround(-Math.cos(phi)*s),Math.fround(pole*cosine-equator),Math.fround(pole+equator*cosine)).normalize()
     const r=radius(p.x,p.y,p.z)
     p.multiplyScalar(r)
     pos.setXYZ(i,p.x,p.y,p.z)
@@ -28,8 +53,6 @@ export async function donorGeometry(preload:boolean){
     acceleration[i]=g.length()
     g.normalize()
     norm.setXYZ(i,g.x,g.y,g.z)
-    // SphereGeometry's first meridian starts at -X and winds via -Y.
-    const x=i%(w+1),y=h-Math.floor(i/(w+1))
     if(x<w&&y<h){
       const k=4*(x+y*w)
       map[k]=Math.round(127.5*(g.x+1))
@@ -38,6 +61,9 @@ export async function donorGeometry(preload:boolean){
       map[k+3]=Math.round((r-.36)*1530)
     }
   }
+  mesh.setIndex(new T.BufferAttribute(triangles,1))
+  mesh.setAttribute('position',pos)
+  mesh.setAttribute('normal',norm)
   mesh.setAttribute('gravity',new T.BufferAttribute(acceleration,1))
   mesh.computeBoundingSphere()
   const surface=new T.DataTexture(map,w,h)

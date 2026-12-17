@@ -30,8 +30,10 @@ export async function deploy(host,image){
 }
 
 export function command(uuid,imageId,mode,job){
-  return ['docker','run','--rm','--pull=never','--init','-i','--network=none',
-    '--shm-size=2g','--gpus','device='+uuid,'-e','NVIDIA_DRIVER_CAPABILITIES=all',
+  // stdout is an attached binary HEVC stream. Docker's JSON logger would
+  // duplicate and escape the movie on each host's system disk.
+  return ['docker','run','--rm','--pull=never','--init','-i','--network=none','--log-driver=none',
+    '--shm-size=2g','--runtime=nvidia','--gpus','device='+uuid,'-e','NVIDIA_DRIVER_CAPABILITIES=all',
     imageId,mode,uuid,job].filter(Boolean)
 }
 export async function discover(hosts,revision,query=execute){

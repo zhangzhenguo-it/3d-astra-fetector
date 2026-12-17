@@ -34,8 +34,8 @@ if(mode==='check'){
 
 function launchChrome(){
   return chromium.launch({channel:'chrome',args:[
-    '--enable-gpu','--enable-webgl','--use-angle=vulkan','--enable-features=Vulkan',
-    '--disable-vulkan-surface','--disable-software-rasterizer','--disable-background-timer-throttling',
+    '--js-flags=--expose-gc','--enable-gpu','--enable-webgl','--use-gl=angle','--use-angle=gl-egl',
+    '--ignore-gpu-blocklist','--disable-software-rasterizer','--disable-background-timer-throttling',
     '--disable-renderer-backgrounding','--force-color-profile=srgb'
   ]})
 }
@@ -60,6 +60,7 @@ async function serve(){
       res.destroy()
     }
   })
+  server.keepAliveTimeout=60000
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
   const browser=await launchChrome()
@@ -74,7 +75,7 @@ async function serve(){
     await page.goto('http://127.0.0.1:'+server.address().port+'/?still&qa',{timeout:120000})
     await page.waitForFunction(()=>window.loaded,null,{timeout:120000})
     await page.evaluate(prepareExposure,{width,height,fps,samples})
-    await page.evaluate(prepareCapture,{width,height,model})
+    await page.evaluate(prepareCapture,{width,height,fps,model})
     await prepareLayers(page)
     if(state.error)throw state.error
     const lines=createInterface({input:process.stdin,terminal:false})

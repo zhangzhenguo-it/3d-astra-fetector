@@ -30,7 +30,7 @@ Bash 中把第一行的 `zsh` 改为 `bash`。省略子命令也只显示计划�
 ## 准备环境
 
 1. 协调机安装 Docker（含 Buildx）、OpenSSH 客户端、C++17 编译器、FFmpeg 和 ffprobe，建议 FFmpeg 6.1 或更高版本。为临时目录 `.work/cloud/` 预留空间。若编码后的裸视频总量为 V，按至少 2 × V 加两倍单文件上限、音轨、重叠片段和镜像空间估算。举例，平均 100 Mb/s 的两小时画面约为 90 GB，建议预留至少 220 GB 并留意实际增长。最终体积取决于内容。
-2. 阿里云可参考[官方 GPU 实例规格](https://help.aliyun.com/zh/ecs/user-guide/gpu-accelerated-compute-optimized-and-vgpu-accelerated-instance-families-1)中的 `ecs.gn8is-8x.32xlarge`（L20）或 `ecs.gn7i-8x.16xlarge`（A10）。按[驱动安装指引](https://help.aliyun.com/zh/egs/installation-guideline-for-nvidia-drivers)选择支持图形加速的驱动，确保容器可以使用 Vulkan 和 NVENC。需要 Docker、NVIDIA Container Toolkit，并为 Docker 配置 NVIDIA 运行时。每台主机运行 `nvidia-smi --query-gpu=uuid,name --format=csv,noheader` 应列出 8 个不同的 GPU UUID，型号为 `NVIDIA L20` 或 `NVIDIA A10`。无需桌面环境。
+2. 阿里云可参考[官方 GPU 实例规格](https://help.aliyun.com/zh/ecs/user-guide/gpu-accelerated-compute-optimized-and-vgpu-accelerated-instance-families-1)中的 `ecs.gn8is-8x.32xlarge`（L20）或 `ecs.gn7i-8x.16xlarge`（A10）。按[驱动安装指引](https://help.aliyun.com/zh/egs/installation-guideline-for-nvidia-drivers)选择支持图形加速的驱动，确保容器可以使用 EGL、OpenGL 和 NVENC。需要 Docker、NVIDIA Container Toolkit，并为 Docker 注册名为 `nvidia` 的 NVIDIA 运行时。每台主机运行 `nvidia-smi --query-gpu=uuid,name --format=csv,noheader` 应列出 8 个不同的 GPU UUID，型号为 `NVIDIA L20` 或 `NVIDIA A10`。无需桌面环境。
 3. 在协调机的 `~/.ssh/config` 设置主机别名、地址、账户及私钥，确认主机指纹。账户需要非交互 SSH 和运行 Docker 的权限。把 [hosts.example](../scripts/cloud/hosts.example) 复制到 `.work/hosts`，保留第一行 local，仅为后续机器配置 SSH。SSH 会话的标准输出须保持干净。每台远程主机需要支持至少 8 个并发会话。
 4. 提前在协调机执行以下命令，刷新离线网页并构建一份 Linux AMD64 工作镜像。构建会下载 Ubuntu 依赖、Chrome、fnm、当前 Node 版本和锁定的 npm 依赖。镜像内包含项目素材，建议在私有环境保存。
 
@@ -47,11 +47,13 @@ npm run cloud -- check --hosts .work/hosts
 
 `check` 会核对镜像 ID 和 GPU UUID，每个容器只能看到分配给它的一张卡。随后在 Chrome 空白页检查普通画布和离屏画布的 WebGL 2 渲染器，要求两者都匹配容器内的显卡型号，拒绝软件渲染。FFmpeg 使用正式导出的参数和空输入检查 HEVC NVENC 初始化。检查成功时逐卡显示 UUID、型号、Chrome 版本和 `WebGL2 hevc_nvenc`。该命令不加载航程，不生成视频，也不测量实际吞吐量。
 
-如果 `nvidia-smi` 正常但 WebGL 检查失败，先检查容器能否加载 NVIDIA Vulkan 驱动。如果 NVENC 检查失败，检查视频驱动库和 FFmpeg 的 `hevc_nvenc` 支持。正式渲染时会再次核对场景和色彩转换所用的两个 WebGL 上下文。
+如果 `nvidia-smi` 正常但 WebGL 检查失败，先检查 Docker 的 `nvidia` 运行时和容器中的 NVIDIA EGL 驱动。如果 NVENC 检查失败，检查视频驱动库和 FFmpeg 的 `hevc_nvenc` 支持。正式渲染时会再次核对场景和色彩转换所用的两个 WebGL 上下文。
 
 ## 仅在决定开始时执行
 
 以下命令会启动渲染。两小时共 432,000 帧，协调机按全片帧号动态分发 600 个 12 秒任务。每张显卡独占一个容器。首台的片段直接在本机传递，其他主机的片段压缩后经 SSH 回传，校验 SHA-256 后保存。协调机同时制作一次完整音轨。
+
+容器通过标准输出回传二进制视频。启动时用 `--log-driver=none`，避免 Docker 将视频再写一份到系统盘的 JSON 日志。查看进度和报错请看协调机的命令输出。
 
 ```sh
 npm run cloud -- render --hosts .work/hosts --max-gb 16

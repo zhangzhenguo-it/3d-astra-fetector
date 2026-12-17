@@ -1,7 +1,7 @@
 // Chrome-side code. Pack 4 limited-range BT.709 bytes per RGBA pixel on
 // the GPU. A 4K frame crosses loopback as 12.4 MB of NV12, never as JSON,
 // a screenshot or a network request to the coordinator.
-export function prepareCapture({width,height,model,probe=false}){
+export function prepareCapture({width,height,fps,model,probe=false}){
   // A blank-page probe exercises both kinds of context without loading Astra.
   const source=probe?document.createElement('canvas').getContext('webgl2'):window.stage.cinema.renderer.getContext()
   if(!source)throw Error('Missing WebGL 2 for scene')
@@ -17,6 +17,9 @@ export function prepareCapture({width,height,model,probe=false}){
       throw Error('Expected hardware WebGL on NVIDIA '+model+', found '+renderer)
   }
   if(probe)return
+  // The player also has an element named "fps". Never use a browser global
+  // as the time base for an exposure.
+  if(!Number.isInteger(fps)||fps<=0)throw Error('Missing capture frame rate')
   const program=gl.createProgram()
   function compile(type,code){
     const shader=gl.createShader(type)
@@ -63,13 +66,24 @@ export function prepareCapture({width,height,model,probe=false}){
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE)
   const data=new Uint8Array(width*height*3/2)
   window.astraCapture=async ({first,frames})=>{
+    let signal=false
     for(let i=first;i<first+frames;i++){
       const image=await window.astraExpose(i/fps)
       gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,image)
       gl.drawArrays(gl.TRIANGLES,0,3)
       gl.readPixels(0,0,target.width,target.height,gl.RGBA,gl.UNSIGNED_BYTE,data)
       if(source.isContextLost()||gl.isContextLost()||gl.getError()||source.getError())throw Error('GPU error at frame '+i)
-      const response=await fetch('/frames/'+i,{method:'POST',body:data})
+      // Check the scene away from the captions and corner graphics.
+      if(!signal){
+        for(let k=width*Math.floor(height/3);k<width*Math.floor(height*2/3);k+=509){
+          if(data[k]>18){signal=true;break}
+        }
+        if(!signal&&i===first+frames-1)throw Error('Blank scene at frame '+first)
+      }
+      // Chrome accounts the Blob's bytes outside the JS heap. Release retired
+      // uploads regularly so a long 4K take cannot exhaust the Blob store.
+      if(i%20===0)window.gc()
+      const response=await fetch('/frames/'+i,{method:'POST',body:new Blob([data]),cache:'no-store'})
       if(!response.ok)throw Error('Encoder refused frame '+i)
     }
   }

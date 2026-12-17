@@ -65,10 +65,10 @@ test('both WebGL contexts must use the assigned NVIDIA model in check and render
     getParameter:()=>name,
     createProgram(){throw Error('reached shader setup')}
   })
-  function verify(model,scene,conversion,probe){
+  function verify(model,scene,conversion,probe,frameRate=fps){
     const renderer={getContext:()=>context(scene)}
     return runInNewContext('('+prepareCapture.toString()+')(options)',{
-      options:{model,probe,width,height},
+      options:{model,probe,width,height,fps:frameRate},
       document:probe?{createElement:()=>renderer}:undefined,
       window:probe?undefined:{stage:{cinema:{renderer}}},
       OffscreenCanvas:class{getContext(){return context(conversion)}}
@@ -77,6 +77,7 @@ test('both WebGL contexts must use the assigned NVIDIA model in check and render
   for(const model of ['A10','L20']){
     const good='ANGLE (NVIDIA Corporation, Vulkan 1.3 (NVIDIA '+model+' (0x1234)), NVIDIA)'
     verify(model,good,good,true)
+    assert.throws(()=>verify(model,good,good,false,null),/frame rate/)
     assert.throws(()=>verify(model,good,good,false),/reached shader setup/)
     for(const bad of [null,'NVIDIA '+model+'0','NVIDIA '+(model==='A10'?'L20':'A10'),
       good+' SwiftShader',good+' llvmpipe','Google SwiftShader']){
@@ -84,6 +85,28 @@ test('both WebGL contexts must use the assigned NVIDIA model in check and render
       assert.throws(()=>verify(model,good,bad,false),/hardware WebGL/)
     }
   }
+})
+
+test('capture uses the movie clock even when the page has an element named fps',async()=>{
+  const times=[],posts=[]
+  let luma=80
+  const gl=new Proxy({
+    getExtension:()=>({UNMASKED_RENDERER_WEBGL:1}),getParameter:()=> 'NVIDIA L20',
+    getShaderParameter:()=>true,getProgramParameter:()=>true,
+    readPixels(x,y,w,h,format,type,data){data.fill(luma)}
+  },{get:(target,key)=>target[key]??(()=>{})})
+  let collections=0
+  const window={stage:{cinema:{renderer:{getContext:()=>gl}}},astraExpose(t){times.push(t)},gc(){collections++}}
+  const sandbox={window,Blob,fps:{id:'fps'},options:{width:8,height:4,fps:60,model:'L20'},
+    OffscreenCanvas:class{getContext(){return gl}},
+    fetch(url,{body}){posts.push([url,body.size]);return {ok:true}}}
+  runInNewContext('('+prepareCapture.toString()+')(options)',sandbox)
+  await window.astraCapture({first:720,frames:2})
+  assert.deepEqual(times,[12,721/60])
+  assert.equal(collections,1)
+  assert.deepEqual(posts,[['/frames/720',48],['/frames/721',48]])
+  luma=16
+  await assert.rejects(window.astraCapture({first:1440,frames:1}),/Blank scene/)
 })
 
 test('NVENC preflight requires a confirmed HEVC stream and never supplies frames',()=>{
@@ -271,6 +294,8 @@ test('first host schedules and renders on eight local devices without SSH',async
       for(const mode of ['check','render']){
         const [exe,args]=invocation(w,...command(w.uuid,w.id,mode,job))
         assert.equal(exe,i<8?'docker':'ssh')
+        assert.ok(args.some(a=>a.includes('--runtime=nvidia')))
+        assert.ok(args.some(a=>a.includes('--log-driver=none')))
         assert.ok(args.some(a=>a.includes('device='+w.uuid)))
       }
     }

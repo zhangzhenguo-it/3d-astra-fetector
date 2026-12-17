@@ -4,8 +4,8 @@ import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import * as web from '../src/mission.ts'
 
-const file='Astra-4K.mp4'
-const probe=(...args)=>execFileSync('ffprobe',['-v','error',...args,file],{encoding:'utf8',maxBuffer:8*1024*1024})
+const file=(process.env.ASTRA_VIDEO||'Astra-4K.mp4')
+const probe=(...args)=>execFileSync('ffprobe',['-v','error',...args,file],{encoding:'utf8',maxBuffer:64*1024*1024})
 const meta=JSON.parse(probe('-of','json','-show_streams','-show_chapters'))
 const stream=kind=>meta.streams.find(s=>s.codec_type===kind)
 const video=stream('video'),audio=stream('audio'),text=stream('subtitle')

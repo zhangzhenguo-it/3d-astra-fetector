@@ -6,7 +6,7 @@ import {observationDisplay,observationAt} from '../src/observations.ts'
 import {altitudeKm,liftoff} from '../src/ascent.ts'
 import {smooth} from '../src/math.ts'
 import {greetingAt} from '../src/greetings.ts'
-import {observationTone} from '../src/sound.ts'
+import {isCentre} from '../src/galacticReadings.ts'
 
 const readout=document.getElementById('observation')
 const show=observationDisplay(readout,()=>{})
@@ -16,6 +16,7 @@ const key=(target,t)=>target.id+'-'+(target.focus||'')+'-'+(target.focus==='reco
 export async function layout(t){
   const target=observationAt(t)
   if(!target)throw Error('Missing card at '+t)
+  readout.parentElement.classList.toggle('galactic',isCentre(target.id))
   show(t,true,false)
   await document.fonts.ready
   const box=readout.getBoundingClientRect(),pad=16
@@ -116,8 +117,4 @@ export function paint(ctx,w,h,t){
   const chart=window.astra.paintNavigation(ctx,w,h,t)
   if(!chart)paintCard(ctx,t)
   title(ctx,t)
-}
-export function sound(){
-  const tone=observationTone(new OfflineAudioContext(2,13230,44100))
-  return [0,1].map(c=>new Uint8Array(tone.getChannelData(c).buffer).toBase64())
 }

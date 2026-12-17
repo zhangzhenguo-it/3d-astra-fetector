@@ -5,7 +5,7 @@ import {openSync,readSync,writeSync,closeSync,fstatSync} from 'node:fs'
 // subtitle track off. The timed captions are already part of the picture.
 // FFmpeg's MP4 muxer can enable the first subtitle even with -disposition 0.
 // Neither of these fixed-width edits changes offsets or any media samples.
-export function markChineseChapters(file){
+export function markChineseChapters(file,expectSubtitles=true){
   const fd=openSync(file,'r+')
   try{
     const read=(pos,len)=>{
@@ -56,7 +56,7 @@ export function markChineseChapters(file){
       chapters=true
     }
     if(!chapters)throw Error('QuickTime chapter track missing')
-    if(!subtitles)throw Error('Chinese subtitle track missing')
+    if(expectSubtitles&&!subtitles)throw Error('Chinese subtitle track missing')
   }finally{
     closeSync(fd)
   }

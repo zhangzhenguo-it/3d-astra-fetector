@@ -1,0 +1,4 @@
+# The coordinator runs locally with all 8 GPUs (L20 or A10).
+local
+# One SSH alias per additional 8-GPU host. Omit for a single server.
+astra-gpu-02

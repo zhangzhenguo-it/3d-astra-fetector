@@ -356,9 +356,11 @@ npm run dev
 
 ### 导出和检查电影
 
+**[Ubuntu 多机云端渲染](./docs/cloud-render.md)**　支持 NVIDIA L20 和 A10，自动识别型号。第一台兼任协调机，每台 8 张显卡全部参与渲染，服务器台数可调。支持抢占中断续跑、4K 60 帧高画质 HEVC 编码，默认单文件上限 16 GB，超出时自动分卷，后续每卷保留上卷末尾 10 秒。`npm run cloud` 只显示计划，`npm run test:cloud` 只做模拟检查。云端导出和下面的本机导出使用各自的编码与文件设置。
+
 日常修改更新离线网页版。仅在明确要求时生成 Pages 压缩包、视频或预览。已有电影使用固定中文字幕，网页版的语言和锁定设置只影响实时播放。
 
-先确保 `Astra.html` 与当前源码一致。使用上文的 fnm 环境，准备支持 WebGL 2 和 WebCodecs 硬件 HEVC 编码的 Chrome、C++17 编译器、FFmpeg 和 ffprobe。完整导出需预留约 20 GB 工作空间。
+先确保 `Astra.html` 与当前源码一致。使用上文的 fnm 环境，准备支持 WebGL 2 和 WebCodecs 硬件 HEVC 编码的 Chrome、C++17 编译器、FFmpeg 和 ffprobe。按两小时、默认 48 Mb/s 视频码率估算，本机导出建议预留至少 150 GB 工作空间，包含中间文件。
 
 ```sh
 npm run render

@@ -1,0 +1,14 @@
+**
+!package.json
+!package-lock.json
+!src/
+!src/**/*.ts
+!src/**/*.glsl
+!src/**/*.css
+!scripts/
+!scripts/film-frame.mjs
+!scripts/film-layers.mjs
+!scripts/film-display.mjs
+!scripts/cloud/
+!scripts/cloud/*.mjs
+!Astra.html
